@@ -1,6 +1,6 @@
 # Draft: legal wording for the free tier and store billing
 
-Status: **draft for review. Nothing here has been applied.** `src/content/legal.ts` is unchanged.
+Status: **applied on 2 December 2026** as proposed, without the optional "Check" items. Thrive `src/features/legal/content.ts`, website `src/content/legal.ts` and Core `CONSENT_VERSIONS.arbor_core` (`arbor_core@2026-12-02`) all carry it.
 
 When you approve it, the same wording has to go into three places, because the website copy mirrors Thrive:
 
