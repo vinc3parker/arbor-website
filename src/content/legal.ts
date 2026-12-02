@@ -8,7 +8,7 @@
  * This file is a mirror of that canonical source. When the wording changes
  * there, update it here too (and bump CONSENT_VERSIONS.arbor_core in Arbor Core
  * to the new effective date so users re-accept). Keep the two in step.
- * Current version / effective date: October 25, 2026 (Arbor account Terms and
+ * Current version / effective date: December 2, 2026 (Arbor account Terms and
  * Privacy Policy; arbor_core).
  * ────────────────────────────────────────────────────────────────────────────
  *
@@ -48,11 +48,11 @@ export const LEGAL_META = {
   appName: "Thrive",
   contactEmail: "vinc3.parker@gmail.com",
   website: "arborapps.co",
-  effectiveDate: "October 22, 2026",
+  effectiveDate: "December 2, 2026",
   /**
    * Arbor-wide account and privacy notice revision.
    */
-  privacyEffectiveDate: "October 25, 2026",
+  privacyEffectiveDate: "December 2, 2026",
   governingLaw: "England and Wales",
   homeCountry: "the United Kingdom",
 } as const;
@@ -105,7 +105,7 @@ export const PRIVACY_POLICY: LegalDoc = {
     {
       heading: "6. Membership and payments",
       body: [
-        "If you join a paid membership, we and our payment provider Stripe process information needed to set up and manage your membership, including its plan, status, renewal or end date, and payment history. Stripe handles your full payment card details; Arbor does not receive or store the full card number. If you use an access code or trial, we record the access granted and when it ends so we can manage your membership correctly.",
+        "If you join a paid membership on the website, we and our payment provider Stripe process information needed to set up and manage your membership, including its plan, status, renewal or end date, and payment history. Stripe handles your full payment card details; Arbor does not receive or store the full card number. If you join in an app through the App Store or Google Play, Apple or Google takes the payment. Our subscription service provider RevenueCat tells us which membership you bought, its status, its renewal or end date, and the store’s reference for the purchase, linked to your Arbor account. We do not receive your payment details from Apple or Google. If you use an access code or trial, we record the access granted and when it ends so we can manage your membership correctly. If you use the free tier, we count how much of its monthly allowance you have used so we can apply its limits.",
       ],
     },
     {
@@ -118,7 +118,7 @@ export const PRIVACY_POLICY: LegalDoc = {
     {
       heading: "8. Who helps us provide Arbor",
       body: [
-        "We use service providers to run Arbor, and share only the information they need for their role. These currently include Supabase for account authentication and databases; Railway for Arbor Core hosting; Anthropic for AI responses you request; Stripe for website membership payments; and Apple and Google for app distribution and platform services. An app may also connect to an outside service when you choose to enable that feature; the app will explain this at the point of connection.",
+        "We use service providers to run Arbor, and share only the information they need for their role. These currently include Supabase for account authentication and databases; Railway for Arbor Core hosting; Anthropic for AI responses you request; Stripe for website membership payments; RevenueCat for memberships bought through the App Store or Google Play; and Apple and Google for app distribution, platform services and in-app payments. An app may also connect to an outside service when you choose to enable that feature; the app will explain this at the point of connection.",
       ],
     },
     {
@@ -239,7 +239,8 @@ export const TERMS_OF_SERVICE: LegalDoc = {
     {
       heading: "9. Membership and access",
       body: [
-        "Some features may require a paid membership, trial, or access code. Before you purchase a membership, we will show its price, billing period, and applicable renewal and cancellation terms. Membership status and any access-code or trial end date determine which membership features are available. Payment and subscription management are handled through the payment or app-store provider shown when you subscribe; its terms may also apply.",
+        "Every Arbor account includes a free tier. In the apps that offer it, the free tier includes the features and the monthly allowance of guide use described in the app and on our membership page. Some features require a paid membership, trial, or access code. Before you purchase a membership, we will show its price, billing period, and applicable renewal and cancellation terms. Membership status and any access-code or trial end date determine which membership features are available. Payment and subscription management are handled through the payment or app-store provider shown when you subscribe; its terms may also apply.",
+        "If you buy a membership in an app through the App Store or Google Play, Apple or Google takes the payment and their terms apply. The membership renews automatically at the end of each billing period until you cancel it in your App Store or Google Play account settings; it can’t be cancelled from the Arbor website or by asking us. When you cancel, it stays active until the end of the period you have paid for. Refunds for store purchases are requested from Apple or Google and decided under their policies.",
       ],
     },
     {
