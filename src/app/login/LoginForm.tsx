@@ -43,7 +43,7 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
 
         <p className="mt-2 text-sm leading-6 text-fg-2">
           {mode === "login"
-            ? "Your account and subscription."
+            ? "Your account and membership."
             : "One account for every Arbor app."}
         </p>
 

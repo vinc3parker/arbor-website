@@ -4,14 +4,20 @@ import { Footer } from "@/components/Footer";
 import { Icon } from "@/components/Icon";
 import type { DataOverview } from "@/lib/arbor-core";
 import { displayNameFor, type ArborUser } from "@/lib/profile";
-import { ACCOUNT_ONLY, planName } from "@/lib/subscription";
+import {
+  FREE_TIER,
+  STORES,
+  isStoreSource,
+  planName,
+  type MembershipSource,
+} from "@/lib/subscription";
 import { DetailsCard } from "./DetailsCard";
 import { WhatArborKnows } from "./WhatArborKnows";
 import { formatDay } from "./labels";
 
 const SECTIONS = [
   { id: "details", label: "Your details" },
-  { id: "subscription", label: "Subscription" },
+  { id: "subscription", label: "Membership" },
   { id: "what-arbor-knows", label: "What Arbor knows" },
   { id: "your-data", label: "Your data" },
 ];
@@ -28,7 +34,7 @@ export function AccountView({
   subscription: {
     active: boolean;
     plan: string | null;
-    source: "stripe" | "trial" | "comp" | null;
+    source: MembershipSource | null;
     status: string;
     currentPeriodEnd: number | null;
     cancelAtPeriodEnd: boolean;
@@ -41,7 +47,9 @@ export function AccountView({
   const name = displayNameFor(profile, email);
   const memberSince = formatDay(createdAt);
   const paymentDue = subscription?.status === "past_due";
-  const endingAtPeriodEnd = subscription?.source === "stripe" && subscription.cancelAtPeriodEnd;
+  const store = isStoreSource(subscription?.source) ? STORES[subscription.source as "app_store" | "play_store"] : null;
+  const endingAtPeriodEnd =
+    (subscription?.source === "stripe" || store != null) && Boolean(subscription?.cancelAtPeriodEnd);
   const periodDate = subscription?.currentPeriodEnd
     ? new Date(subscription.currentPeriodEnd * 1000).toLocaleDateString("en-GB", {
         day: "numeric",
@@ -103,7 +111,7 @@ export function AccountView({
             </section>
 
             <section id="subscription" className="scroll-mt-28" aria-labelledby="subscription-title">
-              <h2 id="subscription-title" className="type-h2 mb-6">Subscription</h2>
+              <h2 id="subscription-title" className="type-h2 mb-6">Membership</h2>
               <div className="ui-surface flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
                 <div>
                   {subscription && (subscription.active || paymentDue) ? (
@@ -115,12 +123,22 @@ export function AccountView({
                         </span>
                       </p>
                       <p className="mt-2 text-fg-2">
-                        {paymentDue
+                        {store
+                          ? paymentDue
+                            ? `${capitalise(store.name)} couldn’t take your last payment. Update it there to keep your membership.`
+                            : endingAtPeriodEnd && periodDate
+                              ? `Your membership ends on ${periodDate}. You can use every Arbor app until then.`
+                              : periodDate
+                                ? `Billed through ${store.name}. It renews on ${periodDate}.`
+                                : `Billed through ${store.name}.`
+                          : paymentDue
                           ? subscription.source === "comp"
                             ? "Your tester access has ended. Add payment details to continue your Founding membership."
                             : "Your last payment did not go through. Update your payment details to keep access."
                           : endingAtPeriodEnd && periodDate
                             ? `Your membership ends on ${periodDate}. You can use every Arbor app until then.`
+                          : subscription.source === "trial" && periodDate
+                            ? `Your free trial runs until ${periodDate}.`
                           : subscription.source === "comp" && periodDate
                             ? `Your Founding membership is included until ${periodDate}.`
                             : subscription.source === "comp"
@@ -132,32 +150,43 @@ export function AccountView({
                     </>
                   ) : subscription ? (
                     <>
-                      <p className="flex items-center gap-3 text-[1.375rem] font-semibold">
-                        {ACCOUNT_ONLY.name}
-                        <span className="ui-status">Not subscribed</span>
+                      <p className="text-[1.375rem] font-semibold">{FREE_TIER.name}</p>
+                      <p className="mt-2 text-fg-2">
+                        Salus is yours, with 3 guide conversations and 1 weekly reflection a month.
+                        Membership opens the full guide in every Arbor app.
                       </p>
-                      <p className="mt-2 text-fg-2">{ACCOUNT_ONLY.summary}</p>
                     </>
                   ) : (
                     <p className="text-fg-2">
-                      We couldn&apos;t load your subscription just now. Try again in a moment.
+                      We couldn&apos;t load your membership just now. Try again in a moment.
                     </p>
                   )}
                 </div>
-                <Link
-                  href="/subscription"
-                  className={`${subscription && !subscription.active ? "ui-primary" : "ui-secondary"} shrink-0`}
-                >
-                  {paymentDue
-                    ? subscription?.source === "comp"
-                      ? "Add payment details"
-                      : "Update payment"
-                    : subscription?.source === "comp"
-                      ? "View membership"
-                    : subscription && !subscription.active
-                      ? "Subscribe"
-                      : "Manage subscription"}
-                </Link>
+                {store && subscription && (subscription.active || paymentDue) ? (
+                  <a
+                    href={store.manageUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`${paymentDue ? "ui-primary" : "ui-secondary"} shrink-0`}
+                  >
+                    {store.manageLabel}
+                  </a>
+                ) : (
+                  <Link
+                    href="/subscription"
+                    className={`${subscription && !subscription.active ? "ui-primary" : "ui-secondary"} shrink-0`}
+                  >
+                    {paymentDue
+                      ? subscription?.source === "comp"
+                        ? "Add payment details"
+                        : "Update payment"
+                      : subscription?.source === "comp" || subscription?.source === "trial"
+                        ? "View membership"
+                      : subscription && !subscription.active
+                        ? "See membership"
+                        : "Manage membership"}
+                  </Link>
+                )}
               </div>
             </section>
 
@@ -217,4 +246,8 @@ export function AccountView({
       <Footer />
     </main>
   );
+}
+
+function capitalise(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }

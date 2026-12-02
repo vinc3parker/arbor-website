@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase-server";
-import { ArborCoreError, redeemCode } from "@/lib/arbor-core";
+import { ArborCoreError, redeemCode, startTrial } from "@/lib/arbor-core";
 import { isRegisteredApp, sanitizeState } from "@/lib/app-auth";
 
 // The signed-in user's Core access token, from the website's Supabase session.
@@ -43,6 +43,28 @@ export async function redeemCodeAction(formData: FormData): Promise<void> {
     await redeemCode(token!, code);
   } catch (err) {
     dest = codeForm(err instanceof ArborCoreError ? err.code : "ERROR");
+  }
+  redirect(dest);
+}
+
+/**
+ * Start the 14-day, no-card trial (one per account, from Arbor Core). Success
+ * and any refusal both land back on the membership page.
+ */
+export async function startTrialAction(formData: FormData): Promise<void> {
+  const rawApp = formData.get("app");
+  const app = typeof rawApp === "string" && isRegisteredApp(rawApp) ? rawApp : null;
+  const rawState = formData.get("state");
+  const state = sanitizeState(typeof rawState === "string" ? rawState : undefined);
+
+  const token = await accessToken();
+  if (!token) redirect(`/login?redirect=${encodeURIComponent(`/subscription?${query({ app, state })}`)}`);
+
+  let dest = `/subscription?${query({ trial: "started", app, state })}`;
+  try {
+    await startTrial(token!);
+  } catch (err) {
+    dest = `/subscription?${query({ trial_error: err instanceof ArborCoreError ? err.code : "ERROR", app, state })}`;
   }
   redirect(dest);
 }

@@ -5,12 +5,12 @@ import { Footer } from "@/components/Footer";
 import { createClient } from "@/lib/supabase-server";
 import { ArborCoreError, createCheckout, fetchEntitlement } from "@/lib/arbor-core";
 import { isRegisteredApp, sanitizeState } from "@/lib/app-auth";
-import { PLANS, hasAccess } from "@/lib/subscription";
+import { PLANS, canStartCheckout, isStoreSource } from "@/lib/subscription";
 import { EmbeddedCheckoutForm } from "./EmbeddedCheckoutForm";
 import { redeemCodeAction } from "../actions";
 
 export const metadata = {
-  title: "Subscribe — Arbor",
+  title: "Join — Arbor",
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";
@@ -31,6 +31,7 @@ const CODE_ERRORS: Record<string, string> = {
     "You’ve already used that code. Your original tester access can’t be restarted.",
   CODE_EXPIRED: "That code has expired.",
   INVALID_CODE: "That code isn’t valid. Check it and try again.",
+  ALREADY_MEMBER: "You already have a paid membership, so there’s no need for a code.",
   empty: "Enter your code to continue.",
 };
 
@@ -62,16 +63,19 @@ export default async function CheckoutPage({
   const token = session?.access_token ?? null;
   if (!token) redirect(`/login?redirect=${encodeURIComponent(here)}`);
 
-  // Already have access? Nothing to buy or redeem. (redirect outside try/catch.)
-  let alreadyEntitled = false;
+  // Already a member? Nothing to buy or redeem: one membership, one payment.
+  // A store member manages it in the store and must never reach Stripe. A
+  // trial or timed code may add payment before it ends. Core applies the same
+  // rule at POST /api/billing/checkout. (redirect outside try/catch.)
+  let refusal: "store" | "active" | null = null;
   try {
     const view = await fetchEntitlement(token);
-    alreadyEntitled = hasAccess(view.entitlement.status) && view.entitlement.status !== "past_due";
+    if (!canStartCheckout(view)) refusal = isStoreSource(view.source) ? "store" : "active";
   } catch {
-    // ignore — let them carry on
+    // ignore — Core refuses at checkout if this read was wrong
   }
-  if (alreadyEntitled) {
-    redirect(`/subscription${query({ billing: "active", app, state })}`);
+  if (refusal) {
+    redirect(`/subscription${query({ billing: refusal, app, state })}`);
   }
 
   // Card: create the Checkout Session server-side so failures are visible, not
@@ -89,12 +93,19 @@ export default async function CheckoutPage({
         clientSecret = result.clientSecret;
         plan = result.plan;
       } catch (err) {
-        errorMsg =
-          err instanceof ArborCoreError
-            ? err.message
-            : "We couldn’t reach the payment service. Nothing has been charged.";
+        if (err instanceof ArborCoreError && (err.code === "STORE_MEMBER" || err.code === "ALREADY_MEMBER")) {
+          refusal = err.code === "STORE_MEMBER" ? "store" : "active";
+        } else {
+          errorMsg =
+            err instanceof ArborCoreError
+              ? err.message
+              : "We couldn’t reach the payment service. Nothing has been charged.";
+        }
       }
     }
+  }
+  if (refusal) {
+    redirect(`/subscription${query({ billing: refusal, app, state })}`);
   }
   const price = plan ? PLANS[plan] : null;
 
@@ -108,10 +119,10 @@ export default async function CheckoutPage({
       <Navbar />
       <section className="page-shell page-shell-narrow">
         <p className="ui-kicker">Subscription</p>
-        <h1 className="ui-title">Subscribe to Arbor</h1>
+        <h1 className="ui-title">Join Arbor</h1>
         <p className="mt-3 text-fg-2">
-          One subscription for every Arbor app. Pay by card, or use a code if
-          you have one.
+          One membership opens the full guide in every Arbor app. Pay by card,
+          or use a code if you have one.
         </p>
 
         {/* Pay or use a code */}

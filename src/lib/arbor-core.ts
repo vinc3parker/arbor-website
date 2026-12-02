@@ -259,7 +259,7 @@ export interface Entitlement {
   currentPeriodEnd: number | null;
 }
 
-/** Start the one-month, one-per-user free trial. */
+/** Start the 14-day, one-per-user free trial (no card). */
 export function startTrial(accessToken: string): Promise<{ entitlement: Entitlement }> {
   return authedPost("/api/me/trial", accessToken, {});
 }
@@ -274,8 +274,16 @@ export function redeemCode(
 
 export interface EntitlementView {
   entitlement: Entitlement;
-  /** 'stripe' | 'trial' | 'comp' | null — lets the form show Manage vs Subscribe. */
-  source: "stripe" | "trial" | "comp" | null;
+  /**
+   * Where the membership came from; null with no row. 'app_store' and
+   * 'play_store' are managed in the store, never in the Stripe portal.
+   */
+  source: "stripe" | "trial" | "comp" | "app_store" | "play_store" | null;
+  /**
+   * Every consented account is at least 'free'; 'member' is an active
+   * membership from any source. Optional while an older Core is deployed.
+   */
+  tier?: "free" | "member";
   /** Whether the paid subscription is scheduled to end after this billing period. */
   cancelAtPeriodEnd: boolean;
   /** Whether the user has ever started their one-time trial. */

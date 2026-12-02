@@ -339,6 +339,8 @@ export async function SalusLanding() {
             <div><dt>Access</dt><dd>{roadmap.note} {betaUrl ? "The current beta is available through TestFlight." : "Public beta access will be shared when it is ready."}</dd></div>
             <div><dt>Platform</dt><dd>Salus is currently being tested on iPhone. Wider platform availability has not been announced.</dd></div>
             <div><dt>Account</dt><dd>You need an Arbor account and must be 18 or older.</dd></div>
+            <div><dt>Free</dt><dd>Salus is free with an Arbor account: the journal, check-ins, quizzes and on-device insights, plus 3 guide conversations and 1 weekly reflection a month.</dd></div>
+            <div><dt>Membership</dt><dd>Membership opens the full guide in every Arbor app. <Link href="/subscription">See membership</Link></dd></div>
             <div><dt>Private writing</dt><dd>Your journals and reflections stay securely on your phone and can be managed in Salus.</dd></div>
             <div><dt>AI and personalisation</dt><dd>AI reflections help Salus surface themes and useful questions. Optional questionnaires can deepen the personal model behind that guidance.</dd></div>
             <div><dt>Important limit</dt><dd>Salus uses therapy-informed principles, but it is not a therapist, treatment, diagnosis or crisis service.</dd></div>
