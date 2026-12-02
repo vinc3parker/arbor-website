@@ -44,8 +44,8 @@ export default async function BillingReturnPage({
         <h1 className="ui-title">{heading}</h1>
         <p className="mt-4 leading-7 text-fg-2">
           {appName
-            ? `Your subscription is up to date. Head back to ${appName} — it will pick up the change automatically.`
-            : "Your subscription is up to date."}
+            ? `Your membership is up to date. Head back to ${appName} — it will pick up the change automatically.`
+            : "Your membership is up to date."}
         </p>
 
         {deepLink ? (
@@ -56,7 +56,7 @@ export default async function BillingReturnPage({
               href="/subscription"
               className="ui-primary"
             >
-              Back to subscription
+              Back to membership
             </Link>
           </div>
         )}

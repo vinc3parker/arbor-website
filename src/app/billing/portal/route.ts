@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server";
-import { ArborCoreError, createPortal } from "@/lib/arbor-core";
+import { ArborCoreError, createPortal, fetchEntitlement } from "@/lib/arbor-core";
+import { STORES, isStoreSource } from "@/lib/subscription";
 import { SITE_URL, sanitizeState } from "@/lib/app-auth";
 
 export const runtime = "nodejs";
@@ -9,6 +10,9 @@ export const dynamic = "force-dynamic";
 /**
  * GET /billing/portal?app=&state=
  * Thin wrapper: asks Arbor Core for a Stripe Billing Portal URL and redirects.
+ * A membership bought in the App Store or Google Play is managed there, so it
+ * goes to the store's subscriptions page instead (Core refuses the portal for
+ * it too, with 409 STORE_MANAGED).
  */
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -25,6 +29,11 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(
       new URL(`/login?redirect=${encodeURIComponent(back)}`, SITE_URL)
     );
+  }
+
+  const view = await fetchEntitlement(session.access_token).catch(() => null);
+  if (view && isStoreSource(view.source)) {
+    return NextResponse.redirect(STORES[view.source].manageUrl);
   }
 
   try {
