@@ -1,16 +1,16 @@
 // How paying for Arbor works:
 //
-// - Every Arbor account is free. Free opens Salus: the journal, check-ins,
-//   quizzes and on-device insights, plus a small monthly taste of the guide
-//   (3 conversations and 1 weekly reflection). Arbor Core reports this as
-//   tier "free" on /api/me/entitlement.
+// - Every Arbor account is free. Free opens a limited version of the Arbor
+//   apps that runs on your device, plus a small monthly taste of the guide in
+//   the apps that offer one (Salus and Thrive today). Arbor Core reports this
+//   as tier "free" on /api/me/entitlement.
 // - Membership opens the full guide in every Arbor app. One membership, every
 //   app (tier "member").
 // - Membership is bought here by card (Stripe), or inside an app through the
 //   App Store or Google Play. A store membership is managed in the store, so
 //   the website never offers Stripe checkout or the Stripe portal for it.
-// - The first 100 members are founding members and pay only what it costs to
-//   run their account. After that, the standard price applies. Arbor Core
+// - The first 100 members are founding members and pay a lower thank-you
+//   price. After that, the standard price applies. Arbor Core
 //   decides which price someone gets (GET /api/billing/offer, and at checkout).
 // - A 14-day free trial (no card, one per account) or an access code can
 //   stand in for paying.
@@ -26,18 +26,21 @@ export const PLANS: Record<
 > = {
   founder: {
     name: "Founding member",
-    price: "£4",
+    price: "£4.99",
     cadence: "per month",
     summary:
-      "For Arbor’s first 100 members, Arbor costs only what it takes to run your account.",
+      "A thank-you price for Arbor’s first 100 members.",
   },
   standard: {
-    name: "Arbor",
-    price: "£9.99",
+    name: "Membership",
+    price: "£11.99",
     cadence: "per month",
-    summary: "One subscription for every Arbor app.",
+    summary: "The full guide in every Arbor app, on one membership.",
   },
 };
+
+/** How many founding places there are (Core's STRIPE_FOUNDER_LIMIT). */
+export const FOUNDING_PLACES = 100;
 
 /** What membership includes, whichever price applies. */
 export const SUBSCRIPTION_INCLUDES = [
@@ -50,10 +53,10 @@ export const SUBSCRIPTION_INCLUDES = [
 export const FREE_TIER = {
   name: "Free",
   price: "£0",
-  summary: "Start with Salus. No card, no end date.",
+  summary: "A limited version of the Arbor apps. No card, no end date.",
   includes: [
-    "Journal, check-ins, quizzes and on-device insights in Salus",
-    "3 guide conversations and 1 weekly reflection a month",
+    "A limited version of each Arbor app, running on your device",
+    "A monthly taste of the guide in Salus and Thrive: a few conversations, plus a weekly reflection or week plan",
   ],
 };
 

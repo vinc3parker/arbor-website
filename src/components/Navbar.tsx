@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { FoundingBanner } from "./FoundingBanner";
 
 type NavItem = {
   label: string;
@@ -51,6 +52,7 @@ export function Navbar({
     <nav aria-label="Main navigation" className={`site-navbar fixed left-0 right-0 top-0 z-50 border-b border-line/70 bg-bg/95 text-fg backdrop-blur-xl ${
         tone === "dark" ? "theme-dark" : "theme-light"
       }`}>
+      <FoundingBanner />
       <div className="site-container">
         <div className="flex h-20 items-center justify-between gap-6">
           <div className="flex min-w-0 items-center gap-4">

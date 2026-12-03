@@ -8,6 +8,7 @@ import {
   savePendingSignupProfile,
 } from "@/lib/pending-signup-profile";
 import { upsertProfile } from "@/lib/profile";
+import { safeRedirect } from "@/lib/safe-redirect";
 import { createClient } from "@/lib/supabase-server";
 
 export type AuthState = {
@@ -23,7 +24,7 @@ export async function login(
 ): Promise<AuthState> {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  const redirectTo = String(formData.get("redirect") ?? "/profile");
+  const redirectTo = safeRedirect(formData.get("redirect"));
 
   if (!emailRegex.test(email)) {
     return { error: "Please enter a valid email address." };
@@ -39,7 +40,7 @@ export async function login(
     return { error: error.message };
   }
 
-  redirect(redirectTo || "/profile");
+  redirect(redirectTo);
 }
 
 export async function signup(
@@ -49,6 +50,8 @@ export async function signup(
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const confirmPassword = String(formData.get("confirm_password") ?? "");
+  // Where to land once the account exists (e.g. back to start a trial).
+  const redirectTo = safeRedirect(formData.get("redirect"));
   const parsed = parseArborProfileForm(formData);
 
   if (!emailRegex.test(email)) {
@@ -70,7 +73,10 @@ export async function signup(
     email,
     password,
     options: {
-      emailRedirectTo: `${origin}/auth/confirm`,
+      emailRedirectTo:
+        redirectTo === "/profile"
+          ? `${origin}/auth/confirm`
+          : `${origin}/auth/confirm?next=${encodeURIComponent(redirectTo)}`,
       data: { arbor_profile: parsed.profile },
     },
   });
@@ -104,5 +110,5 @@ export async function signup(
 
   await clearPendingSignupProfile();
 
-  redirect("/profile");
+  redirect(redirectTo);
 }

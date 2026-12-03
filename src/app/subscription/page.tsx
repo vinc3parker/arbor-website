@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { createClient } from "@/lib/supabase-server";
 import {
   FAR_FUTURE,
+  FOUNDING_PLACES,
   FREE_TIER,
   PLANS,
   STORES,
@@ -13,8 +14,8 @@ import {
   canStartCheckout,
   hasAccess,
   isStoreSource,
-  planName,
   type MembershipSource,
+  type PaidPlan,
 } from "@/lib/subscription";
 import { fetchEntitlement, fetchOffer } from "@/lib/arbor-core";
 import { isRegisteredApp, sanitizeState } from "@/lib/app-auth";
@@ -25,7 +26,7 @@ import { startTrialAction } from "./actions";
 
 const title = "Arbor membership | Start free, join when you're ready";
 const description =
-  "Every Arbor account is free and opens Salus, with a monthly taste of the guide. Membership opens the full guide in every Arbor app.";
+  "Every Arbor account is free, with a limited version of the apps. Membership opens the full guide in every Arbor app, from £11.99 a month, with a 14-day free trial and 100 founding places.";
 
 export const metadata = {
   title,
@@ -98,7 +99,7 @@ function TierCard({
 }) {
   return (
     <article
-      className={`flex min-h-[26rem] flex-col rounded-3xl border p-6 sm:p-7 ${
+      className={`flex min-h-[28rem] flex-col rounded-3xl border p-6 sm:p-7 ${
         active
           ? "border-fg bg-surface shadow-[0_16px_40px_rgb(0_0_0_/_0.08)]"
           : "border-line bg-surface"
@@ -161,6 +162,7 @@ export default async function SubscriptionPage({
   const trialUsed = view?.trialUsed ?? false;
 
   const offeredPlan = offer?.plan ?? "founder";
+  const founderOpen = offeredPlan === "founder";
   const price = PLANS[offeredPlan];
 
   // "canceled" is not access: only these statuses unlock the apps.
@@ -193,7 +195,13 @@ export default async function SubscriptionPage({
   const publicCodeHref = user
     ? codeHref
     : `/login?redirect=${encodeURIComponent(codeHref)}`;
-  const here = `/subscription${returnSuffix}`;
+  // After signing in or creating an account, come back ready to start the trial.
+  const trialReturnParams = new URLSearchParams({ trial: "ready" });
+  if (app) trialReturnParams.set("app", app);
+  if (state) trialReturnParams.set("state", state);
+  const trialLoginHref = `/login?mode=signup&redirect=${encodeURIComponent(
+    `/subscription?${trialReturnParams.toString()}`
+  )}#trial`;
 
   // ── Membership status line ─────────────────────────────────────────────────
   let chipLabel: string | null = null;
@@ -284,7 +292,7 @@ export default async function SubscriptionPage({
             ? "Join to keep the full guide"
             : isComp
               ? "Set up payment early"
-              : `Join — ${price.price}/mo`}
+              : `Join — ${price.price} a month`}
       </Link>
     );
   } else {
@@ -293,7 +301,61 @@ export default async function SubscriptionPage({
 
   // The trial is offered once per account, to anyone who isn't a member.
   const offerTrial = !isMember && !testerPaymentDue && !trialUsed;
+  const trialReady = Boolean(user) && offerTrial && sp.trial === "ready";
 
+  // Which paid card a member's status belongs on. A trial converts at
+  // whichever price is open; an access code is a Founding membership.
+  const memberPlan: PaidPlan =
+    entPlan === "standard" || entPlan === "founder"
+      ? entPlan
+      : entPlan === "comp"
+        ? "founder"
+        : offeredPlan;
+  const showsStatus = (plan: PaidPlan) => Boolean(chipLabel) && memberPlan === plan;
+  const statusChip = chipLabel ? (
+    <span className={`shrink-0 rounded-full border px-3 py-1 text-sm ${chipClass}`}>
+      {chipLabel}
+    </span>
+  ) : null;
+  // A non-member can only join at the price that's open now (Core decides).
+  const actionFor = (plan: PaidPlan) =>
+    isMember || testerPaymentDue
+      ? memberPlan === plan
+        ? membershipAction
+        : null
+      : offeredPlan === plan
+        ? membershipAction
+        : null;
+
+  const trialButtonClass =
+    "inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 type-label text-fg-2 transition hover:bg-raised hover:text-fg";
+  const trialSecondary = user ? (
+    <form action={startTrialAction} className="mt-3">
+      {app && <input type="hidden" name="app" value={app} />}
+      {state && <input type="hidden" name="state" value={state} />}
+      <button type="submit" className={trialButtonClass}>
+        Or try it free for {TRIAL.days} days
+      </button>
+    </form>
+  ) : (
+    <Link href={trialLoginHref} className={`mt-3 ${trialButtonClass}`}>
+      Or try it free for {TRIAL.days} days
+    </Link>
+  );
+  const trialPrimary = (label: string) =>
+    user ? (
+      <form action={startTrialAction}>
+        {app && <input type="hidden" name="app" value={app} />}
+        {state && <input type="hidden" name="state" value={state} />}
+        <button type="submit" className="ui-primary w-full sm:w-auto">
+          {label}
+        </button>
+      </form>
+    ) : (
+      <Link href={trialLoginHref} className="ui-primary w-full sm:w-auto">
+        {label}
+      </Link>
+    );
   const trialError = first(sp.trial_error);
   const notice =
     sp.billing === "active"
@@ -317,17 +379,16 @@ export default async function SubscriptionPage({
                   ? { kind: "err", text: TRIAL_ERRORS[trialError] ?? "We couldn’t start your trial. Try again in a moment." }
                   : null;
 
-  const membershipName = isMember && entPlan ? planName(entPlan) : "Membership";
-
   return (
     <main className="min-h-screen bg-bg text-fg">
       <Navbar />
 
-      <section className="page-shell page-shell-narrow">
+      <section className="page-shell">
         <p className="ui-kicker">Membership</p>
         <h1 className="ui-title">Start free. Join when you’re ready.</h1>
         <p className="mt-3 max-w-2xl text-lg text-fg-2">
-          Every Arbor account is free. Membership opens the full guide in every Arbor app.
+          Every Arbor account is free, with a limited version of the apps. Membership opens
+          the full guide in every Arbor app.
         </p>
 
         {notice && (
@@ -343,7 +404,32 @@ export default async function SubscriptionPage({
           </p>
         )}
 
-        <div className="mt-8 grid gap-5 md:grid-cols-2">
+        {offerTrial && (
+          <div
+            id="trial"
+            className={`mt-8 flex scroll-mt-32 flex-col gap-5 rounded-3xl border p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7 ${
+              trialReady ? "border-fg bg-surface shadow-[0_16px_40px_rgb(0_0_0_/_0.08)]" : "border-line bg-raised"
+            }`}
+          >
+            <div>
+              <p className="ui-kicker !mb-1">
+                {trialReady ? "Your account is ready" : "New to Arbor?"}
+              </p>
+              <h2 className="text-[1.375rem] font-semibold">
+                Try the full guide free for {TRIAL.days} days.
+              </h2>
+              <p className="mt-1 text-fg-2">
+                Every Arbor app, every guide. No card, and nothing renews. When it ends you
+                keep your free account.
+              </p>
+            </div>
+            <div className="shrink-0">
+              {trialPrimary(trialReady ? `Start my ${TRIAL.days}-day trial` : "Start free trial")}
+            </div>
+          </div>
+        )}
+
+        <div className="mt-8 grid gap-5 lg:grid-cols-3">
           <TierCard
             name={FREE_TIER.name}
             price={FREE_TIER.price}
@@ -360,70 +446,72 @@ export default async function SubscriptionPage({
             }
           >
             {!user ? (
-              <Link href="/login" className="ui-secondary w-full">
+              <Link href="/login?mode=signup" className="ui-secondary w-full">
                 Create a free account
               </Link>
             ) : !isMember ? (
-              <Link href="/salus" className="ui-secondary w-full">
-                Get Salus
+              <Link href="/guides" className="ui-secondary w-full">
+                Get the apps
               </Link>
             ) : null}
           </TierCard>
 
           <TierCard
-            name={membershipName}
-            price={isMember && entPlan === "standard" ? PLANS.standard.price : price.price}
-            cadence={PLANS.standard.cadence}
+            name={PLANS.founder.name}
+            price={PLANS.founder.price}
+            cadence={PLANS.founder.cadence}
             description={
-              chipLabel ? (
-                detail
-              ) : (
-                <>
-                  {price.summary}
-                  {offeredPlan === "founder" && ` After that, Arbor is ${PLANS.standard.price} a month.`}
-                </>
-              )
+              showsStatus("founder")
+                ? detail
+                : founderOpen
+                  ? `${PLANS.founder.summary} Once the places are gone, membership is ${PLANS.standard.price} a month.`
+                  : `All ${FOUNDING_PLACES} founding places have been taken. Thank you to everyone who joined first.`
             }
             includes={SUBSCRIPTION_INCLUDES}
-            active={isMember || testerPaymentDue}
+            active={
+              (isMember || testerPaymentDue)
+                ? memberPlan === "founder"
+                : !user && founderOpen
+            }
             status={
-              chipLabel ? (
-                <span className={`shrink-0 rounded-full border px-3 py-1 text-sm ${chipClass}`}>
-                  {chipLabel}
+              showsStatus("founder") ? (
+                statusChip
+              ) : founderOpen ? (
+                <span className="ui-status shrink-0">Only {FOUNDING_PLACES} places</span>
+              ) : (
+                <span className="shrink-0 rounded-full border border-line bg-bg px-3 py-1 text-sm text-fg-2">
+                  Places taken
                 </span>
-              ) : offeredPlan === "founder" ? (
-                <span className="ui-status shrink-0">First 100 members</span>
-              ) : undefined
+              )
             }
           >
-            {membershipAction}
-            {offerTrial && (
-              user ? (
-                <form action={startTrialAction} className="mt-3">
-                  {app && <input type="hidden" name="app" value={app} />}
-                  {state && <input type="hidden" name="state" value={state} />}
-                  <button
-                    type="submit"
-                    className="inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 type-label text-fg-2 transition hover:bg-raised hover:text-fg"
-                  >
-                    Or try it free for {TRIAL.days} days
-                  </button>
-                </form>
-              ) : (
-                <Link
-                  href={`/login?redirect=${encodeURIComponent(here)}`}
-                  className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 type-label text-fg-2 transition hover:bg-raised hover:text-fg"
-                >
-                  Or try it free for {TRIAL.days} days
-                </Link>
-              )
-            )}
+            {actionFor("founder")}
+            {offerTrial && founderOpen && trialSecondary}
+          </TierCard>
+
+          <TierCard
+            name={PLANS.standard.name}
+            price={PLANS.standard.price}
+            cadence={PLANS.standard.cadence}
+            description={
+              showsStatus("standard")
+                ? detail
+                : founderOpen
+                  ? `${PLANS.standard.summary} This is the price once the ${FOUNDING_PLACES} founding places are taken.`
+                  : PLANS.standard.summary
+            }
+            includes={SUBSCRIPTION_INCLUDES}
+            active={
+              (isMember || testerPaymentDue)
+                ? memberPlan === "standard"
+                : !user && !founderOpen
+            }
+            status={showsStatus("standard") ? statusChip : undefined}
+          >
+            {actionFor("standard")}
+            {offerTrial && !founderOpen && trialSecondary}
           </TierCard>
         </div>
-
-        {offerTrial && (
-          <p className="mt-4 text-center type-caption text-fg-2">{TRIAL.summary}</p>
-        )}
 
         {!isMember && (
           <p className="mt-6 text-center type-caption text-fg-2">
