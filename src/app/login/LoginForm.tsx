@@ -11,8 +11,14 @@ const inputClass =
   "ui-field";
 const labelClass = "ui-label";
 
-export function LoginForm({ redirectTo }: { redirectTo: string }) {
-  const [mode, setMode] = useState<"login" | "signup">("login");
+export function LoginForm({
+  redirectTo,
+  initialMode = "login",
+}: {
+  redirectTo: string;
+  initialMode?: "login" | "signup";
+}) {
+  const [mode, setMode] = useState<"login" | "signup">(initialMode);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const action = mode === "login" ? login : signup;
