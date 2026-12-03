@@ -74,11 +74,14 @@ export const STORES = {
     name: "the App Store",
     manageLabel: "Manage in the App Store",
     manageUrl: "https://apps.apple.com/account/subscriptions",
+    /** Where to look when the link can't open the list (Windows, Android). */
+    onDevice: "On your iPhone: Settings › your name › Subscriptions.",
   },
   play_store: {
     name: "Google Play",
     manageLabel: "Manage in Google Play",
     manageUrl: "https://play.google.com/store/account/subscriptions",
+    onDevice: "On your Android phone: Google Play › your profile › Payments & subscriptions › Subscriptions.",
   },
 } as const;
 

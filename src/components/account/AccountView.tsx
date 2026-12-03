@@ -147,6 +147,7 @@ export function AccountView({
                                 ? `Your next payment is due on ${periodDate}.`
                                 : "You have access to every Arbor app."}
                       </p>
+                      {store ? <p className="mt-1 text-sm text-fg-2">{store.onDevice}</p> : null}
                     </>
                   ) : subscription ? (
                     <>
