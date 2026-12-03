@@ -81,7 +81,9 @@ function capitalise(text: string): string {
 function TierCard({
   name,
   price,
+  wasPrice,
   cadence,
+  offer,
   description,
   includes,
   active = false,
@@ -90,7 +92,11 @@ function TierCard({
 }: {
   name: string;
   price: string;
+  /** The usual price, struck through beside a discounted one. */
+  wasPrice?: string;
   cadence: string;
+  /** A discount callout shown under the price. */
+  offer?: ReactNode;
   description: ReactNode;
   includes: string[];
   active?: boolean;
@@ -110,11 +116,18 @@ function TierCard({
         {status}
       </div>
       <p className="mt-8 text-4xl font-semibold tracking-tight">
+        {wasPrice && (
+          <>
+            <s className="mr-3 text-2xl font-normal text-fg-3">{wasPrice}</s>
+            <span className="sr-only">now </span>
+          </>
+        )}
         {price}
         <span className="ml-2 text-base font-normal tracking-normal text-fg-2">
           {cadence}
         </span>
       </p>
+      {offer}
       <p className="mt-5 min-h-14 text-fg-2">{description}</p>
       <ul className="mt-8 flex flex-col gap-3 text-sm text-fg">
         {includes.map((feature) => (
@@ -162,7 +175,6 @@ export default async function SubscriptionPage({
   const trialUsed = view?.trialUsed ?? false;
 
   const offeredPlan = offer?.plan ?? "founder";
-  const founderOpen = offeredPlan === "founder";
   const price = PLANS[offeredPlan];
 
   // "canceled" is not access: only these statuses unlock the apps.
@@ -311,21 +323,18 @@ export default async function SubscriptionPage({
       : entPlan === "comp"
         ? "founder"
         : offeredPlan;
-  const showsStatus = (plan: PaidPlan) => Boolean(chipLabel) && memberPlan === plan;
   const statusChip = chipLabel ? (
     <span className={`shrink-0 rounded-full border px-3 py-1 text-sm ${chipClass}`}>
       {chipLabel}
     </span>
   ) : null;
-  // A non-member can only join at the price that's open now (Core decides).
-  const actionFor = (plan: PaidPlan) =>
-    isMember || testerPaymentDue
-      ? memberPlan === plan
-        ? membershipAction
-        : null
-      : offeredPlan === plan
-        ? membershipAction
-        : null;
+  // One membership card: a member sees their own price; anyone else sees the
+  // price that's open now (Core decides), with the founding discount if open.
+  const hasMembership = isMember || testerPaymentDue;
+  const cardPlan: PaidPlan = hasMembership ? memberPlan : offeredPlan;
+  const foundingDiscount = Math.round(
+    (1 - parseFloat(PLANS.founder.price.slice(1)) / parseFloat(PLANS.standard.price.slice(1))) * 100
+  );
 
   const trialButtonClass =
     "inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 type-label text-fg-2 transition hover:bg-raised hover:text-fg";
@@ -429,7 +438,7 @@ export default async function SubscriptionPage({
           </div>
         )}
 
-        <div className="mt-8 grid gap-5 lg:grid-cols-3">
+        <div className="mt-8 grid gap-5 lg:grid-cols-2">
           <TierCard
             name={FREE_TIER.name}
             price={FREE_TIER.price}
@@ -457,59 +466,32 @@ export default async function SubscriptionPage({
           </TierCard>
 
           <TierCard
-            name={PLANS.founder.name}
-            price={PLANS.founder.price}
-            cadence={PLANS.founder.cadence}
-            description={
-              showsStatus("founder")
-                ? detail
-                : founderOpen
-                  ? `${PLANS.founder.summary} Once the places are gone, membership is ${PLANS.standard.price} a month.`
-                  : `All ${FOUNDING_PLACES} founding places have been taken. Thank you to everyone who joined first.`
-            }
-            includes={SUBSCRIPTION_INCLUDES}
-            active={
-              (isMember || testerPaymentDue)
-                ? memberPlan === "founder"
-                : !user && founderOpen
-            }
-            status={
-              showsStatus("founder") ? (
-                statusChip
-              ) : founderOpen ? (
-                <span className="ui-status shrink-0">Only {FOUNDING_PLACES} places</span>
-              ) : (
-                <span className="shrink-0 rounded-full border border-line bg-bg px-3 py-1 text-sm text-fg-2">
-                  Places taken
-                </span>
-              )
-            }
-          >
-            {actionFor("founder")}
-            {offerTrial && founderOpen && trialSecondary}
-          </TierCard>
-
-          <TierCard
             name={PLANS.standard.name}
-            price={PLANS.standard.price}
-            cadence={PLANS.standard.cadence}
+            price={PLANS[cardPlan].price}
+            wasPrice={cardPlan === "founder" ? PLANS.standard.price : undefined}
+            cadence={PLANS[cardPlan].cadence}
+            offer={
+              cardPlan === "founder" ? (
+                <p className="mt-4 inline-flex w-fit items-center gap-2 rounded-full border border-success/40 bg-success/10 px-3 py-1 text-sm font-medium text-success">
+                  {hasMembership
+                    ? "Your founding member price"
+                    : `${foundingDiscount}% off for the first ${FOUNDING_PLACES} members`}
+                </p>
+              ) : undefined
+            }
             description={
-              showsStatus("standard")
+              chipLabel
                 ? detail
-                : founderOpen
-                  ? `${PLANS.standard.summary} This is the price once the ${FOUNDING_PLACES} founding places are taken.`
+                : cardPlan === "founder"
+                  ? `${PLANS.standard.summary} Join as one of the first ${FOUNDING_PLACES} members and keep the ${PLANS.founder.price} price.`
                   : PLANS.standard.summary
             }
             includes={SUBSCRIPTION_INCLUDES}
-            active={
-              (isMember || testerPaymentDue)
-                ? memberPlan === "standard"
-                : !user && !founderOpen
-            }
-            status={showsStatus("standard") ? statusChip : undefined}
+            active={hasMembership || !user}
+            status={statusChip ?? undefined}
           >
-            {actionFor("standard")}
-            {offerTrial && !founderOpen && trialSecondary}
+            {membershipAction}
+            {offerTrial && trialSecondary}
           </TierCard>
         </div>
 
