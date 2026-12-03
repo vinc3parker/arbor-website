@@ -1,9 +1,7 @@
 // How paying for Arbor works:
 //
 // - Every Arbor account is free. Free opens a limited version of the Arbor
-//   apps that runs on your device, plus a small monthly taste of the guide in
-//   the apps that offer one (Salus and Thrive today). Arbor Core reports this
-//   as tier "free" on /api/me/entitlement.
+//   apps. Arbor Core reports this as tier "free" on /api/me/entitlement.
 // - Membership opens the full guide in every Arbor app. One membership, every
 //   app (tier "member").
 // - Membership is bought here by card (Stripe), or inside an app through the
@@ -55,8 +53,7 @@ export const FREE_TIER = {
   price: "£0",
   summary: "A limited version of the Arbor apps. No card, no end date.",
   includes: [
-    "A limited version of each Arbor app, running on your device",
-    "A monthly taste of the guide in Salus and Thrive: a few conversations, plus a weekly reflection or week plan",
+    "A limited version of every Arbor app",
   ],
 };
 
