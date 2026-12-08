@@ -43,6 +43,13 @@ export function groveSettings(): { url: string; secret: string; allowed: string[
   return { url, secret, allowed };
 }
 
+/**
+ * Whether this email may open Grove: on the list, or the list is "*"
+ * (anyone signed in; each person only sees their own spaces and the ones
+ * they're invited to).
+ */
+export const mayOpenGrove = (email: string, allowed: string[]) => allowed.includes("*") || allowed.includes(email);
+
 /** Grove's pages and API: /grove, or anything under it apart from its public scripts, styles and images. */
 export const isGrovePath = (pathname: string) =>
   (pathname === "/grove" || pathname.startsWith("/grove/")) && !pathname.startsWith("/grove/_next/") && !pathname.startsWith("/grove/brand/");
