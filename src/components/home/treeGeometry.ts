@@ -1,4 +1,4 @@
-import { BufferGeometry, CylinderGeometry, Float32BufferAttribute, TubeGeometry, Vector3 } from "three";
+import { BufferGeometry, Color, CylinderGeometry, Curve, Float32BufferAttribute, IcosahedronGeometry, TubeGeometry, Vector3 } from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 
 export type BarkSampler = (u: number, v: number) => number;
@@ -105,5 +105,82 @@ export function weatherDoorway(original: BufferGeometry) {
   geometry.dispose();
   if (source !== original) source.dispose();
   original.dispose();
+  return result;
+}
+
+function seeded(seed: number) {
+  return () => { seed = (Math.imul(seed, 1664525) + 1013904223) | 0; return (seed >>> 0) / 4294967296; };
+}
+
+/** A tube whose girth follows `radius(t)`, with fluted, burled bark relief. Used for the twining arch. */
+export function makeLimb(curve: Curve<Vector3>, radius: (t: number) => number, seed: number, tubular = 140, radial = 36) {
+  const geometry = new TubeGeometry(curve, tubular, 1, radial, false);
+  const positions = geometry.getAttribute("position"), uv = geometry.getAttribute("uv");
+  const centre = new Vector3();
+  for (let i = 0; i < positions.count; i++) {
+    const t = uv.getX(i), angle = uv.getY(i) * Math.PI * 2;
+    curve.getPointAt(t, centre);
+    const flutes = .1 * Math.sin(angle * 5 + t * 9 + seed) + .05 * Math.sin(angle * 11 - t * 31 + seed * 2);
+    const burls = .08 * Math.sin(t * 47 + seed) * Math.sin(angle * 3 + t * 13);
+    const scale = radius(t) * (1 + flutes + burls);
+    positions.setXYZ(i,
+      centre.x + (positions.getX(i) - centre.x) * scale,
+      centre.y + (positions.getY(i) - centre.y) * scale,
+      centre.z + (positions.getZ(i) - centre.z) * scale);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/** A clump of arching fern fronds, each a rachis with tapering leaflets, coloured from shaded base to sunlit tip. */
+export function makeFernClump(seed: number) {
+  const rand = seeded(seed);
+  const positions: number[] = [], colours: number[] = [];
+  const tone = new Color();
+  const fronds = 7, pairs = 20;
+  for (let f = 0; f < fronds; f++) {
+    const heading = (f / fronds) * Math.PI * 2 + rand() * .5;
+    const length = .85 + rand() * .55, lift = .95 + rand() * .45;
+    const ax = Math.cos(heading), az = Math.sin(heading);
+    const at = (s: number) => new Vector3(ax * length * s * .92, length * (lift * s - 1.05 * s * s) * .85 + .04, az * length * s * .92);
+    for (let k = 0; k < pairs; k++) {
+      const s = (k + .5) / pairs;
+      const base = at(s), ahead = at(Math.min(1, s + .03)).sub(base).normalize();
+      const sideways = new Vector3(-az, 0, ax);
+      const reach = .27 * length * Math.pow(1 - s, .8) * Math.min(1, s * 7 + .25);
+      const width = .028 * length * (1 - s * .6);
+      for (const side of [-1, 1]) {
+        const tip = base.clone().addScaledVector(sideways, side * reach).addScaledVector(ahead, reach * .45).add(new Vector3(0, -reach * .25, 0));
+        const a = base.clone().addScaledVector(ahead, -width), b = base.clone().addScaledVector(ahead, width);
+        for (const v of [a, b, tip]) positions.push(v.x, v.y, v.z);
+        const light = .16 + s * .16 + rand() * .04;
+        tone.setHSL(.2 + rand() * .03, .62, light);
+        for (let n = 0; n < 2; n++) colours.push(tone.r * .7, tone.g * .7, tone.b * .7);
+        colours.push(tone.r, tone.g, tone.b);
+      }
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("color", new Float32BufferAttribute(colours, 3));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/** A rounded, lumpy boulder. */
+export function makeBoulder(seed: number) {
+  const geometry = new IcosahedronGeometry(1, 4);
+  const positions = geometry.getAttribute("position");
+  const p = new Vector3();
+  for (let i = 0; i < positions.count; i++) {
+    p.fromBufferAttribute(positions, i);
+    const lump = 1 + .16 * Math.sin(p.x * 2.3 + seed) * Math.sin(p.y * 2.9 + seed * 2) + .09 * Math.sin(p.z * 5.1 + p.x * 3.3 + seed) + .04 * Math.sin(p.y * 11 + p.z * 9);
+    p.multiplyScalar(lump);
+    p.y *= .72;
+    positions.setXYZ(i, p.x, p.y, p.z);
+  }
+  const result = mergeVertices(geometry, .0001);
+  result.computeVertexNormals();
+  geometry.dispose();
   return result;
 }

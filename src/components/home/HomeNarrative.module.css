@@ -17,17 +17,17 @@
 .world[data-ready="true"] { opacity: 1; }
 .sceneShade { z-index: -1; pointer-events: none; background: linear-gradient(180deg, #15170d25, #1a180600 60%, #08130be6), radial-gradient(ellipse at 50% 40%, #08130b24, transparent 70%); }
 .openingFade, .clearingFade { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.openingFade { background: var(--color-forest-deep); opacity: var(--opening); }
+.openingFade { background: var(--color-forest-deep); opacity: calc(var(--opening) * .35); }
 .clearingFade { background: var(--color-paper); opacity: var(--clearing); }
 .worldCaptions { position: relative; z-index: 2; padding: 150px 6% 300px; pointer-events: none; }
 .caption { width: min(100%, 790px); margin: auto; padding: 90px 0; text-align: center; text-shadow: 0 2px 25px #07130d88; }
 .experience[data-enhanced="true"] .worldCaptions { position: absolute; inset: 0; padding: 0; }
-.experience[data-enhanced="true"] .caption { position: absolute; top: 50%; left: 50%; width: min(68vw, 790px); padding: 0; opacity: 0; transform: translate(-50%, -50%); will-change: opacity; }
+.experience[data-enhanced="true"] .caption { position: absolute; top: 50%; left: 50%; width: min(68vw, 790px); padding: 0; opacity: 0; transform: translate(-50%, -50%); transform-origin: 50% 50%; will-change: transform, opacity, filter; }
 .experience[data-enhanced="true"] .caption:first-child { opacity: 1; }
 .caption:first-child h1 { margin: 0; }
-.caption h1, .caption h2 { font-size: clamp(3.2rem, 5.6vw, 6rem); font-weight: 500; line-height: 1.06; letter-spacing: -.045em; margin: 20px 0 23px; text-wrap: balance; }
+.caption h1, .caption h2 { font-size: clamp(3.4rem, 6.2vw, 6.6rem); font-weight: 500; line-height: 1.06; letter-spacing: -.045em; margin: 20px 0 23px; text-wrap: balance; }
 .eyebrow { font-size: 11px; font-weight: 500; letter-spacing: .13em; line-height: 1.4; text-transform: uppercase; }
-.copy { max-width: 480px; margin: auto; font-size: 15px; line-height: 1.85; text-wrap: pretty; }
+.copy { max-width: 420px; margin: auto; font-size: 17px; line-height: 1.6; text-wrap: balance; }
 .caption a, .caption button { pointer-events: auto; }
 .actions { display: flex; align-items: center; justify-content: center; margin-top: 30px; }
 .primary { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; padding: .75rem 1.25rem; border-radius: .75rem; font-size: 1rem; font-weight: 500; line-height: 1.3; text-shadow: none; transition: background 160ms ease, opacity 160ms ease; }
