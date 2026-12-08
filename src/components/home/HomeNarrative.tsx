@@ -11,7 +11,7 @@ import styles from "./HomeNarrative.module.css";
 const JourneyScene = dynamic(() => import("./JourneyScene"), { ssr: false });
 
 const chapters = [
-  { label: "Meet Arbor", eyebrow: "", title: <>Eight guides.<br /><span>One connected life.</span></>, body: "" },
+  { label: "Meet Arbor", eyebrow: "", title: <>Eight guides. <br /><span>One connected life.</span></>, body: "" },
   { label: "For the long run", eyebrow: "Built to last", title: <>Here for<br /><span>the long run.</span></>, body: "New goal. New role. New city. Arbor grows with you." },
   { label: "Made for you", eyebrow: "Made for you", title: <>No generic advice.<br /><span>Just yours.</span></>, body: "Guides that learn what drives you, and shape every step around it." },
   { label: "All connected", eyebrow: "All connected", title: <>Every part of life.<br /><span>One picture.</span></>, body: "Training, work, money, travel. Your guides see how it all fits." },
@@ -218,8 +218,8 @@ export function HomeNarrative() {
 
   return (
     <>
-    <main id="main-content" ref={rootRef} className={styles.experience} data-enhanced={enhanced}>
-      <Navbar tone="dark" />
+    <main id="main-content" ref={rootRef} className={styles.experience} data-enhanced={enhanced} data-nav-overlay={active === chapters.length - 1 ? "off" : "on"}>
+      <Navbar tone="dark" overlay />
       <div ref={stageRef} className={styles.stage}>
         <div className={styles.forestBackdrop} aria-hidden />
         <div className={styles.world} aria-hidden="true" data-ready={ready}>

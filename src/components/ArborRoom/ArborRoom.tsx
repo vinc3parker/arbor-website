@@ -40,7 +40,7 @@ function StaticArchways() {
  *  The guide links stay in the markup for crawlers and no-JS visitors. */
 function RoomShell() {
   return (
-    <section className="theme-dark relative min-h-[42rem] bg-forest text-fg" style={{ height: "100svh" }} aria-label="Explore Arbor through the archways">
+    <section className="theme-dark relative min-h-[42rem] bg-forest text-fg" style={{ height: "100svh" }} aria-label="Explore Arbor through the archways" data-nav-overlay="on">
       <div className="pointer-events-none absolute inset-x-0 top-[44%] z-10 mx-auto w-[min(48rem,calc(100vw-3rem))] -translate-y-1/2 text-center" style={{ textShadow: "0 2px 25px rgba(7,19,13,0.55)" }}>
         <p className="story-eyebrow text-lichen">The Arbor guides</p>
         <h1 className="story-headline mt-5 text-[clamp(2.5rem,5.6vw,5rem)]">Eight guides.<br /><span className="text-fern">Choose where to begin.</span></h1>
@@ -223,7 +223,7 @@ function InteractiveRoom() {
   const arrow = "flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-paper/25 bg-forest/60 px-3 text-sm text-lichen backdrop-blur-sm transition hover:border-paper hover:text-fg disabled:pointer-events-none disabled:opacity-0";
 
   return (
-    <section ref={sectionRef} className="theme-dark relative min-h-[42rem] bg-forest text-fg" style={{ height: "100svh" }} aria-label="Explore Arbor through the archways">
+    <section ref={sectionRef} className="theme-dark relative min-h-[42rem] bg-forest text-fg" style={{ height: "100svh" }} aria-label="Explore Arbor through the archways" data-nav-overlay="on">
       {/* Opens like the home journey: the headline over the dark room, then
           it gives way as the room comes together. */}
       <div

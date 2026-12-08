@@ -28,16 +28,50 @@ const items: NavItem[] = [
 /**
  * `tone` sets the bar's surface: Paper with the full-colour logo, or Ink with
  * the Reverse logo (brand guide 5.4). Dark on the app pages.
+ *
+ * `overlay` lets a full-screen scene show through: while an element marked
+ * `data-nav-overlay="on"` fills the top of the viewport, the bar drops its
+ * surface for a soft fade, and it turns solid again once the page scrolls past.
  */
 export function Navbar({
   tone = "light",
   context,
+  overlay = false,
 }: {
   tone?: "light" | "dark";
   context?: { label: string; href: string };
+  overlay?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const [overScene, setOverScene] = useState(overlay);
   const pathname = usePathname();
+
+  useEffect(() => {
+    if (!overlay) return;
+    let frame = 0;
+    const check = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const scenes = document.querySelectorAll<HTMLElement>('[data-nav-overlay="on"]');
+        setOverScene([...scenes].some(scene => {
+          const box = scene.getBoundingClientRect();
+          return box.top <= 1 && box.bottom > 96;
+        }));
+      });
+    };
+    // Scenes switch themselves off too (the homepage does on its final, paper-coloured chapter).
+    const watch = new MutationObserver(check);
+    watch.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["data-nav-overlay"] });
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    check();
+    return () => {
+      cancelAnimationFrame(frame);
+      watch.disconnect();
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+    };
+  }, [overlay]);
 
   useEffect(() => {
     if (!open) return;
@@ -49,7 +83,7 @@ export function Navbar({
   }, [open]);
 
   return (
-    <nav aria-label="Main navigation" className={`site-navbar fixed left-0 right-0 top-0 z-50 border-b border-line/70 bg-bg/95 text-fg backdrop-blur-xl ${
+    <nav aria-label="Main navigation" data-overlay={overlay && overScene && !open ? "true" : undefined} className={`site-navbar fixed left-0 right-0 top-0 z-50 border-b border-line/70 bg-bg/95 text-fg backdrop-blur-xl ${
         tone === "dark" ? "theme-dark" : "theme-light"
       }`}>
       <FoundingBanner />
