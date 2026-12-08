@@ -26,7 +26,15 @@
 .experience[data-enhanced="true"] .caption:first-child { opacity: 1; }
 .caption:first-child h1 { margin: 0; }
 .caption h1, .caption h2 { font-size: clamp(3.4rem, 6.2vw, 6.6rem); font-weight: 500; line-height: 1.06; letter-spacing: -.045em; margin: 20px 0 23px; text-wrap: balance; }
-.eyebrow { font-size: 11px; font-weight: 500; letter-spacing: .13em; line-height: 1.4; text-transform: uppercase; }
+/* The chapter label sits on a frosted pill so it reads over bright sky and dark bark alike. */
+.eyebrow {
+  display: inline-block; margin: 0; padding: 7px 14px 6px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 600; letter-spacing: .16em; line-height: 1.4; text-transform: uppercase; text-shadow: none;
+  color: color-mix(in srgb, var(--color-paper), var(--color-forest) var(--clearing-mix));
+  background: color-mix(in srgb, color-mix(in srgb, #0b1a10 55%, transparent), color-mix(in srgb, var(--color-paper) 70%, transparent) var(--clearing-mix));
+  border: 1px solid color-mix(in srgb, color-mix(in srgb, var(--color-paper) 22%, transparent), color-mix(in srgb, var(--color-forest) 15%, transparent) var(--clearing-mix));
+  -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+}
 .copy { max-width: 420px; margin: auto; font-size: 17px; line-height: 1.6; text-wrap: balance; }
 .caption a, .caption button { pointer-events: auto; }
 .actions { display: flex; align-items: center; justify-content: center; margin-top: 30px; }
@@ -51,7 +59,7 @@
 /* The journey opens in ink and arrives on paper, including its persistent controls. */
 .caption { color: var(--ink); text-shadow: 0 2px 25px color-mix(in srgb, #07130d88, transparent var(--clearing-mix)); }
 .caption h1 span, .caption h2 span { color: var(--accent-ink); }
-.eyebrow, .availability, .scrollCue, .count small { color: var(--soft-ink); }
+.availability, .scrollCue, .count small { color: var(--soft-ink); }
 .copy, .count, .chapterNav button[aria-current] { color: var(--ink); }
 /* Paper on forest, Ink on Paper: the same primary the rest of the site uses. */
 .primary { color: color-mix(in srgb, var(--color-ink), var(--color-paper) var(--clearing-mix)); background: color-mix(in srgb, var(--color-paper), var(--color-ink) var(--clearing-mix)); }
@@ -79,7 +87,7 @@
   .experience[data-enhanced="true"] .caption { width: calc(100% - 104px); }
   .caption h1, .caption h2 { font-size: clamp(2rem, 8.5vw, 3.6rem); margin: 15px 0 17px; line-height: 1.06; }
   .caption h1 br:first-child { display: none; }
-  .eyebrow { font-size: 10px; letter-spacing: .1em; }
+  .eyebrow { font-size: 11px; letter-spacing: .13em; padding: 6px 12px 5px; }
   .copy { font-size: 14px; max-width: 340px; line-height: 1.75; }
   .journeyControls { bottom: 24px; left: 6%; right: 6%; min-height: 33px; gap: 14px; align-items: center; }
   .scrollCue { font-size: 10px; gap: 7px; max-width: 120px; text-align: left; }
