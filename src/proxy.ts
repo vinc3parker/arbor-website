@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { IDENTITY_HEADER, SIGNATURE_HEADER, groveSettings, isGrovePath, signIdentity } from "@/lib/grove-zone";
+import { IDENTITY_HEADER, SIGNATURE_HEADER, groveSettings, isGrovePath, mayOpenGrove, signIdentity } from "@/lib/grove-zone";
 
 // Next.js 16 renamed the `middleware` convention to `proxy`.
 // This keeps the Supabase auth session fresh on every request and
@@ -41,12 +41,12 @@ export async function proxy(request: NextRequest) {
 
   // Arbor Grove lives under /grove as its own app. Signed-in people on the
   // allow list are passed on to it with a signed note of who they are;
-  // everyone else sees the website's own /grove page. Grove keeps everyone's
-  // data together until it moves into Arbor Core, so the list stays short.
+  // everyone else sees the website's own /grove page. GROVE_ALLOWED_EMAILS
+  // is a list of emails, or "*" for anyone signed in.
   const grove = groveSettings();
   if (grove && isGrovePath(pathname)) {
     const email = user?.email?.toLowerCase() ?? "";
-    if (user && email && grove.allowed.includes(email)) {
+    if (user && email && mayOpenGrove(email, grove.allowed)) {
       const { identity, signature } = await signIdentity({ id: user.id, email }, grove.secret);
       const headers = new Headers(request.headers);
       headers.set(IDENTITY_HEADER, identity);
