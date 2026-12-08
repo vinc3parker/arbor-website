@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
  */
 let base: Promise<THREE.Texture> | null = null;
 
-function loadBark(): Promise<THREE.Texture> {
+export function loadBark(): Promise<THREE.Texture> {
   if (!base) {
     base = new THREE.TextureLoader()
       .loadAsync('/images/woodland/golden-bark.webp')

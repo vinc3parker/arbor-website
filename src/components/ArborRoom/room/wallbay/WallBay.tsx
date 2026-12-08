@@ -9,6 +9,7 @@ import { Flowers } from './Flowers';
 import { Glyphs } from './Glyphs';
 import { makeParabolicArchShape } from './archShape';
 import { makeBuildableSmooth } from '../buildReveal';
+import { applyMoss } from '../moss';
 import { revealFor } from '../../scroll/reveals';
 import { BAY_SCALE, WALL_APOTHEM, BAY_ORIGIN_Y } from '../constants';
 
@@ -42,14 +43,17 @@ const spandrelGeometry = new THREE.ShapeGeometry(spandrelShape, 80);
 // BUILDABLE — it rises with the brickwork (trailing just behind, lag tapering
 // to zero) so at the start there's only the stone archway, and it fills in as
 // the wall goes up rather than sitting there from the first frame.
-const spandrelMaterial = makeBuildableSmooth(
-  new THREE.MeshStandardMaterial({
-    color: '#3a342b',
-    roughness: 1,
-    metalness: 0,
-    side: THREE.DoubleSide,
-  }),
-  1.5
+const spandrelMaterial = applyMoss(
+  makeBuildableSmooth(
+    new THREE.MeshStandardMaterial({
+      color: '#3a342b',
+      roughness: 1,
+      metalness: 0,
+      side: THREE.DoubleSide,
+    }),
+    1.5
+  ),
+  { amount: 0.6, low: 2.8 }
 );
 
 export interface WallBayProps {

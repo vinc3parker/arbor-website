@@ -6,18 +6,19 @@ import { useFrame } from '@react-three/fiber';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { ArborApp } from '../data/apps';
 import type { RevealRef } from '../scroll/reveals';
-import { DAIS_RADIUS, WALL_APOTHEM, STATUS_GLOW, BAY_SCALE, BAY_ORIGIN_Y } from './constants';
+import { WALL_APOTHEM, STATUS_GLOW, BAY_SCALE, BAY_ORIGIN_Y } from './constants';
 import { taperedTube } from './wallbay/rootGeometry';
 import { useBarkTexture } from './barkTexture';
 import { addRootGlow, updateRootGlow, pulseFor, floorPulseEnd } from './rootGlow';
 import { APP_BRANDS } from '@/lib/brand';
+import { groundHeight } from './terrain';
 
 interface RootRunProps {
   app: ArborApp;
   revealRef: RevealRef;
 }
 
-const R_START = 0.17; // thick where it leaves the central dais
+const R_START = 0.24; // thick where it leaves the tree's buttress
 const R_FORK = 0.13; // where it splits toward the two feet of the arch
 const R_FOOT = 0.085; // matches the arch roots rising from the feet
 
@@ -87,7 +88,9 @@ function contactShadowRibbon(
     const t = curve.getTangentAt(f);
     const side = new THREE.Vector2(-t.z, t.x).normalize();
     const w = radiusAt(f) * 1.7;
-    position.push(p.x + side.x * w, 0.012, p.z + side.y * w, p.x - side.x * w, 0.012, p.z - side.y * w);
+    const ax = p.x + side.x * w, az = p.z + side.y * w;
+    const bx = p.x - side.x * w, bz = p.z - side.y * w;
+    position.push(ax, groundHeight(ax, az) + 0.012, az, bx, groundHeight(bx, bz) + 0.012, bz);
     uv.push(0, 1 - f, 1, 1 - f);
     if (i < segs) {
       const n = i * 2;
@@ -127,7 +130,7 @@ export function RootRun({ app, revealRef }: RootRunProps) {
     const theta = (app.angle * Math.PI) / 180;
     const dir = new THREE.Vector2(Math.sin(theta), -Math.cos(theta));
     const perp = new THREE.Vector2(-dir.y, dir.x);
-    const r0 = DAIS_RADIUS - 0.5; // starts under the dais lip
+    const r0 = 0.75; // leaves the trunk along one of its buttresses
     // Forks a little over halfway across, leaving room for a long, natural
     // sweep to each foot of the arch.
     const r1 = THREE.MathUtils.lerp(r0, WALL_APOTHEM, 0.55);
@@ -148,7 +151,11 @@ export function RootRun({ app, revealRef }: RootRunProps) {
       // Half-buried, with stretches that dive under the soil and resurface.
       const dive = Math.pow(Math.max(0, Math.sin(f * Math.PI * 3.4 + phase)), 3);
       const y = rad * 0.35 - rad * 1.25 * dive * (f > 0.12 && f < 0.75 ? 1 : 0);
-      main.push(new THREE.Vector3(dir.x * r + perp.x * sway, y, dir.y * r + perp.y * sway));
+      // Calm near the trunk so it leaves along the buttress.
+      const calm = Math.min(f / 0.12, 1);
+      const x = dir.x * r + perp.x * sway * calm;
+      const z = dir.y * r + perp.y * sway * calm;
+      main.push(new THREE.Vector3(x, groundHeight(x, z) + y, z));
     }
     const parts: THREE.BufferGeometry[] = [taperedTube(main, R_START, R_FORK, 120, 16, 0.9)];
     const mainCurve = new THREE.CatmullRomCurve3(main, false, 'catmullrom', 0.5);
@@ -193,7 +200,7 @@ export function RootRun({ app, revealRef }: RootRunProps) {
         // foot, where the arch roots break out of it.
         const dive = Math.pow(Math.max(0, Math.sin(f * Math.PI * 2 + wobblePhase)), 4) * (f > 0.15 && f < 0.8 ? 1 : 0);
         const sink = Math.pow(Math.max(0, (f - 0.88) / 0.12), 2);
-        p.y = rad * 0.35 - rad * 1.1 * dive - rad * 0.95 * sink;
+        p.y = groundHeight(p.x, p.z) + rad * 0.35 - rad * 1.1 * dive - rad * 0.95 * sink;
         pts.push(p);
       }
       const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.5);
@@ -222,8 +229,10 @@ export function RootRun({ app, revealRef }: RootRunProps) {
         const along = heading.clone().multiplyScalar(t * len);
         const sideways = new THREE.Vector2(-heading.y, heading.x).multiplyScalar(bend);
         // Leaves the parent at its surface, then slips under the ground.
-        const y = THREE.MathUtils.lerp(Math.max(start.y, rad * 0.4), -rad * 1.6, Math.pow(t, 1.6));
-        pts.push(new THREE.Vector3(start.x + along.x + sideways.x, y, start.z + along.y + sideways.y));
+        const x = start.x + along.x + sideways.x;
+        const z = start.z + along.y + sideways.y;
+        const lift = THREE.MathUtils.lerp(Math.max(start.y - groundHeight(start.x, start.z), rad * 0.4), -rad * 1.6, Math.pow(t, 1.6));
+        pts.push(new THREE.Vector3(x, groundHeight(x, z) + lift, z));
       }
       parts.push(taperedTube(pts, rad, rad * 0.25, 36, 7, 1.1, BARK_SCALE, f * mainLength));
     }

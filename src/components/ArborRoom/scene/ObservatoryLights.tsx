@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { heroState, lightRamp } from '../scroll/heroState';
+import { floorPulse } from '../room/Floor';
 
 /**
  * Restrained lighting that WAKES with the scroll: at rest the room is a dark
@@ -29,7 +30,7 @@ export function ObservatoryLights() {
     if (ambient.current) ambient.current.intensity = 0.2 * m;
     if (hemi.current) hemi.current.intensity = 0.55 * m;
     if (sun.current) sun.current.intensity = 1.15 * m;
-    if (centre.current) centre.current.intensity = 2.0 * m;
+    if (centre.current) centre.current.intensity = 2.0 * m + 14 * floorPulse.flash;
   });
 
   return (
@@ -58,10 +59,11 @@ export function ObservatoryLights() {
         shadow-camera-far={70}
       />
 
-      {/* Warm centre — the light beneath the future Arbor tree */}
+      {/* Warm heart light just in front of the Arbor tree, lighting its
+          trunk and the knoll toward the viewer */}
       <pointLight
         ref={centre}
-        position={[0, 3, 0]}
+        position={[0, 2.3, 2.4]}
         intensity={0.2}
         color="#c99a5a"
         distance={34}
