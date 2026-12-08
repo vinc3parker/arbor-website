@@ -11,6 +11,9 @@ export interface PortalTransition {
   startedAt: number;
 }
 
+/** Start in front of Aevo, just left of centre. */
+export const DEFAULT_FOCUS = 3;
+
 export const heroState = {
   /** 0..1 scroll scrub through the intro sequence. */
   progress: 0,
@@ -25,10 +28,25 @@ export const heroState = {
   setHovered: undefined as ((app: ArborApp | null) => void) | undefined,
   select: undefined as ((app: ArborApp) => void) | undefined,
 
-  /** True on touch/small screens — the CameraRig drives selection by orbit +
-   *  tap instead of the desktop hover/click, so portals skip pointer hover. */
+  /** True on touch/small screens. */
   isMobile: false,
+
+  /** Index into arborApps of the archway the visitor is standing before. */
+  focus: DEFAULT_FOCUS,
+
+  /** performance.now() when the walk in from the overview began; -1 before
+   *  the room is built, -Infinity to arrive already standing (return visit). */
+  walkStart: -1,
+
+  /** True once the visitor has walked in and stands before an archway. */
+  standing: false,
+
+  /** Walk to the archway at this index (wired by the ArborRoom component). */
+  goTo: undefined as ((index: number) => void) | undefined,
 };
+
+/** How long the walk from the overview to the first archway takes. */
+export const WALK_IN_SECONDS = 2.8;
 
 /** Master room-light ramp — the observatory "wakes" early in the scroll. */
 export function lightRamp(p: number): number {

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { buildUniforms, BUILD_TOP, makeBuildableSmooth } from './buildReveal';
 import { arborApps } from '../data/apps';
+import { applyMoss } from './moss';
 import { WALL_APOTHEM, BAY_SCALE, BAY_ORIGIN_Y } from './constants';
 
 /**
@@ -265,7 +266,8 @@ export function BrickWall() {
 
   const { geometry, material, count, matrices, colors, settle, seed } = useMemo(() => {
     const geometry = new THREE.BoxGeometry(BRICK_W, BRICK_H, BRICK_D);
-    const material = makeInstancedBrickMaterial();
+    // Moss creeps up the lower courses and settles on the ledges.
+    const material = applyMoss(makeInstancedBrickMaterial(), { amount: 0.75, low: 2.8 });
 
     const matrices: THREE.Matrix4[] = [];
     const colors: THREE.Color[] = [];

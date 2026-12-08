@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { PortalSurface } from './PortalSurface';
 import { heroState, portalGlow } from '../../scroll/heroState';
-import type { ArborApp } from '../../data/apps';
+import { arborApps, type ArborApp } from '../../data/apps';
 import type { RevealRef } from '../../scroll/reveals';
 
 interface PortalProps {
@@ -15,8 +15,9 @@ interface PortalProps {
 
 /**
  * The luminous veil recessed into the wall's thickness, plus the restrained
- * accent light it spills onto the stone. Hover raises the info card; click
- * begins the dolly-and-fade into the app's own page.
+ * accent light it spills onto the stone. Clicking the archway you're facing
+ * begins the dolly-and-fade into the app's own page; clicking another walks
+ * you over to it.
  */
 export function Portal({ app, revealRef }: PortalProps) {
   const lightRef = useRef<THREE.PointLight>(null);
@@ -30,14 +31,12 @@ export function Portal({ app, revealRef }: PortalProps) {
     }
   });
 
-  // No hover cards while the intro animation is still scrolling — only once it
-  // has finished (progress ≈ 1) and the room is fully awake. On mobile the
-  // CameraRig drives selection by orbit + tap, so pointer hover/click is off.
+  // Live once the visitor has walked in and stands before the archways.
+  // The archway in front of you opens; any other one you click, you walk to.
+  // Taps work the same on touch screens.
   const interactive = () =>
-    !heroState.isMobile &&
-    revealRef.value > 0.6 &&
-    heroState.progress > 0.98 &&
-    !heroState.transition;
+    heroState.standing && revealRef.value > 0.6 && !heroState.transition;
+  const index = arborApps.findIndex((a) => a.id === app.id);
 
   return (
     <group>
@@ -49,31 +48,27 @@ export function Portal({ app, revealRef }: PortalProps) {
         appId={app.id}
       />
 
-      {/* Invisible hit surface across the opening for hover / click */}
+      {/* Invisible hit surface across the opening */}
       <mesh
         position={[0, 0, 0.1]}
         onPointerOver={(e) => {
           if (!interactive()) return;
           e.stopPropagation();
-          heroState.setHovered?.(app);
           document.body.style.cursor = 'pointer';
         }}
         onPointerOut={() => {
-          if (heroState.isMobile) return; // camera drives selection on mobile
-          if (heroState.hovered?.id === app.id) heroState.setHovered?.(null);
           document.body.style.cursor = '';
-        }}
-        onPointerMove={(e) => {
-          if (!interactive()) return;
-          e.stopPropagation();
-          heroState.setHovered?.(app);
-          document.body.style.cursor = 'pointer';
         }}
         onClick={(e) => {
-          if (!interactive()) return;
+          // A swipe that happens to end on an archway isn't a click.
+          if (!interactive() || e.delta > 8) return;
           e.stopPropagation();
-          heroState.select?.(app);
-          document.body.style.cursor = '';
+          if (heroState.focus === index) {
+            heroState.select?.(app);
+            document.body.style.cursor = '';
+          } else {
+            heroState.goTo?.(index);
+          }
         }}
       >
         <planeGeometry args={[2.1, 6.1]} />

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { applyStoneTexture } from '../stoneTexture';
+import { applyMoss } from '../../moss';
 import {
   frameGeometry,
   innerBeadGeometry,
@@ -26,6 +27,10 @@ export function StoneFrame() {
   // Weathered stone surface on the shared archway materials (once, client side).
   useEffect(() => {
     applyStoneTexture([stoneMaterial, stoneLightMaterial, stoneDarkMaterial], 0.55, 3.2);
+    // Old stone: moss on the ledges and thick around the feet.
+    applyMoss(stoneMaterial, { amount: 0.8, low: 2.6 });
+    applyMoss(stoneLightMaterial, { amount: 0.55, low: 2.2 });
+    applyMoss(stoneDarkMaterial, { amount: 1, low: 3 });
   }, []);
 
   return (

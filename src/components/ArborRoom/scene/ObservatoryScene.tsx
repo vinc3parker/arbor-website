@@ -1,9 +1,11 @@
 'use client';
 
-import * as THREE from 'three';
-import { Suspense, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
-import { Floor } from '../room/Floor';
+import { useEffect, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { loadBark } from '../room/barkTexture';
+import { Floor, floorPulse } from '../room/Floor';
+import { ArborTree } from '../room/ArborTree';
+import { Undergrowth } from '../room/Undergrowth';
 import { WallBay } from '../room/wallbay/WallBay';
 import { BrickWall } from '../room/BrickWall';
 import { buildUniforms } from '../room/buildReveal';
@@ -12,26 +14,22 @@ import { RootRun } from '../room/RootRun';
 import { arborApps, type ArborApp } from '../data/apps';
 import { revealRefs, revealRank } from '../scroll/reveals';
 import { heroState, portalReveal, buildLevel } from '../scroll/heroState';
-import { DAIS_HEIGHT } from '../room/constants';
 import { ObservatoryLights } from './ObservatoryLights';
 import { CameraRig } from './CameraRig';
 import { Effects } from './Effects';
 
 /**
- * A one-shot flare that marks the build finishing: the central stump flashes,
- * then a bright ring of light races out across the floor. Time-based (not
- * scroll-scrubbed) so it reads as a quick burst, and it only fires when the
- * intro actually completes live — arriving pre-completed (Esc) never triggers
- * it, because progress is already 1 and never crosses the threshold from below.
+ * A one-shot flare that marks the build finishing: the tree's heart flashes
+ * (see ObservatoryLights), then a ring of light races out across the ground to
+ * the foot of the wall, following the terrain. Time-based (not scrubbed) so it
+ * reads as a quick burst, and it only fires when the intro completes live —
+ * arriving pre-completed never triggers it, because progress is already 1 and
+ * never crosses the threshold from below.
  */
 const PULSE_TRIGGER = 0.85;
-const PULSE_SECONDS = 0.9;
+const PULSE_SECONDS = 1.1;
 
 function CompletionPulse() {
-  const ring = useRef<THREE.Mesh>(null);
-  const glow = useRef<THREE.Mesh>(null);
-  const ringMat = useRef<THREE.MeshBasicMaterial>(null);
-  const glowMat = useRef<THREE.MeshBasicMaterial>(null);
   const startRef = useRef(-1);
   const lastP = useRef(0);
   const primed = useRef(false);
@@ -39,7 +37,6 @@ function CompletionPulse() {
   useFrame(({ clock }) => {
     const p = heroState.progress;
     const now = clock.getElapsedTime();
-
     if (!primed.current) {
       primed.current = true;
       lastP.current = p;
@@ -49,58 +46,51 @@ function CompletionPulse() {
       }
       lastP.current = p;
     }
-
     const t = startRef.current < 0 ? -1 : (now - startRef.current) / PULSE_SECONDS;
     const show = t >= 0 && t < 1;
-
-    if (ring.current) {
-      const ease = t <= 0 ? 0 : t * (2 - t); // easeOut
-      // Reach the wall / archways (apothem ≈ 20.5) and stop there, not past it.
-      const s = 0.4 + ease * 19;
-      ring.current.scale.set(s, s, s);
-      ring.current.visible = show;
-    }
-    if (ringMat.current) ringMat.current.opacity = show ? Math.sin(t * Math.PI) * 0.9 : 0;
-
-    if (glow.current) {
-      const g = 1 + Math.max(0, t) * 5;
-      glow.current.scale.set(g, g, g);
-      glow.current.visible = show;
-    }
-    if (glowMat.current) {
-      glowMat.current.opacity = show ? Math.max(0, 1 - t * 1.7) * 0.85 : 0;
-    }
+    const ease = t <= 0 ? 0 : t * (2 - t);
+    floorPulse.uPulseRadius.value = show ? 0.8 + ease * 19 : -1;
+    floorPulse.uPulseAlpha.value = show ? Math.sin(t * Math.PI) : 0;
+    floorPulse.flash = show ? Math.max(0, 1 - t * 2) : 0;
   });
+  return null;
+}
 
-  return (
-    <group position={[0, DAIS_HEIGHT + 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-      <mesh ref={glow} visible={false}>
-        <circleGeometry args={[1.4, 48]} />
-        <meshBasicMaterial
-          ref={glowMat}
-          color="#fff3d6"
-          transparent
-          opacity={0}
-          blending={THREE.AdditiveBlending}
-          depthWrite={false}
-          toneMapped={false}
-        />
-      </mesh>
-      <mesh ref={ring} visible={false}>
-        <ringGeometry args={[0.82, 1.0, 96]} />
-        <meshBasicMaterial
-          ref={ringMat}
-          color="#fff6e2"
-          transparent
-          opacity={0}
-          side={THREE.DoubleSide}
-          blending={THREE.AdditiveBlending}
-          depthWrite={false}
-          toneMapped={false}
-        />
-      </mesh>
-    </group>
-  );
+const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+/**
+ * Holds the intro until the room can play without stutter: the bark has
+ * arrived (roots and tree rebuild their materials around it), and every
+ * shader has been compiled up front rather than mid-animation.
+ */
+function Warmup({ onReady }: { onReady?: () => void }) {
+  const { gl, scene, camera } = useThree();
+  const done = useRef(onReady);
+  useEffect(() => {
+    done.current = onReady;
+  }, [onReady]);
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      await loadBark().catch(() => null);
+      // Let texture-dependent materials re-render before compiling them.
+      await nextFrame();
+      await nextFrame();
+      try {
+        await gl.compileAsync(scene, camera);
+      } catch {
+        // Compiling up front is an optimisation; the room still plays without it.
+      }
+      // One drawn frame so the effect passes are built too.
+      await nextFrame();
+      await nextFrame();
+      if (live) done.current?.();
+    })();
+    return () => {
+      live = false;
+    };
+  }, [gl, scene, camera]);
+  return null;
 }
 
 /** Writes each bay's 0..1 reveal once per frame from the scroll progress. */
@@ -118,8 +108,11 @@ function RevealDriver() {
 
 export function ObservatoryScene({
   statuses,
+  onReady,
 }: {
   statuses?: Record<string, ArborApp['status']>;
+  /** Called once assets are in and shaders compiled. */
+  onReady?: () => void;
 }) {
   // Admin-managed status overrides how grown each portal's plant looks.
   const withStatus = (app: ArborApp): ArborApp =>
@@ -147,16 +140,18 @@ export function ObservatoryScene({
         <RootRun key={app.id} app={withStatus(app)} revealRef={revealRefs.get(app.id)!} />
       ))}
 
-      {/* The trail's ground texture loads async; the room builds without waiting. */}
-      <Suspense fallback={null}>
-        <Floor />
-      </Suspense>
+      <Floor />
+
+      <ArborTree />
+      <Undergrowth />
 
       <CompletionPulse />
 
       <CameraRig />
 
       <Effects />
+
+      <Warmup onReady={onReady} />
     </>
   );
 }

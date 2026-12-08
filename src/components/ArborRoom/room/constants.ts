@@ -38,12 +38,8 @@ export const PANEL_DEPTH = 0.85; // local ≈ 1.5 m of real wall thickness
 export const CAMERA_POS: [number, number, number] = [0, 2.1, 14.5];
 export const CAMERA_FOV = 52;
 
-/** Floor disc radius. */
-export const FLOOR_RADIUS = 22.5;
-
-/** Raised central dais the roots grow from. */
-export const DAIS_RADIUS = 2.9;
-export const DAIS_HEIGHT = 0.22;
+/** Ground radius: runs well past the wall (20.5) so it never shows an edge. */
+export const FLOOR_RADIUS = 34;
 
 /** Root growth per app status — how far the tree has reached. */
 export const STATUS_GROWTH: Record<'development' | 'beta' | 'live', number> = {
