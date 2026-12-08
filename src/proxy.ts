@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { IDENTITY_HEADER, SIGNATURE_HEADER, groveSettings, isGrovePath, signIdentity } from "@/lib/grove-zone";
+
 // Next.js 16 renamed the `middleware` convention to `proxy`.
 // This keeps the Supabase auth session fresh on every request and
 // protects authenticated-only routes.
@@ -36,6 +38,33 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
+
+  // Arbor Grove lives under /grove as its own app. Signed-in people on the
+  // allow list are passed on to it with a signed note of who they are;
+  // everyone else sees the website's own /grove page. Grove keeps everyone's
+  // data together until it moves into Arbor Core, so the list stays short.
+  const grove = groveSettings();
+  if (grove && isGrovePath(pathname)) {
+    const email = user?.email?.toLowerCase() ?? "";
+    if (user && email && grove.allowed.includes(email)) {
+      const { identity, signature } = await signIdentity({ id: user.id, email }, grove.secret);
+      const headers = new Headers(request.headers);
+      headers.set(IDENTITY_HEADER, identity);
+      headers.set(SIGNATURE_HEADER, signature);
+      const rewrite = NextResponse.rewrite(new URL(`${pathname}${request.nextUrl.search}`, grove.url), { request: { headers } });
+      // Keep any refreshed sign-in cookies.
+      response.cookies.getAll().forEach((c) => rewrite.cookies.set(c));
+      return rewrite;
+    }
+    if (!user && pathname !== "/grove") {
+      const redirectUrl = request.nextUrl.clone();
+      redirectUrl.pathname = "/login";
+      redirectUrl.search = "";
+      redirectUrl.searchParams.set("redirect", `${pathname}${request.nextUrl.search}`);
+      return NextResponse.redirect(redirectUrl);
+    }
+  }
+
   const isProtected = PROTECTED_PREFIXES.some((p) => pathname.startsWith(p));
 
   if (!user && isProtected) {
