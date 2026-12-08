@@ -56,7 +56,11 @@ export function HomeNarrative() {
     if (!root || !enhanced) return;
     let top = 0, travel = 1;
     let glide: number | null = null, settle: number | undefined;
-    let lastWheel = 0, lastWheelSize = 0, touchStart: number | null = null;
+    let touchStart: number | null = null;
+    // Trackpad swipe tracking: how far this swipe has pushed, and whether it may still trigger a step.
+    let lastWheel = 0, lastWheelSize = 0, swipe = 0, armed = true, fading = false;
+    // Where the current walk is heading, and one further step asked for while it is under way.
+    let destination: number | null = null, queued: number | null = null;
     const last = JOURNEY_STOPS.length - 1;
     const update = () => {
       progress.current = Math.max(0, Math.min(1, (window.scrollY - top) / travel));
@@ -75,19 +79,29 @@ export function HomeNarrative() {
       if (glide !== null) cancelAnimationFrame(glide);
       const from = window.scrollY, to = top + travel * JOURNEY_STOPS[index];
       const distance = Math.abs(JOURNEY_STOPS[index] - here()) * 53;
-      const duration = Math.min(2600, Math.max(900, 700 + distance * 95));
+      const duration = Math.min(2000, Math.max(750, 550 + distance * 70));
       const start = performance.now();
+      destination = index; queued = null;
       const step = (now: number) => {
         const t = Math.min(1, (now - start) / duration);
         const eased = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
         window.scrollTo({ top: from + (to - from) * eased, behavior: "instant" });
-        glide = t < 1 ? requestAnimationFrame(step) : null;
+        if (t < 1) { glide = requestAnimationFrame(step); return; }
+        glide = null; destination = null;
+        // A swipe made mid-walk carries straight on to the next chapter.
+        const then = queued;
+        queued = null;
+        if (then !== null) walkTo(then);
       };
       glide = requestAnimationFrame(step);
     };
     walkToRef.current = walkTo;
     // The next chapter in the direction of travel, or null to let the page scroll normally.
     const target = (direction: number) => {
+      if (destination !== null) {
+        const next = destination + direction;
+        return next >= 0 && next <= last ? next : null;
+      }
       const p = here();
       if (direction > 0) {
         if (p >= 1 - .002) return null;
@@ -100,15 +114,25 @@ export function HomeNarrative() {
     const onWheel = (event: WheelEvent) => {
       if (!inside() || event.ctrlKey || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
       const direction = Math.sign(event.deltaY);
-      const now = performance.now(), size = Math.abs(event.deltaY);
-      // Trackpads keep sending momentum after a swipe; only a pause or a fresh, stronger push counts again.
-      const fresh = now - lastWheel > 220 || size > lastWheelSize + 25;
+      const now = performance.now();
+      const size = Math.abs(event.deltaY) * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
+      // A trackpad keeps sending fading "momentum" events after a swipe. A new swipe shows up as a pause,
+      // a change of direction, or a push that grows again instead of fading, and only that re-arms a step.
+      const paused = now - lastWheel > 140, reversed = swipe !== 0 && Math.sign(swipe) !== direction;
+      // A swipe keeps building for a moment after it triggers, so a fresh push only counts once it has faded.
+      if (!armed && size < lastWheelSize) fading = true;
+      const pushedAgain = !armed && fading && size > lastWheelSize * 1.4 && size > 6;
+      if (paused || reversed || pushedAgain) { armed = true; fading = false; swipe = 0; }
       lastWheel = now; lastWheelSize = size;
-      if (glide !== null) { event.preventDefault(); return; }
       const next = direction ? target(direction) : null;
-      if (next === null) return;
+      if (next === null) { if (glide !== null) event.preventDefault(); return; }
       event.preventDefault();
-      if (fresh && size > 2) walkTo(next);
+      if (!armed) return;
+      swipe += direction * size;
+      // A light, deliberate swipe is enough; there is no need to push through a long scroll.
+      if (Math.abs(swipe) < 18) return;
+      armed = false; fading = false;
+      if (glide !== null) queued = next; else walkTo(next);
     };
     const onKey = (event: KeyboardEvent) => {
       if (!inside() || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -120,7 +144,7 @@ export function HomeNarrative() {
       const next = target(forward ? 1 : -1);
       if (next === null) return;
       event.preventDefault();
-      if (glide === null) walkTo(next);
+      if (glide === null) walkTo(next); else queued = next;
     };
     const onTouchStart = (event: TouchEvent) => { touchStart = event.touches[0]?.clientY ?? null; };
     const onTouchMove = (event: TouchEvent) => {
