@@ -21,7 +21,7 @@ import { groundHeight } from '../room/terrain';
  *    dollies through it.
  */
 
-const STAND_RADIUS = 6.5; // between the tree (~2 m canopy) and the wall (20.5)
+const STAND_RADIUS = 6.5; // between the tree (~3 m canopy) and the wall (20.5)
 const EYE_HEIGHT = 1.85;
 const LOOK_Y = 5.7; // above the arch's middle, so the crown sits inside the frame
 /** One archway to the next. Longer walks (a dot tapped further along, or
@@ -182,9 +182,9 @@ export function CameraRig() {
       const side = Math.sin(standAngle) > 0 ? 1 : -1;
       const path = new THREE.CatmullRomCurve3([
         overPos.current.clone(),
-        new THREE.Vector3(side * 1.1, 0, 6),
-        new THREE.Vector3(side * 2.15, 0, 0),
-        new THREE.Vector3((side * 2.15 + tmpPos.current.x) / 2, 0, tmpPos.current.z / 2),
+        new THREE.Vector3(side * 1.5, 0, 6),
+        new THREE.Vector3(side * 2.9, 0, 0),
+        new THREE.Vector3((side * 2.9 + tmpPos.current.x) / 2, 0, tmpPos.current.z / 2),
         tmpPos.current.clone(),
       ], false, 'centripetal');
       path.getPointAt(walkT, pos.current);
