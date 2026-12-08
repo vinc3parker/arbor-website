@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default function GuidesPage() {
   return (
     <main className="min-h-screen bg-bg text-fg">
-      <Navbar tone="dark" />
+      <Navbar tone="dark" overlay />
       <ArborRoom />
       <Footer />
     </main>

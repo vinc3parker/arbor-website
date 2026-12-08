@@ -16,13 +16,13 @@ import { applyMoss } from './moss';
  * Arbor itself: a young, gnarled tree on the knoll at the centre of the room.
  * Its buttresses flare toward the eight archways, flowing straight into the
  * floor roots that run out to each one, so the whole room reads as one
- * living thing. Kept low and open so it frames the archways rather than
- * hiding them. Grows with the intro: trunk, then limbs, then leaves.
+ * living thing. Tall enough to anchor the overview, but open, so it frames
+ * the archways rather than hiding them. Grows with the intro: trunk, then limbs, then leaves.
  */
 
 const BASE_Y = groundHeight(0, 0);
 const SINK = 0.45; // trunk starts below the soil so the flare emerges from it
-const TRUNK_H = 2.7;
+const TRUNK_H = 3.3;
 const BARK_PER_METRE = 1.6;
 
 const BAY_PHI = arborApps.map((a) => {
@@ -55,7 +55,7 @@ function buildTrunk(): THREE.BufferGeometry {
     const y = -SINK + t * height;
     const above = Math.max(0, (y + 0.05) / TRUNK_H);
     const [cx, cz] = trunkCentre(above);
-    const core = THREE.MathUtils.lerp(0.5, 0.27, Math.pow(above, 0.7));
+    const core = THREE.MathUtils.lerp(0.58, 0.32, Math.pow(above, 0.7));
     for (let j = 0; j <= radial; j++) {
       const phi = (j / radial) * Math.PI * 2;
       // Buttresses: one toward each archway (feeding its floor root), strong
@@ -109,23 +109,23 @@ function buildCrown(): Crown {
     const heading = (i / limbs) * Math.PI * 2 + 0.5 + rng() * 0.5;
     const hx = Math.cos(heading);
     const hz = Math.sin(heading);
-    const reach = 1.0 + rng() * 0.6;
-    const rise = 1.7 + rng() * 0.9;
-    const startY = topY - 0.55 + rng() * 0.4;
+    const reach = 1.9 + rng() * 0.9;
+    const rise = 1.9 + rng() * 0.9;
+    const startY = topY - 0.75 + rng() * 0.5;
     const pts: THREE.Vector3[] = [];
     const steps = 7;
     for (let k = 0; k <= steps; k++) {
       const f = k / steps;
       const out = reach * Math.pow(f, 0.85);
       const up = rise * Math.sin(f * Math.PI * 0.5) - 0.25 * f * f;
-      const wobble = 0.14 * Math.sin(f * 7 + i * 2.3);
+      const wobble = 0.2 * Math.sin(f * 7 + i * 2.3);
       pts.push(new THREE.Vector3(
         tx + hx * out - hz * wobble,
         startY + up,
         tz + hz * out + hx * wobble
       ));
     }
-    parts.push(taperedTube(pts, 0.17, 0.035, 60, 10, 1.1, BARK_PER_METRE));
+    parts.push(taperedTube(pts, 0.22, 0.045, 60, 10, 1.1, BARK_PER_METRE));
     tips.push(pts[steps]);
 
     // Two twigs off each limb.
@@ -135,7 +135,7 @@ function buildCrown(): Crown {
       const start = curve.getPointAt(at);
       const side = s === 0 ? 1 : -1;
       const turn = heading + side * (0.7 + rng() * 0.4);
-      const len = 0.8 + rng() * 0.5;
+      const len = 1.1 + rng() * 0.7;
       const twig: THREE.Vector3[] = [];
       for (let k = 0; k <= 4; k++) {
         const f = k / 4;
@@ -145,7 +145,7 @@ function buildCrown(): Crown {
           start.z + Math.sin(turn) * len * f
         ));
       }
-      parts.push(taperedTube(twig, 0.06, 0.015, 20, 6, 1.1, BARK_PER_METRE));
+      parts.push(taperedTube(twig, 0.08, 0.018, 20, 6, 1.1, BARK_PER_METRE));
       tips.push(twig[4]);
     }
   }
@@ -154,9 +154,9 @@ function buildCrown(): Crown {
   const leader: THREE.Vector3[] = [];
   for (let k = 0; k <= 5; k++) {
     const f = k / 5;
-    leader.push(new THREE.Vector3(tx + 0.15 * Math.sin(f * 3), topY - 0.3 + f * 1.6, tz + 0.1 * Math.sin(f * 4 + 1)));
+    leader.push(new THREE.Vector3(tx + 0.2 * Math.sin(f * 3), topY - 0.4 + f * 1.9, tz + 0.14 * Math.sin(f * 4 + 1)));
   }
-  parts.push(taperedTube(leader, 0.19, 0.03, 30, 10, 1.1, BARK_PER_METRE));
+  parts.push(taperedTube(leader, 0.25, 0.04, 30, 10, 1.1, BARK_PER_METRE));
   tips.push(leader[5]);
 
   const merged = mergeGeometries(parts) ?? parts[0];
@@ -173,8 +173,8 @@ function buildLeafMatrices(tips: THREE.Vector3[]): THREE.Matrix4[] {
   const s = new THREE.Vector3();
   const p = new THREE.Vector3();
   for (const tip of tips) {
-    for (let i = 0; i < 46; i++) {
-      const spread = 0.62 * Math.cbrt(rng());
+    for (let i = 0; i < 58; i++) {
+      const spread = 0.85 * Math.cbrt(rng());
       const a = rng() * Math.PI * 2;
       const b = Math.acos(2 * rng() - 1);
       p.set(
@@ -205,7 +205,7 @@ export function ArborTree() {
   const { trunk, limbs, leafMatrices, leaf } = useMemo(() => {
     const trunk = buildTrunk();
     const { limbs, tips } = buildCrown();
-    const leaf = new THREE.ShapeGeometry(makeLeafShape(0.17, 0.08), 3);
+    const leaf = new THREE.ShapeGeometry(makeLeafShape(0.2, 0.095), 3);
     return { trunk, limbs, leafMatrices: buildLeafMatrices(tips), leaf };
   }, []);
 

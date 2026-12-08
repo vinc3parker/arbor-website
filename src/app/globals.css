@@ -396,7 +396,38 @@ h3 {
 }
 
 .site-navbar {
-  transition: background 160ms ease;
+  transition: background-color 240ms ease, border-color 240ms ease, backdrop-filter 240ms ease, -webkit-backdrop-filter 240ms ease;
+}
+
+/* Over a full-screen 3D scene the bar has no surface of its own: a soft fade from the
+   top keeps the logo and links legible while the scene runs right up to the edge. */
+.site-navbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -3rem;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(5 12 8 / 0.7), rgb(5 12 8 / 0.4) 55%, rgb(5 12 8 / 0));
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+.site-navbar[data-overlay="true"] {
+  background-color: transparent;
+  border-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.site-navbar[data-overlay="true"]::before { opacity: 1; }
+.site-navbar[data-overlay="true"] .site-container a:not(.ui-primary) {
+  color: rgb(246 245 242 / 0.9);
+  text-shadow: 0 1px 14px rgb(5 12 8 / 0.65);
+}
+.site-navbar[data-overlay="true"] .founding-banner {
+  background: rgb(8 18 11 / 0.3);
+  color: var(--color-paper);
+  border-color: rgb(244 240 230 / 0.12);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
 }
 
 /* --- Breathing halos (6.1, 6.7): two soft rings around a centre. One per
