@@ -3,12 +3,16 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { preload } from "react-dom";
 import { Footer } from "@/components/Footer";
+import { AppDock } from "@/components/AppDock";
 import { Navbar } from "@/components/Navbar";
 import { JOURNEY_STOPS } from "./journeyConfig";
 import styles from "./HomeNarrative.module.css";
 
 const JourneyScene = dynamic(() => import("./JourneyScene"), { ssr: false });
+// How long the trail may take to get ready before the page settles on the still, scrollable version.
+const LOAD_GIVE_UP_MS = 20000;
 
 const chapters = [
   { label: "Meet Arbor", eyebrow: "", title: <>Eight guides. <br /><span>One connected life.</span></>, body: "" },
@@ -38,6 +42,13 @@ export function HomeNarrative() {
   const [enhanced, setEnhanced] = useState(false);
   const [available, setAvailable] = useState(true);
   const [ready, setReady] = useState(false);
+  const readyRef = useRef(false);
+  useEffect(() => { readyRef.current = ready; }, [ready]);
+
+  // Start every image the trail needs straight away, alongside the 3D code rather than after it.
+  // The still goes first: it is what the visitor sees while the woodland is built.
+  preload("/images/woodland/golden-sanctuary-fallback.webp", { as: "image", fetchPriority: "high" });
+  for (const kind of ["bark", "ground", "leaves"]) preload(`/images/woodland/golden-${kind}.webp`, { as: "image", crossOrigin: "anonymous" });
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -51,6 +62,13 @@ export function HomeNarrative() {
     return () => { motion.removeEventListener("change", sync); short.removeEventListener("change", sync); };
   }, [available]);
 
+  // A trail that never gets ready (a slow connection, a struggling GPU) gives way to the still version.
+  useEffect(() => {
+    if (!enhanced || ready) return;
+    const timer = window.setTimeout(() => { setAvailable(false); setEnhanced(false); }, LOAD_GIVE_UP_MS);
+    return () => window.clearTimeout(timer);
+  }, [enhanced, ready]);
+
   useEffect(() => {
     const root = rootRef.current;
     if (!root || !enhanced) return;
@@ -58,7 +76,7 @@ export function HomeNarrative() {
     let glide: number | null = null, settle: number | undefined;
     let touchStart: number | null = null;
     // Trackpad swipe tracking: how far this swipe has pushed, and whether it may still trigger a step.
-    let lastWheel = 0, lastWheelSize = 0, swipe = 0, armed = true, fading = false;
+    let lastWheel = 0, swipe = 0, armed = true;
     // Where the current walk is heading, and one further step asked for while it is under way.
     let destination: number | null = null, queued: number | null = null;
     const last = JOURNEY_STOPS.length - 1;
@@ -113,26 +131,26 @@ export function HomeNarrative() {
     };
     const onWheel = (event: WheelEvent) => {
       if (!inside() || event.ctrlKey || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
+      // Hold still while the trail is being built, so the first step walks somewhere real.
+      if (!readyRef.current) { event.preventDefault(); return; }
       const direction = Math.sign(event.deltaY);
       const now = performance.now();
       const size = Math.abs(event.deltaY) * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
-      // A trackpad keeps sending fading "momentum" events after a swipe. A new swipe shows up as a pause,
-      // a change of direction, or a push that grows again instead of fading, and only that re-arms a step.
-      const paused = now - lastWheel > 140, reversed = swipe !== 0 && Math.sign(swipe) !== direction;
-      // A swipe keeps building for a moment after it triggers, so a fresh push only counts once it has faded.
-      if (!armed && size < lastWheelSize) fading = true;
-      const pushedAgain = !armed && fading && size > lastWheelSize * 1.4 && size > 6;
-      if (paused || reversed || pushedAgain) { armed = true; fading = false; swipe = 0; }
-      lastWheel = now; lastWheelSize = size;
+      // A trackpad keeps sending fading "momentum" events for a second or more after a swipe. Only a real
+      // pause in the stream re-arms a step, so one swipe (however hard) only ever moves one chapter.
+      const paused = now - lastWheel > 180;
+      lastWheel = now;
+      if (glide !== null) { event.preventDefault(); return; }
+      if (paused) { armed = true; swipe = 0; }
       const next = direction ? target(direction) : null;
-      if (next === null) { if (glide !== null) event.preventDefault(); return; }
+      if (next === null) return;
       event.preventDefault();
       if (!armed) return;
       swipe += direction * size;
       // A light, deliberate swipe is enough; there is no need to push through a long scroll.
       if (Math.abs(swipe) < 18) return;
-      armed = false; fading = false;
-      if (glide !== null) queued = next; else walkTo(next);
+      armed = false;
+      walkTo(next);
     };
     const onKey = (event: KeyboardEvent) => {
       if (!inside() || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -141,6 +159,7 @@ export function HomeNarrative() {
       const forward = ["ArrowDown", "PageDown"].includes(event.key) || (event.key === " " && !event.shiftKey);
       const back = ["ArrowUp", "PageUp"].includes(event.key) || (event.key === " " && event.shiftKey);
       if (!forward && !back) return;
+      if (!readyRef.current) { event.preventDefault(); return; }
       const next = target(forward ? 1 : -1);
       if (next === null) return;
       event.preventDefault();
@@ -150,13 +169,13 @@ export function HomeNarrative() {
     const onTouchMove = (event: TouchEvent) => {
       if (touchStart === null || !inside()) return;
       const pull = touchStart - (event.touches[0]?.clientY ?? touchStart);
-      if (glide !== null || (Math.abs(pull) > 4 && target(Math.sign(pull)) !== null)) event.preventDefault();
+      if (!readyRef.current || glide !== null || (Math.abs(pull) > 4 && target(Math.sign(pull)) !== null)) event.preventDefault();
     };
     const onTouchEnd = (event: TouchEvent) => {
       if (touchStart === null) return;
       const pull = touchStart - (event.changedTouches[0]?.clientY ?? touchStart);
       touchStart = null;
-      if (!inside() || glide !== null || Math.abs(pull) < 36) return;
+      if (!inside() || !readyRef.current || glide !== null || Math.abs(pull) < 36) return;
       const next = target(Math.sign(pull));
       if (next !== null) walkTo(next);
     };
@@ -218,7 +237,7 @@ export function HomeNarrative() {
 
   return (
     <>
-    <main id="main-content" ref={rootRef} className={styles.experience} data-enhanced={enhanced} data-nav-overlay={active === chapters.length - 1 ? "off" : "on"}>
+    <main id="main-content" ref={rootRef} className={styles.experience} data-enhanced={enhanced} data-ready={ready} data-nav-overlay={active === chapters.length - 1 ? "off" : "on"}>
       <Navbar tone="dark" overlay />
       <div ref={stageRef} className={styles.stage}>
         <div className={styles.forestBackdrop} aria-hidden />
@@ -231,15 +250,24 @@ export function HomeNarrative() {
         <div className={styles.openingFade} aria-hidden />
         <div className={styles.clearingFade} aria-hidden />
 
+        {/* While the woodland is built: the still breathes, and a thread of light runs along the path. */}
+        {enhanced && <div className={styles.loading} data-done={ready} role="status" aria-live="polite">
+          <span className={styles.loadingThread} aria-hidden><span /></span>
+          <span className={styles.loadingLabel}>{ready ? "" : "Lighting the path"}</span>
+        </div>}
+
         <div className={styles.worldCaptions}>
           {chapters.map((chapter, index) => (
-            <section key={chapter.label} id={`arbor-chapter-${index}`} ref={element => { captionRefs.current[index] = element; }} className={styles.caption} aria-labelledby={`arbor-heading-${index}`}>
+            <section key={chapter.label} id={`arbor-chapter-${index}`} ref={element => { captionRefs.current[index] = element; }} className={index === chapters.length - 1 ? `${styles.caption} ${styles.finale}` : styles.caption} aria-labelledby={`arbor-heading-${index}`}>
               {chapter.eyebrow && <p className={styles.eyebrow}>{chapter.eyebrow}</p>}
               {index === 0 ? <h1 id={`arbor-heading-${index}`}>{chapter.title}</h1> : <h2 id={`arbor-heading-${index}`}>{chapter.title}</h2>}
               {chapter.body && <p className={styles.copy}>{chapter.body}</p>}
               {index === 5 && <>
                 <div className={styles.actions}><Link href="/guides" className={styles.primary}>Find your guide <span aria-hidden>→</span></Link></div>
-                <p className={styles.availability}>Arbor is growing in stages. <Link href="/progress">See which apps are ready.</Link></p>
+                <div className={styles.getApps}>
+                  <p className={styles.availability}>Or download now. Greyed out apps are <Link href="/progress">on the way</Link>.</p>
+                  <AppDock size="sm" className={styles.dock} />
+                </div>
               </>}
             </section>
           ))}

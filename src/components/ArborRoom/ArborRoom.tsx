@@ -233,7 +233,7 @@ function InteractiveRoom() {
         <p className="story-eyebrow text-lichen">The Arbor guides</p>
         <h1 className="story-headline mt-5 text-[clamp(2.5rem,5.6vw,5rem)]">Eight guides.<br /><span className="text-fern">Choose where to begin.</span></h1>
       </div>
-      <div className="absolute inset-x-0 top-20 bottom-0 overflow-hidden">
+      <div className="absolute inset-0 overflow-hidden">
         {/* Hidden until every texture is in and every shader compiled, then
             faded up, so the room never pops or stutters into being. */}
         <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}>

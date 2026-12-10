@@ -42,6 +42,13 @@
 .primary:hover { opacity: .88; }
 .availability { margin: 19px auto 0; font-size: 13px; }
 .availability a { text-decoration: underline; text-underline-offset: 3px; }
+/* The end of the trail: one tap from each guide's download. */
+.getApps { margin-top: 28px; }
+.getApps .availability { margin-top: 0; }
+.dock { width: min(100%, 600px); margin: 16px auto 0; gap: .85rem .5rem; text-shadow: none; }
+@media (min-width: 900px) { .dock { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+.dock :global(.app-dock__item:not([data-soon])) :global(.app-dock__name) { color: var(--ink); }
+.dock :global(.app-dock__item[data-soon]) :global(.app-dock__name) { color: var(--soft-ink); }
 
 .journeyControls { position: absolute; z-index: 4; bottom: 30px; left: 5%; right: 5%; min-height: 43px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
 .scrollCue { display: flex; align-items: center; gap: 10px; font-size: 11px; padding: 7px 0; cursor: pointer; }
@@ -68,11 +75,51 @@
 .chapterNav button[aria-current] i, .scrollTrack span { background: var(--ink); }
 .scrollTrack { border-color: color-mix(in srgb, color-mix(in srgb, var(--color-lichen) 55%, transparent), color-mix(in srgb, var(--fg-3) 55%, transparent) var(--clearing-mix)); }
 
+/* --- While the trail loads: the still of the woodland breathes (a slow push in, light shifting
+       across it) and a thread of light runs along the bottom, then both hand over to the 3D. --- */
+.forestBackdrop { transform-origin: 50% 62%; }
+.experience[data-enhanced="true"]:not([data-ready="true"]) .forestBackdrop { animation: stillBreath 9s ease-in-out infinite alternate; }
+.experience[data-enhanced="true"]:not([data-ready="true"]) .forestBackdrop::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(60% 55% at 52% 34%, rgb(255 222 160 / .32), transparent 70%);
+  mix-blend-mode: screen; animation: stillGlow 4.5s ease-in-out infinite alternate;
+}
+@keyframes stillBreath { from { transform: scale(1.02); } to { transform: scale(1.09) translateY(-1%); } }
+@keyframes stillGlow { from { opacity: .35; } to { opacity: 1; } }
+.world { transition: opacity 1.2s ease; }
+.loading {
+  position: absolute; z-index: 5; left: 50%; bottom: 92px; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: none;
+  transition: opacity .9s ease .2s;
+}
+.loading[data-done="true"] { opacity: 0; }
+.loadingThread { position: relative; display: block; width: 140px; height: 2px; border-radius: 2px; overflow: hidden; background: rgb(246 245 242 / .16); }
+.loadingThread span {
+  position: absolute; inset: 0 auto 0 0; width: 45%; border-radius: inherit;
+  background: linear-gradient(90deg, transparent, #ffd58a, #fff4d6, #ffd58a, transparent);
+  box-shadow: 0 0 12px 2px rgb(255 205 120 / .55);
+  animation: threadRun 1.6s cubic-bezier(.45, 0, .25, 1) infinite;
+}
+@keyframes threadRun { from { transform: translateX(-110%); } to { transform: translateX(250%); } }
+.loadingLabel { min-height: 1em; font-size: 11px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: rgb(246 245 242 / .78); text-shadow: 0 1px 12px rgb(7 19 13 / .8); }
+.experience[data-enhanced="true"]:not([data-ready="true"]) .journeyControls { opacity: 0; }
+.journeyControls { transition: opacity .6s ease; }
+@media (max-width: 767px) { .loading { bottom: 76px; } }
+
 .experience[data-enhanced="false"] .stage { min-height: 100svh; }
 .experience[data-enhanced="false"] .openingFade, .experience[data-enhanced="false"] .clearingFade { display: none; }
 .experience[data-enhanced="false"] .world, .experience[data-enhanced="false"] .forestBackdrop, .experience[data-enhanced="false"] .sceneShade { position: fixed; }
 .experience[data-enhanced="false"] .journeyControls, .experience[data-enhanced="false"] .chapterNav { display: none; }
-.experience[data-enhanced="false"] .caption { min-height: 70vh; }
+.experience[data-enhanced="false"] .caption { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+/* Without the walk there is no camera framing the words against shade, so the whole woodland
+   sits under an even wash and each chapter gets a soft pool of dark behind it. */
+.experience[data-enhanced="false"] .sceneShade {
+  background:
+    linear-gradient(180deg, rgb(8 19 11 / .62), rgb(8 19 11 / .5) 40%, rgb(8 19 11 / .72)),
+    radial-gradient(ellipse at 50% 50%, rgb(8 19 11 / .2), transparent 75%);
+}
+.experience[data-enhanced="false"] .caption { text-shadow: 0 2px 18px rgb(7 19 13 / .9), 0 0 42px rgb(7 19 13 / .6); }
+.experience[data-enhanced="false"] .copy { font-size: 17px; }
 
 @media (min-width: 1600px) {
   .caption h1, .caption h2 { font-size: clamp(5rem, 5.5vw, 7.2rem); }
@@ -105,4 +152,16 @@
 @media (max-width: 420px) { .scrollCue > span:not(.scrollTrack) { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .experience *, .experience *::before, .experience *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* The final chapter carries the most (button, apps), so it is a touch smaller and sits centred in
+   the space between the header and the controls rather than on the middle of the screen. */
+.experience[data-enhanced="true"] .finale { top: calc(50% + 24px); }
+.caption.finale h2 { font-size: clamp(2rem, 4.8vw, 5.2rem); margin: 0 0 18px; }
+.finale .actions { margin-top: 24px; }
+.finale .getApps { margin-top: 22px; }
+@media (min-width: 1600px) { .caption.finale h2 { font-size: clamp(4.4rem, 4.6vw, 6rem); } }
+@media (max-width: 767px) {
+  .experience[data-enhanced="true"] .finale { top: calc(50% + 16px); }
+  .caption.finale h2 { font-size: clamp(2rem, 8.5vw, 3.2rem); }
 }

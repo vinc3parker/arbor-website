@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { APP_BRANDS, APP_ORDER } from "@/lib/brand";
+import { AppDock } from "./AppDock";
 
 export function Footer() {
   return (
@@ -28,6 +29,14 @@ export function Footer() {
               );
             })}
           </nav>
+        </div>
+
+        <div className="mb-10 border-b border-line pb-10">
+          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
+            <p className="type-caption uppercase tracking-[0.16em] text-fg-3">Get the apps</p>
+            <p className="text-xs text-fg-3">Tap a guide to download. Greyed out guides are coming soon.</p>
+          </div>
+          <AppDock className="max-w-3xl" />
         </div>
 
         <div className="flex flex-col justify-between gap-8 sm:flex-row">
