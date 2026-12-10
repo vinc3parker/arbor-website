@@ -5,6 +5,7 @@ import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, ToneMapping, 
 import { ToneMappingMode } from "postprocessing";
 import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { BufferGeometry, Camera, Color, DoubleSide, Float32BufferAttribute, Scene, Vector3, WebGLRenderer } from "three";
+import { isLiteDevice } from "./journeyQuality";
 import { CAMERA_END, CAMERA_START, JOURNEY_STOPS, roadHalfWidth, roadX } from "./journeyConfig";
 import { GoldenForest } from "./GoldenForest";
 import { useWoodlandTexture } from "./woodlandMaterials";
@@ -19,7 +20,10 @@ type JourneySceneProps = {
   stage: RefObject<HTMLDivElement | null>;
   animated: boolean;
   onChapter: (chapter: number) => void;
-  onReady: (invalidate: () => void) => void;
+  /** The canvas is up and the camera can move: the walk can start, even before the textures are in. */
+  onLive: (invalidate: () => void) => void;
+  /** Every texture is in and every shader compiled: the woodland can be shown. */
+  onReady: () => void;
   onUnavailable: () => void;
 };
 
@@ -60,13 +64,13 @@ async function warmUp(gl: WebGLRenderer, scene: Scene, camera: Camera, invalidat
   invalidate(); await nextFrame();
 }
 
-function Warmup({ onReady }: { onReady: (invalidate: () => void) => void }) {
+function Warmup({ onReady }: { onReady: () => void }) {
   const { gl, scene, camera, invalidate } = useThree();
   const done = useRef(onReady);
   useEffect(() => { done.current = onReady; }, [onReady]);
   useEffect(() => {
     const run = { live: true };
-    warmUp(gl, scene, camera, invalidate).then(() => { if (run.live) done.current(invalidate); });
+    warmUp(gl, scene, camera, invalidate).then(() => { if (run.live) done.current(); });
     return () => { run.live = false; };
   }, [gl, scene, camera, invalidate]);
   return null;
@@ -134,11 +138,10 @@ function JourneyCamera({ progress, captions, stage, animated, onChapter }: Journ
   return null;
 }
 export default function JourneyScene(props: JourneySceneProps) {
-  // Phones and tablets skip the post-processing passes. Their GPUs render the half-float, multisampled
-  // bloom and grading buffers unreliably (bright, oddly coloured speckles), and those passes are the
-  // slowest part of the scene to build. The renderer's own tone mapping keeps the look close.
-  const [lite] = useState(() => window.matchMedia("(pointer: coarse), (max-width: 767px)").matches);
-  return <Canvas shadows frameloop="demand" dpr={lite ? [1, 1.25] : [1, 1.35]} camera={{ fov: 59, near: .12, far: 260, position: [roadX(CAMERA_START), CAMERA_HEIGHT, CAMERA_START] }} gl={{ antialias: true, precision: "highp", powerPreference: "high-performance" }} onCreated={({ gl }) => { gl.shadowMap.autoUpdate = false; if (lite) gl.toneMappingExposure = 1.06; gl.domElement.addEventListener("webglcontextlost", props.onUnavailable, { once: true }); }} fallback={<span>A woodland journey through Arbor.</span>}>
+  // Phones and tablets skip the post-processing passes (see journeyQuality); the renderer's own tone
+  // mapping keeps the look close.
+  const [lite] = useState(isLiteDevice);
+  return <Canvas shadows frameloop="demand" dpr={lite ? [1, 1.25] : [1, 1.35]} camera={{ fov: 59, near: .12, far: 260, position: [roadX(CAMERA_START), CAMERA_HEIGHT, CAMERA_START] }} gl={{ antialias: true, precision: "highp", powerPreference: "high-performance" }} onCreated={({ gl, invalidate }) => { gl.shadowMap.autoUpdate = false; if (lite) gl.toneMappingExposure = 1.06; gl.domElement.addEventListener("webglcontextlost", props.onUnavailable, { once: true }); props.onLive(invalidate); }} fallback={<span>A woodland journey through Arbor.</span>}>
     <color attach="background" args={[FOREST_HAZE]} />
     <fogExp2 attach="fog" args={[FOREST_HAZE, .0125]} />
     <hemisphereLight args={["#ffdca6", "#3f4622", 1.55]} />

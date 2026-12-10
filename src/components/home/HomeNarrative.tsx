@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { preload } from "react-dom";
+import { woodlandTextureUrl } from "./journeyQuality";
 import { Footer } from "@/components/Footer";
 import { AppDock } from "@/components/AppDock";
 import { Navbar } from "@/components/Navbar";
@@ -11,7 +12,7 @@ import { JOURNEY_STOPS } from "./journeyConfig";
 import styles from "./HomeNarrative.module.css";
 
 const JourneyScene = dynamic(() => import("./JourneyScene"), { ssr: false });
-// How long the trail may take to get ready before the page settles on the still, scrollable version.
+// How long the 3D may take to start at all before the page settles on the still, scrollable version.
 const LOAD_GIVE_UP_MS = 20000;
 
 const chapters = [
@@ -41,14 +42,16 @@ export function HomeNarrative() {
   const [active, setActive] = useState(0);
   const [enhanced, setEnhanced] = useState(false);
   const [available, setAvailable] = useState(true);
+  // Two stages: `live` once the 3D canvas is up (the walk can start, words moving over the still), and
+  // `ready` once every texture is in and every shader compiled (the woodland fades in where you are).
+  const [live, setLive] = useState(false);
   const [ready, setReady] = useState(false);
-  const readyRef = useRef(false);
-  useEffect(() => { readyRef.current = ready; }, [ready]);
+  const liveRef = useRef(false);
 
-  // Start every image the trail needs straight away, alongside the 3D code rather than after it.
-  // The still goes first: it is what the visitor sees while the woodland is built.
-  preload("/images/woodland/golden-sanctuary-fallback.webp", { as: "image", fetchPriority: "high" });
-  for (const kind of ["bark", "ground", "leaves"]) preload(`/images/woodland/golden-${kind}.webp`, { as: "image", crossOrigin: "anonymous" });
+  // Start the trail's textures alongside the 3D code rather than after it (the right size for the device).
+  useEffect(() => {
+    for (const kind of ["bark", "ground", "leaves"] as const) preload(woodlandTextureUrl(kind), { as: "image", crossOrigin: "anonymous" });
+  }, []);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -64,10 +67,10 @@ export function HomeNarrative() {
 
   // A trail that never gets ready (a slow connection, a struggling GPU) gives way to the still version.
   useEffect(() => {
-    if (!enhanced || ready) return;
+    if (!enhanced || live) return;
     const timer = window.setTimeout(() => { setAvailable(false); setEnhanced(false); }, LOAD_GIVE_UP_MS);
     return () => window.clearTimeout(timer);
-  }, [enhanced, ready]);
+  }, [enhanced, live]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -131,8 +134,8 @@ export function HomeNarrative() {
     };
     const onWheel = (event: WheelEvent) => {
       if (!inside() || event.ctrlKey || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
-      // Hold still while the trail is being built, so the first step walks somewhere real.
-      if (!readyRef.current) { event.preventDefault(); return; }
+      // Hold still for the moment before the 3D code has arrived and can move the words.
+      if (!liveRef.current) { event.preventDefault(); return; }
       const direction = Math.sign(event.deltaY);
       const now = performance.now();
       const size = Math.abs(event.deltaY) * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
@@ -159,7 +162,7 @@ export function HomeNarrative() {
       const forward = ["ArrowDown", "PageDown"].includes(event.key) || (event.key === " " && !event.shiftKey);
       const back = ["ArrowUp", "PageUp"].includes(event.key) || (event.key === " " && event.shiftKey);
       if (!forward && !back) return;
-      if (!readyRef.current) { event.preventDefault(); return; }
+      if (!liveRef.current) { event.preventDefault(); return; }
       const next = target(forward ? 1 : -1);
       if (next === null) return;
       event.preventDefault();
@@ -169,13 +172,13 @@ export function HomeNarrative() {
     const onTouchMove = (event: TouchEvent) => {
       if (touchStart === null || !inside()) return;
       const pull = touchStart - (event.touches[0]?.clientY ?? touchStart);
-      if (!readyRef.current || glide !== null || (Math.abs(pull) > 4 && target(Math.sign(pull)) !== null)) event.preventDefault();
+      if (!liveRef.current || glide !== null || (Math.abs(pull) > 4 && target(Math.sign(pull)) !== null)) event.preventDefault();
     };
     const onTouchEnd = (event: TouchEvent) => {
       if (touchStart === null) return;
       const pull = touchStart - (event.changedTouches[0]?.clientY ?? touchStart);
       touchStart = null;
-      if (!inside() || !readyRef.current || glide !== null || Math.abs(pull) < 36) return;
+      if (!inside() || !liveRef.current || glide !== null || Math.abs(pull) < 36) return;
       const next = target(Math.sign(pull));
       if (next !== null) walkTo(next);
     };
@@ -224,10 +227,15 @@ export function HomeNarrative() {
   }, [enhanced]);
 
   const onChapter = useCallback((index: number) => setActive(index), []);
-  const onReady = useCallback((invalidate: () => void) => {
+  const onLive = useCallback((invalidate: () => void) => {
     invalidateRef.current = invalidate;
-    setReady(true);
+    liveRef.current = true;
+    setLive(true);
     invalidate();
+  }, []);
+  const onReady = useCallback(() => {
+    setReady(true);
+    invalidateRef.current?.();
   }, []);
   const onUnavailable = useCallback(() => { setAvailable(false); setEnhanced(false); }, []);
   function goTo(index: number) {
@@ -237,13 +245,20 @@ export function HomeNarrative() {
 
   return (
     <>
-    <main id="main-content" ref={rootRef} className={styles.experience} data-enhanced={enhanced} data-ready={ready} data-nav-overlay={active === chapters.length - 1 ? "off" : "on"}>
+    <main id="main-content" ref={rootRef} className={styles.experience} data-enhanced={enhanced} data-live={live} data-ready={ready} data-nav-overlay={active === chapters.length - 1 ? "off" : "on"}>
       <Navbar tone="dark" overlay />
       <div ref={stageRef} className={styles.stage}>
-        <div className={styles.forestBackdrop} aria-hidden />
+        {/* The still of the woodland: shown at once (a phone-sized copy on narrow screens), and what the
+            page rests on while the 3D trail loads or if it can't run. */}
+        <div className={styles.forestBackdrop} aria-hidden>
+          <picture>
+            <source media="(max-width: 767px)" srcSet="/images/woodland/golden-sanctuary-fallback-mobile.webp" />
+            <img src="/images/woodland/golden-sanctuary-fallback.webp" alt="" fetchPriority="high" decoding="async" />
+          </picture>
+        </div>
         <div className={styles.world} aria-hidden="true" data-ready={ready}>
           {available && <SceneBoundary onFail={onUnavailable}>
-            <JourneyScene progress={progress} captions={captionRefs} stage={stageRef} animated={enhanced} onChapter={onChapter} onReady={onReady} onUnavailable={onUnavailable} />
+            <JourneyScene progress={progress} captions={captionRefs} stage={stageRef} animated={enhanced} onChapter={onChapter} onLive={onLive} onReady={onReady} onUnavailable={onUnavailable} />
           </SceneBoundary>}
         </div>
         <div className={styles.sceneShade} aria-hidden />
