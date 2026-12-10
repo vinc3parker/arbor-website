@@ -3,8 +3,9 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
-import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
-import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Vector3 } from "three";
+import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { BufferGeometry, Camera, Color, DoubleSide, Float32BufferAttribute, Scene, Vector3, WebGLRenderer } from "three";
+import { isLiteDevice } from "./journeyQuality";
 import { CAMERA_END, CAMERA_START, JOURNEY_STOPS, roadHalfWidth, roadX } from "./journeyConfig";
 import { GoldenForest } from "./GoldenForest";
 import { useWoodlandTexture } from "./woodlandMaterials";
@@ -19,7 +20,10 @@ type JourneySceneProps = {
   stage: RefObject<HTMLDivElement | null>;
   animated: boolean;
   onChapter: (chapter: number) => void;
-  onReady: (invalidate: () => void) => void;
+  /** The canvas is up and the camera can move: the walk can start, even before the textures are in. */
+  onLive: (invalidate: () => void) => void;
+  /** Every texture is in and every shader compiled: the woodland can be shown. */
+  onReady: () => void;
   onUnavailable: () => void;
 };
 
@@ -45,6 +49,32 @@ function Road() {
   return <mesh geometry={geometry} receiveShadow><meshStandardMaterial map={texture} bumpMap={texture} bumpScale={.055} color="#ddc8a3" roughness={1} side={DoubleSide} /></mesh>;
 }
 
+
+const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+/**
+ * Mounted inside the Suspense boundary, so it only runs once every texture is in. Compiles every
+ * shader up front and draws a couple of frames before telling the page, so the trail fades in
+ * whole instead of popping in piece by piece (or as a flat haze while the textures arrive).
+ */
+async function warmUp(gl: WebGLRenderer, scene: Scene, camera: Camera, invalidate: () => void) {
+  invalidate(); await nextFrame(); await nextFrame();
+  try { await gl.compileAsync(scene, camera); } catch { /* an optimisation only */ }
+  invalidate(); await nextFrame();
+  invalidate(); await nextFrame();
+}
+
+function Warmup({ onReady }: { onReady: () => void }) {
+  const { gl, scene, camera, invalidate } = useThree();
+  const done = useRef(onReady);
+  useEffect(() => { done.current = onReady; }, [onReady]);
+  useEffect(() => {
+    const run = { live: true };
+    warmUp(gl, scene, camera, invalidate).then(() => { if (run.live) done.current(); });
+    return () => { run.live = false; };
+  }, [gl, scene, camera, invalidate]);
+  return null;
+}
 
 function smoothRange(value: number, start: number, end: number) {
   const t = Math.max(0, Math.min(1, (value - start) / (end - start)));
@@ -108,23 +138,26 @@ function JourneyCamera({ progress, captions, stage, animated, onChapter }: Journ
   return null;
 }
 export default function JourneyScene(props: JourneySceneProps) {
-  return <Canvas shadows frameloop="demand" dpr={[1, 1.35]} camera={{ fov: 59, near: .12, far: 260, position: [roadX(CAMERA_START), CAMERA_HEIGHT, CAMERA_START] }} gl={{ antialias: true, powerPreference: "high-performance" }} onCreated={({ gl, invalidate }) => { gl.shadowMap.autoUpdate = false; gl.domElement.addEventListener("webglcontextlost", props.onUnavailable, { once: true }); props.onReady(invalidate); }} fallback={<span>A woodland journey through Arbor.</span>}>
+  // Phones and tablets skip the post-processing passes (see journeyQuality); the renderer's own tone
+  // mapping keeps the look close.
+  const [lite] = useState(isLiteDevice);
+  return <Canvas shadows frameloop="demand" dpr={lite ? [1, 1.25] : [1, 1.35]} camera={{ fov: 59, near: .12, far: 260, position: [roadX(CAMERA_START), CAMERA_HEIGHT, CAMERA_START] }} gl={{ antialias: true, precision: "highp", powerPreference: "high-performance" }} onCreated={({ gl, invalidate }) => { gl.shadowMap.autoUpdate = false; if (lite) gl.toneMappingExposure = 1.06; gl.domElement.addEventListener("webglcontextlost", props.onUnavailable, { once: true }); props.onLive(invalidate); }} fallback={<span>A woodland journey through Arbor.</span>}>
     <color attach="background" args={[FOREST_HAZE]} />
     <fogExp2 attach="fog" args={[FOREST_HAZE, .0125]} />
     <hemisphereLight args={["#ffdca6", "#3f4622", 1.55]} />
     {/* A low sun ahead of the walker: trunks rim-lit, shadows striping the path toward the camera. */}
-    <directionalLight color="#ffc670" intensity={6.2} position={[SUN_DIRECTION.x * 120, 34, ARCH_Z + SUN_DIRECTION.z * 120]} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-80} shadow-camera-right={80} shadow-camera-top={80} shadow-camera-bottom={-80} shadow-camera-near={1} shadow-camera-far={280} shadow-bias={-.0002} shadow-normalBias={.05} />
+    <directionalLight color="#ffc670" intensity={6.2} position={[SUN_DIRECTION.x * 120, 34, ARCH_Z + SUN_DIRECTION.z * 120]} castShadow shadow-mapSize={lite ? [1024, 1024] : [2048, 2048]} shadow-camera-left={-80} shadow-camera-right={80} shadow-camera-top={80} shadow-camera-bottom={-80} shadow-camera-near={1} shadow-camera-far={280} shadow-bias={-.0002} shadow-normalBias={.05} />
     <directionalLight color="#ffd9a0" intensity={1.1} position={[8, 14, 40]} />
     <SanctuarySky />
     <DistantForest />
-    <Suspense fallback={null}><GoldenForest /><Road /><TreeArch /><Undergrowth /><Pond /><WoodlandLight animated={props.animated} progress={props.progress} /></Suspense>
+    <Suspense fallback={null}><GoldenForest /><Road /><TreeArch /><Undergrowth /><Pond /><WoodlandLight animated={props.animated} progress={props.progress} /><Warmup onReady={props.onReady} /></Suspense>
     <JourneyCamera {...props} />
-    <EffectComposer multisampling={4}>
+    {!lite && <EffectComposer multisampling={4}>
       <Bloom mipmapBlur intensity={.9} luminanceThreshold={.92} luminanceSmoothing={.18} radius={.72} />
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       <HueSaturation hue={-.03} saturation={.14} />
       <BrightnessContrast brightness={.02} contrast={.14} />
       <Vignette offset={.3} darkness={.45} />
-    </EffectComposer>
+    </EffectComposer>}
   </Canvas>;
 }

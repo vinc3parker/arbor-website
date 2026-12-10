@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { AppDock } from "./AppDock";
 import { FoundingBanner } from "./FoundingBanner";
 
 type NavItem = {
@@ -43,6 +44,7 @@ export function Navbar({
   overlay?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const [appsOpen, setAppsOpen] = useState(false);
   const [overScene, setOverScene] = useState(overlay);
   const pathname = usePathname();
 
@@ -73,6 +75,22 @@ export function Navbar({
     };
   }, [overlay]);
 
+  // The quick-download tray closes on Escape or a click anywhere outside it (a nav link included).
+  useEffect(() => {
+    if (!appsOpen) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setAppsOpen(false); };
+    const onPointer = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (!target?.closest("#app-downloads, .site-navbar__apps")) setAppsOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointer);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointer);
+    };
+  }, [appsOpen]);
+
   useEffect(() => {
     if (!open) return;
     const close = (event: KeyboardEvent) => {
@@ -83,12 +101,12 @@ export function Navbar({
   }, [open]);
 
   return (
-    <nav aria-label="Main navigation" data-overlay={overlay && overScene && !open ? "true" : undefined} className={`site-navbar fixed left-0 right-0 top-0 z-50 border-b border-line/70 bg-bg/95 text-fg backdrop-blur-xl ${
+    <nav aria-label="Main navigation" data-overlay={overlay && overScene && !open && !appsOpen ? "true" : undefined} className={`site-navbar fixed left-0 right-0 top-0 z-50 border-b border-line/70 bg-bg/95 text-fg backdrop-blur-xl ${
         tone === "dark" ? "theme-dark" : "theme-light"
       }`}>
       <FoundingBanner />
       <div className="site-container">
-        <div className="flex h-20 items-center justify-between gap-6">
+        <div className="relative flex h-20 items-center justify-between gap-6">
           <div className="flex min-w-0 items-center gap-4">
             <Link
               href="/"
@@ -146,6 +164,19 @@ export function Navbar({
               Prices
             </Link>
 
+            <button
+              type="button"
+              onClick={() => { setAppsOpen((v) => !v); setOpen(false); }}
+              aria-expanded={appsOpen}
+              aria-controls="app-downloads"
+              className="site-navbar__apps inline-flex items-center gap-2 transition hover:text-fg"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden>
+                <path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" />
+              </svg>
+              Get the apps
+            </button>
+
             <Link
               href="/login"
               className="ui-primary min-h-10 px-4 py-2 text-sm"
@@ -154,10 +185,26 @@ export function Navbar({
             </Link>
           </div>
 
+          {/* Mobile: the quick-download tray sits one tap away, next to the menu. */}
+          <div className="ml-auto flex items-center gap-2 lg:hidden">
+          <button
+            type="button"
+            onClick={() => { setAppsOpen((v) => !v); setOpen(false); }}
+            aria-label="Get the apps"
+            aria-expanded={appsOpen}
+            aria-controls="app-downloads"
+            className="site-navbar__apps flex h-11 items-center gap-1.5 rounded-xl border border-line px-3 text-sm text-fg transition hover:border-fg-3"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden>
+              <path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" />
+            </svg>
+            Apps
+          </button>
+
           {/* Mobile toggle */}
           <button
             type="button"
-            onClick={() => setOpen((v) => !v)}
+            onClick={() => { setOpen((v) => !v); setAppsOpen(false); }}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-navigation"
@@ -179,6 +226,22 @@ export function Navbar({
               )}
             </svg>
           </button>
+          </div>
+
+          {appsOpen && (
+            <div
+              id="app-downloads"
+              role="region"
+              aria-label="Download the Arbor guides"
+              className="app-tray absolute right-0 top-full z-10 mt-2 w-[min(25rem,calc(100vw-2rem))] rounded-2xl border border-line bg-bg p-5 shadow-2xl"
+            >
+              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <p className="whitespace-nowrap text-sm font-semibold text-fg">Get the apps</p>
+                <p className="text-xs text-fg-3">Greyed out ones are coming soon</p>
+              </div>
+              <AppDock size="sm" />
+            </div>
+          )}
         </div>
 
         {/* Mobile menu panel */}

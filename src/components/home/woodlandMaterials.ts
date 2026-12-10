@@ -1,6 +1,7 @@
 import { useLoader, useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import { Color, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, Texture, TextureLoader } from "three";
+import { woodlandTextureUrl, type WoodlandKind } from "./journeyQuality";
 
 export function makeBarkSampler(texture: Texture) {
   const canvas = document.createElement("canvas");
@@ -16,8 +17,8 @@ export function makeBarkSampler(texture: Texture) {
   };
 }
 
-export function useWoodlandTexture(kind: "bark" | "ground" | "leaves", repeatX = 1, repeatY = 1, rotation = 0) {
-  const original = useLoader(TextureLoader, `/images/woodland/golden-${kind}.webp`);
+export function useWoodlandTexture(kind: WoodlandKind, repeatX = 1, repeatY = 1, rotation = 0) {
+  const original = useLoader(TextureLoader, woodlandTextureUrl(kind));
   const { gl } = useThree();
   const texture = useMemo(() => {
     const result = original.clone();
