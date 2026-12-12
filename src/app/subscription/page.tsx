@@ -174,7 +174,6 @@ export default async function SubscriptionPage({
   const periodEnd = view?.entitlement.currentPeriodEnd ?? null;
   const cancelAtPeriodEnd = view?.cancelAtPeriodEnd ?? false;
   const trialUsed = view?.trialUsed ?? false;
-  const origin = membershipOrigin(source, view?.boughtIn);
 
   const offeredPlan = offer?.plan ?? "founder";
   const price = PLANS[offeredPlan];
@@ -199,6 +198,7 @@ export default async function SubscriptionPage({
   const app = rawApp && isRegisteredApp(rawApp) ? rawApp : null;
   const state = sanitizeState(first(sp.state));
   const returnSuffix = appSuffix(app, state);
+  const origin = membershipOrigin(source, view?.boughtIn, app);
   const checkoutHref = `/subscription/checkout${returnSuffix}`;
   const subscribeHref = user
     ? checkoutHref

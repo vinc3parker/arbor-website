@@ -57,7 +57,7 @@ export function AccountView({
   const store = isStoreSource(subscription?.source) ? STORES[subscription.source as "app_store" | "play_store"] : null;
   const endingAtPeriodEnd =
     (subscription?.source === "stripe" || store != null) && Boolean(subscription?.cancelAtPeriodEnd);
-  const origin = subscription ? membershipOrigin(subscription.source, subscription.boughtIn) : null;
+  const origin = subscription ? membershipOrigin(subscription.source, subscription.boughtIn, app) : null;
   const appName = app ? appDisplayName(app) : null;
   const appQuery = app ? `?app=${app}` : "";
   const periodDate = subscription?.currentPeriodEnd

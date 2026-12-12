@@ -88,11 +88,14 @@ export const STORES = {
  * The one line under a membership that says where it was bought, so someone
  * who joined in one app knows where to cancel from another (Membership and
  * payments §6). `boughtIn` is the app id Core reports for a store membership;
- * older Cores leave it out. Trials, access codes and no membership get no line.
+ * older Cores leave it out. `currentApp` is the app that sent the person here:
+ * bought in that same app, there's no need to say where to cancel. Trials,
+ * access codes and no membership get no line.
  */
 export function membershipOrigin(
   source: string | null | undefined,
-  boughtIn?: string | null
+  boughtIn?: string | null,
+  currentApp?: string | null
 ): string | null {
   if (source === "stripe") {
     return "Paid by card on the Arbor website. It covers every Arbor app.";
@@ -103,6 +106,9 @@ export function membershipOrigin(
     boughtIn && Object.hasOwn(APP_BRANDS, boughtIn)
       ? APP_BRANDS[boughtIn as AppId].name
       : null;
+  if (app && currentApp === boughtIn) {
+    return `Bought in ${app}, through ${store}. It covers every Arbor app.`;
+  }
   return app
     ? `Bought in ${app}, through ${store}. It covers every Arbor app. To cancel, choose ${app} in your subscriptions.`
     : `Bought through ${store}. It covers every Arbor app.`;

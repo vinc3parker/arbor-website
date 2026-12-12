@@ -38,3 +38,22 @@ test("trials, access codes and no membership get no line", () => {
   assert.equal(membershipOrigin(null), null);
   assert.equal(membershipOrigin(undefined, "salus"), null);
 });
+
+test("bought in the app that sent the person here, it leaves out where to cancel", () => {
+  assert.equal(
+    membershipOrigin("app_store", "aevo", "aevo"),
+    "Bought in Aevo, through the App Store. It covers every Arbor app."
+  );
+  assert.equal(
+    membershipOrigin("app_store", "salus", "aevo"),
+    "Bought in Salus, through the App Store. It covers every Arbor app. To cancel, choose Salus in your subscriptions."
+  );
+  assert.equal(
+    membershipOrigin("app_store", null, "aevo"),
+    "Bought through the App Store. It covers every Arbor app."
+  );
+  assert.equal(
+    membershipOrigin("stripe", null, "aevo"),
+    "Paid by card on the Arbor website. It covers every Arbor app."
+  );
+});
