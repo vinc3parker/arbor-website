@@ -3,11 +3,13 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Icon } from "@/components/Icon";
 import type { DataOverview } from "@/lib/arbor-core";
+import { appDisplayName, type AppId } from "@/lib/app-auth";
 import { displayNameFor, type ArborUser } from "@/lib/profile";
 import {
   FREE_TIER,
   STORES,
   isStoreSource,
+  membershipOrigin,
   planName,
   type MembershipSource,
 } from "@/lib/subscription";
@@ -28,8 +30,11 @@ export function AccountView({
   email,
   createdAt,
   overview,
+  app,
   subscription,
 }: {
+  /** The Arbor app that sent the person here (/account?app=…), if any. */
+  app: AppId | null;
   /** From Arbor Core; null when it couldn't be reached. */
   subscription: {
     active: boolean;
@@ -38,6 +43,8 @@ export function AccountView({
     status: string;
     currentPeriodEnd: number | null;
     cancelAtPeriodEnd: boolean;
+    /** The app that sold a store membership, from Arbor Core. */
+    boughtIn: string | null;
   } | null;
   profile: ArborUser;
   email: string | null;
@@ -50,6 +57,9 @@ export function AccountView({
   const store = isStoreSource(subscription?.source) ? STORES[subscription.source as "app_store" | "play_store"] : null;
   const endingAtPeriodEnd =
     (subscription?.source === "stripe" || store != null) && Boolean(subscription?.cancelAtPeriodEnd);
+  const origin = subscription ? membershipOrigin(subscription.source, subscription.boughtIn) : null;
+  const appName = app ? appDisplayName(app) : null;
+  const appQuery = app ? `?app=${app}` : "";
   const periodDate = subscription?.currentPeriodEnd
     ? new Date(subscription.currentPeriodEnd * 1000).toLocaleDateString("en-GB", {
         day: "numeric",
@@ -147,13 +157,16 @@ export function AccountView({
                                 ? `Your next payment is due on ${periodDate}.`
                                 : "You have access to every Arbor app."}
                       </p>
+                      {origin ? <p className="mt-1 text-sm text-fg-2">{origin}</p> : null}
                       {store ? <p className="mt-1 text-sm text-fg-2">{store.onDevice}</p> : null}
                     </>
                   ) : subscription ? (
                     <>
                       <p className="text-[1.375rem] font-semibold">{FREE_TIER.name}</p>
                       <p className="mt-2 text-fg-2">
-                        Salus is yours, with 3 guide conversations and 1 weekly reflection a month.
+                        {appName
+                          ? `${appName} and every Arbor app are yours, with a small taste of the guide each month.`
+                          : "Every Arbor app is yours, with a small taste of the guide each month."}{" "}
                         Membership opens the full guide in every Arbor app.
                       </p>
                     </>
@@ -174,7 +187,7 @@ export function AccountView({
                   </a>
                 ) : (
                   <Link
-                    href="/subscription"
+                    href={`/subscription${appQuery}`}
                     className={`${subscription && !subscription.active ? "ui-primary" : "ui-secondary"} shrink-0`}
                   >
                     {paymentDue
@@ -232,7 +245,7 @@ export function AccountView({
                     </p>
                   </div>
                   <Link
-                    href="/account/delete"
+                    href={`/account/delete${appQuery}`}
                     className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl px-4 type-label text-danger transition hover:bg-danger/10"
                   >
                     Delete account

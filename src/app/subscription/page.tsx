@@ -14,6 +14,7 @@ import {
   canStartCheckout,
   hasAccess,
   isStoreSource,
+  membershipOrigin,
   type MembershipSource,
   type PaidPlan,
 } from "@/lib/subscription";
@@ -173,6 +174,7 @@ export default async function SubscriptionPage({
   const periodEnd = view?.entitlement.currentPeriodEnd ?? null;
   const cancelAtPeriodEnd = view?.cancelAtPeriodEnd ?? false;
   const trialUsed = view?.trialUsed ?? false;
+  const origin = membershipOrigin(source, view?.boughtIn);
 
   const offeredPlan = offer?.plan ?? "founder";
   const price = PLANS[offeredPlan];
@@ -481,7 +483,14 @@ export default async function SubscriptionPage({
             }
             description={
               chipLabel
-                ? detail
+                ? (
+                    <>
+                      {detail}
+                      {origin && (isStoreMember || isStripeEntitled) ? (
+                        <span className="mt-2 block text-sm">{origin}</span>
+                      ) : null}
+                    </>
+                  )
                 : cardPlan === "founder"
                   ? `${PLANS.standard.summary} Join as one of the first ${FOUNDING_PLACES} members and keep the ${PLANS.founder.price} price.`
                   : PLANS.standard.summary
@@ -538,7 +547,10 @@ export default async function SubscriptionPage({
         </section>
 
         <p className="mt-6 type-caption text-fg-2">
-          <Link href={user ? "/account" : "/"} className="transition hover:text-fg">
+          <Link
+            href={user ? (app ? `/account?app=${app}` : "/account") : "/"}
+            className="transition hover:text-fg"
+          >
             ← {user ? "Back to your account" : "Back to Arbor"}
           </Link>
         </p>

@@ -1,3 +1,5 @@
+import { APP_BRANDS, type AppId } from "./brand.ts";
+
 // How paying for Arbor works:
 //
 // - Every Arbor account is free. Free opens a limited version of the Arbor
@@ -81,6 +83,30 @@ export const STORES = {
     onDevice: "On your Android phone: Google Play › your profile › Payments & subscriptions › Subscriptions.",
   },
 } as const;
+
+/**
+ * The one line under a membership that says where it was bought, so someone
+ * who joined in one app knows where to cancel from another (Membership and
+ * payments §6). `boughtIn` is the app id Core reports for a store membership;
+ * older Cores leave it out. Trials, access codes and no membership get no line.
+ */
+export function membershipOrigin(
+  source: string | null | undefined,
+  boughtIn?: string | null
+): string | null {
+  if (source === "stripe") {
+    return "Paid by card on the Arbor website. It covers every Arbor app.";
+  }
+  if (!isStoreSource(source)) return null;
+  const store = STORES[source].name;
+  const app =
+    boughtIn && Object.hasOwn(APP_BRANDS, boughtIn)
+      ? APP_BRANDS[boughtIn as AppId].name
+      : null;
+  return app
+    ? `Bought in ${app}, through ${store}. It covers every Arbor app. To cancel, choose ${app} in your subscriptions.`
+    : `Bought through ${store}. It covers every Arbor app.`;
+}
 
 export function isStoreSource(
   source: string | null | undefined
