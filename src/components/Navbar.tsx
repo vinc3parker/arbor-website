@@ -13,7 +13,7 @@ type NavItem = {
 };
 
 const items: NavItem[] = [
-  { label: "The guides", href: "/guides" },
+  { label: "The apps", href: "/guides" },
   { label: "Why Arbor", href: "/how-it-works" },
   { label: "Our progress", href: "/progress" },
   {

@@ -1,9 +1,9 @@
 import { HomeNarrative } from "@/components/home/HomeNarrative";
 import { getPageSocialMetadata } from "@/lib/seo";
 
-const title = "Personal self-help apps for a connected life — Arbor";
+const title = "Arbor — eight complete apps, one for each part of your life";
 const description =
-  "Meet eight personal guide apps being built for your health, mindset, money, work and more. Arbor brings self-help guidance together around the life you want to build.";
+  "Eight standalone apps for planning, training, wellbeing, money and more. Each one is a complete app that works on its own. Join Arbor and they work together.";
 
 export const metadata = {
   title,

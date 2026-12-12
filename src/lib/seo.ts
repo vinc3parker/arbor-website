@@ -18,7 +18,7 @@ export function getPageSocialMetadata(
       url,
       siteName: "Arbor",
       type: "website",
-      images: [{ url: SHARE_IMAGE, width: 1200, height: 630, alt: "Arbor — personal guide apps for one connected life" }],
+      images: [{ url: SHARE_IMAGE, width: 1200, height: 630, alt: "Arbor — eight complete apps, one for each part of your life" }],
     },
     twitter: {
       card: "summary_large_image",

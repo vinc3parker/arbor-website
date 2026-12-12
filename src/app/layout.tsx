@@ -18,16 +18,16 @@ export const metadata: Metadata = {
   verification: {
     google: "Glp10hFviQoJXfudbRS3Q5ajAmIKUQ_cnbusiGoei-k",
   },
-  title: "Arbor — Eight specialist apps for one connected life",
+  title: "Arbor — Eight complete apps, one for each part of your life",
   description:
-    "Arbor is building eight specialist apps, each with its own AI guide, for different parts of life. Designed to work together as one connected system with a fuller understanding of your life.",
+    "Arbor is building eight standalone apps, each with its own AI guide, for different parts of life. Each one works on its own; join Arbor and they work together.",
   alternates: {
     canonical: "https://arborapps.co",
   },
   openGraph: {
-    title: "Arbor — Eight specialist apps for one connected life",
+    title: "Arbor — Eight complete apps, one for each part of your life",
     description:
-      "Eight specialist apps, each with its own AI guide, designed to work together across the different parts of your life.",
+      "Eight standalone apps, each with its own AI guide. Use one on its own, or join and they work together.",
     url: "https://arborapps.co",
     type: "website",
     images: [
@@ -41,9 +41,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Arbor — Eight specialist apps for one connected life",
+    title: "Arbor — Eight complete apps, one for each part of your life",
     description:
-      "Eight specialist apps, each with its own AI guide, designed to work together across the different parts of your life.",
+      "Eight standalone apps, each with its own AI guide. Use one on its own, or join and they work together.",
     images: ["https://arborapps.co/og-image.png"],
   },
 };
