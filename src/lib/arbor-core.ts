@@ -288,6 +288,11 @@ export interface EntitlementView {
   cancelAtPeriodEnd: boolean;
   /** Whether the user has ever started their one-time trial. */
   trialUsed: boolean;
+  /**
+   * For a store membership, the id of the app that sold it ('salus', …);
+   * null otherwise. Optional while an older Core is deployed.
+   */
+  boughtIn?: string | null;
 }
 
 /** The signed-in user's entitlement plus the extras a billing form needs. */

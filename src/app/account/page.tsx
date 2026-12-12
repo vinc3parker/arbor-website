@@ -39,5 +39,6 @@ export default async function AccountRouterPage({
     redirect("/profile");
   }
 
-  redirect("/profile");
+  // Keep the app on the account page too, so it knows which app sent them.
+  redirect(`/profile${appQuery(app)}`);
 }
