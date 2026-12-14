@@ -16,12 +16,12 @@ const JourneyScene = dynamic(() => import("./JourneyScene"), { ssr: false });
 const LOAD_GIVE_UP_MS = 20000;
 
 const chapters = [
-  { label: "Meet Arbor", eyebrow: "", title: <>Eight guides. <br /><span>One connected life.</span></>, body: "" },
-  { label: "For the long run", eyebrow: "Built to last", title: <>Here for<br /><span>the long run.</span></>, body: "New goal. New role. New city. Arbor grows with you." },
-  { label: "Made for you", eyebrow: "Made for you", title: <>No generic advice.<br /><span>Just yours.</span></>, body: "Guides that learn what drives you, and shape every step around it." },
-  { label: "All connected", eyebrow: "All connected", title: <>Every part of life.<br /><span>One picture.</span></>, body: "Training, work, money, travel. Your guides see how it all fits." },
-  { label: "Your direction", eyebrow: "Your direction", title: <>Your goals.<br /><span>No one else’s.</span></>, body: "You decide what matters. Your guides help you get there." },
-  { label: "Find your guide", eyebrow: "", title: <>Building a better life?<br /><span>Don’t wing it.</span></>, body: "Personal guidance for your health, your money and your next move." },
+  { label: "Meet Arbor", eyebrow: "", title: <>Eight apps. <br /><span>Each one complete.</span></>, body: "A full app for each part of life. Start with one." },
+  { label: "Standalone", eyebrow: "Works on its own", title: <>One app.<br /><span>Nothing else needed.</span></>, body: "Thrive plans your days. Aevo trains you. Each one works without the others." },
+  { label: "Made for you", eyebrow: "Made for you", title: <>No generic advice.<br /><span>Just yours.</span></>, body: "Each app goes deep on one part of life, and learns what drives you." },
+  { label: "Better together", eyebrow: "Better together", title: <>Use one.<br /><span>Or connect them.</span></>, body: "Add another and they share what matters. A busy week can lighten your training." },
+  { label: "Your direction", eyebrow: "Your direction", title: <>Your goals.<br /><span>No one else’s.</span></>, body: "You decide what matters. Your apps help you get there." },
+  { label: "Find your app", eyebrow: "", title: <>Building a better life?<br /><span>Don’t wing it.</span></>, body: "Start with the app for what matters most to you right now." },
 ];
 
 
@@ -278,7 +278,7 @@ export function HomeNarrative() {
               {index === 0 ? <h1 id={`arbor-heading-${index}`}>{chapter.title}</h1> : <h2 id={`arbor-heading-${index}`}>{chapter.title}</h2>}
               {chapter.body && <p className={styles.copy}>{chapter.body}</p>}
               {index === 5 && <>
-                <div className={styles.actions}><Link href="/guides" className={styles.primary}>Find your guide <span aria-hidden>→</span></Link></div>
+                <div className={styles.actions}><Link href="/guides" className={styles.primary}>Find your app <span aria-hidden>→</span></Link></div>
                 <div className={styles.getApps}>
                   <p className={styles.availability}>Or download now. Greyed out apps are <Link href="/progress">on the way</Link>.</p>
                   <AppDock size="sm" className={styles.dock} />

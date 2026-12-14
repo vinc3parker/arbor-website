@@ -4,8 +4,8 @@ import { Navbar } from "@/components/Navbar";
 import { ArborRoom } from "@/components/ArborRoom/ArborRoom";
 import { getPageSocialMetadata } from "@/lib/seo";
 
-const title = "Eight personal guide apps | Find your Arbor guide";
-const description = "Explore Arbor’s eight personal self-help apps for training, wellbeing, money, work, relationships, learning, goals and adventure. Each guide is designed around your needs.";
+const title = "Eight standalone apps | Find your Arbor app";
+const description = "Explore Arbor’s eight personal self-help apps for training, wellbeing, money, work, relationships, learning, goals and adventure. Each one is a complete app that works on its own.";
 
 export const metadata: Metadata = {
   title,

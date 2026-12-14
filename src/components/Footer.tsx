@@ -11,10 +11,10 @@ export function Footer() {
           <div>
             <p className="type-caption uppercase tracking-[0.16em] text-fg-3">The Arbor system</p>
             <p className="mt-3 max-w-lg text-2xl font-semibold leading-tight tracking-[-0.035em] sm:text-3xl">
-              Eight guides. One connected life.
+              Eight apps. Each one complete.
             </p>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-fg-2">
-              Specialist support for different parts of life, built around one shared understanding of you.
+              A standalone app for each part of life. Use one on its own, or join and they work together.
             </p>
           </div>
 
@@ -47,7 +47,7 @@ export function Footer() {
             </Link>
           </div>
           <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-x-10 gap-y-4 text-sm text-fg-2 sm:grid-cols-3">
-            <Link href="/guides" className="transition hover:text-fg">The guides</Link>
+            <Link href="/guides" className="transition hover:text-fg">The apps</Link>
             <Link href="/grove" className="transition hover:text-fg">The Grove idea</Link>
             <Link href="/blog" className="transition hover:text-fg">From Arbor</Link>
             <Link href="/subscription" className="transition hover:text-fg">Membership</Link>
