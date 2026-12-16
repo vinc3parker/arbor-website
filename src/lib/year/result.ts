@@ -1,4 +1,4 @@
-import { AREAS, AREA_BY_ID, withArticle, type AreaId } from "./areas";
+import { AREAS, AREA_BY_ID, withArticle, type AreaId } from "./areas.ts";
 
 // How the result is chosen (docs/arbor-year.md §4). Each part scores
 // seeds × 2 + room to grow, where room to grow is (10 − now) ÷ 3. The highest

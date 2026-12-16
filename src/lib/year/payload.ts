@@ -1,6 +1,6 @@
-import { AREA_IDS } from "./areas";
-import { signsFor, type YearDraft } from "./draft";
-import { focusAreas, resultFor } from "./result";
+import { AREA_IDS } from "./areas.ts";
+import { signsFor, type YearDraft } from "./draft.ts";
+import { focusAreas, resultFor } from "./result.ts";
 
 // The draft as Core's POST /api/year-plan takes it. Built in the browser and
 // sent to the website's own server action, which adds the person's token.

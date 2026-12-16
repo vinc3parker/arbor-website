@@ -1,5 +1,5 @@
-import { AREA_IDS, isAreaId, type AreaId } from "./areas";
-import { SEASON_KEYS, periodFor, type SeasonKey, type YearPeriod } from "./calendar";
+import { AREA_IDS, isAreaId, type AreaId } from "./areas.ts";
+import { SEASON_KEYS, periodFor, type SeasonKey, type YearPeriod } from "./calendar.ts";
 
 // The Arbor Year draft: one object in localStorage, kept as the person goes,
 // so a refresh or coming back later loses nothing. Nothing here leaves the
