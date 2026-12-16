@@ -34,7 +34,7 @@ export function LegalDocument({ doc }: { doc: LegalDoc }) {
 
         <div className="mt-12 flex flex-col gap-10">
           {doc.sections.map((section) => (
-            <div key={section.heading} className="flex flex-col gap-3">
+            <div key={section.heading} id={section.id} className="flex scroll-mt-28 flex-col gap-3">
               <h2 className="text-xl font-semibold text-fg md:text-2xl">
                 {section.heading}
               </h2>
