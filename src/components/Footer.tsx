@@ -52,6 +52,7 @@ export function Footer() {
             <Link href="/blog" className="transition hover:text-fg">From Arbor</Link>
             <Link href="/subscription" className="transition hover:text-fg">Membership</Link>
             <Link href="/business" className="transition hover:text-fg">For businesses</Link>
+            <Link href="/year" className="transition hover:text-fg">Arbor Planner</Link>
             <Link href="/login" className="transition hover:text-fg">Your account</Link>
           </nav>
         </div>

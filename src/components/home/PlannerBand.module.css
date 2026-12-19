@@ -1,0 +1,99 @@
+/* Arbor Planner's band on the home page, in the planner's own palette: cocoa, amber and warm paper.
+   The cover patterns match the planner's book covers (src/app/year/planner.css on the planner branch). */
+.band {
+  --cocoa: #231915;
+  --amber: #e0a866;
+  --cream: #f3e7d3;
+  --sand: #dccbb0;
+  --dust: #a8977d;
+  overflow: hidden;
+  padding: 104px 0;
+  color: var(--cream);
+  background-color: var(--cocoa);
+  background-image: radial-gradient(ellipse 60% 70% at 72% 40%, rgb(255 180 105 / 0.26), transparent 70%);
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 40px;
+  align-items: center;
+}
+.words { display: flex; flex-direction: column; }
+.copy { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 10px; margin: 0;
+  padding: 7px 14px; border: 1px solid rgb(224 168 102 / 0.5); border-radius: 999px;
+  font-size: 14px; color: var(--amber);
+}
+.chip b { font-weight: 600; }
+.title {
+  margin: 0;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: clamp(2.6rem, 4.5vw, 4rem);
+  font-weight: 400; line-height: 1.04; letter-spacing: -0.01em;
+}
+.lede { margin: 0; max-width: 460px; font-size: 19px; line-height: 1.5; color: var(--sand); }
+
+.cta { display: flex; align-items: center; gap: 22px; margin-top: 32px; }
+.start {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px;
+  padding: 0 34px; border-radius: 14px;
+  font-size: 18px; font-weight: 600; color: #241a15; background: var(--amber);
+  box-shadow: 0 12px 30px -10px rgb(224 168 102 / 0.6);
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+.start:hover { background: #e8b677; transform: translateY(-1px); box-shadow: 0 16px 36px -10px rgb(224 168 102 / 0.75); }
+.start:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+.note { display: flex; flex-direction: column; margin: 0; font-size: 14px; line-height: 1.5; color: var(--dust); }
+
+/* The fan of books. Each cover is placed by its custom properties (see COVERS in PlannerBand.tsx). */
+.fan { position: relative; width: 100%; max-width: 620px; aspect-ratio: 620 / 520; margin-inline: auto; container-type: inline-size; }
+.cover {
+  position: absolute; left: var(--x); top: var(--y); width: calc(var(--w) * 1%); aspect-ratio: 1 / 1.42;
+  transform: rotate(var(--r)); font-size: calc(var(--w) * 1cqw / 13);
+  border-radius: 3px 9px 9px 3px; box-shadow: 0 22px 40px -14px rgb(0 0 0 / 0.7);
+}
+.cover::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7%; background: rgb(0 0 0 / 0.22); border-radius: 3px 0 0 3px; }
+.label {
+  position: absolute; left: 22%; right: 13%; top: 22%;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9% 5%;
+  color: #1f1a14; background: #efe6d3; box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+}
+.label small { font-size: 0.55em; letter-spacing: 0.2em; text-transform: uppercase; color: #6b5a44; }
+.label em { font-family: var(--font-newsreader), Georgia, serif; font-size: 1.3em; }
+.label b { font-family: var(--font-newsreader), Georgia, serif; font-weight: 400; font-size: 2em; line-height: 1; }
+
+.contour { background-color: #74876a; background-image: repeating-radial-gradient(ellipse at 28% 38%, transparent 0 13px, rgb(240 232 210 / 0.4) 13px 14.5px); }
+.tide { background-color: #22405a; background-image: radial-gradient(circle at 50% 0, transparent 9px, rgb(226 238 244 / 0.42) 9px 10.5px, transparent 11px); background-size: 22px 14px; }
+.marmalade { background-color: #d0702a; background-image: radial-gradient(circle, #f3c68c 0 6px, transparent 6.5px), radial-gradient(circle, #8e3f16 0 2.5px, transparent 3px); background-size: 30px 30px, 30px 30px; background-position: 0 0, 15px 15px; }
+.meadow { background-color: #ebe2c8; background-image: radial-gradient(circle, #c4566b 0 2.5px, transparent 3px), radial-gradient(circle, #d9a62e 0 2px, transparent 2.5px), radial-gradient(circle, #4f78a6 0 2px, transparent 2.5px), radial-gradient(circle, #5f7d4e 0 1.5px, transparent 2px); background-size: 37px 41px, 29px 31px, 43px 23px, 19px 27px; background-position: 0 0, 11px 17px, 23px 5px, 7px 13px; }
+.kiln { background-image: repeating-linear-gradient(90deg, #b0513a 0 18px, #cf7a55 18px 22px, #8d3c28 22px 24px); }
+.weave { background-color: #2f3f4f; background-image: repeating-linear-gradient(45deg, rgb(236 226 200 / 0.16) 0 2px, transparent 2px 10px), repeating-linear-gradient(-45deg, rgb(236 226 200 / 0.16) 0 2px, transparent 2px 10px); }
+
+/* Tablet and phone: words, then the books, then the button, all in one column. */
+@media (max-width: 1023px) {
+  .band { padding: 72px 0 56px; background-image: radial-gradient(ellipse 90% 45% at 50% 62%, rgb(255 180 105 / 0.28), transparent 72%); }
+  .grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "fan" "cta"; }
+  .words { display: contents; }
+  .copy { grid-area: copy; }
+  .fan { grid-area: fan; }
+  .cta { grid-area: cta; }
+  .copy { gap: 20px; }
+  .fan { margin-block: 28px 8px; max-width: 520px; }
+  .cta { flex-direction: column; align-items: stretch; gap: 14px; margin-top: 16px; }
+  .note { flex-direction: row; justify-content: center; gap: 0; font-size: 13px; }
+  .note span + span::before { content: "·"; margin: 0 0.5em; }
+}
+@media (max-width: 767px) {
+  .band { padding: 56px 0 48px; }
+  .title { font-size: clamp(2rem, 9.6vw, 2.6rem); line-height: 1.08; }
+  .lede { font-size: 16px; }
+  .chip { font-size: 13px; padding: 6px 12px; gap: 8px; }
+  .fan { aspect-ratio: 350 / 300; margin-block: 20px 4px; }
+  .cover { left: var(--mx); top: var(--my); width: calc(var(--mw) * 1%); transform: rotate(var(--mr)); font-size: calc(var(--mw) * 1cqw / 13); }
+  .start { min-height: 58px; font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .start { transition: none; }
+  .start:hover { transform: none; }
+}
