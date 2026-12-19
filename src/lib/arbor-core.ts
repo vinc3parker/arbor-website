@@ -333,14 +333,29 @@ export function createPortal(
 // ── What Arbor knows (data rights) ───────────────────────────────────────────
 // Mirrors Arbor Core's src/modules/account/dataOverview.service.ts.
 
-export type DataCategoryId =
-  | "memories"
-  | "feelings"
-  | "plans"
-  | "guide_suggestions"
-  | "training"
-  | "money"
-  | "apps";
+/** Every category Core's overview can show, and so every one that can be removed. */
+export const DATA_CATEGORY_IDS = [
+  "memories",
+  "feelings",
+  "plans",
+  "guide_suggestions",
+  "places",
+  "people",
+  "connections",
+  "health_checkups",
+  "body_metrics",
+  "renewals",
+  "sleep_rhythm",
+  "training",
+  "money",
+  "apps",
+] as const;
+
+export type DataCategoryId = (typeof DATA_CATEGORY_IDS)[number];
+
+export function isDataCategoryId(value: string): value is DataCategoryId {
+  return (DATA_CATEGORY_IDS as readonly string[]).includes(value);
+}
 
 export interface OverviewItem {
   id: string;

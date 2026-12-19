@@ -5,21 +5,11 @@ import { parseArborProfileForm } from "@/lib/arbor-profile-fields";
 import { upsertProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase-server";
 import {
+  isDataCategoryId,
   removeDataCategory,
   removeFeeling,
   removeMemory,
-  type DataCategoryId,
 } from "@/lib/arbor-core";
-
-const DATA_CATEGORIES: DataCategoryId[] = [
-  "memories",
-  "feelings",
-  "plans",
-  "guide_suggestions",
-  "training",
-  "money",
-  "apps",
-];
 
 export type ProfileState = {
   error?: string;
@@ -97,10 +87,10 @@ export async function removeCategoryAction(
   formData: FormData
 ): Promise<RemoveState> {
   const category = String(formData.get("category") ?? "");
-  if (!DATA_CATEGORIES.includes(category as DataCategoryId)) {
+  if (!isDataCategoryId(category)) {
     return { error: "Nothing to remove." };
   }
-  return runRemoval((t) => removeDataCategory(t, category as DataCategoryId));
+  return runRemoval((t) => removeDataCategory(t, category));
 }
 
 export async function removeItemAction(
