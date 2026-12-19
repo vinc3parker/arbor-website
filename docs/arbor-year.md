@@ -104,6 +104,24 @@ textures or wax-letter imagery in the app.
   screens in `svh`, every tap target reachable by keyboard, and text contrast at WCAG AA on
   the room and on paper.
 
+### 3.1 Phones, tablets and laptops (19 Dec)
+
+It's the same hour and the same steps on every screen. Only the frame changes. The canvas
+has a Laptop page with eight screens at 1440 × 900.
+
+| Width | Layout |
+| --- | --- |
+| Under 760px | The phone screens. A top bar shows the chapter and "4 of 6". A "Your book · p21" button opens the page full screen. |
+| 760–1100px | The same single column, with more room. The book still opens from the button. |
+| 1100px and wider | Three columns. The chapter bar runs across the top. The rail of steps sits on the left, the step in the middle, and the live book page (at 0.8 scale) on the right, updating as they type. |
+
+- **Keyboard.** ⌘↵ (Ctrl+↵) moves to the next step. The seal is press-and-hold, or Enter on
+  the focused wax.
+- **Rail.** Each step can be clicked. A sub-step ("Why they mattered") sits indented under its
+  parent and shares its number.
+- **Reader.** `/year/book` shows every page at true A5 (559 × 794px at 96dpi). That page is
+  also the print view and the PDF.
+
 ---
 
 ## 4. The year and editions
@@ -674,19 +692,21 @@ taking priority. The design is now much bigger than the quiz:
 
 **It does not all fit by 3 Jan around Christmas and Thrive.** Proposed, for Vince to decide:
 
-**First edition (the launch)**
-- [ ] Opening: landing, pick your book (Contour plus at least two more covers), the cover lock, contents
-- [ ] Chapters I–VI, every step, kept on the device (IndexedDB), with wet and dry ink and resume rules
-- [ ] Board tiles: words and their own photos
-- [ ] Chapter I's year ring and Chapter II's constellation (with a first version of the matching rules)
-- [ ] Seal, your book is ready, your shelf (on this device)
-- [ ] The book PDF and page 19, made in the browser
-- [ ] The calendar file
-- [ ] The share card (story)
-- [ ] "Download my book file" and opening one again
-- [ ] Take it further: "Tell me" waitlist toggles only
-- [ ] Privacy policy section rewritten, analytics events, the `[check]` claims verified or softened
-- [ ] Polish: phones first, focus rings, reduced motion, AA contrast
+**First edition (the launch)** (built 19 Dec on `feature/arbor-year-2de9d7`, not yet merged)
+- [x] Opening: landing, pick your book (all six covers), contents. The cover is chosen once; there's no separate lock screen yet.
+- [x] Chapters I–VI, every step, kept on the device (IndexedDB), with wet and dry ink, crossings-out and resume (`?b=…&at=…`)
+- [x] Board tiles: words in four colours, or their own photos (made smaller, kept on the device)
+- [x] Chapter I's year ring. **Chapter II's constellation is not built**: it needs the matching rules.
+- [x] Seal (press and hold, or Enter), your book is ready, your shelf (on this device)
+- [x] The book and page 19 as an A5 print view; "Save as PDF" makes the PDF. There's no separate PDF library.
+- [x] The calendar file, with fixed event ids so adding it again updates the same events
+- [x] The share card, drawn on the device as a 1080 × 1350 PNG with safe fields only
+- [x] "Download my book file" and opening one again
+- [x] Take it further: "Tell me" toggles, kept with the book. Nothing is sent yet.
+- [x] Analytics events: `planner_start`, `planner_step`, `planner_chapter`, `planner_sealed`, `planner_output`, `planner_tell_me`. Never any content.
+- [x] Phones first, and three columns at 1100px and wider (section 3.1); focus rings; reduced motion
+- [ ] Privacy policy section rewritten; the `[check]` claims verified or softened
+- [ ] An AA contrast pass, and a test on a real phone
 
 **Next (weeks after launch)**
 - Keeping the book in their account (the Core migration, after approval) and the shelf across devices
@@ -716,7 +736,7 @@ the moment.
 
 **Kept**
 - the `/year` routes and layout;
-- the server-drawn share card route, with its POST-body-not-URL rule;
+- ~~the server-drawn share card route~~: replaced on 19 Dec by a card drawn on the device, so nothing leaves it;
 - the GA4 event wrapper (new event names);
 - `arbor-core.ts` calls and the sign-in handoff;
 - the save-flow pattern with its consent step and tests;
@@ -731,6 +751,10 @@ the moment.
 - the drawn vision-board motifs;
 - seasonal signs and the seeds → life-shape write;
 - the A5 print page (replaced by the in-browser PDF).
+
+The old quiz's libraries (`src/lib/year/`) and `src/app/year/actions.ts` stay for now, unused by any
+page. They are the tested save contract with Core, to be reshaped when the account store lands
+(section 11.2).
 
 `localStorage` draft `arbor_year_draft_v1` is dropped. Nobody outside testing has one.
 

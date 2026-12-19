@@ -1,17 +1,12 @@
-import { connection } from "next/server";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import { GuideBust } from "@/components/year/GuideBust";
-import { YearTree } from "@/components/year/YearTree";
-import { StartButton } from "@/components/year/StartButton";
-import { AREAS, AREA_BY_ID, type AreaId } from "@/lib/year/areas";
-import { landingHeadline, periodFor } from "@/lib/year/calendar";
-import { cornerLine, headline } from "@/lib/year/result";
+import Link from "next/link";
+import { Cover } from "@/components/planner/Cover";
+import { bookYear } from "@/lib/planner/book";
+import { CHAPTERS } from "@/lib/planner/content";
 import { getPageSocialMetadata } from "@/lib/seo";
 
-const title = "Arbor Year | Plan your year in ten minutes";
+const title = "Arbor Planner | Sit down for an hour with your year";
 const description =
-  "A free planner for the eight parts of your life. Score where you are, plant your seeds, make a vision board and set one intention each. Find out what kind of year it is.";
+  "A free planner you write in, a chapter at a time. Look back at your year, picture five years on, work back to this one, and leave with a 32-page book of your own words.";
 
 export const metadata = {
   title,
@@ -20,79 +15,67 @@ export const metadata = {
   ...getPageSocialMetadata(title, description, "/year"),
 };
 
-const EXAMPLES: { lead: AreaId; corner: AreaId; scores: Partial<Record<AreaId, number>>; seeds: Partial<Record<AreaId, number>> }[] = [
-  { lead: "adventure", corner: "health", scores: { health: 5, finance: 6, wellbeing: 7, adventure: 3, organisation: 6, purpose: 7, connections: 8, growth: 5 }, seeds: { adventure: 5, health: 4, connections: 3 } },
-  { lead: "organisation", corner: "wellbeing", scores: { health: 6, finance: 7, wellbeing: 4, adventure: 6, organisation: 3, purpose: 8, connections: 6, growth: 6 }, seeds: { organisation: 5, wellbeing: 4, growth: 3 } },
-  { lead: "purpose", corner: "finance", scores: { health: 7, finance: 4, wellbeing: 6, adventure: 5, organisation: 6, purpose: 4, connections: 7, growth: 7 }, seeds: { purpose: 5, finance: 4, growth: 3 } },
+// The landing (canvas: Landing, L1-Landing). Static: the year is worked out
+// at build time and again in the browser when the book is made.
+export const revalidate = 86400;
+
+const WHY = [
+  "Writing your goals down and checking your progress makes you more likely to reach them.",
+  "Deciding exactly when and where you’ll take a step makes you more likely to take it.",
+  "Picturing what you want, and what might get in the way, works better than picturing success alone.",
 ];
 
-const STEPS = [
-  { title: "See where you are", body: "Score the eight parts of your life, from health to growth. They grow into a small tree." },
-  { title: "Choose where to grow", body: "Plant 12 seeds, pick the words and pictures that feel like a good year, and set one intention for each." },
-  { title: "Get your year", body: "Find out what kind of year it is, share your card, and save it so your Arbor apps can help." },
-];
-
-export default async function YearLanding() {
-  await connection();
-  const period = periodFor(new Date());
+export default function YearLanding() {
+  const year = bookYear();
   return (
-    <>
-      <Navbar />
-      <main id="main" className="flex-1">
-        <section className="site-container flex min-h-[100svh] flex-col justify-center pb-16 pt-28">
-          {/* The eight guides, one for each part of life. */}
-          <div className="mb-8 flex" aria-hidden="true">
-            {AREAS.map((a, i) => (
-              <div key={a.id} className={i === 0 ? "" : "-ml-3 sm:-ml-2"} style={{ zIndex: AREAS.length - i }}>
-                <GuideBust area={a.id} size={52} face={i % 3 === 0 ? "happy" : "normal"} />
-              </div>
+    <div className="pl">
+      <header className="pl-top">
+        <Link href="/" className="pl-brand">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/arbor_mark_reverse.png" alt="" />
+          <span>Arbor</span>
+          <em>Planner</em>
+        </Link>
+        <span className="pl-topnote">Free · no sign-up</span>
+      </header>
+      <main id="main" style={{ maxWidth: 1180, margin: "0 auto", padding: "clamp(32px, 7vw, 88px) 24px 64px", display: "flex", flexWrap: "wrap", gap: "48px 72px", alignItems: "center" }}>
+        <div style={{ flex: "1 1 420px", display: "flex", flexDirection: "column", gap: 22 }}>
+          <span style={{ fontSize: 12, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--amber)" }}>Arbor Planner · {year}</span>
+          <h1 className="serif" style={{ margin: 0, fontWeight: 400, fontSize: "clamp(40px, 6.4vw, 68px)", lineHeight: 1.04 }}>Sit down for an hour with your year.</h1>
+          <p style={{ margin: 0, fontSize: 18, lineHeight: 1.55, color: "var(--text-2)", maxWidth: 520 }}>
+            Leave with a picture of who you are, and a written plan for where you’re going.
+          </p>
+          <div style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
+            <Link href="/year/write" className="pl-btn pl-btn--main" style={{ padding: "0 28px" }}>Choose your book</Link>
+            <span style={{ fontSize: 13, color: "var(--text-3)" }}>Six chapters · about an hour · free</span>
+          </div>
+          <p style={{ margin: 0, fontSize: 13, color: "var(--text-3)", maxWidth: 480 }}>Everything you write stays on your device. Do it in one sitting, or a chapter at a time.</p>
+        </div>
+        <div style={{ flex: "0 1 340px", display: "flex", justifyContent: "center" }}>
+          <div style={{ transform: "rotate(-4deg)" }}><Cover cover="contour" year={year} width={260} /></div>
+        </div>
+        <section aria-labelledby="chapters" style={{ flex: "1 1 100%", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 2, borderTop: "1px solid var(--line)", paddingTop: 28 }}>
+          <h2 id="chapters" className="pl-sr">The six chapters</h2>
+          {CHAPTERS.map((c) => (
+            <div key={c.id} style={{ display: "flex", flexDirection: "column", gap: 4, padding: "8px 12px 8px 0" }}>
+              <span className="serif" style={{ color: "var(--amber)", fontSize: 18 }}>{c.num}</span>
+              <span className="serif" style={{ fontSize: 19 }}>{c.title}</span>
+              <span style={{ fontSize: 12, color: "var(--text-3)" }}>About {c.mins} minutes</span>
+            </div>
+          ))}
+        </section>
+        <section aria-labelledby="why" style={{ flex: "1 1 100%", display: "flex", flexDirection: "column", gap: 16 }}>
+          <h2 id="why" className="serif" style={{ margin: 0, fontWeight: 400, fontSize: 28 }}>Why it’s worth an hour</h2>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 22 }}>
+            {WHY.map((w, i) => (
+              <p key={w} style={{ margin: 0, display: "flex", gap: 12, fontSize: 15, lineHeight: 1.55, color: "var(--text-2)" }}>
+                <span className="serif" style={{ fontStyle: "italic", color: "var(--amber)", fontSize: 17 }}>{["i", "ii", "iii"][i]}</span>
+                {w}
+              </p>
             ))}
           </div>
-          <p className="story-eyebrow text-moss-deep">Arbor Year · Free</p>
-          <h1 className="story-headline mt-4 max-w-3xl text-[3rem] leading-[1.02] sm:text-7xl">{landingHeadline(period)}</h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-fg-2">
-            A planner for the eight parts of your life that feels like a quiz. Ten minutes in, you&apos;ll know what kind of year it is, and have a plan to go with it.
-          </p>
-          <div className="mt-8 flex flex-col items-start gap-3">
-            <StartButton cta={period.cta} />
-            <p className="text-sm text-fg-2">Free · No sign-up · About 10 minutes</p>
-          </div>
-        </section>
-
-        <section className="site-container pb-20" aria-labelledby="examples">
-          <h2 id="examples" className="type-h2">What kind of year will it be?</h2>
-          <ul className="mt-8 grid gap-4 md:grid-cols-3">
-            {EXAMPLES.map((ex) => (
-              <li key={ex.lead} className="flex flex-col rounded-3xl border border-line bg-surface/60 p-6" style={{ borderTop: `6px solid ${AREA_BY_ID[ex.lead].colour}` }}>
-                <GuideBust area={ex.lead} size={72} face="happy" />
-                <p className="mt-4 text-2xl font-semibold leading-tight tracking-tight">{headline(period.subject, ex.lead)}</p>
-                <p className="mt-2 text-fg-2">{cornerLine(ex.corner)}</p>
-                <div className="mt-4 flex justify-center">
-                  <YearTree scores={ex.scores} seeds={ex.seeds} size={180} title={`An example tree for ${AREA_BY_ID[ex.lead].guide.toLowerCase()} year`} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="site-container pb-24" aria-labelledby="how">
-          <h2 id="how" className="type-h2">How it works</h2>
-          <ol className="mt-8 grid gap-6 md:grid-cols-3">
-            {STEPS.map((s, i) => (
-              <li key={s.title} className="border-t border-line pt-5">
-                <p className="text-sm font-medium text-fg-2">{i + 1}</p>
-                <h3 className="mt-2 text-xl font-semibold">{s.title}</h3>
-                <p className="mt-2 text-fg-2">{s.body}</p>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-10 max-w-2xl text-sm text-fg-2">
-            Your answers stay in your browser until you choose to save. Intentions are never public, and a share card only shows what you choose. See the{" "}
-            <a href="/privacy#arbor-year" className="underline underline-offset-4">privacy policy</a>.
-          </p>
         </section>
       </main>
-      <Footer />
-    </>
+    </div>
   );
 }
