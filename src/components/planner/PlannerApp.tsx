@@ -73,8 +73,24 @@ export function PlannerApp() {
         writeUrl(opened.id, s, false);
         track({ name: "planner_start", params: { resumed: true } });
       } else {
-        setScreen(books.length ? "shelf" : "pick");
-        writeUrl(null, null, false);
+        // One book is open for writing at a time: "Choose your book" goes
+        // straight back to it. Otherwise straight to picking a cover, unless
+        // they only have sealed books, which wait on the shelf.
+        const open = openOf(books);
+        if (open) {
+          const stale = Date.now() - new Date(open.updatedAt).getTime() > 30 * 60 * 1000;
+          const opened = stale ? { ...open, sittings: open.sittings + 1 } : open;
+          setBook(opened);
+          latest.current = opened;
+          const s = resumeAt(opened);
+          setScreen(s);
+          writeUrl(opened.id, s, false);
+          track({ name: "planner_start", params: { resumed: true } });
+        } else {
+          const s = books.length && at !== "pick" ? "shelf" : "pick";
+          setScreen(s);
+          writeUrl(null, s === "pick" ? "pick" : null, false);
+        }
       }
     })();
   }, []);
@@ -83,7 +99,7 @@ export function PlannerApp() {
   useEffect(() => {
     const f = async () => {
       const { b, at } = readUrl();
-      if (!b) { setBook(null); setShelf(await listBooks().catch(() => [])); setScreen(at === "pick" ? "pick" : "shelf"); return; }
+      if (!b) { const books = await listBooks().catch(() => []); setBook(null); setShelf(books); setScreen(at === "pick" && !openOf(books) ? "pick" : "shelf"); return; }
       if (latest.current?.id === b && at) setScreen(at);
     };
     window.addEventListener("popstate", f);
@@ -144,6 +160,9 @@ export function PlannerApp() {
   }, [update]);
 
   const start = (cover: CoverId, name: string) => {
+    // Never a second open book, even from an old tab.
+    const open = openOf(shelf);
+    if (open) { openBook(open); return; }
     const b = newBook(cover, name);
     latest.current = b;
     setBook(b);
@@ -174,7 +193,7 @@ export function PlannerApp() {
   // ctx holds callbacks that read refs when called, not during render.
   // eslint-disable-next-line react-hooks/refs
   if (!book || !ctx) {
-    if (screen === "shelf") return <Shelf books={shelf} onOpen={openBook} onNew={() => go("pick")} onChange={setShelf} />;
+    if (screen === "shelf" || openOf(shelf)) return <Shelf books={shelf} onOpen={openBook} onNew={() => go("pick")} onChange={setShelf} />;
     return <Pick onStart={start} onBack={shelf.length ? () => go("shelf") : undefined} />;
   }
 
@@ -444,9 +463,15 @@ function Ready({ book, go, photos }: { book: Book; go: (s: Screen) => void; phot
   );
 }
 
+/** The one book still open for writing, if there is one. */
+function openOf(books: Book[]): Book | undefined {
+  return books.find((b) => !b.sealedAt);
+}
+
 function Shelf({ books, onOpen, onNew, onChange }: { books: Book[]; onOpen: (b: Book) => void; onNew: () => void; onChange: (b: Book[]) => void }) {
   const [err, setErr] = useState("");
   const [confirm, setConfirm] = useState<string | null>(null);
+  const open = openOf(books);
   return (
     <div className="pl">
       <TopBar />
@@ -470,14 +495,23 @@ function Shelf({ books, onOpen, onNew, onChange }: { books: Book[]; onOpen: (b: 
               )}
             </div>
           ))}
-          <button type="button" onClick={onNew} style={{ all: "unset", cursor: "pointer", width: 120, height: 170, border: "1px dashed rgba(240,226,200,.35)", borderRadius: 8, display: "grid", placeItems: "center", textAlign: "center", fontSize: 13, color: "var(--text-2)" }}>Start a<br />new book</button>
+          {!open && (
+            <button type="button" onClick={onNew} style={{ all: "unset", cursor: "pointer", width: 120, height: 170, border: "1px dashed rgba(240,226,200,.35)", borderRadius: 8, display: "grid", placeItems: "center", textAlign: "center", fontSize: 13, color: "var(--text-2)", padding: "0 10px", boxSizing: "border-box" }}>
+              {books.length ? <>Start a new<br />edition</> : <>Start your<br />book</>}
+            </button>
+          )}
         </div>
+        {open && <p className="pl-hint">{open.title} is still open. Seal it before you start a new edition.</p>}
         <label className="pl-btn pl-btn--ghost pl-btn--small" style={{ alignSelf: "flex-start" }}>
           Open a book file
           <input type="file" accept=".json,application/json" className="pl-sr" onChange={async (e) => {
             const f = e.target.files?.[0];
             if (!f) return;
-            try { const b = await importBook(f); onChange([b, ...books.filter((x) => x.id !== b.id)]); setErr(""); }
+            try {
+              const peek = JSON.parse(await f.text());
+              const incoming = peek?.book;
+              if (open && incoming && !incoming.sealedAt && incoming.id !== open.id) { setErr(`${open.title} is still open. Seal it before opening another unsealed book.`); return; }
+              const b = await importBook(f); onChange([b, ...books.filter((x) => x.id !== b.id)]); setErr(""); }
             catch { setErr("That file isn’t an Arbor book."); }
           }} />
         </label>

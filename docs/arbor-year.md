@@ -135,6 +135,11 @@ has a Laptop page with eight screens at 1440 × 900.
 - **Proposed:** from about October, offer to plan to the end of next year as well. (Not designed.)
 - **One book at a time is open for writing.** A sealed book can be opened to read, downloaded,
   crossed out in, or deleted.
+  - "Choose your book" takes them straight back into the open book, where they left off. With no
+    books it goes to Pick your book. With only sealed books it goes to the shelf, which offers
+    "Start a new edition". While a book is open, the shelf has no start button: "My 2027 is still
+    open. Seal it before you start a new edition." A book file that isn't sealed can't be opened
+    beside it either.
 - **The June reset** (last Sunday of June, 27 June in 2027) is the planned moment to look again
   at "Not this year". It's a check-in, not a new edition, unless they choose to start one.
 
