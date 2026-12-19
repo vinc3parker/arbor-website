@@ -6,7 +6,7 @@ import { getPageSocialMetadata } from "@/lib/seo";
 
 const title = "Arbor Planner | Sit down for an hour with your year";
 const description =
-  "A free planner you write in, a chapter at a time. Look back at your year, picture five years on, work back to this one, and leave with a 32-page book of your own words.";
+  "A planner you write in, a chapter at a time. Look back at your year, picture five years on, work back to this one, and leave with a 32-page book of your own words.";
 
 export const metadata = {
   title,
@@ -36,7 +36,7 @@ export default function YearLanding() {
           <span>Arbor</span>
           <em>Planner</em>
         </Link>
-        <span className="pl-topnote">Free · no sign-up</span>
+        <span className="pl-topnote">No sign-up</span>
       </header>
       <main id="main" style={{ maxWidth: 1180, margin: "0 auto", padding: "clamp(32px, 7vw, 88px) 24px 64px", display: "flex", flexWrap: "wrap", gap: "48px 72px", alignItems: "center" }}>
         <div style={{ flex: "1 1 420px", display: "flex", flexDirection: "column", gap: 22 }}>
@@ -47,7 +47,7 @@ export default function YearLanding() {
           </p>
           <div style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
             <Link href="/year/write" className="pl-btn pl-btn--main" style={{ padding: "0 28px" }}>Choose your book</Link>
-            <span style={{ fontSize: 13, color: "var(--text-3)" }}>Six chapters · about an hour · free</span>
+            <span style={{ fontSize: 13, color: "var(--text-3)" }}>Six chapters · about an hour</span>
           </div>
           <p style={{ margin: 0, fontSize: 13, color: "var(--text-3)", maxWidth: 480 }}>Everything you write stays on your device. Do it in one sitting, or a chapter at a time.</p>
         </div>
