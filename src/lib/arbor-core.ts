@@ -404,3 +404,76 @@ export function removeMemory(accessToken: string, id: string): Promise<{ removed
 export function removeFeeling(accessToken: string, axisId: string): Promise<{ removed: boolean }> {
   return authedDelete(`/api/account/feelings/${encodeURIComponent(axisId)}`, accessToken);
 }
+
+// ── The life map: how things in your life connect ───────────────────────────
+// Core's /api/life-links (arbor-core docs/life-graph.md). You always see all
+// of your own connections; a locked one says which app it stays in.
+
+export type LifeLinkRelation =
+  | "drives"
+  | "blocks"
+  | "supports"
+  | "drains"
+  | "part_of"
+  | "involves"
+  | "competes_with";
+
+export type LifeLinkEndKind = "entity" | "axis" | "life_entry" | "person" | "domain";
+
+export interface LifeMapEnd {
+  kind: LifeLinkEndKind;
+  ref: string;
+  label: string;
+  areas: string[];
+}
+
+export interface LifeMapLink {
+  id: string;
+  from: LifeMapEnd;
+  relation: LifeLinkRelation;
+  to: LifeMapEnd;
+  origin: "stated" | "inferred" | "confirmed";
+  sourceApp: string;
+  summary: string;
+  timesSeen: number;
+  firstSeenAt: string;
+  lastSeenAt: string;
+  keptIn: string | null;
+}
+
+export interface LifeMapChoice {
+  kind: LifeLinkEndKind;
+  ref: string;
+  label: string;
+  area: string | null;
+}
+
+export interface LifeMap {
+  links: LifeMapLink[];
+  choices: LifeMapChoice[];
+  relations: LifeLinkRelation[];
+}
+
+export function fetchLifeMap(accessToken: string): Promise<LifeMap> {
+  return authedGet("/api/life-links", accessToken);
+}
+
+export function addLifeConnection(
+  accessToken: string,
+  connection: {
+    from: { kind: LifeLinkEndKind; ref: string };
+    relation: LifeLinkRelation;
+    to: { kind: LifeLinkEndKind; ref: string };
+    summary?: string;
+  }
+): Promise<{ added: boolean }> {
+  return authedPost("/api/life-links", accessToken, connection);
+}
+
+export function confirmLifeConnection(accessToken: string, id: string): Promise<{ confirmed: boolean }> {
+  return authedPost(`/api/life-links/${encodeURIComponent(id)}/confirm`, accessToken, {});
+}
+
+export function removeLifeConnection(accessToken: string, id: string): Promise<{ removed: boolean }> {
+  return authedDelete(`/api/life-links/${encodeURIComponent(id)}`, accessToken);
+}

@@ -2,6 +2,7 @@ import type { DataOverview, OverviewCategory } from "@/lib/arbor-core";
 import { CONSENT_COPY } from "@/content/consent";
 import { DataCategoryCard } from "./DataCategoryCard";
 import Image from "next/image";
+import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { appIcon, appName, formatDay } from "./labels";
 
@@ -26,6 +27,20 @@ export function WhatArborKnows({ overview }: { overview: DataOverview | null }) 
       ) : (
         <Overview overview={overview} />
       )}
+
+      {/* The life map (arbor-core docs/life-graph.md). */}
+      <Link
+        href="/profile/connections"
+        className="mt-10 flex items-center gap-4 rounded-2xl border border-line bg-bg p-5 transition hover:bg-surface"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block type-label text-fg">How things connect</span>
+          <span className="mt-1 block type-caption text-fg-2">
+            How parts of your life affect each other, as Arbor understands it. Keep what&apos;s right, remove what isn&apos;t.
+          </span>
+        </span>
+        <Icon name="chevronDown" size={20} className="shrink-0 -rotate-90 text-fg-2" />
+      </Link>
     </div>
   );
 }
