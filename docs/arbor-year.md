@@ -124,24 +124,26 @@ has a Laptop page with eight screens at 1440 × 900.
 
 ---
 
-## 4. The year and editions
+## 4. One book a year
 
-- **A book is one edition of one year.** The year always runs to **31 December**, wherever they
-  start. Looking back always covers the last 12 months.
-- **The main moment is late December and January.** Someone starting in, say, July makes a July
-  edition of My 2027.
-- **No casual edits after sealing.** To re-plan, they sit down again and make a **new edition**
-  (for example "My 2027 · July edition"). Earlier editions are kept on the shelf.
+- **One book for each year, made once.** Their 2027 planner is "My 2027", and there's only ever
+  one (decided 19 Dec). The year always runs to **31 December**, wherever they start. Looking
+  back always covers the last 12 months.
+- **The main moment is late December and January.** Someone starting in, say, July still makes
+  My 2027, with the half year left.
+- **No casual edits after sealing, and no second copy to re-plan.** A sealed book can be opened
+  to read, downloaded, crossed out in (dry ink, section 6), or deleted. Changing course mid-year
+  happens in the Arbor apps, not in a new book.
+- **Next year's book** opens next December: My 2028, with new covers.
 - **Proposed:** from about October, offer to plan to the end of next year as well. (Not designed.)
-- **One book at a time is open for writing.** A sealed book can be opened to read, downloaded,
-  crossed out in, or deleted.
-  - "Choose your book" takes them straight back into the open book, where they left off. With no
-    books it goes to Pick your book. With only sealed books it goes to the shelf, which offers
-    "Start a new edition". While a book is open, the shelf has no start button: "My 2027 is still
-    open. Seal it before you start a new edition." A book file that isn't sealed can't be opened
-    beside it either.
+- **Where "Choose your book" goes:** straight back into this year's book where they left off,
+  if it isn't sealed. With no book this year, to Pick your book. With this year's book sealed,
+  to the shelf, which shows "My 2028 opens next December" in place of a start button. A book
+  file for a year they already have a book for can't be opened (unless it's that same book).
+  - Deleting their book removes it, so they could then start that year again. Deleting is
+    always theirs to do.
 - **The June reset** (last Sunday of June, 27 June in 2027) is the planned moment to look again
-  at "Not this year". It's a check-in, not a new edition, unless they choose to start one.
+  at "Not this year". It's a check-in in the same book, never a new one.
 
 ---
 
@@ -166,7 +168,7 @@ resumes at the start of Chapter IV**, never on the dream (section 10).
 | --- | --- |
 | **/year landing** (`Landing`) | This year's books are the hero, not guide busts. One plain line on what it is; "about an hour, six chapters, free"; three short research lines (section 10.1). |
 | **Pick your book** (`PickBook`) | A horizontal carousel of this year's covers that loops forever: the centre book large, neighbours peeking either side, swipe plus arrows and dots. "Open your book" goes to the lock screen. |
-| **The cover locks** (`Open3-LockBook`) | The chosen cover large with their name. "This is your book for 2027. Once it's open, it's yours, so pick the one you'll want on your shelf." "If you start a new edition mid-year, you'll choose a cover again then." **Open my book** → Contents; **Look again** → Pick your book. |
+| **The cover locks** (`Open3-LockBook`) | The chosen cover large with their name. "This is your book for 2027. Once it's open, it's yours, so pick the one you'll want on your shelf." "There's one book for each year." **Open my book** → Contents; **Look again** → Pick your book. |
 | **Contents** (`Contents`) | The six chapters as the book's contents: the map of the hour. |
 
 Their name for the cover is asked for when the cover locks (not designed as its own field yet).
@@ -367,7 +369,7 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 | **Seal your year** (`Close1-Seal`) | A summary row: six chapters, 32 pages, time spent over N sittings. Page 31 at size, with a dashed ring. Beforehand: "Sealing dries the ink on every page and puts today's date on the last one. It takes a second and can't be undone." **Press and hold** for 1.2s while a ring fills; letting go early cancels. The seal drops in and the date appears: "This book is finished · Sealed 5 January 2027". Enter or Space seals from the keyboard. Under reduced motion there's no press animation. Afterwards: "You can still cross a line out and write beside it, and you can always delete your book." |
 | **Your book is ready** (`Close2-Ready`) | The sealed cover, then one row per output (section 8): the whole book PDF; page 19 on its own; the board (Print A4/A3, Phone lock screen); the calendar (Add again); "Kept in your Arbor account" (if saved). Then **Share that you did it** → the story card, and **Go to your shelf**. |
 | **Share: Instagram story** (`ShareCard`) | 9:16. "I sat down and wrote my 2027." Their sealed book on the table; a bookplate of the effort (time spent, chapters 6 of 6, pages written, the letter from future them, the date sealed); "Make yours · arborapps.co/year". **None of their writing.** |
-| **Your shelf** (`Close4-Shelf`) | Their books on a softly lit ledge, the sealed one with its seal, and a dashed "My 2028, new covers next December". The selected book has Open / Download / Start a new edition / Delete. A "Next: your June reset, Sunday 27 June" card. Footnote: deleting removes it from this device and the account; sealing never stops deleting. |
+| **Your shelf** (`Close4-Shelf`) | Their books on a softly lit ledge, the sealed one with its seal, and a dashed "My 2028, new covers next December". The selected book has Open / Download / Delete. There is no "start another" for a year they already have a book for. A "Next: your June reset, Sunday 27 June" card. Footnote: deleting removes it from this device and the account; sealing never stops deleting. |
 
 ---
 
@@ -635,7 +637,7 @@ is softened.
 
 ### 11.1 The book as data
 One object per book, versioned, the same shape on the device and in the account:
-- the edition: year, edition label, cover, owner's name, begun, sealed;
+- the book: year, cover, owner's name, begun, sealed;
 - for each chapter: wet or dry, the dry date, and each step's answers by stable keys;
 - crossings-out as `{ original, replacement, at }` on the line they change;
 - the time spent and number of sittings (for the seal summary and the share);
@@ -646,7 +648,7 @@ measure of "full"** (section 6.3).
 
 ### 11.2 Storage in Core (needs approval)
 **Proposed, not made: ask Vince before any migration.**
-- A table for planner books: id, owner, edition, year, cover, status (writing / sealed), the
+- A table for planner books: id, owner, year (one per owner), cover, status (writing / sealed), the
   book object as JSON, begun_at, sealed_at, updated_at. Row-level access for the owner only.
 - A private storage bucket for their photos, one folder per person.
 - Endpoints: list my books, get, save (with a version check so two devices don't overwrite each
@@ -703,7 +705,7 @@ it's `horizon`, status `later` and `movesTowards` on the goal's details.
 
 **After saving**
 - Core's copy is the live one: a goal can change in any app; the sealed book doesn't.
-- A new edition offers to update the same slots and remove dropped goals, never a second copy.
+- Next year's book offers to update the same slots and remove dropped goals, never a second copy.
 - Deleting a book asks "Also remove what went to your account?". If yes, everything with its
   `sourceRef` goes; anything an app has added to since stays unless removed there.
 - **Scheduled things live in Core** for signed-in people. The `.ics` file is only for people who
@@ -808,7 +810,7 @@ taking priority. The design is now much bigger than the quiz:
 - Crossings-out on a sealed book
 
 **Later**
-- Mid-year editions; planning to the end of next year from October
+- Planning to the end of next year from October
 - Arbor's own illustration set for tiles
 - The printable empty book; printed copies to order
 - Moon phases as an optional calendar layer (parked)
