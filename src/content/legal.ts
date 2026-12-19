@@ -26,6 +26,8 @@
 
 export interface LegalSection {
   heading: string;
+  /** Anchor for linking straight to the section (#arbor-year). */
+  id?: string;
   /** Ordered paragraphs. */
   body?: string[];
   /** Optional bullet list rendered under the paragraphs. */
@@ -82,91 +84,101 @@ export const PRIVACY_POLICY: LegalDoc = {
       ],
     },
     {
-      heading: "3. Information in each app and device permissions",
+      heading: "3. Arbor Year",
+      id: "arbor-year",
+      body: [
+        "Arbor Year (arborapps.co/year) is a free planner on our website. While you use it, your answers (your scores, seeds, vision board, intentions and seasonal signs) are kept only in your own browser. They are not sent to Arbor unless you choose to save your year, and you can clear them by clearing this site’s data in your browser.",
+        "When you choose “Save my year”, you sign in or create an Arbor account, and your plan is saved to your account: each intention becomes a goal, its seasonal signs are saved with it, and the rest of the plan is kept as one year plan. Your Arbor apps can then show those goals. If you have not yet set the week you want in Arbor, your seeds are used as a first suggestion, which an app will ask you about before treating it as yours.",
+        "Your intentions are never public. A share card or printed page is made only when you ask for one, and shows only what you choose to include; the card is drawn on our server from what your browser sends at that moment and is not stored. On the website we count which steps of Arbor Year are reached and which buttons are tapped, using Google Analytics, so we can see where the planner could be clearer. Those counts never include your answers, intentions or result.",
+        "You can change your saved goals in your Arbor apps, and remove your information as described in sections 11 and 12.",
+      ],
+    },
+    {
+      heading: "4. Information in each app and device permissions",
       body: [
         "The information an app handles depends on its purpose. It may include what you type or create, preferences, plans, or information you choose to connect from another service. Some app content may be stored on your device; other information may be sent to Arbor’s servers to provide account, sync, or guide features. Check the notice in the app for the details that apply to that app and feature.",
         "An app may ask for access to a device feature or connected service, such as your calendar, health information, or financial account. You are shown a separate explanation and permission or consent request where required. You can decline optional access and manage device permissions in your device settings; a feature that depends on a permission may then be unavailable.",
       ],
     },
     {
-      heading: "4. AI features",
+      heading: "5. AI features",
       body: [
         "When you use an AI feature, the app sends your request and the relevant information needed to answer it to Arbor Core. Arbor Core sends that information to Anthropic to generate the response. This may include your message and relevant context from the app or your shared Arbor understanding. The app’s AI notice explains the feature and any separate consent required. If you do not use an AI feature, your content is not sent to an AI provider for that feature.",
         "AI responses can be inaccurate, incomplete, or unsuitable for your circumstances. They are not a substitute for professional medical, mental-health, legal, or financial advice. Review suggestions and use your own judgement.",
       ],
     },
     {
-      heading: "5. Health, wellbeing, and other sensitive information",
+      heading: "6. Health, wellbeing, and other sensitive information",
       body: [
         "Some Arbor guides may work with health, training, financial, or wellbeing information. The app-specific notice identifies the information involved, and the app asks for any separate consent required before processing it. Optional connected information can be turned off in the relevant app or service; you can also remove shared information Arbor holds in “What Arbor knows”.",
         "We do not treat agreeing to the account Terms and Privacy Policy as consent to every sensitive-data feature. Each app explains its own data choices. You can withdraw a consent in the app where it was given; this may make the feature that depends on it unavailable.",
       ],
     },
     {
-      heading: "6. Membership and payments",
+      heading: "7. Membership and payments",
       body: [
         "If you join a paid membership on the website, we and our payment provider Stripe process information needed to set up and manage your membership, including its plan, status, renewal or end date, and payment history. Stripe handles your full payment card details; Arbor does not receive or store the full card number. If you join in an app through the App Store or Google Play, Apple or Google takes the payment. Our subscription service provider RevenueCat tells us which membership you bought, its status, its renewal or end date, and the store’s reference for the purchase, linked to your Arbor account. We do not receive your payment details from Apple or Google. If you use an access code or trial, we record the access granted and when it ends so we can manage your membership correctly. If you use the free tier, we count how much of its monthly allowance you have used so we can apply its limits.",
       ],
     },
     {
-      heading: "7. How we use information and our legal bases",
+      heading: "8. How we use information and our legal bases",
       body: [
         "We use your information to operate and secure your account, provide the apps and features you choose, maintain your membership, respond to support requests, and meet legal obligations. Depending on the purpose, our legal basis may be providing the service under our agreement with you, our legitimate interests in keeping and improving a secure service, a legal obligation, or your consent.",
         "Where an app processes special-category information such as health or wellbeing data, it will explain the relevant information and ask for the required separate consent. You can withdraw consent as described in the app; this does not affect processing that already took place before withdrawal.",
       ],
     },
     {
-      heading: "8. Who helps us provide Arbor",
+      heading: "9. Who helps us provide Arbor",
       body: [
         "We use service providers to run Arbor, and share only the information they need for their role. These currently include Supabase for account authentication and databases; Railway for Arbor Core hosting; Anthropic for AI responses you request; Stripe for website membership payments; RevenueCat for memberships bought through the App Store or Google Play; and Apple and Google for app distribution, platform services and in-app payments. An app may also connect to an outside service when you choose to enable that feature; the app will explain this at the point of connection.",
       ],
     },
     {
-      heading: "9. Advertising and analytics",
+      heading: "10. Advertising and analytics",
       body: [
         "We do not sell your personal information or use it to target advertising. We do not currently use third-party advertising or cross-company tracking. If we introduce analytics or another materially different use, we will update this policy and provide any additional notice or choice required.",
       ],
     },
     {
-      heading: "10. How long we keep information",
+      heading: "11. How long we keep information",
       body: [
         "We keep account and shared-understanding information while your account is active. You can remove shared information or request account deletion from your account. Information held on your device or within an app may need to be deleted there as well; the app explains how.",
         "We may retain limited records after account deletion where needed to meet legal, tax, accounting, security, or dispute-resolution obligations. Payment records may be retained for the period required by law.",
       ],
     },
     {
-      heading: "11. Your choices and rights",
+      heading: "12. Your choices and rights",
       body: [
         "You can see and manage information Arbor has learned in “What Arbor knows”, update your account details, manage consent choices, and request a copy or deletion of your account. You can also withdraw optional permissions or consents in the relevant app or device settings. Some information is needed to provide a feature, so removing it or withdrawing consent may make that feature unavailable.",
         "Depending on where you live, you may have the right to access, correct, delete, or receive a copy of your information, object to or restrict some processing, and complain to a data protection authority. To exercise a right or ask a privacy question, contact vinc3.parker@gmail.com.",
       ],
     },
     {
-      heading: "12. Security",
+      heading: "13. Security",
       body: [
         "We use safeguards intended to protect information, including encrypted connections and access controls. No method of storing or transmitting information is completely secure.",
       ],
     },
     {
-      heading: "13. Who can use Arbor",
+      heading: "14. Who can use Arbor",
       body: [
         "Arbor accounts are for people aged 18 or over. If you believe a person under 18 has created an account, please contact us.",
       ],
     },
     {
-      heading: "14. International data transfers",
+      heading: "15. International data transfers",
       body: [
         "Some service providers may process information outside the United Kingdom. Where required, we use a recognised transfer mechanism or other safeguard under applicable data protection law.",
       ],
     },
     {
-      heading: "15. Changes to this policy",
+      heading: "16. Changes to this policy",
       body: [
         "We may update this Privacy Policy from time to time. We will revise the “Effective” date above and, for material changes, provide additional notice where appropriate.",
       ],
     },
     {
-      heading: "16. Contact us",
+      heading: "17. Contact us",
       body: [
         "If you have questions about this policy or your information, contact us at vinc3.parker@gmail.com.",
       ],
