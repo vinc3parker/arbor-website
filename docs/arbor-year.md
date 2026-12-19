@@ -36,7 +36,7 @@ what carries over.
 - **The book, My 2027.** 32 A5 pages, as a PDF to keep or print. It's the hero of the product.
 - **Page 19 on its own**, "This year is for…", for the fridge.
 - **The board**, a 3×3 grid of ordinary days, as a book page, a print (A4/A3) and a phone lock screen.
-- **Their dates in their own calendar:** first steps, monthly check-ins, the seasons, the June
+- **Their dates in their own calendar:** first steps, the seasons, the June
   reset, and the birthdays and dates they added.
 - **Optional:** their three goals carried into Arbor, and a "tell me" for the matching apps.
 - **A share** that says they did it and shows none of their writing.
@@ -252,7 +252,7 @@ After the chapter:
    earlier chapters, each tagged with where it came from (Moving, Learning, Work, Spare time,
    Home, Money, Little things), plus "+ Something for 2028". **Three at most, a hard limit**
    ("Three at most. Take one out first."). The rest go to **Not this year**, which comes back
-   at the June reset (book page 29). If no Work item is chosen and work came up in Chapter III,
+   at the June reset (book page 28). If no Work item is chosen and work came up in Chapter III,
    one line offers it without pushing.
 3. **Keep doing, leave in 2026** (`Ch4-S2b`). Chips from Chapter I's little things. Everything
    left behind gets an "Instead of '…', I'll…" line, so goals are things to do, not things to
@@ -309,7 +309,8 @@ the work, and a centre tile for the year ("2027 · This year is for…").
    ask them for (Check in with me / Come with me / Tell me honestly / Just know about it), and
    when. "No one yet" swaps to "I'll find someone by ___". **Arbor never contacts that person.**
 3. **Your dates** (`Ch6-S3`). A 12-month strip that fills as dates are added.
-   - Check-ins, as toggles: monthly (first Sunday, 20 min), each season, and the June reset.
+   - Check-ins, as toggles: each season and the June reset. Monthly check-ins belong to the
+     apps, not the planner (decided 19 Dec).
    - Dates that matter: the first steps come in automatically, plus birthdays and dates they add.
    - One button adds them all to their own calendar as a calendar file (section 8).
 4. **Across your life** (`Ch6-S4`). The eight parts appear for the first time: Health, Money,
@@ -357,22 +358,21 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 | 16 | `Page13` | My work (the four answers in a 2×2, then the writing); the people around me, and what I bring; who inspires me |
 | 17 | `Page13a-RestOfLife` | The rest of my life, 2031, with "This year: <felt>" beside each ("Put it beside page 9") |
 | 18 | `Page14` | A letter from me in 2031; "Part III written · read it again in 2031" |
-| 19 | `Book5-ThisYear` | **Part IV opens:** this year is for; my three with "Sure: n/10"; Not this year ("back on page 29, in June"). Also the stand-alone fridge page. |
+| 19 | `Book5-ThisYear` | **Part IV opens:** this year is for; my three with "Sure: n/10"; Not this year ("back on page 28, in June"). Also the stand-alone fridge page. |
 | 20 | `Page16` | Two years out; keep doing, leave in 2026 (struck through, with "Instead, I'll…") |
 | 21 | `Page16a-Plans` | My three, planned: moves me towards (2028), why, most weeks, where the time comes from, each month |
 | 22 | `Page16b-Hard` | When it gets hard: what could stop me, the "When…, I'll…" plan, a strength, if I miss two weeks; "Part IV written" |
 | 23 | `Page17` | **Part V:** my board, with photo credits |
 | 24 | `Page18` | The back of the board, mirrored left to right so each back sits behind its tile; "Part V written" |
 | 25 | `Page19` | **Part VI:** my first week (with tick boxes); in my corner |
-| 26 | `Page20` | My year at a glance: twelve months, dated items with coloured dots, ruled lines; June in amber |
-| 27 | `Page21` | Across my life: eight parts, weights, ★, "Quiet this year", "Pulling against each other" |
-| 28 | `Page21a-Checkins` | My check-ins: first week, each first Sunday, the seasons; "Part VI written" |
-| 29 | `Page29-June` | June, looking again (Sunday 27 June): my three halfway (Keep / Change / Let go, where it's got to), Not this year: still not?, for the second half. Left blank until June. |
-| 30 | `Page30-Notes` | Notes: a ruled page |
-| 31 | `Book6-Sealed` | Sealed: the seal, the date, "Six parts · thirty-two pages", "Open it again on Sunday 27 June 2027, for your June reset on page 29" |
+| 26 | `Page20` | My year at a glance: twelve months, dated items with coloured dots (first steps, season check-ins, birthdays, dates), ruled lines; June in amber |
+| 27 | `Page21` | Across my life: eight parts, weights, ★, "Quiet this year", "Pulling against each other"; "Part VI written" |
+| 28 | `Page29-June` | June, looking again (Sunday 27 June): my three halfway (Keep / Change / Let go, where it's got to), Not this year: still not?, for the second half. Left blank until June. |
+| 29–30 | `Page30-Notes`, `Page30b-Notes` | Notes: two ruled pages |
+| 31 | `Book6-Sealed` | Sealed: the seal, the date, "Six parts · thirty-two pages", "Open it again on Sunday 27 June 2027, for your June reset on page 28" |
 | 32 | `Page24` | Back page: the Arbor mark, "An hour with your year, written in your own words.", the edition, cover, author, address, and "The writing in this book belongs to the person who wrote it. Nothing in it is shared or printed without their say." |
 
-Every page from 6 to 29 has an **empty version** (canvas page "Empty pages"), with ruled lines
+Every page from 6 to 28 has an **empty version** (canvas page "Empty pages"), with ruled lines
 and labels and nothing written.
 
 ### 6.2 Print rules
@@ -456,7 +456,7 @@ are, and they aren't all positive. The aim is a moment of "yep, that's been my y
 | **Page 19 alone** | The same, one page | "For the fridge" |
 | **The board print** | In the browser, A4 or A3 | Library photos at print resolution, with credits |
 | **The lock screen** | In the browser, as an image sized for the phone | Their words and photos, made on the device |
-| **The calendar** | An `.ics` file made in the browser | First steps; monthly check-ins (first Sunday); seasons (Sun 21 Mar, 19 Sep, 19 Dec in 2027); the June reset (last Sunday of June); birthdays and dates. "Add again" re-downloads with the same event ids, so re-adding updates rather than duplicates. |
+| **The calendar** | An `.ics` file made in the browser | First steps; seasons (Sun 21 Mar, 19 Sep, 19 Dec in 2027); the June reset (last Sunday of June); birthdays and dates. "Add again" re-downloads with the same event ids, so re-adding updates rather than duplicates. |
 | **The share card** | Drawn on the server (as now) from a POST body of safe fields only | Cover, time spent, chapters, pages, the letter (yes/no), the sealed date. Never their writing, photos or names. |
 | **Chapter mark shares** | Drawn from the mark's shape only | Unlabelled |
 
@@ -542,7 +542,7 @@ Each says only what its evidence supports. The design rules that come from the e
 - **Chapter III → IV:** the vision is never the last thing; obstacles come straight after.
 - **Chapter IV:** at most three goals; framed towards something; obstacles inside you; if-then plans; the sureness check.
 - **Chapter V:** ordinary days and doing the work, not trophies. No manifesting language.
-- **Chapter VI:** a first step within seven days, one supporter, monthly check-ins, the June dip
+- **Chapter VI:** a first step within seven days, one supporter, season check-ins, the June dip
   and reset, and "habits take a couple of months".
 
 ### 10.3 Never say
@@ -752,6 +752,6 @@ the moment.
 11. **Thrive overlap**: keep "Arbor Planner" (the yearly sit-down) and Thrive (day to day)
     clearly different if Thrive takes on check-ins (main session).
 12. **Launch date**: 3 Jan or 17 Jan, decided on Mon 28 Dec against the test in section 12.
-13. **Monthly check-ins belong to the apps** (Vince, 19 Dec), so the planner has no check-in
-    flow. The book still has its own check-ins page (p28) to fill in by hand, and the calendar
-    file still adds the monthly dates. Keep both, or leave monthly entirely to the apps?
+13. ~~Monthly check-ins~~ **Decided (Vince, 19 Dec):** monthly check-ins belong to the apps. The
+    planner has no check-in flow, no monthly calendar dates and no check-ins page; the book
+    keeps the season dates, the June reset (p28) and two notes pages.
