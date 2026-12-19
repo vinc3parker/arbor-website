@@ -7,6 +7,8 @@ import {
 } from "@/lib/planner/derive";
 import { plannerDates } from "@/lib/planner/dates";
 import { YearRing } from "../YearRing";
+import { ConstellationArt } from "../ConstellationArt";
+import { chosenConstellation } from "@/lib/planner/constellations";
 
 // The 32 pages of "My 2027" (docs/arbor-year.md §6.1), drawn from the book
 // object. A page is 559 × 794: exactly A5 at 96dpi, so the same markup is the
@@ -310,7 +312,8 @@ function P13({ b }: { b: Book }) {
       <T b={b} path="c2.known.close" lines={2} size={14} />
       <div style={{ display: "flex", justifyContent: "space-between" }}><div style={sub}>In my work</div><span style={tag}>Now: {str(b, "c2.known.workNow") || "___"}</span></div>
       <T b={b} path="c2.known.work" lines={2} size={14} />
-      <Written b={b} ch="c2" />
+      <Written b={b} ch="c2">{b.dry.c2 ? <ConstellationArt c={chosenConstellation(b).c} size={64} ink twinkle={false} /> : undefined}</Written>
+      {b.dry.c2 && <div style={{ ...tag, marginTop: -6 }}>The year I’ve been living: the {chosenConstellation(b).c.name}</div>}
     </Page>
   );
 }

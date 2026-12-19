@@ -10,6 +10,7 @@ import { deleteBook, exportBook, getPhoto, importBook, listBooks, photoIds, putB
 import { Cover } from "./Cover";
 import { BookColumn, StepFrame, TopBar } from "./Shell";
 import { YearRing } from "./YearRing";
+import { ConstellationMark } from "./ConstellationMark";
 import { BlocksStep, TabsStep } from "./steps/Blocks";
 import { Board, CustomStep } from "./steps/Custom";
 import { shareCard } from "./shareCard";
@@ -333,8 +334,9 @@ function ChapterDone({ book, ch, go, photos }: { book: Book; ch: ChapterId; go: 
       <aside className="pl-rail pl-noprint" />
       <main className="pl-main" id="main" style={{ alignItems: "flex-start" }}>
         <span style={{ fontSize: 12, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--amber)" }}>Chapter {c.num} written</span>
-        <h1 className="serif" style={{ margin: 0, fontWeight: 400, fontSize: 40, lineHeight: 1.1 }}>{c.title}</h1>
+        <h1 className="serif" style={{ margin: 0, fontWeight: 400, fontSize: 40, lineHeight: 1.1 }}>{ch === "c2" ? "The year you’ve been living" : c.title}</h1>
         {ch === "c1" && <YearRing b={book} size={220} />}
+        {ch === "c2" && <ConstellationMark />}
         {ch === "c5" && <Board size="small" />}
         <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: "var(--text-2)", maxWidth: 520 }}>
           The ink on pages {c.pages[0]} to {c.pages[1]} is dry. You can still cross a line out and write beside it, the way you would on paper.

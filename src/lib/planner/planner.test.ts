@@ -129,3 +129,36 @@ test("the calendar file has their dates, fixed ids, and no monthly check-ins", (
   const off = plannerDates({ ...b, answers: { ...b.answers, "c6.dates.seasons": false, "c6.dates.june": false } }, DEC);
   assert.equal(off.length, 2);
 });
+
+test("there are 22 constellations in five kinds, each drawn inside its box", async () => {
+  const { CONSTELLATIONS, KINDS } = await import("./constellations.ts");
+  assert.equal(CONSTELLATIONS.length, 22);
+  assert.equal(new Set(CONSTELLATIONS.map((c) => c.id)).size, 22);
+  for (const c of CONSTELLATIONS) {
+    assert.ok(KINDS.includes(c.kind), c.id);
+    assert.ok(c.stars.length >= 5, c.id);
+    for (const [x, y] of c.stars) assert.ok(x >= 0 && x <= 160 && y >= 0 && y <= 160, c.id);
+  }
+});
+
+test("the constellation leans on Chapter I, quotes them back, and never cheers a hard year", async () => {
+  const { suggestConstellation, chosenConstellation } = await import("./constellations.ts");
+  const loss = book({ "c1.hard.what": "Grandad died in March. I still miss him.", "c1.name.title": "The quiet year" });
+  const s = suggestConstellation(loss);
+  assert.equal(s.id, "candle");
+  assert.equal(s.why, "You wrote “Grandad died in March”, and called it “The quiet year”.");
+  assert.doesNotMatch(s.why, /!/);
+
+  const work = book({ "c1.remember": [{ month: 4, text: "Got promoted to team lead." }], "c2.values": ["Ambition"] });
+  assert.equal(suggestConstellation(work).id, "ladder");
+
+  // "break" is a whole word: breakfast doesn't count as a rest year.
+  const breakfast = book({ "c1.little.Mornings.better": "breakfast outside" });
+  assert.notEqual(suggestConstellation(breakfast).id, "harbour");
+
+  const quiet = book({ "c1.months": Array.from({ length: 12 }, (_, i) => (i < 5 ? { quiet: true } : { text: "" })) });
+  assert.equal(suggestConstellation(quiet).id, "mist");
+
+  assert.equal(suggestConstellation(book()).id, "compass");
+  assert.equal(chosenConstellation({ ...work, answers: { ...work.answers, "mark.c2": "kite" } }).c.id, "kite");
+});

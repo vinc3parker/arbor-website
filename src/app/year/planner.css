@@ -163,6 +163,11 @@
 .pl-tile--year p { font-style: normal; font-size: clamp(20px, 6vw, 44px); }
 @media (min-width: 1100px) { .pl-tile p { font-size: 20px; } }
 
+/* the constellation's twinkle: uneven, and still under reduced motion and in print */
+.pl-tw { animation: pl-tw var(--d, 4s) cubic-bezier(.4, 0, .6, 1) var(--b, 0s) infinite; }
+@keyframes pl-tw { 0%, 100% { opacity: 1; } 18% { opacity: .82; } 37% { opacity: .62; } 55% { opacity: .9; } 74% { opacity: .55; } }
+@media print { .pl-tw { animation: none !important; } }
+
 /* print: the book only, at true A5 (559px is 148mm at 96dpi) */
 @page { size: 148mm 210mm; margin: 0; }
 @media print {

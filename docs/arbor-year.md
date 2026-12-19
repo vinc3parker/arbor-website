@@ -467,12 +467,27 @@ are, and they aren't all positive. The aim is a moment of "yep, that's been my y
 - **Mending:** Sapling, Harbour, Candle, Lone Tree, Broken Bough
 - **Good to you:** Hearth, Kite, Orchard, Twin Stars
 
-- **Matching:** Arbor suggests the nearest, leaning on Chapter I (the months, the hard part, the
-  little things, the year's name) and then on values. The exact rules are still to write.
-- **"Why this one"** quotes their own year back to them. The Candle, Storm and Broken Bough
-  need gentle wording, never chirpy.
+- **Matching (written 19 Dec, `src/lib/planner/constellations.ts`):** Arbor suggests the nearest,
+  leaning on Chapter I and then on values. There's no AI: plain word lists for each figure,
+  matched as whole words (or word starts where marked) in their own writing.
+  - **Weights:** the year's name, its sentence and the hard part count 3; the moments they'll
+    remember 2.5; why they mattered, what 2026 taught them and what they're proud of 2; the
+    months, the little things and how they've been living 1.
+  - **Shape of the year:** four or more quiet months lean to the Mist (and two or more to the
+    Harbour). Two or more parts that felt hard lean to the Stones and the Storm. Three that felt
+    good with none hard lean to the Orchard and the Kite.
+  - **Values** add a little (1.5 for the first, 1 for the rest): Adventure → Open Road and Kite,
+    Family → Hearth and Cradle, Ambition → Ladder, and so on.
+  - Ties keep the figures' own order. With nothing to go on, the suggestion is the Compass.
+  - Their choice is kept as `mark.c2`; until they choose, the book shows the suggestion.
+- **"Why this one"** quotes their own year back to them: "You wrote “…”, and called it “…”." It's
+  the sentence the matching word was in, cut to 90 characters. If only values matched: "You put
+  Family among what matters most." Because it only ever quotes, the Candle, Storm and Broken
+  Bough are never chirpy.
 - "Not quite your year? Choose another." from all 22.
-- Star labels in the app are moments from their year. Shared versions are unlabelled.
+- Star labels in the app are moments from their year: up to three, three words each, bright
+  stars first. Shared versions are unlabelled (a 1080 × 1350 image made on the device). Page 13
+  prints the figure in ink beside "Part II written", with its name.
 - **Look (approved):** a starry sky, soft fading glows, an uneven scintillating twinkle and a
   very faint dotted trail. Print is still. The twinkle stops under reduced motion (the canvas
   prototype's SVG animation ignores it; the real build must not).
@@ -765,7 +780,7 @@ taking priority. The design is now much bigger than the quiz:
 - [x] Opening: landing, pick your book (all six covers), contents. The cover is chosen once; there's no separate lock screen yet.
 - [x] Chapters I–VI, every step, kept on the device (IndexedDB), with wet and dry ink, crossings-out and resume (`?b=…&at=…`)
 - [x] Board tiles: words in four colours, or their own photos (made smaller, kept on the device)
-- [x] Chapter I's year ring. **Chapter II's constellation is not built**: it needs the matching rules.
+- [x] Chapter I's year ring and Chapter II's constellation, with the matching rules in section 7
 - [x] Seal (press and hold, or Enter), your book is ready, your shelf (on this device)
 - [x] The book and page 19 as an A5 print view; "Save as PDF" makes the PDF. There's no separate PDF library.
 - [x] The calendar file, with fixed event ids so adding it again updates the same events
@@ -837,7 +852,7 @@ page. They are the tested save contract with Core, to be reshaped when the accou
 2. **Contents' "← Your book"** still goes back to Pick your book after the cover has locked.
    Proposed: point it at the landing, or drop it.
 3. **Chapter marks III–VI**: designs, and whether Chapter III has one at all.
-4. **Constellations**: the exact matching rules, and whether to add more than 22.
+4. **Constellations**: whether to add more than 22. (The matching rules are written: section 7.)
 5. **Their name on the cover**: where it's asked for (proposed: on the lock screen).
 6. **The year's name in the ring share**: an optional toggle to include it, not designed.
 7. **Which photo library**, and its terms `[check]`.
