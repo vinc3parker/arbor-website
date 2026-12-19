@@ -36,7 +36,6 @@ export default function YearLanding() {
           <span>Arbor</span>
           <em>Planner</em>
         </Link>
-        <span className="pl-topnote">No sign-up</span>
       </header>
       <main id="main" style={{ maxWidth: 1180, margin: "0 auto", padding: "clamp(32px, 7vw, 88px) 24px 64px", display: "flex", flexWrap: "wrap", gap: "48px 72px", alignItems: "center" }}>
         <div style={{ flex: "1 1 420px", display: "flex", flexDirection: "column", gap: 22 }}>
