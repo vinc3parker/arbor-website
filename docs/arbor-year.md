@@ -683,7 +683,7 @@ taking priority. The design is now much bigger than the quiz:
 
 **Dates.** The fresh-start window runs through January, so a launch after Thrive still lands in
 the moment.
-- **Proposed:** aim for the first edition on **Sun 3 Jan**, and decide on **Mon 28 Dec**.
+- **Decided (Vince, 19 Dec):** aim for the first edition on **Sun 3 Jan**, and decide on **Mon 28 Dec**.
 - If Chapters I–III aren't built and working on a phone by then, launch on **Sun 17 Jan** instead,
   after Thrive, without touching Thrive's week.
 - The main session owns this call.
@@ -729,4 +729,4 @@ the moment.
 10. **The account store**: approve the Core migration (section 11.2).
 11. **Thrive overlap**: keep "Arbor Planner" (the yearly sit-down) and Thrive (day to day)
     clearly different if Thrive takes on check-ins (main session).
-12. **Launch date**: 3 Jan or 17 Jan (section 12).
+12. **Launch date**: 3 Jan or 17 Jan, decided on Mon 28 Dec against the test in section 12.
