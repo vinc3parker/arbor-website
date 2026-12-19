@@ -57,15 +57,11 @@ export default function Home() {
           <HeroImage />
           <div className={styles.heroShade} aria-hidden />
           <div className={`site-container ${styles.heroInner}`}>
-            <Link href="/year" className={styles.pill}>
-              <span>Plan your {year}<span className={styles.pillMore}> with Arbor Planner</span></span>
-              <span className={styles.pillAction}>Try it</span>
-            </Link>
             <h1 className={styles.heroTitle}>Eight guides.<br /> One connected life.</h1>
             <p className={styles.heroLede}>Personal guide apps for your health, mind, money, time and more.</p>
             <div className={styles.heroActions}>
               <Link href="/guides" className={styles.paperButton}>Find your guide</Link>
-              <Link href="/early-access" className={styles.quietLink}>Join early access <span aria-hidden>→</span></Link>
+              <Link href="/year" className={styles.quietLink}>Plan your {year} <span aria-hidden>→</span></Link>
             </div>
           </div>
         </header>
