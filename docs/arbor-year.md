@@ -1,257 +1,732 @@
-# Arbor Year
+# Arbor Planner
 
-A free life planner on arborapps.co. You score the eight parts of your life, make a
-vision board, set one intention for each part and map the next twelve months by season.
-At the end you get a result to share: *"Your 2027 is an Explorer year."* When you save, your
-plan becomes real goals in Core. Each Arbor app finds its own goals waiting when you open it.
+A free, reflective year planner at **arborapps.co/year**. You sit down for about an hour,
+in six chapters you can spread across sittings. You look back at the year behind you, see who
+you are now, picture an ordinary day five years from now, and work back to what this year is
+for. As you write, you fill a real book, **"My 2027"**: 28 A5 pages in your own words, which
+you seal at the end and keep on your shelf. Only on the last steps is your writing sorted
+into the eight parts of life, and only then do the Arbor apps appear.
 
-Written 16 Dec 2026. Target for the first version: **live by Sun 3 Jan 2027**, nine days
-before Thrive reaches the App Store (Tue 12 Jan). If Thrive's launch needs the time, Thrive
-wins and this moves to February.
+Written 19 Dec 2026. **This replaces the 16 Dec spec** (the quiz: scores, seeds, an "Explorer
+year" result). That version is built on the branch and stays in git history. Section 13 says
+what carries over.
 
----
-
-## 1. Why it exists
-
-- **The front door to the whole family.** It runs in a browser, needs no app and no account
-  until you save. It follows the friends-first rule: it must work for someone who has
-  never heard of Arbor.
-- **Onboarding done before download.** By the time someone opens Aevo, Nura or Thrive,
-  their guide already knows what they want from the year.
-- **It sells the eight apps.** A money intention points to Nura. A travel intention
-  points to Wend, with "your trips will be waiting". That makes the founding offer (every
-  app, £4 a month) feel real.
-- **It makes its own content.** The result card and the year page are made to be shared,
-  just when everyone is posting their year plans.
-
-**Fun on the surface, real underneath.** It should feel like a personality quiz: quick,
-playful, one question per screen, with a result you want to post. But everything it asks
-is something a real planner would ask, and everything it saves is used.
-
-**Our own, not a copy.** Take the *job* of popular paper planners and personality quizzes,
-not their look, names or section titles. Never name another planner or creator in the
-product or its marketing. No wizard, house or wand imagery: the world is Arbor's tree and
-its eight guides.
+- **Design:** the canvas "Arbor Year design", https://claude.ai/artifact/KbJRBpUjAdkFNbeJfBSMvx
+  (private to Vince). Every screen and book page named here is a board there. Where this spec
+  and the canvas disagree, the canvas wins on look and this spec wins on behaviour.
+- **History:** every decision, with its date, is in the design decisions log
+  (`arbor-year-design-decisions.md` in the Arbor side-session notes folder).
+- **Research:** "Arbor Year planner research" (same folder, `reports/`), with its notes.
+- **Name:** the product is **Arbor Planner**. The book is **My 2027** (My 2028 next year). The
+  address stays `/year`. Repo names (`src/app/year`, `src/lib/year`, the branches) stay as they are.
 
 ---
 
-## 2. Any time of year
+## 1. What people leave with
 
-Arbor Year plans **the next twelve months from the month you start**, in four seasons, not
-calendar quarters.
+**In their head**
+1. I know who I am right now.
+2. I can see where I'm heading.
+3. I know what this year is for, and what it's not for.
+4. I know what will get in my way, and what I'll do about it.
+5. I'm at peace with the year behind me.
+6. I've already started: there's a dated first step this week.
 
-| When someone starts | Title | The twelve months |
+**In their hands**
+- **The book, My 2027.** 28 A5 pages, as a PDF to keep or print. It's the hero of the product.
+- **Page 18 on its own**, "This year is for…", for the fridge.
+- **The board**, a 3×3 grid of ordinary days, as a book page, a print (A4/A3) and a phone lock screen.
+- **Their dates in their own calendar:** first steps, monthly check-ins, the seasons, the June
+  reset, and the birthdays and dates they added.
+- **Optional:** their three goals carried into Arbor, and a "tell me" for the matching apps.
+- **A share** that says they did it and shows none of their writing.
+
+---
+
+## 2. Principles
+
+1. **Reflection first, life areas last.** The planner isn't built around the apps. The eight
+   areas are a lens at the very end (Chapter VI, step 4), and the app guides appear only there.
+2. **Arbor's own.** No other planner's or creator's names, layouts, section titles or imagery.
+   Never name another planner or creator in the product or its marketing. No sealed-letter
+   or magic-school look, nothing that reads as Harry Potter. Covers, constellations and marks
+   are all Arbor's own designs.
+3. **Nothing is optional.** Every step is part of it, including the hard part, the letter from
+   future you and who's in your corner. People still choose *within* a step: words, own photo
+   or library photo for a tile; "keep it brief" on the hard part; "no one yet, I'll find
+   someone by ___" in who's in your corner.
+4. **Arbor never writes for them.** It shows their own earlier writing as material, offers
+   chips and a gentler question if they're stuck, and never fills a line. No AI writing,
+   suggesting or summarising in v1.
+5. **The space is the limit.** People write straight onto a book page at its printed size.
+   When the page is full, that's it. There are no character counters. Each step's room is
+   deliberate (one line for the year's name, more for the hard part).
+6. **The ink dries.** Writing is wet and freely editable while you're in a chapter. Finishing
+   the chapter dries it. After that, changes are crossings-out (section 6.3).
+7. **Deleting is never locked.** Permanence is about editing, never about removal. A page or a
+   whole book can be deleted at any time.
+8. **Honest about the evidence.** Each chapter says why it's there, at the strength the research
+   supports, and the product never claims more (section 10).
+9. **Phone first.** Most people will arrive from Instagram or TikTok on a phone. The canvas
+   screens are 390×844.
+
+---
+
+## 3. Look and feel
+
+**The setting** is a warm room at night: a natural wood table, low lamplight, something hot to
+drink, soft clothes. It's a tone, not a set of props: no literal wood panels, parchment
+textures or wax-letter imagery in the app.
+
+| Element | Value |
+| --- | --- |
+| Room | deep cocoa `#231915`, with a soft pool of warm lamplight |
+| Accent | lamplight amber `#e0a866` |
+| Text on the room, buttons | cream `#f3e7d3` |
+| Book paper | `#efe6d3` on screen, cream stock `#f6efe0` in the PDF |
+| Ink accent in the book | brown `#8a4f1c` |
+| Arbor's voice | Poppins |
+| Their writing and the book | Newsreader |
+
+- **Covers.** Each December brings a new set of covers, each genuinely different. The 2027 set
+  is **Contour** (map lines on sage), **Tide**, **Marmalade**, **Meadow**, **Kiln** and **Weave**. Books share only
+  their size, the label with the year, the pages inside and the seal. Covers are a yearly
+  release, and a marketing moment ("the 2028 books are out"). Only Contour's full palette is
+  designed so far; any colour that follows the cover (chapter marks, the year ring) needs one
+  per cover.
+- **The guide is simply "Arbor":** a calm, plain voice that walks them through. There's no
+  character bust and little of the app guides' talk.
+- **Motion.** Screens and blocks fade up 8px over 0.5s, 80ms apart. Everything is still under
+  `prefers-reduced-motion`. (The ink, liquid and dissolve entrances were tried and dropped.)
+  The only other motion: the constellation's twinkle and the seal press, both still under
+  reduced motion.
+- **Accessibility.** A visible focus ring everywhere, one primary button per screen, full
+  screens in `svh`, every tap target reachable by keyboard, and text contrast at WCAG AA on
+  the room and on paper.
+
+---
+
+## 4. The year and editions
+
+- **A book is one edition of one year.** The year always runs to **31 December**, wherever they
+  start. Looking back always covers the last 12 months.
+- **The main moment is late December and January.** Someone starting in, say, July makes a July
+  edition of My 2027.
+- **No casual edits after sealing.** To re-plan, they sit down again and make a **new edition**
+  (for example "My 2027 · July edition"). Earlier editions are kept on the shelf.
+- **Proposed:** from about October, offer to plan to the end of next year as well. (Not designed.)
+- **One book at a time is open for writing.** A sealed book can be opened to read, downloaded,
+  crossed out in, or deleted.
+- **The June reset** (last Sunday of June, 27 June in 2027) is the planned moment to look again
+  at "Not this year". It's a check-in, not a new edition, unless they choose to start one.
+
+---
+
+## 5. The flow
+
+The canvas pages are: Opening, one page per chapter, Closing, and Empty pages. Each chapter
+page has its app screens on top, the **not answered** version of each screen below that (what
+someone sees on arrival), and the book pages that chapter writes underneath.
+
+**Every chapter** opens with a start page: "Chapter N", a large title, a headline-only
+"You'll leave with" card, the short "Why" note, and Begin. Each chapter writes one part of the
+book, and they watch it take shape. A chapter's closing line opens its part of the book.
+Finishing a chapter dries its ink.
+
+**Resuming.** Everything is kept as they go, so a refresh or a week away loses nothing. They come
+back to where they left off, with one exception: **someone who stops after Chapter III always
+resumes at the start of Chapter IV**, never on the dream (section 10).
+
+### 5.1 Opening
+
+| Screen (board) | What it does |
+| --- | --- |
+| **/year landing** (`Landing`) | This year's books are the hero, not guide busts. One plain line on what it is; "about an hour, six chapters, free"; three short research lines (section 10.1). |
+| **Pick your book** (`PickBook`) | A horizontal carousel of this year's covers that loops forever: the centre book large, neighbours peeking either side, swipe plus arrows and dots. "Open your book" goes to the lock screen. |
+| **The cover locks** (`Open3-LockBook`) | The chosen cover large with their name. "This is your book for 2027. Once it's open, it's yours, so pick the one you'll want on your shelf." "If you start a new edition mid-year, you'll choose a cover again then." **Open my book** → Contents; **Look again** → Pick your book. |
+| **Contents** (`Contents`) | The six chapters as the book's contents: the map of the hour. |
+
+Their name for the cover is asked for when the cover locks (not designed as its own field yet).
+
+### 5.2 Chapter I · The year behind you (about 12 min, 9 steps)
+
+Step numbers match the canvas.
+
+- **Step 1** · **Start · Before you start** (`Ch1-S1`). "Get comfortable. Something warm to drink." Three
+  things to know: your writing stays on this device; the ink stays wet until you finish the
+  chapter; one step asks about the hard part.
+- **Step 2** · **Month by month** (`Ch1-S2`). One small page per month, swiped through: the month, a few ruled
+  lines, a slot for one of their photos, and "It was a quiet month" (which still counts as an
+  answer). A strip of twelve months fills in as they go. Nudge them to open their own calendar
+  or camera roll; **we never read either**.
+- **Step 3a** · **What you'll remember: choose** (`WritingPage`). Their twelve months come back as cards: "In
+  ten years, which of these will you still remember?" Up to three, plus "something that wasn't
+  in a month".
+- **Step 3b** · **Why they mattered** (`Ch1-S3b`). A why for each of the three.
+- **Step 4** · **Who mattered** (`Ch1-S4`). A name and a line each, with room for five on the page.
+- **Step 5** · **The little things** (`Ch1-S5`). Chips for parts of an ordinary day (Mornings, Work, People,
+  Home, Evenings, Weekends) change the questions and examples. Two lists, "Made a day better"
+  and "Wore me down", with each item tagged by its part of the day.
+- **Step 6** · **How you've been living** (`Ch1-S5b`). Tabs: Spare time, Moving, Learning, Money, Home. Two
+  plain questions each about this year, and "Mostly, it felt: Good / So-so / Hard".
+- **Step 7** · **The hard part** (`Ch1-S6`). A full step for everyone. It's concrete: what happened, what
+  helped, what I'd do differently. Then "what would you tell a friend?". There's a **"keep it
+  brief"** option and **Samaritans 116 123**, but no skip.
+- **Step 8** · **What 2026 taught you** (`Ch1-S7`). One or two lessons, with a hint to look at their three
+  remembered things, the hard part and what wore them down.
+- **Step 9** · **Name the year** (`Ch1-S8`). Starter chips ("The year I…", "The year of…", "The year
+  that…", "My own words"), then a title and one sentence. This heads Part I. **Finish Chapter I.**
+
+After the chapter:
+- **Chapter I mark: the year ring** (`Ch1-S8b`).
+- **Keep your book** (`Ch1-S9`), the save offer (section 9.2): "Keep my book" in their Arbor
+  account, or "Carry on, on this device".
+- The ring's share story (`ShareRing`).
+
+### 5.3 Chapter II · Who you are now (about 10 min, 5 steps)
+
+1. **What your year says you care about** (`Ch2-S1`). A "From your year" card of their Chapter
+   I moments above 24 values in Arbor's own plain words, plus "+ My own word". They tap 3–5,
+   most important first; the order they tap is the rank.
+2. **When you lived it, and when you didn't** (`Ch2-S2`). One value at a time, in tabs: "I lived
+   it when…" and "I didn't when…", with tap-to-use hints from their year.
+3. **What people come to you for** (`Ch2-S3`). Message me when / friends ask me to help with / at
+   work I'm the one for / comes easily. "Ask someone" sends the question "What do you come to me
+   for?" from their own phone; Arbor sends nothing.
+4. **What you want to be known for** (`Ch2-S4`). By people close to me, and in my work (the first
+   half of the career bridge). Each has an honest check: "Is that what they'd say now? Not yet /
+   Getting there / Yes, mostly". **The check prints** in the book.
+5. **Right now, I am…** (`Ch2-S5`). A portrait of 3–4 lines, with "your words so far" chips. This
+   opens Part II. **Finish Chapter II.**
+
+- **Chapter II mark: the year you've been living** (`Ch2-S6`, set on `Constellations`). See section 7.
+
+### 5.4 Chapter III · Five years from now (about 12 min, plus 5 for the letter; 8 steps)
+
+1. **Set the date** (`Ch3-S1`). December 2031. Their closest people, "the ones you'd most want
+   around you in 2031. Just who you choose; nothing is carried over." Each person has a name and
+   their age now, typed in, and their age in 2031 fills in. **Nobody from "who mattered" is
+   carried forward automatically**, here or anywhere later: it can hold an ex, someone who has
+   died, or a boss.
+2. **An ordinary weekday** (`Ch3-S2`). "A normal Tuesday in 2031 that you'd be glad to wake up
+   to". A card asks what makes an ordinary day good (pace, people, what you look forward to,
+   how you feel at the end). Tabs for Morning, Daytime, Evening and Night, each with a positive
+   question and a page of room. These scenes become the board.
+3. **Your work, and what it gives** (`Ch3-S3`). Four quick questions, one at a time, before any
+   writing, each folding into a summary line with "Change":
+   1. How do you feel about where your work is heading?
+   2. In 2031, where are you? (Same company / A different company / Working for myself / A
+      different career / Not working: caring, studying or retired)
+   3. A follow-up tailored to the answer to 2, with its own options for each answer.
+   4. What matters most (up to two); for "Not working" this becomes "about how you spend your days".
+
+   Changing question 2 clears question 3, and clears question 4 too if it switches between
+   working and not working. The exact options are on the canvas and in the decisions log
+   (18 Dec). Then the writing: what I spend my days doing; why that, and what I get out of it;
+   what it gives other people. Chapter II's "known for at work" shows as "You said". This is
+   the career bridge.
+4. **The rest of your life** (`Ch3-S3b`). The same five tabs as Chapter I step 6, asked of 2031,
+   each showing **this year's answer above it** so the gap is plain.
+5. **The kind of people around you** (`Ch3-S4`). Types, not names: chips (supportive, inspiring,
+   honest, calm…, + your own), what it feels like to be around them, and what I bring.
+6. **Who you've become** (`Ch3-S5`). "The kind of person who lives that life": "I'm someone
+   who…" × 3, with Chapter II's values as material. Then "Who inspires me, and why".
+7. **A letter from you in 2031** (`Ch3-S6`). A real letter: the date and place, "Dear Sam,", the
+   letter, and "Love, me". Prompts for "what would you most want to hear?" There's a required
+   **"What nearly got in the way"**, which feeds Chapter IV.
+8. **In five years, I want to be…** (`Ch3-S7`). One sentence, which opens Part III. A "Straight
+   on" card leads directly into Chapter IV. The button reads "Next: working back to this year".
+   **The chapter never ends on a high.**
+
+### 5.5 Chapter IV · Working back to this year (about 12 min, 6 steps)
+
+1. **Two years out** (`Ch4-S1`). Their 2031 sentence is quoted. "December 2028: by then, it's
+   true that…" on three lines, written as already true: conditions, not to-dos.
+2. **By 31 December: choose three** (`Ch4-S2`). Options gathered from earlier chapters, each
+   tagged with where it came from (Moving, Learning, Work, Spare time, Home, Money, Little
+   things), plus their own. **Three at most, a hard limit** ("Three at most. Take one out
+   first."). The rest go to **Not this year**, which comes back at the June reset. If no Work
+   item is chosen and work came up in Chapter III, one line offers it without pushing.
+3. **Keep doing, leave in 2026** (`Ch4-S2b`). Chips from Chapter I's little things. Everything
+   left behind gets an "Instead of '…', I'll…" line, so goals are things to do, not things to stop.
+4. **A plan for each** (`Ch4-S3`). Tabs for the three. Each has: why it matters; what a normal
+   week looks like (process goals are welcome); what's most likely to stop me ("in me, not out
+   there"); and "When ___, I'll ___". The letter's "what nearly got in the way" shows as a prompt.
+5. **The honest check** (`Ch4-S4`). A sureness score out of 10 for each; under 7 opens "a smaller
+   version you'd bet on". Then "70% of the way on all three, still a good year?" Yes / Not yet
+   ("Then shrink them until it is").
+6. **This year is for…** (`Ch4-S5`). One line, which opens Part IV, with the three listed and the
+   Not-this-year count. **Finish Chapter IV.**
+
+### 5.6 Chapter V · The board (about 8 min, 5 steps)
+
+The board is always a **3×3 grid**: six scenes from their ordinary days, two tiles of them doing
+the work, and a centre tile for the year ("2027 · This year is for…").
+
+1. **Pick six scenes** (`Ch5-S1`). Short phrases taken from their Chapter III writing, grouped as
+   "Your ordinary weekday" and "The rest of your life". Six at most. Tap a scene's words to
+   trim them; the words stay theirs.
+2. **Give each a picture** (`Ch5-S2`). Tile by tile, with a large preview. Each tile is one of:
+   - **Words:** four colours (sage, paper, amber, dark).
+   - **My photo:** from the phone.
+   - **Find a photo:** from a free photo library. The search is the tile's own phrase, and only
+     those words go to the library. The photographer is credited in the book.
+
+   **No AI-generated images and no images scraped from the web.** Arbor's own illustration set
+   is a later upgrade, not v1.
+3. **Show the work** (`Ch5-S3`). Each of the three offers its weekly-work tile from Chapter IV;
+   they choose two, or write their own.
+4. **The back of each tile** (`Ch5-S4`). Tap a tile and "Turn it over". The back holds their own
+   full words (or "Most weeks: …" for work tiles). Tiles tied to one of the three also show
+   "What could stop me" and the "When…, I'll…" plan.
+5. **Your board** (`Ch5-S5`). The board, then "One board, three ways": in your book (pages 21–22),
+   a print (A4 or A3), your lock screen. Sharing shows the design, never their words or photos.
+   **Finish Chapter V.**
+
+### 5.7 Chapter VI · Into the year (about 10 min, 5 steps)
+
+1. **First steps** (`Ch6-S1`). One tab per goal. Each gets a first step (under an hour), a day in
+   the next seven (day chips), and "Right after ___", tied to something they already do.
+2. **Who's in your corner** (`Ch6-S2`). One person they'll tell about their three, what they'll
+   ask them for (Check in with me / Come with me / Tell me honestly / Just know about it), and
+   when. "No one yet" swaps to "I'll find someone by ___". **Arbor never contacts that person.**
+3. **Your dates** (`Ch6-S3`). A 12-month strip that fills as dates are added.
+   - Check-ins, as toggles: monthly (first Sunday, 20 min), each season, and the June reset.
+   - Dates that matter: the first steps come in automatically, plus birthdays and dates they add.
+   - One button adds them all to their own calendar as a calendar file (section 8).
+4. **Across your life** (`Ch6-S4`). The eight parts appear for the first time: Health, Money,
+   Mind, Experiences, Organisation, Purpose, People, Growth. Everything they wrote is sorted
+   into them, each with a 4-dot weight and ★ on their three. Two notes follow: what's quiet
+   this year (said as possibly the right call), and what pulls against each other. No scores
+   and no judgement; money goals are never moralised about. How the sorting works is in section 11.4.
+5. **Take it further** (`Ch6-S5`). The app guides appear only here: one card per goal with the
+   matching app, plus Thrive for first steps and check-ins day to day. Each card shows the app's
+   real stage and a "Tell me" toggle (early-access waitlist). What carries over: **only the goal
+   line and its plan, and only when they say**. Writing, people and photos stay in the book.
+   **Finish** → Seal.
+
+### 5.8 Closing
+
+| Screen (board) | What it does |
+| --- | --- |
+| **Seal your year** (`Close1-Seal`) | A summary row: six chapters, 28 pages, time spent over N sittings. Page 27 at size, with a dashed ring. Beforehand: "Sealing dries the ink on every page and puts today's date on the last one. It takes a second and can't be undone." **Press and hold** for 1.2s while a ring fills; letting go early cancels. The seal drops in and the date appears: "This book is finished · Sealed 5 January 2027". Enter or Space seals from the keyboard. Under reduced motion there's no press animation. Afterwards: "You can still cross a line out and write beside it, and you can always delete your book." |
+| **Your book is ready** (`Close2-Ready`) | The sealed cover, then one row per output (section 8): the whole book PDF; page 18 on its own; the board (Print A4/A3, Phone lock screen); the calendar (Add again); "Kept in your Arbor account" (if saved). Then **Share that you did it** → the story card, and **Go to your shelf**. |
+| **Share: Instagram story** (`ShareCard`) | 9:16. "I sat down and wrote my 2027." Their sealed book on the table; a bookplate of the effort (time spent, chapters 6 of 6, pages written, the letter from future them, the date sealed); "Make yours · arborapps.co/year". **None of their writing.** |
+| **Your shelf** (`Close4-Shelf`) | Their books on a softly lit ledge, the sealed one with its seal, and a dashed "My 2028, new covers next December". The selected book has Open / Download / Start a new edition / Delete. A "Next: your June reset, Sunday 27 June" card. Footnote: deleting removes it from this device and the account; sealing never stops deleting. |
+
+---
+
+## 6. The book
+
+### 6.1 Page plan (28 pages)
+
+| Page | Board | Content |
 | --- | --- | --- |
-| 1 Nov to 31 Jan | "Plan 2027" (the coming or current year) | Jan to Dec of that year. If it's already January, the year still runs Jan to Dec. |
-| Any other month | "Plan your next twelve months" | This month to the same month next year |
+| 1 | `Book1-Title` | Title: Arbor Planner · My 2027 · their name |
+| 2 | `Page02` | Contents: the six parts with numerals, titles, what's inside and page numbers (3, 10, 13, 18, 21, 23), Sealed 27, and the begun and sealed dates |
+| 3 | `Book2-PartOpener` | **Part I opens:** the year's name and sentence |
+| 4–5 | `BookMonths1`, `BookMonths2` | Month by month, six per page, each with its photo |
+| 6 | `Book3-Writing` | What I'll remember (month tag, event, why in italics); who mattered |
+| 7 | `Page06` | The little things (two columns, part-of-day tags); the hard part |
+| 8 | `Page07a-Living` | How I've been living: five rows with the felt mark |
+| 9 | `Page07` | What 2026 taught me; "Part I written" with the year ring |
+| 10 | `Page08` | **Part II opens:** "Right now, I am…", the ranked values |
+| 11 | `Page09` | What I value: lived, and not lived ("Not that I can think of." if no gap) |
+| 12 | `Page10` | What people come to me for; known for, with "Now: …" tags; "Part II written" with the constellation |
+| 13 | `Page11` | **Part III opens:** "In five years, I want to be…", written December 2026 for December 2031 |
+| 14 | `Book4-FiveYears` | December 2031: ages; an ordinary Tuesday; who I've become |
+| 15 | `Page13` | My work (the four answers in a 2×2, then the writing); the people around me; who inspires me |
+| 16 | `Page13a-RestOfLife` | The rest of my life, 2031, with "This year: <felt>" beside each ("Put it beside page 8") |
+| 17 | `Page14` | A letter from me in 2031; "Part III written · read it again in 2031" |
+| 18 | `Book5-ThisYear` | **Part IV opens:** this year is for; my three with "Sure: n/10"; Not this year. Also the stand-alone fridge page. |
+| 19 | `Page16` | Two years out; keep doing, leave in 2026 (struck through, with "Instead, I'll…") |
+| 20 | `Page16a-Plans` | My three, planned; "Part IV written" |
+| 21 | `Page17` | **Part V:** my board, with photo credits |
+| 22 | `Page18` | The back of the board, mirrored left to right so each back sits behind its tile; "Part V written" |
+| 23 | `Page19` | **Part VI:** my first week (with tick boxes); in my corner |
+| 24 | `Page20` | My year at a glance: twelve months, dated items with coloured dots, ruled lines; June in amber |
+| 25 | `Page21` | Across my life: eight parts, weights, ★, "Quiet this year", "Pulling against each other" |
+| 26 | `Page21a-Checkins` | My check-ins: first week, each first Sunday, the seasons, June as the reset; "Part VI written" |
+| 27 | `Book6-Sealed` | Sealed: the seal, the date, "Six parts · twenty-eight pages", "Open it again on Sunday 27 June 2027, for your June reset" |
+| 28 | `Page24` | Back page: the Arbor mark, "An hour with your year, written in your own words.", the edition, cover, author, address, and "The writing in this book belongs to the person who wrote it. Nothing in it is shared or printed without their say." |
 
-- Seasons are labelled by month ("Spring · Mar to May"), so they work in either hemisphere.
-  Use the person's own seasons where we know their location. Otherwise show only the month ranges.
-- A person can have one **current** year plan. Starting again archives the old one, which
-  stays readable ("Your 2027") for the yearly look back.
-- December and January are the main moment. The landing page and copy change with the
-  season, but the flow is the same all year.
+Every page from 6 to 26 has an **empty version** (canvas page "Empty pages"), with ruled lines
+and labels and nothing written.
 
----
+### 6.2 Print rules
 
-## 3. The flow
+- A5 trim (148 × 210 mm; 559 × 794 on the canvas), with bleed and safe margins, embedded fonts,
+  and a page count that's a multiple of 4. This makes later print-on-demand cost nothing extra.
+- Cream stock `#f6efe0`, near-black ink, Newsreader body at 16px, nothing under 12px, running
+  heads and page numbers. Part openers have no running head.
+- **Ruled lines** under every answer, in the app and the PDF, so it reads as a notebook.
+- **Page 21 must be a right-hand (odd) page** so its leaf's back is page 22, with the mirrored
+  tile backs. Any change to the page plan has to keep this true.
+- "Two pages to a sheet" is offered for home printing.
 
-There's one question per screen, a progress bar that grows like a branch, and a guide
-character on every screen (see `shared/design-system/characters-and-animation.md`).
-It should take about 8 to 12 minutes, and every step except the first can be skipped.
-Answers are kept in the browser as you go, so a refresh or coming back later loses nothing.
+### 6.3 Ink, crossings-out and dates
 
-### 0 · Landing (`/year`)
-- The headline changes with the season: "What's your 2027?" or "What's your next twelve months?"
-- One button: **Start my year**. It's free, there's no sign-up, and it says "about 10 minutes".
-- Below that: a few example result cards and how it works in three steps.
+- While a chapter is open, its pages are wet: edit freely.
+- **Finishing the chapter dries it.** The part's last page records "Part N written" and the date
+  ("The ink dried on 3 January 2027").
+- **Later corrections are crossings-out.** They strike through a line and write beside it, and
+  both stay visible in the app and the PDF. This works on a sealed book too.
+- **Sealing** dries every page and dates page 27.
+- Measure whether a page is full **on the fixed book layout**, not the screen, so zoom and
+  screen size never change how much fits.
 
-### 1 · Where you are now
-- Eight cards, one for each part of life, with each guide's colour and character. Each has a
-  slider from 1 to 10: "How's this part of your life right now?"
-- The cards use plain names: **Health, Money, Mind, Experiences, Organisation, Purpose,
-  People, Growth**. The Core ids (`health`, `finance`, `wellbeing`, `adventure`,
-  `organisation`, `purpose`, `connections`, `growth`) never appear on screen.
-- When all eight are done, the eight scores build a small tree: branches are longer where
-  a score is higher. It's a quick, satisfying first picture to look at, never a judgement.
+### 6.4 Photos
 
-### 2 · Plant your seeds (what this year is about)
-- "You have 12 seeds. Plant them where you want this year to grow."
-- Tap a part of life to drop a seed. A part can hold up to 5 seeds, and at least 2 parts
-  must have seeds.
-- This is the heart of the result. It also becomes the person's wanted mix in Core
-  (section 5).
-
-### 3 · Vision board
-- For each part with seeds, there's a screen to **pick 3 words and up to 3 images** that
-  feel like that part of the year going well.
-- Words come from a list for each part of life, plus free text. Images come from a
-  curated library we own or license: no uploads in the first version, and no AI-generated
-  images in the library.
-- At the end, the board for the whole year is shown as a collage. It can be saved as an
-  image straight away.
-
-### 4 · One intention each
-- For each part with seeds: "By <end month>, I want to…", typed freely.
-- **Help me word it** (optional): the guide for that part suggests two or three sharper
-  versions from what's already been picked. It's short text from the Claude API through
-  Core's LLM gateway, and it's cheap. The person always chooses or edits, and nothing is
-  saved without their say. This needs a limit on suggestions for each device and person,
-  and the same safety screen on typed words as Aevo's onboarding.
-- Each intention gets a quick type, asked in plain words: "Is this…"
-  - **something regular** (run three times a week) → goal kind `rhythm`
-  - **something with a date** (a trip, a race, a wedding) → `trip`
-  - **a number to reach** (save £3,000, read 20 books) → `count`
-  - **a piece of work** (launch my side project) → `project`
-
-### 5 · Your twelve months
-- There are four season columns. For each intention: "What would be a good sign by the end
-  of each season?" Each answer is one line and is optional.
-- The "something with a date" type asks for the date and puts it in the right season.
-
-### 6 · The result
-- **"Your 2027 is an Explorer year."** Under it: *"…with a Coach in your corner."*
-- There's a one-line reason in the guide's own voice, the eight-part tree, and the intentions.
-- **Share:** a portrait card for stories and a square card for the feed, both made as an
-  image with a small Arbor mark and `arborapps.co/year`. Sharing doesn't need an account.
-- **Print my year:** a one-page A5 PDF with the tree, vision board, intentions and seasons.
-
-### 7 · Save it (the account step)
-- "Keep your year and let your guides help with it." **Save my year** creates an account or
-  signs in with the website's existing sign-in. The draft survives sign-in through the
-  same kind of short-lived handoff as `src/lib/pending-auth.ts`.
-- After saving, there's a **Your year starts in…** card for each part with seeds:
-  - Live apps (Thrive; Aevo and Salus in beta) → "Open in Aevo, your plan is waiting", with
-    the download or beta link.
-  - Apps that aren't out yet → "Wend opens in spring. Your trips will be there." Each
-    sends a one-tap early-access request.
-- The founding offer comes once, at the very end, and never blocks anything.
+Photos are optional everywhere (month pages, board tiles) and never needed.
+- They stay on the device with the writing.
+- Location and other metadata are stripped on import.
+- They're never in the share.
+- They're covered by the save offer and by any future print order.
 
 ---
 
-## 4. How the result is chosen
+## 7. Chapter marks
 
-Each part of life has its guide:
+Each chapter ends with a summary graphic drawn from the **shape** of the answers, with none of
+their words, in their cover's colours. A mark appears in three places:
+- the app moment after the chapter;
+- that part's last book page;
+- a share story.
 
-| Part (Core id) | Guide | App |
+At the end, the six marks together make "My 2027, in six pictures".
+
+| Chapter | Mark | State |
 | --- | --- | --- |
-| Health (`health`) | Coach | Aevo |
-| Money (`finance`) | Money manager | Nura |
-| Mind (`wellbeing`) | Companion | Salus |
-| People (`connections`) | Connector | Kith |
-| Organisation (`organisation`) | Assistant | Thrive |
-| Purpose (`purpose`) | Mentor | Telos |
-| Experiences (`adventure`) | Explorer | Wend |
-| Growth (`growth`) | Tutor | Sage |
+| I | **The year ring:** twelve month segments (written months in the cover colour, quiet months pale, the three remembered amber), a dot for each month with a photo, little-things rays inside by part of day (solid "made it better", dashed "wore me down"), "I" at the hub | Designed |
+| II | **The year you've been living:** a constellation | Designed and approved |
+| III | Horizon | Not designed. Open whether III has a mark, since it runs straight into IV. |
+| IV | Three stones | Not designed. p20 has a placeholder. |
+| V | Tiles | Not designed |
+| VI | Calendar strip | Not designed |
 
-Score each part as **seeds × 2 + room to grow**, where room to grow is
-`(10 − now score) ÷ 3`. The highest is the **year guide** ("an Explorer year") and the
-second is the **one in your corner**. If two parts tie, the one with more seeds wins, then
-the order in the table above. Every guide has its own written result text, so all 64
-pairs read well. Write 8 lead texts and 8 "in your corner" lines, then check the
-combinations read naturally.
+**Constellations.** A constellation is the life they've been living this year, not who they
+are, and they aren't all positive. The aim is a moment of "yep, that's been my year". There are
+22 of them, all Arbor's own figures, none from real constellations, in five kinds of year:
 
-The result must never feel like a diagnosis. No part of life "fails", low scores are
-called "room to grow", and Mind always keeps Salus's line: it isn't therapy or a crisis
-service.
+- **Going somewhere:** Compass, Ladder, Open Road, Open Book
+- **Holding things up:** Stones, Lantern, Cradle, Storm
+- **In between:** Bridge, Hourglass, Mist, Wheel, Gate
+- **Mending:** Sapling, Harbour, Candle, Lone Tree, Broken Bough
+- **Good to you:** Hearth, Kite, Orchard, Twin Stars
+
+- **Matching:** Arbor suggests the nearest, leaning on Chapter I (the months, the hard part, the
+  little things, the year's name) and then on values. The exact rules are still to write.
+- **"Why this one"** quotes their own year back to them. The Candle, Storm and Broken Bough
+  need gentle wording, never chirpy.
+- "Not quite your year? Choose another." from all 22.
+- Star labels in the app are moments from their year. Shared versions are unlabelled.
+- **Look (approved):** a starry sky, soft fading glows, an uneven scintillating twinkle and a
+  very faint dotted trail. Print is still. The twinkle stops under reduced motion (the canvas
+  prototype's SVG animation ignores it; the real build must not).
 
 ---
 
-## 5. What gets saved to Core
+## 8. Outputs
 
-Everything goes into Core's existing models. **No new goal system and no website
-database tables for plan data.** The website only keeps the draft in the browser until it's saved.
-
-| Arbor Year piece | Core model | Shape |
+| Output | How it's made | Notes |
 | --- | --- | --- |
-| Each intention | **Project, shape `goal`** (`projects` module) | `title` = intention, `primaryDomain` = its part, `goalKind` from the "Is this…" answer, `targetAt` = end of the twelve months (or the date for `trip`), `measure` for `count` goals, `purpose` = the vision words, `sourceRef` = `arbor_year:<yearPlanId>` |
-| Seasonal signs | **Life entries, type `milestone`**, `parentEntryId` = the goal's entry | `title` = the line, `latestAt` = the end of that season |
-| A trip's or goal's money, if given | The goal's `cost` (shared cost contract) | Nura plans for it with no extra work |
-| Seeds | **The wanted mix** (the `life_shape` preference), **only if the person has none yet** | Seeds become hours as a share of their free time. If a mix already exists, it's left alone, and the seeds stay only in the plan's `detail`. (A `life_shape_hint` won't work: Core only counts hints from the app that owns that part of life.) Read `shared/design-system/life-shape-and-planning.md` first. |
-| The whole plan (scores, seeds, vision, result, year range) | **Life entry, type `plan`, kind `year_plan`**, with the rest in `detail` | One `active` plan for each person. The previous plan is `completed` when a new one is saved. |
-| Now scores | **Personal-model state axes**, one for each part (for example `measured.<area>.life_satisfaction`) | Only if `docs/axis-governance.md` allows it. Otherwise they stay in the plan's `detail` for now. |
+| **The book PDF** | Built **in the browser** from the book layout, with Newsreader and Poppins embedded | Their writing never goes to a server to make it. Also offered two pages to a sheet. |
+| **Page 18 alone** | The same, one page | "For the fridge" |
+| **The board print** | In the browser, A4 or A3 | Library photos at print resolution, with credits |
+| **The lock screen** | In the browser, as an image sized for the phone | Their words and photos, made on the device |
+| **The calendar** | An `.ics` file made in the browser | First steps; monthly check-ins (first Sunday); seasons (Sun 21 Mar, 19 Sep, 19 Dec in 2027); the June reset (last Sunday of June); birthdays and dates. "Add again" re-downloads with the same event ids, so re-adding updates rather than duplicates. |
+| **The share card** | Drawn on the server (as now) from a POST body of safe fields only | Cover, time spent, chapters, pages, the letter (yes/no), the sealed date. Never their writing, photos or names. |
+| **Chapter mark shares** | Drawn from the mark's shape only | Unlabelled |
 
-**How the apps pick it up:** apps already list goals by domain
-(`GET /api/projects?shape=goal`) and sync life entries through `/changes`. So the first
-version needs **no app changes** for goals to appear. Each app's onboarding can then read
-the `year_plan` entry to start with the person's intention, which is the follow-up for each app.
-
-**Checked in Core and Thrive (16 Dec):**
-1. **Who writes it:** `actorApp: "user"`. `ProjectActor` is `ArborAppId | 'user'`, and the
-   connected-app check only applies to real app ids. The person is the author, which is
-   true. Where it came from is recorded in `sourceRef` (`arbor_year:<yearPlanId>`). No new app id is needed.
-2. **Goals show in Thrive:** yes. Thrive syncs every Core project with shape `goal` into its
-   goals list (`apps/thrive/src/services/coreProjects/mapping.ts`), with its part of life and
-   target date. **Milestones don't show yet.** Thrive only shows milestones it made itself, and
-   goals from Core come in with none. The seasonal signs are still saved to Core, so a later
-   Thrive change, or the "Your year" view, can show them. That isn't needed for 3 Jan.
-3. **Saving is one Core endpoint:** `POST /api/year-plan`, a new `year-plan` module mounted like
-   `/api/projects` (`interactionLimiter, requireAuth, accountAccess`). It calls
-   `createProject`, `appendLifeEntryEvents` and the life-shape write on the server. Each goal and
-   milestone gets a **fixed id** (a UUID v5 from the year plan id plus its part of life or
-   season), so saving again updates the same goal instead of making a second one. It needs tests
-   like the module's neighbours.
+**The empty book.** A blank 28-page book (the empty pages) could be offered as a free printable,
+to fill in by hand. Not v1, but the empty pages make it nearly free.
 
 ---
 
-## 6. Build notes
+## 9. Privacy and safety
 
-- **Where:** `websites/arbor-website`, routes `src/app/year/` (`/year`, `/year/start`,
-  `/year/result`). Read `AGENTS.md` first: this Next.js version differs from what you'd expect.
-- **Core calls** go through `src/lib/arbor-core.ts`, using the same pattern the profile and
-  subscription pages use. Tokens stay on the server.
-- **The draft** is a single object in `localStorage` (`arbor_year_draft_v1`) with a schema
-  version.
-- **Share cards** are drawn on the server with the Next.js image response, in portrait and
-  square, with no personal data in the URL.
-- **The PDF** is printed from a dedicated print page (`/year/print`) with A5 print CSS,
-  not made by a PDF library.
-- **Analytics** use the existing GA4 setup. Track each step reached, where people drop off,
-  share taps, print taps, saves and taps on each app card. Never send answers or
-  intentions to analytics.
-- **Polish:** run `shared/design-system/polish.md` before it's called done. Full screens use
-  `svh`, there's a visible focus ring, one highlight per screen, and it comes first on mobile:
-  most people will arrive from TikTok or Instagram on their phones.
-- **Privacy:** add a short section about Arbor Year to the privacy page. Intentions can be
-  personal, so they're never public. The share card shows only what the person chose to include.
+### 9.1 On the device by default
+- People start with no account. Their writing, photos, people's names and birthdays are kept
+  **only on their device** until they choose to save.
+- On-device storage uses **IndexedDB** (photos make the book too big for `localStorage`), with
+  a schema version.
+- **Risk:** browsers can clear site storage. Safari, for one, may remove a site's storage after
+  a stretch without visits `[check]`. An on-device book can be lost, so:
+  - say so plainly at the save offer;
+  - give every book a **Download my book file** (a single file they can open again on /year);
+  - make keeping it in their account the obvious safe choice.
+
+### 9.2 Keeping it in their account
+- The save offer comes after Chapter I (`Ch1-S9`) and again at the end. Saving keeps the book in
+  their Arbor account, syncs as they write, and puts it on their shelf on any device.
+- "For life" means for as long as they keep their account. They can delete any book, or
+  everything, at any time (UK GDPR). Deleting removes it from the device and the account.
+- This needs new Core storage (section 11.2), which needs a **migration: ask Vince before making it**.
+
+### 9.3 What never leaves
+- **Analytics** never carries writing, names, dates, photos, values, goals, the year's name or
+  the constellation. Only which step was reached and which button was tapped.
+- **Library photo search** sends only the tile's search words, from our server, never anything
+  else they wrote. Check the library's API terms first `[check]`: attribution, embedding in a
+  PDF and in a printed book, and whether search must go to them directly.
+- **Who's in your corner, "Ask someone"**: Arbor never contacts anyone. Anything sent goes from
+  their own phone, in their own words.
+- **Carrying goals into Arbor** sends only the goal line and its plan, and only when they say.
+
+### 9.4 Wellbeing
+- The hard part (Chapter I step 7) has "keep it brief" and **Samaritans 116 123**. Looking back
+  is framed as sense-making, not therapy.
+- Mind's card keeps Salus's line: it isn't therapy or a crisis service.
+- No claims about mood, health or depression anywhere (section 10.3).
+
+### 9.5 The privacy policy
+The existing "3. Arbor Year" section must be rewritten for Arbor Planner:
+- the writing and photos are kept on the device;
+- the account save and what it stores;
+- photo library searches;
+- the calendar file;
+- the share card;
+- deletion.
+
+Two issues already known: the policy's "no analytics" section contradicts the GA4 tag the site
+runs, and `privacyEffectiveDate` hasn't been bumped. Both are for whoever owns legal.
+
+### 9.6 Printed copies (later, not v1)
+Print-on-demand copies sent to people who pay need, at order time:
+- explicit consent;
+- the printer named as a processor in the privacy policy;
+- the printer deleting files after printing.
 
 ---
 
-## 7. Scope for 3 Jan, and later
+## 10. Evidence: what we say and what we don't
 
-**In the first version**
-- [ ] Landing, with copy that changes with the season
-- [ ] Steps 1 to 6 with drafts kept in the browser
-- [ ] The result logic, and the 8 lead texts and 8 "in your corner" lines
-- [ ] Share cards (portrait and square) and Print my year
-- [ ] Save: sign-in handoff and `POST /api/year-plan` in Core
-- [ ] "Your year starts in…" cards with the right link for each app
-- [ ] Analytics events and the privacy page section
+The research found that the parts of this planner that help people **act** have decent evidence.
+The parts that make people **feel** reflective have small or short-lived effects. **Nobody has
+tested a planner like this as a whole.** Say that.
 
-**Can slip to the week after if needed:** "Help me word it" (the AI suggestions),
-location-aware season names, and the now-score axes.
+### 10.1 On the landing page (three lines, plus the honesty line)
+- Writing down and checking your progress helps (strong; Harkin et al. 2016).
+- Deciding when and where you'll act helps (strong overall, smaller in daily life; Sheeran et al. 2025).
+- Picturing what you want *and* what's in the way beats picturing success alone (moderate; Wang et al. 2021).
+- "The evidence backs the parts; nobody has tested a planner like this as a whole."
+
+### 10.2 In each chapter
+Each start page has a short "Why" note, and each part opener in the book has "Why this part".
+Each says only what its evidence supports. The design rules that come from the evidence:
+- **Chapter I:** concrete questions on the hard part, a kindness prompt, "keep it brief" (rumination risk).
+- **Chapter II:** values feed goal choice; they aren't presented as a mood booster.
+- **Chapter III:** "as well as it realistically could go", who before what, the letter from future you.
+- **Chapter III → IV:** the vision is never the last thing; obstacles come straight after.
+- **Chapter IV:** at most three goals; framed towards something; obstacles inside you; if-then plans; the sureness check.
+- **Chapter V:** ordinary days and doing the work, not trophies. No manifesting language.
+- **Chapter VI:** a first step within seven days, one supporter, monthly check-ins, the June dip
+  and reset, and "habits take a couple of months".
+
+### 10.3 Never say
+- "21 days to form a habit"
+- "you're 42% more likely to achieve written goals"
+- "only 8% keep resolutions" or "80% quit by February"
+- anything about manifesting or the law of attraction
+- that reflective writing improves health or lifts depression
+- that gratitude treats low mood
+- that writing values boosts performance
+- that backcasting is proven for life planning
+- "proven to work"
+
+### 10.4 To verify before any of it ships `[check]`
+- Gollwitzer & Sheeran 2006 (d ≈ 0.65; Chapter IV copy)
+- Oettingen & Mayer 2002 (Chapter III and V notes)
+- Sheldon & Elliot 1999
+- Frattaroli 2006
+- Heekerens & Eid
+- Buehler et al. 1994 (planning fallacy)
+- Watkins (concrete vs abstract)
+- Quoidbach et al. 2013 (end-of-history illusion; Chapter III step 6)
+- Masicampo & Baumeister 2011
+- Pham & Taylor 1999 (Chapter V)
+- Seijts & Latham / Ordóñez et al.
+- Oyserman et al. 2006
+- Dalton & Spiller 2012 ("fewer goals" wording)
+- Harkin et al. 2016 (Chapter VI step 2)
+
+Each piece of copy that leans on one of these stays out until the claim is checked or the line
+is softened.
+
+---
+
+## 11. How it's built
+
+### 11.1 The book as data
+One object per book, versioned, the same shape on the device and in the account:
+- the edition: year, edition label, cover, owner's name, begun, sealed;
+- for each chapter: wet or dry, the dry date, and each step's answers by stable keys;
+- crossings-out as `{ original, replacement, at }` on the line they change;
+- the time spent and number of sittings (for the seal summary and the share);
+- photos stored separately (blobs on the device, files in the account), referenced by id.
+
+The book pages and app screens both render from this object. **The fixed A5 layout is the single
+measure of "full"** (section 6.3).
+
+### 11.2 Storage in Core (needs approval)
+**Proposed, not made: ask Vince before any migration.**
+- A table for planner books: id, owner, edition, year, cover, status (writing / sealed), the
+  book object as JSON, begun_at, sealed_at, updated_at. Row-level access for the owner only.
+- A private storage bucket for their photos, one folder per person.
+- Endpoints: list my books, get, save (with a version check so two devices don't overwrite each
+  other), seal, delete a book, and delete everything.
+- Deleting a book removes its photos too.
+- The book is never read by any app, model or analytics. It's a store, not an input.
+
+### 11.3 Goals into Arbor
+"Take it further" reuses Core's `POST /api/year-plan` (built on `core/arbor-year`), reshaped.
+- Each goal they choose to carry becomes a **Project, shape `goal`**, with:
+  - `actorApp: "user"`;
+  - `primaryDomain` from its area;
+  - the goal line as the title;
+  - "most weeks" as its rhythm;
+  - the why;
+  - `sourceRef` = `arbor_planner:<bookId>`.
+- The plan ("When…, I'll…") goes in its detail.
+- Fixed ids (UUID v5 from the book id and goal slot), so saving twice updates rather than duplicates.
+- The seeds, now-scores, life-shape write and seasonal signs from the 16 Dec version are dropped.
+- The website contract fixture and Core's copy change together.
+
+Area to app, for the cards:
+
+| Area (Core id) | App | Stage now |
+| --- | --- | --- |
+| Health (`health`) | Aevo | In testing |
+| Money (`finance`) | Nura | Approaching testing |
+| Mind (`wellbeing`) | Salus | In testing |
+| People (`connections`) | Kith | Pre-development |
+| Organisation (`organisation`) | Thrive | In testing; App Store 12 Jan |
+| Purpose (`purpose`) | Telos | Pre-development |
+| Experiences (`adventure`) | Wend | In development |
+| Growth (`growth`) | Sage | Pre-development |
+
+Stages are read from `src/content/apps.ts` / `roadmap.ts` at build time, never hard-coded.
+"Tell me" joins the waitlist with source `arbor_planner:<app>`.
+
+### 11.4 Across your life: how the sorting works
+**No AI, and Arbor never writes the summaries for them.**
+- Every step's answers already carry a source tag. For example, Moving → Health, Money →
+  Money, Learning → Growth, Spare time → Experiences, Home → Organisation, Work → Purpose, the
+  people steps → People, and the energy steps → Mind. Each goal carries its tag from Chapter IV step 2.
+- **Weight** (1–4 dots) comes from how much they wrote in that area and its felt mark. ★ marks
+  their three.
+- **The line for each area** is made from their own phrases, quoted, set in a fixed frame.
+- **"Quiet this year"** is generated from areas with little or nothing in them, worded as possibly
+  the right call.
+- **"Pulling against each other"** is asked, not detected: "Do any of these pull against each
+  other?" with their three and a line to write. (The canvas shows a written example; detecting
+  conflicts would need AI.)
+
+### 11.5 Where it lives
+- `websites/arbor-website`, routes under `src/app/year/`. Read `AGENTS.md` first.
+- Core calls go through `src/lib/arbor-core.ts`; tokens stay on the server.
+- Library photo search goes through a website server route that holds the API key and passes
+  on only the search words.
+- **Analytics (GA4):**
+  - each step reached and chapter finished;
+  - sealed;
+  - each output tapped (PDF, page 18, print, lock screen, calendar, share);
+  - save offered and accepted;
+  - app "Tell me" taps.
+
+  Never any content.
+
+---
+
+## 12. Scope and timing
+
+The 16 Dec plan was to go live **Sun 3 Jan 2027**, with Thrive's App Store launch on **Tue 12 Jan**
+taking priority. The design is now much bigger than the quiz:
+- about 45 screens;
+- a 28-page book;
+- an in-browser PDF;
+- a calendar file;
+- photos;
+- a library search;
+- an account store.
+
+**It does not all fit by 3 Jan around Christmas and Thrive.** Proposed, for Vince to decide:
+
+**First edition (the launch)**
+- [ ] Opening: landing, pick your book (Contour plus at least two more covers), the cover lock, contents
+- [ ] Chapters I–VI, every step, kept on the device (IndexedDB), with wet and dry ink and resume rules
+- [ ] Board tiles: words and their own photos
+- [ ] Chapter I's year ring and Chapter II's constellation (with a first version of the matching rules)
+- [ ] Seal, your book is ready, your shelf (on this device)
+- [ ] The book PDF and page 18, made in the browser
+- [ ] The calendar file
+- [ ] The share card (story)
+- [ ] "Download my book file" and opening one again
+- [ ] Take it further: "Tell me" waitlist toggles only
+- [ ] Privacy policy section rewritten, analytics events, the `[check]` claims verified or softened
+- [ ] Polish: phones first, focus rings, reduced motion, AA contrast
+
+**Next (weeks after launch)**
+- Keeping the book in their account (the Core migration, after approval) and the shelf across devices
+- Carrying goals into Arbor (`POST /api/year-plan`, reshaped)
+- Library photos for tiles (once a library and its terms are checked)
+- The board as a print and as a lock screen
+- Chapter marks III–VI and "My 2027, in six pictures"; the remaining covers' palettes
+- Crossings-out on a sealed book
 
 **Later**
-- Each app's onboarding starts from the person's intention (Aevo and Thrive first).
-- Thrive gets a **Your year** view: the twelve months, with goals and milestones from every app.
-- A look back at mid-year and at the end of the year, led by the year guide.
-- Grove's Canopy shows the year plan, and you can go back to it there.
-- Photo uploads on the vision board.
-- Shareable result links (`/year/r/<id>`) with a preview image, which need to be safe to make public.
+- Mid-year editions; planning to the end of next year from October
+- Arbor's own illustration set for tiles
+- The printable empty book; printed copies to order
+- Moon phases as an optional calendar layer (parked)
+- Thrive carrying monthly alignment checks and daily pages (a Thrive decision, not this product's)
+
+**Dates.** The fresh-start window runs through January, so a launch after Thrive still lands in
+the moment.
+- **Proposed:** aim for the first edition on **Sun 3 Jan**, and decide on **Mon 28 Dec**.
+- If Chapters I–III aren't built and working on a phone by then, launch on **Sun 17 Jan** instead,
+  after Thrive, without touching Thrive's week.
+- The main session owns this call.
 
 ---
 
-## 8. Plan for the next two weeks
+## 13. What carries over from the 16 Dec build
 
-| Days | Work |
-| --- | --- |
-| Thu 17 – Sat 19 Dec | Check the Core questions in section 5. Design the flow on the canvas: landing, one step, result and card. Write the result texts. |
-| Sun 20 – Wed 23 Dec | Build steps 0 to 5 with drafts kept in the browser. Collect the image library for the vision board. |
-| Thu 24 – Sun 27 Dec | Christmas. Keep it light: result screen and share cards. |
-| Mon 28 – Wed 30 Dec | Core `POST /api/year-plan`, the sign-in handoff and save, and the app cards. |
-| Thu 31 Dec – Sat 2 Jan | Print page, analytics, privacy page, polish checklist, and testing on phones. |
-| Sun 3 Jan | Live. The first posts go out (this replaces the content plan's first January slot). |
+**Kept**
+- the `/year` routes and layout;
+- the server-drawn share card route, with its POST-body-not-URL rule;
+- the GA4 event wrapper (new event names);
+- `arbor-core.ts` calls and the sign-in handoff;
+- the save-flow pattern with its consent step and tests;
+- Core's `year-plan` module, to reshape (section 11.3);
+- the fonts.
 
-**Content to go with it:** "What's your 2027?" result-card posts, Vince's own result as the
-first one, a short screen recording of the flow and a carousel of the eight results. Add
-these to the content plan for the week of 28 Dec and the first week of January.
+**Removed**
+- the eight now-score sliders and the tree;
+- seeds;
+- the "Explorer year" result and its texts;
+- guide busts on every screen;
+- the drawn vision-board motifs;
+- seasonal signs and the seeds → life-shape write;
+- the A5 print page (replaced by the in-browser PDF).
+
+`localStorage` draft `arbor_year_draft_v1` is dropped. Nobody outside testing has one.
+
+---
+
+## 14. Open questions
+
+1. **Does the hard part print in the PDF**, or stay in the app only?
+2. **Contents' "← Your book"** still goes back to Pick your book after the cover has locked.
+   Proposed: point it at the landing, or drop it.
+3. **Chapter marks III–VI**: designs, and whether Chapter III has one at all.
+4. **Constellations**: the exact matching rules, and whether to add more than 22.
+5. **Their name on the cover**: where it's asked for (proposed: on the lock screen).
+6. **The year's name in the ring share**: an optional toggle to include it, not designed.
+7. **Which photo library**, and its terms `[check]`.
+8. **Palettes** for Tide, Marmalade, Meadow, Kiln and Weave.
+9. **Page 19's spare space**: print the "70% of the way" answer there?
+10. **The account store**: approve the Core migration (section 11.2).
+11. **Thrive overlap**: keep "Arbor Planner" (the yearly sit-down) and Thrive (day to day)
+    clearly different if Thrive takes on check-ins (main session).
+12. **Launch date**: 3 Jan or 17 Jan (section 12).
