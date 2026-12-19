@@ -48,6 +48,8 @@ function coverStyle({ wide, narrow, z }: (typeof COVERS)[number]) {
 export function PlannerBand({ now }: { now: Date }) {
   const year = plannerYear(now);
   const days = daysToGo(now);
+  // Around the turn of the year it is about this year's start; the rest of the year, about the year ahead.
+  const lead = days !== null || now.getMonth() === 0 ? `Get ${year} off to a good start` : "Plan the year ahead";
   return (
     <section id="planner" className={`${styles.band} ${newsreader.variable}`} aria-labelledby="planner-heading">
       <div className={`site-container ${styles.grid}`}>
@@ -55,9 +57,11 @@ export function PlannerBand({ now }: { now: Date }) {
         <div className={styles.words}>
           <div className={styles.copy}>
             <p className={styles.chip}>
-              <b>Free</b>
-              <span aria-hidden>·</span>
-              <span>{days === null ? "About an hour" : days === 1 ? `${year} starts tomorrow` : `${year} starts in ${days} days`}</span>
+              <b>{lead}</b>
+              {days !== null && <>
+                <span aria-hidden>·</span>
+                <span>{days === 1 ? "1 day to go" : `${days} days to go`}</span>
+              </>}
             </p>
             <h2 id="planner-heading" className={styles.title}>Sit down for an hour<br /> with your year.</h2>
             <p className={styles.lede}>Pick your book. Write it a chapter at a time. Leave with a plan in your own words.</p>
@@ -65,7 +69,6 @@ export function PlannerBand({ now }: { now: Date }) {
 
           <div className={styles.cta}>
             <Link href="/year" className={styles.start}>Start your year <span aria-hidden>→</span></Link>
-            <p className={styles.note}><span>No sign-up</span> <span>Stays on your device</span></p>
           </div>
         </div>
 

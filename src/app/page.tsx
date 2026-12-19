@@ -10,7 +10,7 @@ import styles from "@/components/home/HomeLanding.module.css";
 
 const title = "Personal self-help apps for a connected life — Arbor";
 const description =
-  "Meet eight personal guide apps for your health, mind, money, time and more, built to work together. Start with one guide, or plan your year with the free Arbor Planner.";
+  "Meet eight personal guide apps for your health, mind, money, time and more, built to work together. Start with one guide, or plan your year with Arbor Planner.";
 
 export const metadata = {
   title,
@@ -57,7 +57,7 @@ export default function Home() {
           <div className={styles.heroShade} aria-hidden />
           <div className={`site-container ${styles.heroInner}`}>
             <Link href="/year" className={styles.pill}>
-              <span>Arbor Planner is free.<span className={styles.pillMore}> Plan your {year}.</span></span>
+              <span>Plan your {year}<span className={styles.pillMore}> with Arbor Planner</span></span>
               <span className={styles.pillAction}>Try it</span>
             </Link>
             <h1 className={styles.heroTitle}>Eight guides.<br /> One connected life.</h1>

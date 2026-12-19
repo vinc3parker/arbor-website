@@ -5,7 +5,6 @@
   --amber: #e0a866;
   --cream: #f3e7d3;
   --sand: #dccbb0;
-  --dust: #a8977d;
   overflow: hidden;
   padding: 104px 0;
   color: var(--cream);
@@ -25,7 +24,7 @@
   padding: 7px 14px; border: 1px solid rgb(224 168 102 / 0.5); border-radius: 999px;
   font-size: 14px; color: var(--amber);
 }
-.chip b { font-weight: 600; }
+.chip b { font-weight: 500; }
 .title {
   margin: 0;
   font-family: var(--font-newsreader), Georgia, serif;
@@ -44,7 +43,6 @@
 }
 .start:hover { background: #e8b677; transform: translateY(-1px); box-shadow: 0 16px 36px -10px rgb(224 168 102 / 0.75); }
 .start:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
-.note { display: flex; flex-direction: column; margin: 0; font-size: 14px; line-height: 1.5; color: var(--dust); }
 
 /* The fan of books. Each cover is placed by its custom properties (see COVERS in PlannerBand.tsx). */
 .fan { position: relative; width: 100%; max-width: 620px; aspect-ratio: 620 / 520; margin-inline: auto; container-type: inline-size; }
@@ -81,8 +79,6 @@
   .copy { gap: 20px; }
   .fan { margin-block: 28px 8px; max-width: 520px; }
   .cta { flex-direction: column; align-items: stretch; gap: 14px; margin-top: 16px; }
-  .note { flex-direction: row; justify-content: center; gap: 0; font-size: 13px; }
-  .note span + span::before { content: "·"; margin: 0 0.5em; }
 }
 @media (max-width: 767px) {
   .band { padding: 56px 0 48px; }
