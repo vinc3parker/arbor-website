@@ -298,7 +298,7 @@ function Pick({ onStart, onBack }: { onStart: (c: CoverId, name: string) => void
           {onBack && <button type="button" className="pl-btn pl-btn--ghost" onClick={onBack}>Your shelf</button>}
           <button type="button" className="pl-btn pl-btn--main" onClick={() => onStart(cover, name)}>Begin My {year}</button>
         </div>
-        <p className="pl-hint">Everything you write stays on this device. There’s no account and nothing to sign up for.</p>
+        <p className="pl-hint">Everything you write stays on this device.</p>
       </main>
     </div>
   );
