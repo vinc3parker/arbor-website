@@ -319,7 +319,7 @@ the work, and a centre tile for the year ("2027 · This year is for…").
    a print (A4 or A3), your lock screen. Sharing shows the design, never their words or photos.
    **Finish Chapter V.**
 
-### 5.7 Chapter VI · Into the year (about 10 min, 5 steps)
+### 5.7 Chapter VI · Into the year (about 10 min, 6 steps)
 
 1. **First steps** (`Ch6-S1`). One tab per goal. Each gets a first step (under an hour), a day in
    the next seven (day chips), and "Right after ___", tied to something they already do.
@@ -333,13 +333,26 @@ the work, and a centre tile for the year ("2027 · This year is for…").
    - One button adds them all to their own calendar as a calendar file (section 8).
 4. **Across your life** (`Ch6-S4`). The eight parts appear for the first time: Health, Money,
    Mind, Experiences, Organisation, Purpose, People, Growth. Everything they wrote is sorted
-   into them, each with a 4-dot weight and ★ on their three. Two notes follow: what's quiet
-   this year (said as possibly the right call), and what pulls against each other. No scores
-   and no judgement; money goals are never moralised about. How the sorting works is in section 11.4.
+   into them, with their own line for each and ★ on their three.
+   - **The question is "How much does each part matter to you?"** (changed 19 Dec). The 4 dots
+     start from what they wrote, **only as a suggestion**, and they tap to set each one. What's
+     kept is what they leave, never what got written about most.
+   - Importance is not focus: a part can matter a lot and be quiet this year because it's going
+     fine. The dots say what matters; the three say where this year's effort goes.
+   - Two notes follow: what's quiet this year (said as possibly the right call), and what pulls
+     against each other. No scores and no judgement; money goals are never moralised about.
+     How the sorting works is in section 11.4.
 5. **Take it further** (`Ch6-S5`). The app guides appear only here: one card per goal with the
-   matching app, plus Thrive for first steps and check-ins day to day. Each card shows the app's
-   real stage and a "Tell me" toggle (early-access waitlist). What carries over: **only the goal
-   line and its plan, and only when they say**. Writing, people and photos stay in the book.
+   matching app, plus Thrive for first steps day to day. Each card shows the app's real stage
+   and a "Tell me" toggle (early-access waitlist).
+6. **What goes to your Arbor account** (`Ch6-S6`, added 19 Dec). One screen before sealing.
+   **Save the information, keep the writing in the book** (section 11.3).
+   - A row for each kind of item, showing their own items (for example "Run twice a week ·
+     Health"), each with a switch. All switches start on (proposed; open question 14).
+   - Underneath, a plain list called **Stays in your book**.
+   - Saving needs an account, so this is where someone signs in or signs up. After that the app
+     cards show the items each app will read.
+   - Someone who doesn't save keeps everything on the device, and gets the calendar file instead.
    **Finish** → Seal.
 
 ### 5.8 Closing
@@ -474,7 +487,7 @@ are, and they aren't all positive. The aim is a moment of "yep, that's been my y
 | **Page 19 alone** | The same, one page | "For the fridge" |
 | **The board print** | In the browser, A4 or A3 | Library photos at print resolution, with credits |
 | **The lock screen** | In the browser, as an image sized for the phone | Their words and photos, made on the device |
-| **The calendar** | An `.ics` file made in the browser | First steps; seasons (Sun 21 Mar, 19 Sep, 19 Dec in 2027); the June reset (last Sunday of June); birthdays and dates. "Add again" re-downloads with the same event ids, so re-adding updates rather than duplicates. |
+| **The calendar** | An `.ics` file made in the browser | **Only for people who never save** (19 Dec). For signed-in people, first steps, the June reset and dates go to Core and appear on the Arbor calendar instead. First steps; seasons (Sun 21 Mar, 19 Sep, 19 Dec in 2027); the June reset (last Sunday of June); birthdays and dates. "Add again" re-downloads with the same event ids, so re-adding updates rather than duplicates. |
 | **The share card** | Drawn on the server (as now) from a POST body of safe fields only | Cover, time spent, chapters, pages, the letter (yes/no), the sealed date. Never their writing, photos or names. |
 | **Chapter mark shares** | Drawn from the mark's shape only | Unlabelled |
 
@@ -511,7 +524,10 @@ to fill in by hand. Not v1, but the empty pages make it nearly free.
   PDF and in a printed book, and whether search must go to them directly.
 - **Who's in your corner, "Ask someone"**: Arbor never contacts anyone. Anything sent goes from
   their own phone, in their own words.
-- **Carrying goals into Arbor** sends only the goal line and its plan, and only when they say.
+- **Saving to their account** sends short items an app can act on (goals, rhythms, dates, people,
+  habits: the 18 in section 11.3), each in their own words, each with a switch, and only when
+  they save. The writing stays in the book, and no saved item lets anyone piece it back
+  together. What they're leaving behind is never saved: only the "I'll…" that replaces it.
 
 ### 9.4 Wellbeing
 - The hard part (Chapter I step 8) has "keep it brief" and **Samaritans 116 123**. Looking back
@@ -618,19 +634,71 @@ measure of "full"** (section 6.3).
 - Deleting a book removes its photos too.
 - The book is never read by any app, model or analytics. It's a store, not an input.
 
-### 11.3 Goals into Arbor
-"Take it further" reuses Core's `POST /api/year-plan` (built on `core/arbor-year`), reshaped.
-- Each goal they choose to carry becomes a **Project, shape `goal`**, with:
-  - `actorApp: "user"`;
-  - `primaryDomain` from its area;
-  - the goal line as the title;
-  - "most weeks" as its rhythm;
-  - the why;
-  - `sourceRef` = `arbor_planner:<bookId>`.
-- The plan ("When…, I'll…") goes in its detail.
-- Fixed ids (UUID v5 from the book id and goal slot), so saving twice updates rather than duplicates.
-- The seeds, now-scores, life-shape write and seasonal signs from the 16 Dec version are dropped.
+### 11.3 What goes to the account (changed 19 Dec)
+
+**Save the information. Keep the writing in the book.** Agreed by Vince on 19 Dec, from the Thrive
+session; it replaces "only the goal line and its plan". This follows Core's rule that apps keep
+raw writing and Core keeps information.
+
+- What's saved is what an app can act on: a goal, a rhythm, a date, a person, a habit. Each
+  item is short, a copy of their own words (no rewording, no AI summary), and they can see it.
+- **Save the do, not the don't.** From "Instead of scrolling at night, I'll read", Core gets the
+  reading habit. What they're leaving stays in the book.
+- Every item is written as `actorApp: "user"` with `sourceRef: arbor_planner:<bookId>[:<slot>]`
+  and fixed ids (UUID v5 from the book id and slot), so saving again updates rather than
+  duplicates.
+
+| # | From the planner | Saved in Core as | Read by |
+| --- | --- | --- | --- |
+| 1 | **The three goals**: the line and its area | A project, shape `goal`, `primaryDomain` from the area | The area's app; Thrive for when. A Home & admin goal is fully Thrive's |
+| 2 | **In a normal week, it looks like** | The goal's rhythm (`goalKind: rhythm`, times a week if they gave a number), with their words | Thrive places it on the week; the person confirms each time |
+| 3 | **Why it matters to me** | The goal's why | The area's app |
+| 4 | **Where the time comes from** | `details.timeFrom` | Thrive, as a prompt when placing time; never acted on alone |
+| 5 | **Each month, I'll look at** | `details.monthlySign` | The area's app, for its own check-in |
+| 6 | **When ___, I'll ___** and **If I miss a couple of weeks…** | `details.whenThen`, `details.wayBack` | The area's app; Thrive shows the way back when a rhythm slips |
+| 7 | **First steps**: the step, its day, "right after ___" | A dated to-do under the goal, with the anchor in their words | Thrive puts it on the day, after the named routine if it can find one, otherwise asks |
+| 8 | **Keep doing** and each **"Instead…, I'll…"** | A shared habit with no time set. **Core matches it against habits it already holds**, so nothing is added twice | Core hands it to Thrive and the area's app |
+| 9 | **Birthdays and anniversaries** | People in Core with their `dates` | Kith; Thrive shows them coming up |
+| 10 | **Other dates that matter** | Coming up, of the matching kind | Every app; Thrive and Wend plan around them |
+| 11 | **Who's in your corner**: the person, what they'll ask for, when they'll tell them | A person linked to the goals as a supporter (`check_in`, `come_with`, `tell_honestly`, `just_know`) | **Kith only.** Arbor never contacts the person |
+| 12 | **The check-in wish** | A wish for check-ins, saved on each goal | **Each area's app runs its own check-ins and reviews.** With no app installed for that area, they wait; Thrive doesn't stand in |
+| 13 | **The June reset** | A `milestone` on the last Sunday of June | Thrive reminds them and links back to the planner |
+| 14 | **This year is for…** | The year plan entry (`type: plan`, `kind: year_plan`): the line, the range, the three goal ids | Thrive's card; any app's guide can mention it |
+| 15 | **A work goal** | Linked to their existing work group or role; if it's new, offered as a project | Telos, Grove; Thrive for when |
+| 16 | **The December 2028 lines** | Longer-term goals in their areas, with a horizon; this year's goals link to the one they move towards | The long view (below) |
+| 17 | **Not this year** | Goals marked **later**, not dropped, looked at again in June and next year | The long view (below) |
+| 18 | **How much each part matters** (the dots they set, `Ch6-S4`) | A gentle lean per area (a little, some, a lot, most), dated, kept from year to year, apart from this year's focus. Never a score; it never caps, blocks or judges; their own life shape wins | Core, as one input to balance; every app's planning and guide |
+
+**Stays in the book:** Chapter I (the year behind, the ring, the hard part); Chapter II (who
+you are, strengths, the constellation); Chapter III (the five-year picture, the 2031 sentence,
+the letter); from Chapter IV the sureness scores, "what's most likely to stop me", the "70% of
+the way" answer and what they're leaving; Chapter V (the board, photos, the tile backs); from
+Chapter VI the Across-your-life lines and notes (only the dots are saved).
+
+**The long view (16, 17, 18) is not the planner's own shape.** Horizons, "later" goals, the
+"moves towards" link and how much each part matters belong to the phases-of-life work with Aevo
+(the Aevo canvas, board "A whole life in Core", waiting for Vince's review). Core doesn't shape
+those fields until he has reviewed it. If the year-plan reshape needs something stable sooner,
+it's `horizon`, status `later` and `movesTowards` on the goal's details.
+
+**After saving**
+- Core's copy is the live one: a goal can change in any app; the sealed book doesn't.
+- A new edition offers to update the same slots and remove dropped goals, never a second copy.
+- Deleting a book asks "Also remove what went to your account?". If yes, everything with its
+  `sourceRef` goes; anything an app has added to since stays unless removed there.
+- **Scheduled things live in Core** for signed-in people. The `.ics` file is only for people who
+  never save.
+
+**Core work** (on `core/arbor-year`, ask Vince before any migration):
+- Reshape `POST /api/year-plan` for these items in one request; `DELETE /api/year-plan/:bookId`
+  removes everything from one book.
+- New goal details (4, 5, 6, 12), the first-step anchor (7), habit matching on save (8), the
+  supporter link (11). Mostly JSON details on existing records: check before assuming no
+  migration.
+- One new versioned consent for planner items, recorded when they save from `Ch6-S6`.
 - The website contract fixture and Core's copy change together.
+- Dropped from the 16 Dec version: seeds, now-scores, the life-shape write, seasonal signs and
+  vision words.
 
 Area to app, for the cards:
 
@@ -653,8 +721,9 @@ Stages are read from `src/content/apps.ts` / `roadmap.ts` at build time, never h
 - Every step's answers already carry a source tag. For example, Moving → Health, Money →
   Money, Learning → Growth, Spare time → Experiences, Home → Organisation, Work → Purpose, the
   people steps → People, and the energy steps → Mind. Each goal carries its tag from Chapter IV step 2.
-- **Weight** (1–4 dots) comes from how much they wrote in that area and its felt mark. ★ marks
-  their three.
+- **The suggested dots** (1–4) come from how much they wrote in that area, its felt mark and
+  whether one of their three is there. They're only a starting point for "How much does each
+  part matter to you?": the person sets them, and only what they set is saved. ★ marks their three.
 - **The line for each area** is made from their own phrases, quoted, set in a fixed frame.
 - **"Quiet this year"** is generated from areas with little or nothing in them, worded as possibly
   the right call.
@@ -707,6 +776,8 @@ taking priority. The design is now much bigger than the quiz:
 - [x] Phones first, and three columns at 1100px and wider (section 3.1); focus rings; reduced motion
 - [ ] Privacy policy section rewritten; the `[check]` claims verified or softened
 - [ ] An AA contrast pass, and a test on a real phone
+- [ ] Across your life: the person sets the dots ("How much does each part matter to you?"); the build still shows the suggestion only
+- [ ] `Ch6-S6` What goes to your Arbor account (needs account saving, so it lands with the Core reshape)
 
 **Next (weeks after launch)**
 - Keeping the book in their account (the Core migration, after approval) and the shelf across devices
@@ -779,3 +850,9 @@ page. They are the tested save contract with Core, to be reshaped when the accou
 13. ~~Monthly check-ins~~ **Decided (Vince, 19 Dec):** monthly check-ins belong to the apps. The
     planner has no check-in flow, no monthly calendar dates and no check-ins page; the book
     keeps the season dates, the June reset (p28) and two notes pages.
+
+14. **The account screen's switches**: should every one start on? (Proposed: yes, now that Who's in
+    your corner goes only to Kith.)
+15. **The check-in wish** (item 12): the planner no longer has a monthly toggle, so where is the
+    wish asked? (Proposed: the season check-ins switch on `Ch6-S3`, saved on each goal.)
+16. **The long view's Core shape**: waiting for Vince's review of "A whole life in Core" (Aevo).
