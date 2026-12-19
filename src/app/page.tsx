@@ -2,9 +2,10 @@ import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
-import { PlannerBand, plannerYear } from "@/components/home/PlannerBand";
+import { PlannerBand } from "@/components/home/PlannerBand";
 import { APP_ROADMAP } from "@/content/roadmap";
 import { APP_BRANDS, APP_ORDER } from "@/lib/brand";
+import { bookYear } from "@/lib/planner/book";
 import { getPageSocialMetadata } from "@/lib/seo";
 import styles from "@/components/home/HomeLanding.module.css";
 
@@ -46,7 +47,7 @@ function HeroImage() {
 
 export default function Home() {
   const now = new Date();
-  const year = plannerYear(now);
+  const year = bookYear(now);
 
   return (
     <>

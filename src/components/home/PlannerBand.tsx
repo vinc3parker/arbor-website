@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Newsreader } from "next/font/google";
+import { Cover } from "@/components/planner/Cover";
+import { bookYear, type CoverId } from "@/lib/planner/book";
 import styles from "./PlannerBand.module.css";
 
 // The planner's own book face, so the band reads as a glimpse of Arbor Planner itself.
@@ -11,11 +13,6 @@ const newsreader = Newsreader({
   weight: ["400"],
 });
 
-/** The year a book started today is for: the coming year, or this one while it is still January (as the planner decides). */
-export function plannerYear(now: Date): number {
-  return now.getMonth() === 0 ? now.getFullYear() : now.getFullYear() + 1;
-}
-
 /** Whole days until the planner's year begins, while it is close enough to count down to; otherwise null. */
 function daysToGo(now: Date): number | null {
   if (now.getMonth() === 0) return null;
@@ -25,16 +22,17 @@ function daysToGo(now: Date): number | null {
 
 // The six books you can choose from, fanned out. Positions are percentages of the fan (wide on a laptop,
 // tighter on a phone); --w is the cover's width as a percentage, which also sets its label's size.
-const COVERS = [
+type Spot = readonly [x: number, y: number, width: number, turn: number];
+const COVERS: { id: CoverId; wide: Spot; narrow: Spot; z: number }[] = [
   { id: "tide", wide: [4.03, 23.08, 27.42, -24], narrow: [1.71, 23.33, 33.71, -24], z: 1 },
   { id: "marmalade", wide: [19.35, 13.46, 29.03, -12], narrow: [14.57, 12, 35.43, -12], z: 2 },
   { id: "meadow", wide: [51.61, 13.46, 29.03, 12], narrow: [50, 12, 35.43, 12], z: 2 },
   { id: "kiln", wide: [68.55, 23.08, 27.42, 24], narrow: [64.57, 23.33, 33.71, 24], z: 1 },
   { id: "weave", wide: [34.68, 7.69, 30.65, 0], narrow: [31.43, 4.67, 37.14, 0], z: 3 },
   { id: "contour", wide: [30.65, 28.85, 38.71, -3], narrow: [25.71, 18.67, 48.57, -3], z: 4 },
-] as const;
+];
 
-function coverStyle({ wide, narrow, z }: (typeof COVERS)[number]) {
+function coverStyle({ wide, narrow, z }: (typeof COVERS)[number]): CSSProperties {
   const [x, y, w, r] = wide;
   const [mx, my, mw, mr] = narrow;
   return {
@@ -46,7 +44,7 @@ function coverStyle({ wide, narrow, z }: (typeof COVERS)[number]) {
 
 /** Arbor Planner on the home page: a warm band with the books and one clear way in. */
 export function PlannerBand({ now }: { now: Date }) {
-  const year = plannerYear(now);
+  const year = bookYear(now);
   const days = daysToGo(now);
   // Around the turn of the year it is about this year's start; the rest of the year, about the year ahead.
   const lead = days !== null || now.getMonth() === 0 ? `Get ${year} off to a good start` : "Plan the year ahead";
@@ -74,13 +72,7 @@ export function PlannerBand({ now }: { now: Date }) {
 
         <div className={styles.fan} aria-hidden>
           {COVERS.map((cover) => (
-            <div key={cover.id} className={`${styles.cover} ${styles[cover.id]}`} style={coverStyle(cover)}>
-              <div className={styles.label}>
-                <small>Arbor</small>
-                <em>My</em>
-                <b>{year}</b>
-              </div>
-            </div>
+            <Cover key={cover.id} cover={cover.id} year={year} width="fluid" className={styles.book} style={coverStyle(cover)} />
           ))}
         </div>
       </div>
