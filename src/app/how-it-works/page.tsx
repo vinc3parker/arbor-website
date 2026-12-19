@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { ForestWalk, type WalkChapter } from "@/components/home/ForestWalk";
 import { GuideStories } from "@/components/home/GuideStories";
 import { LifeOrbit } from "@/components/marketing/LifeOrbit";
 import styles from "@/components/marketing/StoryPages.module.css";
@@ -17,29 +18,37 @@ export const metadata: Metadata = {
   ...getPageSocialMetadata(title, description, "/how-it-works"),
 };
 
+// The walk down the woodland path, one idea per stop. It opens the page; the rest of the story follows it.
+const walk: WalkChapter[] = [
+  { label: "Why Arbor", eyebrow: "Why Arbor", title: <>Big plans. <br /><span>A life that fits.</span></>, body: "Get stronger. Do work you care about. Book the trip. Make time for your people. Wanting more shouldn’t mean juggling it all alone." },
+  { label: "For the long run", eyebrow: "Built to last", title: <>Here for <br /><span>the long run.</span></>, body: "New goal. New role. New city. Arbor grows with you." },
+  { label: "Made for you", eyebrow: "Made for you", title: <>No generic advice. <br /><span>Just yours.</span></>, body: "Guides that learn what drives you, and shape every step around it." },
+  { label: "All connected", eyebrow: "All connected", title: <>Every part of life. <br /><span>One picture.</span></>, body: "Training, work, money, travel. Your guides see how it all fits." },
+  { label: "Your direction", eyebrow: "Your direction", title: <>Your goals. <br /><span>No one else’s.</span></>, body: "You decide what matters. Your guides help you get there." },
+  { label: "Find your guide", title: <>Building a better life? <br /><span>Don’t wing it.</span></>, body: "Here’s how Arbor fits around the life you’re building." },
+];
+
 export default function HowItWorksPage() {
   return (
-    <main className="min-h-screen bg-bg text-fg">
-      <Navbar />
-      <header className={styles.hero}>
-        <div className={`site-container ${styles.heroGrid}`}>
-          <div>
-            <p className={styles.eyebrow}>Why Arbor / A life that fits together</p>
-            <h1 className={styles.title}>Big plans.<br /><span className={styles.muted}>A life that fits.</span></h1>
-            <p className={styles.intro}>Get stronger. Do work you care about. Book the trip. Make time for your people. Wanting more from life shouldn&apos;t mean juggling all of it alone.</p>
-            <div className={styles.actions}><Link href="/guides" className="ui-primary gap-5">Find your guide <span aria-hidden>↗</span></Link><a href="#life-in-context" className={styles.textLink}>See the bigger picture <span aria-hidden>↓</span></a></div>
-          </div>
-          <LifeOrbit />
-        </div>
-      </header>
+    <main id="main-content" className="min-h-screen bg-bg text-fg">
+      <Navbar tone="dark" overlay />
+      <ForestWalk
+        label="Why Arbor, a walk through the woods"
+        chapters={walk}
+        finale={{ primary: { href: "/guides", label: "Find your guide" }, secondary: { href: "#personal", label: "Read on" } }}
+      />
 
-      <section className={`site-container ${styles.statement}`} aria-labelledby="personal-heading">
-        <div><p className={styles.eyebrow}>Personal, not prescriptive</p><h2 id="personal-heading" className={styles.sectionTitle}>You don&apos;t need<br />someone else&apos;s<br /><span className={styles.muted}>perfect routine.</span></h2></div>
-        <div className={styles.body}>
-          <p>You need support that understands your ambitions, your habits and the week you&apos;re actually having. Not another generic plan that only works if you rearrange your life around it.</p>
-          <p>Arbor is a family of eight personal guide apps. Each has a specialist AI guide for one part of life. We&apos;re building the connections between them so a training goal, a busy week and a weekend away can be considered together—not treated as separate lives.</p>
-          <p>You choose what a good life looks like. The guides are there to help you work towards it.</p>
+      <section id="personal" className={`site-container ${styles.statement} ${styles.statementOrbit}`} aria-labelledby="personal-heading">
+        <div>
+          <p className={styles.eyebrow}>Personal, not prescriptive</p>
+          <h2 id="personal-heading" className={styles.sectionTitle}>You don&apos;t need<br />someone else&apos;s<br /><span className={styles.muted}>perfect routine.</span></h2>
+          <div className={styles.body}>
+            <p>You need support that understands your ambitions, your habits and the week you&apos;re actually having. Not another generic plan that only works if you rearrange your life around it.</p>
+            <p>Arbor is a family of eight personal guide apps. Each has a specialist AI guide for one part of life. We&apos;re building the connections between them so a training goal, a busy week and a weekend away can be considered together, not treated as separate lives.</p>
+            <p>You choose what a good life looks like. The guides are there to help you work towards it.</p>
+          </div>
         </div>
+        <LifeOrbit />
       </section>
 
       <GuideStories />

@@ -9,7 +9,7 @@ export const revalidate = 60;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: BASE, changeFrequency: "weekly", priority: 1.0 },
-    ...["guides", "how-it-works", "progress", "early-access"].map((path) => ({
+    ...["guides", "how-it-works", "progress", "early-access", "year"].map((path) => ({
       url: `${BASE}/${path}`, changeFrequency: "monthly" as const, priority: 0.8,
     })),
     {
