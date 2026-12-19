@@ -684,12 +684,12 @@ raw writing and Core keeps information.
 | 10 | **Other dates that matter** | Coming up, of the matching kind | Every app; Thrive and Wend plan around them |
 | 11 | **Who's in your corner**: the person, what they'll ask for, when they'll tell them | A person linked to the goals as a supporter (`check_in`, `come_with`, `tell_honestly`, `just_know`) | **Kith only.** Arbor never contacts the person |
 | 12 | **The check-in wish** | A wish for check-ins, saved on each goal | **Each area's app runs its own check-ins and reviews.** With no app installed for that area, they wait; Thrive doesn't stand in |
-| 13 | **The June reset** | A `milestone` on the last Sunday of June | Thrive reminds them and links back to the planner |
+| 13 | **The June reset** | **Not saved, for now** (19 Dec). Vince: a nice idea, not a thing to build around. Nothing that goes to the account depends on it | None |
 | 14 | **This year is for…** | The year plan entry (`type: plan`, `kind: year_plan`): the line, the range, the three goal ids | Thrive's card; any app's guide can mention it |
 | 15 | **A work goal** | Linked to their existing work group or role; if it's new, offered as a project | Telos, Grove; Thrive for when |
-| 16 | **The December 2028 lines** | Longer-term goals in their areas, with a horizon; this year's goals link to the one they move towards | The long view (below) |
-| 17 | **Not this year** | Goals marked **later**, not dropped, looked at again in June and next year | The long view (below) |
-| 18 | **How much each part matters** (the dots they set, `Ch6-S4`) | A gentle lean per area (a little, some, a lot, most), dated, kept from year to year, apart from this year's focus. Never a score; it never caps, blocks or judges; their own life shape wins | Core, as one input to balance; every app's planning and guide |
+| 16 | **The December 2028 lines** | Longer-term goals in their areas, on the **next few years** horizon; this year's goals link to the one they move towards | The long view (below) |
+| 17 | **Not this year** | Goals marked **later**, not dropped. They come back in next year's planner, or when a chapter of life they're waiting for begins (a later goal can wait for a chapter). Not tied to June | The long view (below) |
+| 18 | **How much each part matters** (the dots they set, `Ch6-S4`) | A gentle lean per area (a little, some, a lot, most), dated, kept from year to year, apart from this year's focus. Never a score; it never caps, blocks or judges; their own life shape wins | **Core, with the life shape** (not with chapters or the long view); every app's planning and guide |
 
 **Stays in the book:** Chapter I (the year behind, the ring, the hard part); Chapter II (who
 you are, strengths, the constellation); Chapter III (the five-year picture, the 2031 sentence,
@@ -697,11 +697,18 @@ the letter); from Chapter IV the sureness scores, "what's most likely to stop me
 the way" answer and what they're leaving; Chapter V (the board, photos, the tile backs); from
 Chapter VI the Across-your-life lines and notes (only the dots are saved).
 
-**The long view (16, 17, 18) is not the planner's own shape.** Horizons, "later" goals, the
-"moves towards" link and how much each part matters belong to the phases-of-life work with Aevo
-(the Aevo canvas, board "A whole life in Core", waiting for Vince's review). Core doesn't shape
-those fields until he has reviewed it. If the year-plan reshape needs something stable sooner,
-it's `horizon`, status `later` and `movesTowards` on the goal's details.
+**The long view (16, 17) is not the planner's own shape.** Horizons, "later" goals and the
+"moves towards" link belong to the phases-of-life work with Aevo (the Aevo canvas, 2 · Plan).
+Vince's answers on 19 Dec:
+- **Horizons** are this year, the next few years and later, linked to the current chapter of
+  life. "Now" is no longer a horizon.
+- **Later goals** wait for next year's planner or for a chapter they're waiting for, not for June.
+- **How much each part matters (18)** sits in Core with the life shape, not with chapters or the
+  long view.
+
+If the year-plan reshape needs something stable before the Core shape is written, it's
+`horizon` (this year / next few years / later), status `later` and `movesTowards` on the goal's
+details.
 
 **After saving**
 - Core's copy is the live one: a goal can change in any app; the sealed book doesn't.
@@ -877,4 +884,9 @@ page. They are the tested save contract with Core, to be reshaped when the accou
     your corner goes only to Kith.)
 15. **The check-in wish** (item 12): the planner no longer has a monthly toggle, so where is the
     wish asked? (Proposed: the season check-ins switch on `Ch6-S3`, saved on each goal.)
-16. **The long view's Core shape**: waiting for Vince's review of "A whole life in Core" (Aevo).
+16. **The long view's Core shape**: Vince answered the horizons, later goals and where "how much
+    each part matters" sits on 19 Dec (section 11.3). The field shapes are still for the Aevo work.
+17. **How much of the June reset to keep in the planner** (19 Dec): Vince doesn't want it to be
+    a big thing. It no longer goes to the account. Still to ask him: keep or drop the date in the
+    calendar file, the shelf card, page 28 ("June, looking again") and the June lines on pages 19
+    and 31?
