@@ -268,7 +268,7 @@ export const STEPS: Step[] = [
       { t: "note", text: "Write it as already true: “I have…”, “I’m…”, “I can…”. Things that are true, not things to do. The doing comes next." }],
     why: "Planning back from a goal helped people with complex goals in one set of studies. It’s a way to think, not a formula." },
   { id: "c4.three", ch: "c4", title: "By 31 December: choose three", page: 19, next: "Next: keep doing, leave behind", custom: "three",
-    arbor: "Choose three at most for 2027: the ones that move your 2028 forward. The rest wait until June.",
+    arbor: "Choose three at most for 2027: the ones that move your 2028 forward. The rest wait for later.",
     why: "Plans tend to work better when fewer of them compete. Three is the limit." },
   { id: "c4.keepLeave", ch: "c4", title: "Keep doing, leave in 2026", page: 20, next: "Next: a plan for each", custom: "keepLeave",
     arbor: "From your little things in Chapter I. What comes with you into 2027, and what stays in 2026? What you leave makes room for your three.",

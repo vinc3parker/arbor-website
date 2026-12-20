@@ -6,7 +6,7 @@ import { goals } from "./derive.ts";
 // Event ids are fixed per book and date, so adding the file again updates
 // rather than duplicates. Monthly check-ins belong to the apps (19 Dec).
 
-export interface PlannerDate { key: string; date: string; title: string; kind: "step" | "season" | "reset" | "date" }
+export interface PlannerDate { key: string; date: string; title: string; kind: "step" | "season" | "date" }
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -21,11 +21,6 @@ function sundayBefore(y: number, m: number, d: number): Date {
 /** Season check-ins: the Sunday on or before the 21st of March, September and December. */
 export function seasonDates(year: number): string[] {
   return [2, 8, 11].map((m) => ymd(sundayBefore(year, m, 21)));
-}
-
-/** The June reset: the last Sunday of June. */
-export function juneReset(year: number): string {
-  return ymd(sundayBefore(year, 5, 30));
 }
 
 /** The next given weekday on or after a day (Mon = 0). */
@@ -46,7 +41,6 @@ export function plannerDates(b: Book, now: Date = new Date()): PlannerDate[] {
   });
   if (b.answers["c6.dates.seasons"] !== false)
     seasonDates(b.year).forEach((d, i) => out.push({ key: `season-${i}`, date: d, title: "Season check-in: open your book", kind: "season" }));
-  if (b.answers["c6.dates.june"] !== false) out.push({ key: "june", date: juneReset(b.year), title: "June reset: your three, and Not this year", kind: "reset" });
   list<{ date: string; label: string }>(b, "c6.dates.extra").forEach((d, i) => {
     if (d?.date && d.label) out.push({ key: `date-${i}`, date: d.date, title: d.label, kind: "date" });
   });

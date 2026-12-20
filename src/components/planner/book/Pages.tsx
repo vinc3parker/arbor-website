@@ -116,7 +116,7 @@ function P2({ b }: { b: Book }) {
     "December 2031 · my work · the rest of my life · a letter from me",
     "This year is for · two years out · my three, planned · when it gets hard",
     "My board, and the back of it",
-    "My first week · my year at a glance · across my life · June, looking again · notes",
+    "My first week · my year at a glance · across my life · notes",
   ];
   return (
     <Page b={b} n={2} noHead gap={16} pad="70px 56px 40px 60px">
@@ -412,7 +412,7 @@ function P19({ b }: { b: Book }) {
           {gs[i] && <span style={tag}>Sure: {str(b, `c4.honest.${i}.score`) || "_"}/10</span>}
         </div>
       ))}
-      <div style={{ ...sub, marginTop: 10 }}>Not this year (back on page 28, in June)</div>
+      <div style={{ ...sub, marginTop: 10 }}>Not this year (for later)</div>
       <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6 }}>{ny.map((g) => g.title).join(" · ") || "Nothing waiting."}</p>
     </Opener>
   );
@@ -588,7 +588,7 @@ function P26({ b }: { b: Book }) {
         {MONTH_NAMES.map((m, i) => {
           const mine = ds.filter((d) => Number(d.date.slice(5, 7)) === i + 1 && d.date.startsWith(String(b.year)));
           return (
-            <div key={m} style={{ display: "flex", flexDirection: "column", gap: 2, borderTop: `2px solid ${i === 5 ? "#e0a866" : "rgba(60,45,30,.35)"}`, paddingTop: 4 }}>
+            <div key={m} style={{ display: "flex", flexDirection: "column", gap: 2, borderTop: "2px solid rgba(60,45,30,.35)", paddingTop: 4 }}>
               <span style={{ fontSize: 14, fontWeight: 500 }}>{m}</span>
               {mine.slice(0, 4).map((d) => <span key={d.key} style={{ fontSize: 11.5, lineHeight: 1.3 }}><span style={{ ...tag, fontSize: 10 }}>{Number(d.date.slice(8))} </span>{d.title}</span>)}
               <div style={{ flex: 1, minHeight: 20, backgroundImage: "repeating-linear-gradient(180deg,transparent 0 19px,rgba(60,45,30,.16) 19px 20px)" }} />
@@ -620,30 +620,6 @@ function P27({ b }: { b: Book }) {
   );
 }
 
-function Circles({ labels }: { labels: string[] }) {
-  return <span style={{ display: "flex", gap: 10, fontFamily: SANS, fontSize: 11, color: "#5b4a36" }}>{labels.map((l) => <span key={l} style={{ display: "flex", gap: 4, alignItems: "center" }}><span style={{ width: 11, height: 11, borderRadius: "50%", border: "1px solid #5b4a36" }} />{l}</span>)}</span>;
-}
-
-function P28({ b }: { b: Book }) {
-  const gs = goals(b);
-  return (
-    <Page b={b} n={28} part="Part VI · Into the year" gap={10}>
-      <Lbl>June · looking again</Lbl>
-      <div style={{ ...tag, fontStyle: "italic", fontFamily: SERIF, fontSize: 14 }}>Left blank until your June reset. Read your three, and look at what you set aside.</div>
-      {[0, 1, 2].map((i) => (
-        <div key={i} style={{ display: "flex", flexDirection: "column", gap: 4, borderTop: "1px solid rgba(60,45,30,.2)", paddingTop: 7 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}><span style={{ fontSize: 15 }}>{gs[i]?.title || " "}</span><Circles labels={["Keep", "Change", "Let go"]} /></div>
-          <div style={sub}>Where it’s got to</div><Ruled h={52} />
-        </div>
-      ))}
-      <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6 }}><Lbl>Not this year: still not?</Lbl><Circles labels={["Now", "Still later"]} /></div>
-      <Ruled h={52} />
-      <Lbl>For the second half of the year</Lbl>
-      <Ruled h={78} />
-    </Page>
-  );
-}
-
 function Notes({ b, n }: { b: Book; n: number }) {
   return (
     <Page b={b} n={n} part={b.title} gap={10}>
@@ -660,7 +636,7 @@ function P31({ b }: { b: Book }) {
       <div style={{ width: 200, height: 200, marginTop: 50, borderRadius: "50%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", ...(b.sealedAt ? { background: "radial-gradient(circle at 35% 30%,#4f6e55,#2f4a35 55%,#1d3024)", color: "#efe2c4", boxShadow: "inset 0 0 0 5px rgba(239,226,196,.25)" } : { border: "1px dashed rgba(60,45,30,.3)" }) }}>
         {b.sealedAt && <><div style={{ fontFamily: SANS, fontSize: 10, letterSpacing: ".18em", textTransform: "uppercase" }}>Sealed</div><div style={{ fontSize: 30 }}>{b.year}</div><div style={{ fontSize: 13, fontStyle: "italic" }}>{longDate(b.sealedAt)}</div></>}
       </div>
-      <div style={{ fontSize: 18, lineHeight: 1.5, marginTop: 30, maxWidth: 360 }}>Six parts · thirty-two pages.<br />Open it again on the last Sunday of June, for your June reset on page 28.</div>
+      <div style={{ fontSize: 18, lineHeight: 1.5, marginTop: 30, maxWidth: 360 }}>Six parts · thirty-two pages.<br />Open it again at each season check-in.</div>
     </Page>
   );
 }
@@ -710,7 +686,7 @@ export function BookPage({ b, n, photos = {} }: { b: Book; n: number; photos?: R
     case 25: return <P25 b={b} />;
     case 26: return <P26 b={b} />;
     case 27: return <P27 b={b} />;
-    case 28: return <P28 b={b} />;
+    case 28: return <Notes b={b} n={28} />;
     case 29: return <Notes b={b} n={29} />;
     case 30: return <Notes b={b} n={30} />;
     case 31: return <P31 b={b} />;

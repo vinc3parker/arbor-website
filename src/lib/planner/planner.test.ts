@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bookYear, cross, current, dryChapter, isBook, isDry, newBook, normalise, seal, set, timeLabel, type Book } from "./book.ts";
 import { CHAPTERS, STEPS, STEP_BY_ID, stepNumber, stepsOf } from "./content.ts";
-import { icsFile, juneReset, nextWeekday, plannerDates, seasonDates } from "./dates.ts";
+import { icsFile, nextWeekday, plannerDates, seasonDates } from "./dates.ts";
 import { acrossLife, goalOptions, littleBetter, notThisYear, quietThisYear, sceneOptions, shortLabel } from "./derive.ts";
 
 const DEC = new Date(2026, 11, 19, 10);
@@ -75,7 +75,7 @@ test("the little things come from each part, a line each", () => {
   assert.deepEqual(littleBetter(b).map((l) => l.t), ["a run before work", "coffee outside", "whiteboard days"]);
 });
 
-test("goal options come from their own words, and the rest wait for June", () => {
+test("goal options come from their own words, and the rest wait for later", () => {
   const b = book({
     "c3.rest.moving.a1": "I run three times a week. It clears my head.",
     "c3.work.w1": "Leading a small team",
@@ -104,9 +104,8 @@ test("across your life stars their three and names the quiet parts", () => {
   assert.match(quietThisYear(rows), /little in this year’s plan/);
 });
 
-test("season check-ins fall on the Sunday on or before the 21st; the June reset on the last Sunday", () => {
+test("season check-ins fall on the Sunday on or before the 21st, and there is no June reset", () => {
   assert.deepEqual(seasonDates(2027), ["2027-03-21", "2027-09-19", "2027-12-19"]);
-  assert.equal(juneReset(2027), "2027-06-27");
   // Mon = 0: the next Monday on or after Saturday 19 December 2026.
   assert.equal(nextWeekday(DEC, 0), "2026-12-21");
 });
@@ -119,14 +118,15 @@ test("the calendar file has their dates, fixed ids, and no monthly check-ins", (
     "c6.dates.extra": [{ date: "2027-04-02", label: "Mum’s birthday" }],
   });
   const ds = plannerDates(b, DEC);
-  assert.equal(ds.length, 1 + 3 + 1 + 1);
+  assert.equal(ds.length, 1 + 3 + 1);
+  assert.ok(!ds.some((d) => d.date.slice(5, 7) === "06"));
   assert.equal(ds[0].date, "2027-01-04");
   const ics = icsFile(b, DEC);
   assert.match(ics, /UID:test-book-season-0@arborapps.co/);
   assert.match(ics, /SUMMARY:Mum’s birthday\r\nRRULE:FREQ=YEARLY/);
   assert.doesNotMatch(ics, /monthly/i);
   assert.equal(icsFile(b, DEC), icsFile(b, DEC));
-  const off = plannerDates({ ...b, answers: { ...b.answers, "c6.dates.seasons": false, "c6.dates.june": false } }, DEC);
+  const off = plannerDates({ ...b, answers: { ...b.answers, "c6.dates.seasons": false } }, DEC);
   assert.equal(off.length, 2);
 });
 

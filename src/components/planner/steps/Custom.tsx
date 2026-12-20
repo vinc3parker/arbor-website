@@ -213,7 +213,7 @@ function Three() {
           <button type="button" className="pl-link" style={{ alignSelf: "flex-start" }} onClick={() => { const t = title.trim(); if (!t) return; const g = { title: t, tag: tag || "Purpose" }; setOwn([...own, g]); if (three.length < 3) setThree([...three, g]); setTitle(""); setTag(""); }}>Add it</button>
         </div>
       )}
-      <p className="pl-sub" style={{ margin: 0 }}>Anything you don’t choose goes on page 19 as “Not this year”, for June.</p>
+      <p className="pl-sub" style={{ margin: 0 }}>Anything you don’t choose goes on page 19 as “Not this year”, for later.</p>
     </Paper>
   );
 }
@@ -462,7 +462,6 @@ function Dates() {
     <Paper>
       <span className="pl-lbl">Your check-ins</span>
       {toggle("c6.dates.seasons", "Season check-ins: March, September, December")}
-      {toggle("c6.dates.june", "The June reset: your three, and what you set aside")}
       <span className="pl-lbl" style={{ marginTop: 6 }}>Dates that matter to you</span>
       {[...extra, { date: "", label: "" }].slice(0, 8).map((d, i) => (
         <div key={i} style={{ display: "flex", gap: 10, alignItems: "flex-end" }}>
