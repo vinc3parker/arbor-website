@@ -60,7 +60,7 @@ export function goalOptions(b: Book): Goal[] {
   return out.filter((g) => !seen.has(g.title) && seen.add(g.title));
 }
 
-/** Everything offered but not chosen: it comes back in June. */
+/** Everything offered but not chosen: kept for later, never dropped. */
 export function notThisYear(b: Book): Goal[] {
   const chosen = new Set(goals(b).map((g) => g.title));
   return [...goalOptions(b), ...list<Goal>(b, "c4.own")].filter((g) => !chosen.has(g.title));
@@ -146,5 +146,5 @@ export function quietThisYear(rows: LifeRow[]): string {
   const quiet = rows.filter((r) => !r.star && r.weight <= 1).map((r) => r.name);
   if (!quiet.length) return "";
   const names = quiet.length === 1 ? quiet[0] : quiet.slice(0, -1).join(", ") + " and " + quiet[quiet.length - 1];
-  return `${names} ${quiet.length === 1 ? "has" : "have"} little in this year’s plan. That can be the right call; it’s worth a look in June.`;
+  return `${names} ${quiet.length === 1 ? "has" : "have"} little in this year’s plan. That can be the right call; it’s worth a look at a season check-in.`;
 }

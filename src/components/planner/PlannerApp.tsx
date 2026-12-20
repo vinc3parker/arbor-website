@@ -452,7 +452,7 @@ function Ready({ book, go, photos }: { book: Book; go: (s: Screen) => void; phot
           ))}
         </div>
         {msg && <p className="pl-hint" role="status">{msg}</p>}
-        <Why>Open it again on the last Sunday of June. Your calendar has the date, and page 28 is waiting.</Why>
+        <Why>Open it again at each season check-in. Your calendar has the dates.</Why>
         <div className="pl-nav">
           <button type="button" className="pl-btn pl-btn--ghost" onClick={() => go("contents")}>Contents</button>
           <a className="pl-btn pl-btn--ghost" href="/year/write" onClick={(e) => { e.preventDefault(); window.location.href = "/year/write"; }}>Your shelf</a>
