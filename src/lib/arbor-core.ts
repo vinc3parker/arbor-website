@@ -492,3 +492,20 @@ export function confirmLifeConnection(accessToken: string, id: string): Promise<
 export function removeLifeConnection(accessToken: string, id: string): Promise<{ removed: boolean }> {
   return authedDelete(`/api/life-links/${encodeURIComponent(id)}`, accessToken);
 }
+
+// ── Arbor Year ───────────────────────────────────────────────────────────────
+// Mirrors Arbor Core's src/modules/year-plan (POST /api/year-plan).
+
+export interface YearPlanSaved {
+  yearPlanId: string;
+  planEntryId: string;
+  goals: { area: string; projectId: string; created: boolean }[];
+  signs: number;
+  lifeShape: "set" | "kept";
+  archived: string[];
+}
+
+/** Save a year plan made on /year as the person's goals, signs and plan. Saving again updates it. */
+export function saveYearPlan(accessToken: string, plan: unknown): Promise<YearPlanSaved> {
+  return authedPost("/api/year-plan", accessToken, plan);
+}

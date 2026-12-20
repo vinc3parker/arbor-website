@@ -1,0 +1,99 @@
+{
+  "yearPlanId": "5f0c3a52-1d7e-4d2b-9a40-2f7c7e1b9c11",
+  "title": "Your 2027",
+  "range": {
+    "from": "2027-01-01",
+    "to": "2027-12-31"
+  },
+  "seasons": [
+    {
+      "key": "s1",
+      "label": "Jan to Mar",
+      "endsOn": "2027-03-31"
+    },
+    {
+      "key": "s2",
+      "label": "Apr to Jun",
+      "endsOn": "2027-06-30"
+    },
+    {
+      "key": "s3",
+      "label": "Jul to Sep",
+      "endsOn": "2027-09-30"
+    },
+    {
+      "key": "s4",
+      "label": "Oct to Dec",
+      "endsOn": "2027-12-31"
+    }
+  ],
+  "scores": {
+    "health": 5,
+    "finance": 6,
+    "wellbeing": 7,
+    "adventure": 3,
+    "organisation": 6,
+    "purpose": 7,
+    "connections": 8,
+    "growth": 5
+  },
+  "seeds": {
+    "health": 4,
+    "adventure": 5,
+    "connections": 3
+  },
+  "vision": {
+    "health": {
+      "words": [
+        "Strong"
+      ],
+      "images": []
+    },
+    "adventure": {
+      "words": [
+        "Outdoors",
+        "Curious"
+      ],
+      "images": [
+        "adventure-peaks"
+      ]
+    }
+  },
+  "result": {
+    "lead": "adventure",
+    "corner": "health"
+  },
+  "intentions": [
+    {
+      "area": "health",
+      "text": "Run three times a week",
+      "kind": "rhythm",
+      "timesPerWeek": 3,
+      "signs": {}
+    },
+    {
+      "area": "adventure",
+      "text": "Walk the coast of Portugal",
+      "kind": "trip",
+      "date": "2027-05-20",
+      "cost": {
+        "amount": 900,
+        "currency": "GBP"
+      },
+      "signs": {
+        "s1": "Flights booked",
+        "s3": "Walked it"
+      }
+    },
+    {
+      "area": "connections",
+      "text": "Host a dinner every month",
+      "kind": "count",
+      "measure": {
+        "target": 12,
+        "unit": "times"
+      },
+      "signs": {}
+    }
+  ]
+}

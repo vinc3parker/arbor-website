@@ -1,0 +1,176 @@
+// The book as data (docs/arbor-year.md §11.1). One object per book, the same
+// shape on the device and (later) in the account. App screens and book pages
+// both render from it. Answers live under stable dotted keys, so a step can
+// change its layout without losing anyone's writing.
+
+export const BOOK_VERSION = 1;
+
+export type ChapterId = "c1" | "c2" | "c3" | "c4" | "c5" | "c6";
+export const CHAPTER_IDS: ChapterId[] = ["c1", "c2", "c3", "c4", "c5", "c6"];
+
+export type CoverId = "contour" | "tide" | "marmalade" | "meadow" | "kiln" | "weave";
+
+/** A line changed after its chapter dried: the original stays, struck through. */
+export interface Crossing {
+  original: string;
+  replacement: string;
+  at: string;
+}
+
+export interface Book {
+  v: number;
+  id: string;
+  year: number;
+  /** "My 2027". */
+  title: string;
+  cover: CoverId;
+  name: string;
+  begunAt: string;
+  sealedAt: string | null;
+  /** Each chapter's dry date, once finished. Until then its ink is wet. */
+  dry: Partial<Record<ChapterId, string>>;
+  answers: Record<string, unknown>;
+  /** Keyed by answer path. */
+  crossings: Record<string, Crossing>;
+  /** Where they were, so they can carry on. */
+  at: string | null;
+  timeMs: number;
+  sittings: number;
+  updatedAt: string;
+}
+
+function uuid(): string {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
+  return "b-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+}
+
+/** The year a book written now is for: December plans next year, January this one. */
+export function bookYear(now: Date = new Date()): number {
+  return now.getMonth() === 0 ? now.getFullYear() : now.getFullYear() + 1;
+}
+
+export function newBook(cover: CoverId, name: string, now: Date = new Date()): Book {
+  const year = bookYear(now);
+  const iso = now.toISOString();
+  return {
+    v: BOOK_VERSION,
+    id: uuid(),
+    year,
+    title: `My ${year}`,
+    cover,
+    name: name.trim().slice(0, 40),
+    begunAt: iso,
+    sealedAt: null,
+    dry: {},
+    answers: {},
+    crossings: {},
+    at: null,
+    timeMs: 0,
+    sittings: 1,
+    updatedAt: iso,
+  };
+}
+
+// ---------- answers by path
+
+export function get<T = unknown>(book: Book, path: string): T | undefined {
+  return book.answers[path] as T | undefined;
+}
+
+export function str(book: Book, path: string): string {
+  const v = book.answers[path];
+  return typeof v === "string" ? v : "";
+}
+
+export function list<T = unknown>(book: Book, path: string): T[] {
+  const v = book.answers[path];
+  return Array.isArray(v) ? (v as T[]) : [];
+}
+
+export function set(book: Book, path: string, value: unknown): Book {
+  const answers = { ...book.answers };
+  if (value === undefined || value === "" || (Array.isArray(value) && value.length === 0)) delete answers[path];
+  else answers[path] = value;
+  return { ...book, answers, updatedAt: new Date().toISOString() };
+}
+
+/** The text a line shows now: the replacement if it was crossed out. */
+export function current(book: Book, path: string): string {
+  const c = book.crossings[path];
+  return c ? c.replacement : str(book, path);
+}
+
+export function cross(book: Book, path: string, replacement: string): Book {
+  const original = book.crossings[path]?.original ?? str(book, path);
+  return {
+    ...book,
+    crossings: { ...book.crossings, [path]: { original, replacement, at: new Date().toISOString() } },
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+export function chapterOf(path: string): ChapterId | null {
+  const c = path.slice(0, 2);
+  return (CHAPTER_IDS as string[]).includes(c) ? (c as ChapterId) : null;
+}
+
+export function isDry(book: Book, path: string): boolean {
+  const c = chapterOf(path);
+  return !!(c && book.dry[c]) || !!book.sealedAt;
+}
+
+export function dryChapter(book: Book, ch: ChapterId, now: Date = new Date()): Book {
+  if (book.dry[ch]) return book;
+  return { ...book, dry: { ...book.dry, [ch]: now.toISOString() }, updatedAt: now.toISOString() };
+}
+
+export function seal(book: Book, now: Date = new Date()): Book {
+  const dry: Book["dry"] = { ...book.dry };
+  for (const c of CHAPTER_IDS) dry[c] ??= now.toISOString();
+  return { ...book, dry, sealedAt: now.toISOString(), updatedAt: now.toISOString() };
+}
+
+export function chaptersWritten(book: Book): number {
+  return CHAPTER_IDS.filter((c) => book.dry[c]).length;
+}
+
+/** "1 hr 4 min", "38 min". */
+export function timeLabel(ms: number): string {
+  const mins = Math.max(1, Math.round(ms / 60000));
+  if (mins < 60) return `${mins} min`;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return m ? `${h} hr ${m} min` : `${h} hr`;
+}
+
+const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/** "5 January 2027". */
+export function longDate(iso: string): string {
+  const d = new Date(iso);
+  return `${d.getDate()} ${MONTHS_LONG[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+/** Is this something we can open as a book? Used for the book file and storage. */
+export function isBook(v: unknown): v is Book {
+  if (!v || typeof v !== "object") return false;
+  const b = v as Record<string, unknown>;
+  return typeof b.id === "string" && typeof b.year === "number" && typeof b.answers === "object" && b.answers !== null && typeof b.cover === "string";
+}
+
+/** Fill in anything an older or hand-edited book file is missing. */
+export function normalise(b: Book): Book {
+  return {
+    ...b,
+    v: BOOK_VERSION,
+    title: b.title || `My ${b.year}`,
+    name: typeof b.name === "string" ? b.name : "",
+    sealedAt: b.sealedAt ?? null,
+    dry: b.dry ?? {},
+    crossings: b.crossings ?? {},
+    at: b.at ?? null,
+    timeMs: Number(b.timeMs) || 0,
+    sittings: Number(b.sittings) || 1,
+    updatedAt: b.updatedAt || new Date().toISOString(),
+  };
+}

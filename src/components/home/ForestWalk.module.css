@@ -16,40 +16,23 @@
 .world { z-index: -2; opacity: 0; transition: opacity .8s; }
 .world, .world > div, .world canvas { pointer-events: none !important; touch-action: pan-y !important; }
 .world[data-ready="true"] { opacity: 1; }
-.sceneShade { z-index: -1; pointer-events: none; background: linear-gradient(180deg, #15170d25, #1a180600 60%, #08130be6), radial-gradient(ellipse at 50% 40%, #08130b24, transparent 70%); }
+.sceneShade { z-index: -1; pointer-events: none; background: linear-gradient(90deg, #08130b52, #08130b00 62%), linear-gradient(180deg, #15170d25, #1a180600 60%, #08130be6), radial-gradient(ellipse at 30% 45%, #08130b24, transparent 70%); }
 .openingFade, .clearingFade { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .openingFade { background: var(--color-forest-deep); opacity: calc(var(--opening) * .35); }
 .clearingFade { background: var(--color-paper); opacity: var(--clearing); }
-.worldCaptions { position: relative; z-index: 2; padding: 150px 6% 300px; pointer-events: none; }
-.caption { width: min(100%, 790px); margin: auto; padding: 90px 0; text-align: center; text-shadow: 0 2px 25px #07130d88; }
+.worldCaptions { position: relative; z-index: 2; padding: 150px 0 300px; pointer-events: none; }
+/* The words sit on the left, on the same edge as the rest of the site's content (the logo above, the sections below). */
+.caption { --caption-left: calc((100% - min(100% - 3rem, 75rem)) / 2); width: min(100% - 3rem, 790px); margin: 0 auto 0 var(--caption-left); padding: 90px 0; text-align: left; text-shadow: 0 2px 25px #07130d88; }
 .experience[data-enhanced="true"] .worldCaptions { position: absolute; inset: 0; padding: 0; }
-.experience[data-enhanced="true"] .caption { position: absolute; top: 50%; left: 50%; width: min(68vw, 790px); padding: 0; opacity: 0; transform: translate(-50%, -50%); transform-origin: 50% 50%; will-change: transform, opacity, filter; }
+.experience[data-enhanced="true"] .caption { position: absolute; top: 50%; left: var(--caption-left); width: min(68vw, 790px); margin: 0; padding: 0; opacity: 0; transform: translate(0, -50%); transform-origin: 0 50%; will-change: transform, opacity, filter; }
 .experience[data-enhanced="true"] .caption:first-child { opacity: 1; }
-.caption:first-child h1 { margin: 0; }
-.caption h1, .caption h2 { font-size: clamp(3.4rem, 6.2vw, 6.6rem); font-weight: 500; line-height: 1.06; letter-spacing: -.045em; margin: 20px 0 23px; text-wrap: balance; }
-/* The chapter label sits on a frosted pill so it reads over bright sky and dark bark alike. */
-.eyebrow {
-  display: inline-block; margin: 0; padding: 7px 14px 6px; border-radius: 999px;
-  font-size: 12.5px; font-weight: 600; letter-spacing: .16em; line-height: 1.4; text-transform: uppercase; text-shadow: none;
-  color: color-mix(in srgb, var(--color-paper), var(--color-forest) var(--clearing-mix));
-  background: color-mix(in srgb, color-mix(in srgb, #0b1a10 55%, transparent), color-mix(in srgb, var(--color-paper) 70%, transparent) var(--clearing-mix));
-  border: 1px solid color-mix(in srgb, color-mix(in srgb, var(--color-paper) 22%, transparent), color-mix(in srgb, var(--color-forest) 15%, transparent) var(--clearing-mix));
-  -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
-}
-.copy { max-width: 420px; margin: auto; font-size: 17px; line-height: 1.6; text-wrap: balance; }
+.caption h1, .caption h2 { font-size: clamp(3.4rem, 6.2vw, 6.6rem); font-weight: 500; line-height: 1.06; letter-spacing: -.045em; margin: 0 0 23px; text-wrap: balance; }
+.copy { max-width: 420px; margin: 0; font-size: 17px; line-height: 1.6; text-wrap: balance; }
 .caption a, .caption button { pointer-events: auto; }
-.actions { display: flex; align-items: center; justify-content: center; margin-top: 30px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 22px; margin-top: 30px; }
 .primary { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; padding: .75rem 1.25rem; border-radius: .75rem; font-size: 1rem; font-weight: 500; line-height: 1.3; text-shadow: none; transition: background 160ms ease, opacity 160ms ease; }
 .primary:hover { opacity: .88; }
-.availability { margin: 19px auto 0; font-size: 13px; }
-.availability a { text-decoration: underline; text-underline-offset: 3px; }
-/* The end of the trail: one tap from each guide's download. */
-.getApps { margin-top: 28px; }
-.getApps .availability { margin-top: 0; }
-.dock { width: min(100%, 600px); margin: 16px auto 0; gap: .85rem .5rem; text-shadow: none; }
-@media (min-width: 900px) { .dock { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
-.dock :global(.app-dock__item:not([data-soon])) :global(.app-dock__name) { color: var(--ink); }
-.dock :global(.app-dock__item[data-soon]) :global(.app-dock__name) { color: var(--soft-ink); }
+.secondary { display: inline-flex; align-items: center; min-height: 48px; padding: 0 6px; font-size: 1rem; font-weight: 500; color: var(--ink); text-decoration: underline; text-underline-offset: 6px; text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent); }
 
 .journeyControls { position: absolute; z-index: 4; bottom: 30px; left: 5%; right: 5%; min-height: 43px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
 .scrollCue { display: flex; align-items: center; gap: 10px; font-size: 11px; padding: 7px 0; cursor: pointer; }
@@ -67,7 +50,7 @@
 /* The journey opens in ink and arrives on paper, including its persistent controls. */
 .caption { color: var(--ink); text-shadow: 0 2px 25px color-mix(in srgb, #07130d88, transparent var(--clearing-mix)); }
 .caption h1 span, .caption h2 span { color: var(--accent-ink); }
-.availability, .scrollCue, .count small { color: var(--soft-ink); }
+.scrollCue, .count small { color: var(--soft-ink); }
 .copy, .count, .chapterNav button[aria-current] { color: var(--ink); }
 /* Paper on forest, Ink on Paper: the same primary the rest of the site uses. */
 .primary { color: color-mix(in srgb, var(--color-ink), var(--color-paper) var(--clearing-mix)); background: color-mix(in srgb, var(--color-paper), var(--color-ink) var(--clearing-mix)); }
@@ -111,13 +94,13 @@
 .experience[data-enhanced="false"] .openingFade, .experience[data-enhanced="false"] .clearingFade { display: none; }
 .experience[data-enhanced="false"] .world, .experience[data-enhanced="false"] .forestBackdrop, .experience[data-enhanced="false"] .sceneShade { position: fixed; }
 .experience[data-enhanced="false"] .journeyControls, .experience[data-enhanced="false"] .chapterNav { display: none; }
-.experience[data-enhanced="false"] .caption { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.experience[data-enhanced="false"] .caption { min-height: 70vh; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
 /* Without the walk there is no camera framing the words against shade, so the whole woodland
    sits under an even wash and each chapter gets a soft pool of dark behind it. */
 .experience[data-enhanced="false"] .sceneShade {
   background:
     linear-gradient(180deg, rgb(8 19 11 / .62), rgb(8 19 11 / .5) 40%, rgb(8 19 11 / .72)),
-    radial-gradient(ellipse at 50% 50%, rgb(8 19 11 / .2), transparent 75%);
+    radial-gradient(ellipse at 25% 50%, rgb(8 19 11 / .2), transparent 75%);
 }
 .experience[data-enhanced="false"] .caption { text-shadow: 0 2px 18px rgb(7 19 13 / .9), 0 0 42px rgb(7 19 13 / .6); }
 .experience[data-enhanced="false"] .copy { font-size: 17px; }
@@ -132,10 +115,8 @@
   .copy { font-size: 14px; }
 }
 @media (max-width: 767px) {
-  .experience[data-enhanced="true"] .caption { width: calc(100% - 104px); }
-  .caption h1, .caption h2 { font-size: clamp(2rem, 8.5vw, 3.6rem); margin: 15px 0 17px; line-height: 1.06; }
-  .caption h1 br:first-child { display: none; }
-  .eyebrow { font-size: 11px; letter-spacing: .13em; padding: 6px 12px 5px; }
+  .experience[data-enhanced="true"] .caption { width: calc(100% - 84px); }
+  .caption h1, .caption h2 { font-size: clamp(2rem, 8.5vw, 3.6rem); margin: 0 0 17px; line-height: 1.06; }
   .copy { font-size: 14px; max-width: 340px; line-height: 1.75; }
   .journeyControls { bottom: 24px; left: 6%; right: 6%; min-height: 33px; gap: 14px; align-items: center; }
   .scrollCue { font-size: 10px; gap: 7px; max-width: 120px; text-align: left; }
@@ -148,19 +129,17 @@
   .count small { font-size: 10px; margin-left: 4px; }
   .actions { margin-top: 23px; }
   .primary { min-height: 44px; padding: 11px 18px; font-size: 15px; }
-  .availability { font-size: 12px; margin-top: 14px; }
 }
 @media (max-width: 420px) { .scrollCue > span:not(.scrollTrack) { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .experience *, .experience *::before, .experience *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
-/* The final chapter carries the most (button, apps), so it is a touch smaller and sits centred in
-   the space between the header and the controls rather than on the middle of the screen. */
+/* The final chapter carries the most (words and buttons), so it is a touch smaller and sits in the
+   middle of the space between the header and the controls rather than on the middle of the screen. */
 .experience[data-enhanced="true"] .finale { top: calc(50% + 24px); }
 .caption.finale h2 { font-size: clamp(2rem, 4.8vw, 5.2rem); margin: 0 0 18px; }
 .finale .actions { margin-top: 24px; }
-.finale .getApps { margin-top: 22px; }
 @media (min-width: 1600px) { .caption.finale h2 { font-size: clamp(4.4rem, 4.6vw, 6rem); } }
 @media (max-width: 767px) {
   .experience[data-enhanced="true"] .finale { top: calc(50% + 16px); }

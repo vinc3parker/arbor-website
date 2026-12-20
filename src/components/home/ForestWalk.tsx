@@ -5,25 +5,16 @@ import Link from "next/link";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { preload } from "react-dom";
 import { woodlandTextureUrl } from "./journeyQuality";
-import { Footer } from "@/components/Footer";
-import { AppDock } from "@/components/AppDock";
-import { Navbar } from "@/components/Navbar";
 import { JOURNEY_STOPS } from "./journeyConfig";
-import styles from "./HomeNarrative.module.css";
+import styles from "./ForestWalk.module.css";
 
 const JourneyScene = dynamic(() => import("./JourneyScene"), { ssr: false });
 // How long the 3D may take to start at all before the page settles on the still, scrollable version.
 const LOAD_GIVE_UP_MS = 20000;
 
-const chapters = [
-  { label: "Meet Arbor", eyebrow: "", title: <>Eight guides. <br /><span>One connected life.</span></>, body: "" },
-  { label: "For the long run", eyebrow: "Built to last", title: <>Here for<br /><span>the long run.</span></>, body: "New goal. New role. New city. Arbor grows with you." },
-  { label: "Made for you", eyebrow: "Made for you", title: <>No generic advice.<br /><span>Just yours.</span></>, body: "Guides that learn what drives you, and shape every step around it." },
-  { label: "All connected", eyebrow: "All connected", title: <>Every part of life.<br /><span>One picture.</span></>, body: "Training, work, money, travel. Your guides see how it all fits." },
-  { label: "Your direction", eyebrow: "Your direction", title: <>Your goals.<br /><span>No one else’s.</span></>, body: "You decide what matters. Your guides help you get there." },
-  { label: "Find your guide", eyebrow: "", title: <>Building a better life?<br /><span>Don’t wing it.</span></>, body: "Personal guidance for your health, your money and your next move." },
-];
-
+/** One stop on the walk. The first title is the page's <h1>; a <span> in a title is its second, softer line. */
+export type WalkChapter = { label: string; title: ReactNode; body?: string };
+type WalkLink = { href: string; label: string };
 
 class SceneBoundary extends Component<{ children: ReactNode; onFail: () => void }, { failed: boolean }> {
   state = { failed: false };
@@ -32,7 +23,21 @@ class SceneBoundary extends Component<{ children: ReactNode; onFail: () => void 
   render() { return this.state.failed ? null : this.props.children; }
 }
 
-export function HomeNarrative() {
+/**
+ * The scroll-driven walk down the woodland path (Why Arbor). One gesture moves one stop; the trail's
+ * camera stops are fixed in `JOURNEY_STOPS`, so give it exactly that many chapters. `finale` puts a
+ * button (and a quieter link) under the last chapter's words. Render the Navbar with `overlay` on the
+ * same page so it fades over the trail.
+ */
+export function ForestWalk({ chapters, finale, label }: {
+  chapters: WalkChapter[];
+  finale?: { primary: WalkLink; secondary?: WalkLink };
+  label: string;
+}) {
+  if (process.env.NODE_ENV !== "production" && chapters.length !== JOURNEY_STOPS.length) {
+    console.warn(`ForestWalk needs ${JOURNEY_STOPS.length} chapters, got ${chapters.length}.`);
+  }
+  const lastChapter = chapters.length - 1;
   const rootRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const captionRefs = useRef<Array<HTMLElement | null>>([]);
@@ -243,10 +248,14 @@ export function HomeNarrative() {
     document.getElementById(`arbor-chapter-${index}`)?.scrollIntoView();
   }
 
+  // From the last stop, the cue carries on down the page to whatever follows the walk.
+  function readOn() {
+    const root = rootRef.current;
+    if (root) window.scrollTo({ top: root.getBoundingClientRect().bottom + window.scrollY - 80 });
+  }
+
   return (
-    <>
-    <main id="main-content" ref={rootRef} className={styles.experience} data-enhanced={enhanced} data-live={live} data-ready={ready} data-nav-overlay={active === chapters.length - 1 ? "off" : "on"}>
-      <Navbar tone="dark" overlay />
+    <section ref={rootRef} aria-label={label} className={styles.experience} data-enhanced={enhanced} data-live={live} data-ready={ready} data-nav-overlay={active === lastChapter ? "off" : "on"}>
       <div ref={stageRef} className={styles.stage}>
         {/* The still of the woodland: shown at once (a phone-sized copy on narrow screens), and what the
             page rests on while the 3D trail loads or if it can't run. */}
@@ -273,30 +282,24 @@ export function HomeNarrative() {
 
         <div className={styles.worldCaptions}>
           {chapters.map((chapter, index) => (
-            <section key={chapter.label} id={`arbor-chapter-${index}`} ref={element => { captionRefs.current[index] = element; }} className={index === chapters.length - 1 ? `${styles.caption} ${styles.finale}` : styles.caption} aria-labelledby={`arbor-heading-${index}`}>
-              {chapter.eyebrow && <p className={styles.eyebrow}>{chapter.eyebrow}</p>}
+            <section key={chapter.label} id={`arbor-chapter-${index}`} ref={element => { captionRefs.current[index] = element; }} className={index === lastChapter ? `${styles.caption} ${styles.finale}` : styles.caption} aria-labelledby={`arbor-heading-${index}`}>
               {index === 0 ? <h1 id={`arbor-heading-${index}`}>{chapter.title}</h1> : <h2 id={`arbor-heading-${index}`}>{chapter.title}</h2>}
               {chapter.body && <p className={styles.copy}>{chapter.body}</p>}
-              {index === 5 && <>
-                <div className={styles.actions}><Link href="/guides" className={styles.primary}>Find your guide <span aria-hidden>→</span></Link></div>
-                <div className={styles.getApps}>
-                  <p className={styles.availability}>Or download now. Greyed out apps are <Link href="/progress">on the way</Link>.</p>
-                  <AppDock size="sm" className={styles.dock} />
-                </div>
-              </>}
+              {index === lastChapter && finale && <div className={styles.actions}>
+                <Link href={finale.primary.href} className={styles.primary}>{finale.primary.label} <span aria-hidden>→</span></Link>
+                {finale.secondary && <a href={finale.secondary.href} className={styles.secondary}>{finale.secondary.label}</a>}
+              </div>}
             </section>
           ))}
         </div>
 
-        <nav className={styles.chapterNav} aria-label="Arbor story chapters">{chapters.map((chapter, i) => <button key={chapter.label} type="button" onClick={() => goTo(i)} aria-controls={`arbor-chapter-${i}`} aria-label={`Chapter ${i + 1}: ${chapter.label}`} aria-current={active === i ? "step" : undefined}><span aria-hidden>0{i + 1}</span><i aria-hidden /></button>)}</nav>
+        <nav className={styles.chapterNav} aria-label="Walk stops">{chapters.map((chapter, i) => <button key={chapter.label} type="button" onClick={() => goTo(i)} aria-controls={`arbor-chapter-${i}`} aria-label={`Stop ${i + 1}: ${chapter.label}`} aria-current={active === i ? "step" : undefined}><span aria-hidden>0{i + 1}</span><i aria-hidden /></button>)}</nav>
 
         <div className={styles.journeyControls}>
-          <button className={styles.scrollCue} aria-label={active === 5 ? "End of the journey" : "Continue to the next chapter"} onClick={() => goTo(Math.min(5, active + 1))} disabled={active === 5}><span className={styles.scrollTrack} aria-hidden><span /></span>{active > 0 && <span>{active === 5 ? "Your next chapter" : "Scroll to walk on"}</span>}</button>
-          <span className={styles.count}>0{active + 1}<small>/ 06</small></span>
+          <button className={styles.scrollCue} aria-label={active === lastChapter ? "Read on below the walk" : "Continue to the next stop"} onClick={() => (active === lastChapter ? readOn() : goTo(active + 1))}><span className={styles.scrollTrack} aria-hidden><span /></span>{active > 0 && <span>{active === lastChapter ? "Read on" : "Scroll to walk on"}</span>}</button>
+          <span className={styles.count}>0{active + 1}<small>/ 0{chapters.length}</small></span>
         </div>
       </div>
-    </main>
-    <Footer />
-    </>
+    </section>
   );
 }
