@@ -51,7 +51,7 @@ export function GuideStories() {
     <section id="life-in-context" className={`theme-dark ${styles.storySection}`} aria-labelledby="context-heading">
       <div className="site-container">
       <header className={styles.storyTop}>
-        <div><p className={styles.eyebrow}>Your life, in context</p><h2 id="context-heading" className={styles.sectionTitle}>One ambition.<br />More than one part of you.</h2></div>
+        <div><h2 id="context-heading" className={styles.sectionTitle}>One ambition.<br />Several guides behind it.</h2></div>
         <p>This is why the connections matter. Pick a situation and explore the kind of joined-up support we&apos;re building.</p>
       </header>
       <div className={styles.storyChoices} role="group" aria-label="Explore an example">

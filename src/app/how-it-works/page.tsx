@@ -20,11 +20,11 @@ export const metadata: Metadata = {
 
 // The walk down the woodland path, one idea per stop. It opens the page; the rest of the story follows it.
 const walk: WalkChapter[] = [
-  { label: "Why Arbor", eyebrow: "Why Arbor", title: <>Big plans. <br /><span>A life that fits.</span></>, body: "Get stronger. Do work you care about. Book the trip. Make time for your people. Wanting more shouldn’t mean juggling it all alone." },
-  { label: "For the long run", eyebrow: "Built to last", title: <>Here for <br /><span>the long run.</span></>, body: "New goal. New role. New city. Arbor grows with you." },
-  { label: "Made for you", eyebrow: "Made for you", title: <>No generic advice. <br /><span>Just yours.</span></>, body: "Guides that learn what drives you, and shape every step around it." },
-  { label: "All connected", eyebrow: "All connected", title: <>Every part of life. <br /><span>One picture.</span></>, body: "Training, work, money, travel. Your guides see how it all fits." },
-  { label: "Your direction", eyebrow: "Your direction", title: <>Your goals. <br /><span>No one else’s.</span></>, body: "You decide what matters. Your guides help you get there." },
+  { label: "Why Arbor", title: <>Big plans. <br /><span>A guide for each.</span></>, body: "Get stronger. Do work you care about. Book the trip. Make time for your people. Wanting more shouldn’t mean juggling it all alone." },
+  { label: "For the long run", title: <>Guides that grow <br /><span>with you.</span></>, body: "New goal. New role. New city. Arbor is here for the long run." },
+  { label: "Made for you", title: <>No generic advice. <br /><span>Made for you.</span></>, body: "Guides that learn what drives you, and shape every step around it." },
+  { label: "All connected", title: <>Every part of life. <br /><span>All connected.</span></>, body: "Training, work, money, travel. Your guides see how it all fits." },
+  { label: "Your direction", title: <>Your goals. <br /><span>No one else’s.</span></>, body: "You decide what matters. Your guides help you get there." },
   { label: "Find your guide", title: <>Building a better life? <br /><span>Don’t wing it.</span></>, body: "Here’s how Arbor fits around the life you’re building." },
 ];
 
@@ -40,7 +40,6 @@ export default function HowItWorksPage() {
 
       <section id="personal" className={`site-container ${styles.statement} ${styles.statementOrbit}`} aria-labelledby="personal-heading">
         <div>
-          <p className={styles.eyebrow}>Personal, not prescriptive</p>
           <h2 id="personal-heading" className={styles.sectionTitle}>You don&apos;t need<br />someone else&apos;s<br /><span className={styles.muted}>perfect routine.</span></h2>
           <div className={styles.body}>
             <p>You need support that understands your ambitions, your habits and the week you&apos;re actually having. Not another generic plan that only works if you rearrange your life around it.</p>
@@ -54,7 +53,6 @@ export default function HowItWorksPage() {
       <GuideStories />
 
       <section className={`site-container ${styles.steps}`} aria-labelledby="long-run-heading">
-        <p className={styles.eyebrow}>A companion for the long run</p>
         <h2 id="long-run-heading" className={styles.sectionTitle}>Start with what matters now.<br /><span className={styles.muted}>Keep room for what comes next.</span></h2>
         <div className={styles.stepsGrid}>
           <article className={styles.step}><span className={styles.number}>01 / Your starting point</span><h3>One goal is enough to begin.</h3><p>Your training. Your headspace. Getting on top of your week. Choose the guide for the part of life you want to work on first.</p></article>

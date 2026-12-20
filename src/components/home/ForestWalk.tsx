@@ -13,7 +13,7 @@ const JourneyScene = dynamic(() => import("./JourneyScene"), { ssr: false });
 const LOAD_GIVE_UP_MS = 20000;
 
 /** One stop on the walk. The first title is the page's <h1>; a <span> in a title is its second, softer line. */
-export type WalkChapter = { label: string; eyebrow?: string; title: ReactNode; body?: string };
+export type WalkChapter = { label: string; title: ReactNode; body?: string };
 type WalkLink = { href: string; label: string };
 
 class SceneBoundary extends Component<{ children: ReactNode; onFail: () => void }, { failed: boolean }> {
@@ -283,7 +283,6 @@ export function ForestWalk({ chapters, finale, label }: {
         <div className={styles.worldCaptions}>
           {chapters.map((chapter, index) => (
             <section key={chapter.label} id={`arbor-chapter-${index}`} ref={element => { captionRefs.current[index] = element; }} className={index === lastChapter ? `${styles.caption} ${styles.finale}` : styles.caption} aria-labelledby={`arbor-heading-${index}`}>
-              {chapter.eyebrow && <p className={styles.eyebrow}>{chapter.eyebrow}</p>}
               {index === 0 ? <h1 id={`arbor-heading-${index}`}>{chapter.title}</h1> : <h2 id={`arbor-heading-${index}`}>{chapter.title}</h2>}
               {chapter.body && <p className={styles.copy}>{chapter.body}</p>}
               {index === lastChapter && finale && <div className={styles.actions}>
