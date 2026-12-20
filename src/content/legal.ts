@@ -26,7 +26,7 @@
 
 export interface LegalSection {
   heading: string;
-  /** Anchor for linking straight to the section (#arbor-year). */
+  /** Anchor for linking straight to the section (#arbor-year, the Arbor Planner section). */
   id?: string;
   /** Ordered paragraphs. */
   body?: string[];
@@ -84,13 +84,14 @@ export const PRIVACY_POLICY: LegalDoc = {
       ],
     },
     {
-      heading: "3. Arbor Year",
+      heading: "3. Arbor Planner",
       id: "arbor-year",
       body: [
-        "Arbor Year (arborapps.co/year) is a free planner on our website. While you use it, your answers (your scores, seeds, vision board, intentions and seasonal signs) are kept only in your own browser. They are not sent to Arbor unless you choose to save your year, and you can clear them by clearing this site’s data in your browser.",
-        "When you choose “Save my year”, you sign in or create an Arbor account, and your plan is saved to your account: each intention becomes a goal, its seasonal signs are saved with it, and the rest of the plan is kept as one year plan. Your Arbor apps can then show those goals. If you have not yet set the week you want in Arbor, your seeds are used as a first suggestion, which an app will ask you about before treating it as yours.",
-        "Your intentions are never public. A share card or printed page is made only when you ask for one, and shows only what you choose to include; the card is drawn on our server from what your browser sends at that moment and is not stored. On the website we count which steps of Arbor Year are reached and which buttons are tapped, using Google Analytics, so we can see where the planner could be clearer. Those counts never include your answers, intentions or result.",
-        "You can change your saved goals in your Arbor apps, and remove your information as described in sections 11 and 12.",
+        "Arbor Planner (arborapps.co/year) is a planner on our website. You don’t need an account to use it. Everything you put in your book (your answers, the photos you add, the names and birthdays of people you mention, and your choices) is kept only in this browser on this device. It is not sent to Arbor, and we can’t see it.",
+        "Because your book is kept only in your browser, clearing this site’s data, or your browser clearing it for you, deletes it, and we can’t get it back. You can delete a book yourself from your shelf at any time. To keep a copy, download your book file: it contains your writing and photos, so anyone who has the file can open it.",
+        "The things you can make from your book (the printable book and PDF, the calendar file, the book file and the share images) are made in your browser and are not sent to us. The share images never include your writing: they show only things like your book’s cover, how far you got, or the name of your year’s constellation, and you choose whether to share them.",
+        "On the website we count which steps of the planner people reach, which chapters they finish, which of these things they make and which Arbor apps they ask to hear about, using Google Analytics, so we can see where the planner could be clearer. Those counts never include anything you wrote.",
+        "Saving your plan to an Arbor account is not available yet. Before it is, we will update this section, and nothing will be saved to an account unless you choose it.",
       ],
     },
     {

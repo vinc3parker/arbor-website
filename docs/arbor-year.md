@@ -804,7 +804,8 @@ taking priority. The design is now much bigger than the quiz:
 - [x] Take it further: "Tell me" toggles, kept with the book. Nothing is sent yet.
 - [x] Analytics events: `planner_start`, `planner_step`, `planner_chapter`, `planner_sealed`, `planner_output`, `planner_tell_me`. Never any content.
 - [x] Phones first, and three columns at 1100px and wider (section 3.1); focus rings; reduced motion
-- [ ] Privacy policy section rewritten; the `[check]` claims verified or softened
+- [x] Privacy policy section rewritten for the Planner (20 Dec, `src/content/legal.ts` §3; website only, so no consent bump)
+- [ ] The `[check]` claims verified or softened (the evidence list in §10.4, Safari storage, the photo library)
 - [ ] An AA contrast pass, and a test on a real phone
 - [ ] Across your life: the person sets the dots ("How much does each part matter to you?"); the build still shows the suggestion only
 - [ ] `Ch6-S6` What goes to your Arbor account (needs account saving, so it lands with the Core reshape)
