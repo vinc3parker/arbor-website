@@ -16,5 +16,7 @@ What's open in arbor-website. Finished work lives in git history and pull reques
 - **Lint errors already on main.** `npx eslint src` fails on `src/components/home/GoldenForest.tsx` (modifies `gl` from a hook, two errors) and `src/components/profile/CountryRegionFields.tsx` (setState in an effect). Found 20 Dec while finishing PR #24. `added: 2026-12-20`
 
 ## Parked
+- **Account: keep the app, say where membership was bought, free wording for every app.** PR #15. Goes with arbor-core #83 and arbor-shared #8. Left: bring it up to date with main, review, merge. `branch: site/account-bought-in` `parked: 2026-12-20`
+- **Lead with each app standing on its own.** PR #14. Left: bring it up to date with main, review, merge. `branch: site/standalone-apps-message` `parked: 2026-12-20`
 
 ## Ideas
