@@ -3,12 +3,18 @@
 What's open in arbor-website. Finished work lives in git history and pull requests, not here.
 
 ## Now
+- **Arbor Planner launch date.** 3 or 17 January, decided on Mon 28 Dec against the test in `docs/arbor-year.md` §12. `added: 2026-12-20` `blocks: Planner launch`
+- **Arbor Planner: AA contrast pass and a real-phone test.** Only checked at phone width in a desktop browser so far. `added: 2026-12-20` `needed-before: Planner launch`
+- **Arbor Planner: verify or soften the `[check]` claims.** The evidence list in spec §10.4, the Safari storage claim (§9.1) and the photo library terms (open question 7). `added: 2026-12-20` `needed-before: Planner launch`
 
 ## Next
+- **Arbor Planner: Across your life dots.** The person sets "How much does each part matter to you?"; the book shows Arbor's suggestion only. `added: 2026-12-20`
+- **Arbor Planner: saving to an Arbor account.** The `Ch6-S6` "What goes to your Arbor account" screen and the Core reshape of `POST /api/year-plan` (spec §11.3). Needs Vince's approval for the migration; the long view's field shapes wait for the Aevo work. Update the privacy policy's Planner section before it ships. `added: 2026-12-20`
+- **Arbor Planner: open questions 14 and 15.** Whether the account screen's switches all start on, and where the check-in wish is asked. `added: 2026-12-20`
 
 ## Later
+- **Lint errors already on main.** `npx eslint src` fails on `src/components/home/GoldenForest.tsx` (modifies `gl` from a hook, two errors) and `src/components/profile/CountryRegionFields.tsx` (setState in an effect). Found 20 Dec while finishing PR #24. `added: 2026-12-20`
 
 ## Parked
-- **Arbor Year spec: Vince's long-view answers.** One commit to `docs/arbor-year.md` made after PR #16 merged: the June reset no longer goes to the account, Not this year comes back later, the horizons, and a new open question on the June reset. Left: open a PR or carry it into `site/planner-drop-june-reset` (PR #24). `branch: feature/arbor-year-2de9d7` `parked: 2026-12-20`
 
 ## Ideas
