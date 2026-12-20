@@ -115,7 +115,7 @@ function JourneyCamera({ progress, captions, stage, animated, onChapter }: Journ
       captions.current.forEach((caption, i) => {
         if (!caption) return;
         // Each chapter's words hang at a point in the woods. They grow out of the haze as the walker
-        // approaches, sit dead centre and full size at the stop, then drift past on the way out.
+        // approaches, rest full size on the left at the stop, then drift past on the way out.
         const depth = scratch.offset.copy(anchors[i]).sub(camera.position).dot(scratch.forward);
         const arriving = 1 - smoothRange(depth, CAPTION_DEPTH * 1.25, CAPTION_DEPTH * 1.8);
         const leaving = smoothRange(depth, CAPTION_DEPTH * .5, CAPTION_DEPTH * .86);
@@ -124,7 +124,7 @@ function JourneyCamera({ progress, captions, stage, animated, onChapter }: Journ
           scratch.screen.copy(anchors[i]).project(camera);
           const x = scratch.screen.x * size.width / 2, y = -scratch.screen.y * size.height / 2;
           const scale = Math.min(2.4, CAPTION_DEPTH / depth);
-          caption.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+          caption.style.transform = `translate(0, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
           caption.style.filter = opacity < .98 ? `blur(${((1 - opacity) * 6).toFixed(2)}px)` : "";
         }
         caption.style.opacity = opacity.toFixed(4);
