@@ -12,13 +12,14 @@ shared feature you touch, before designing or building it.
 
 - Made, not generated: build from Arbor's own parts (Paper and Ink, sentence case, the
   app's colour on one thing, the guide drawn as a character, glanceable marks, the source
-  dot), never from generated defaults. No capitalised labels over headings, no sparkles
-  except as the guide's mark, no rows of identical icon cards or stat tiles, no decorative
-  gradients, glass or glows, no arrows on buttons, no hype words or made-up data. See
-  [The Arbor look](../../shared/design-system/arbor-look.md).
+  dot), never from generated defaults. No labels over headings, no sparkles except as the
+  guide's mark, no rows of identical icon cards or stat tiles, no coloured side stripes,
+  no decorative gradients, glass or glows, no arrows on buttons, no hype words or made-up
+  data. See [The Arbor look](../../shared/design-system/arbor-look.md).
 - Polish before done: concentric corners, alpha borders, one hue per colour scale in
-  OKLCH, eased gradients, tinted shadows, matched icon weight, one-line buttons, urgency
-  in words, one highlight per screen, and for the web multiply-blended product photos,
-  `svh` full screens, nothing scrolling sideways, a visible focus ring, hanging quote
-  marks, and meta tags with a preview image. Run the checklist in
-  [Polish](../../shared/design-system/polish.md) before a page is called done.
+  OKLCH, eased gradients, tinted shadows, matched icon weight, one-line buttons, buttons
+  that answer, urgency in words, one highlight per screen, and for the web
+  multiply-blended product photos, `svh` full screens, nothing scrolling sideways, a
+  visible focus ring, hanging quote marks, and meta tags with a preview image. Run the
+  checklist in [Polish](../../shared/design-system/polish.md) before a page is called
+  done.
