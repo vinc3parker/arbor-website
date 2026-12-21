@@ -11,6 +11,8 @@ What's open in arbor-website. Finished work lives in git history and pull reques
 - **Arbor Planner: Across your life dots.** The person sets "How much does each part matter to you?"; the book shows Arbor's suggestion only. `added: 2026-12-20`
 - **Arbor Planner: saving to an Arbor account.** The `Ch6-S6` "What goes to your Arbor account" screen and the Core reshape of `POST /api/year-plan` (spec §11.3). Needs Vince's approval for the migration; the long view's field shapes wait for the Aevo work. Update the privacy policy's Planner section before it ships. `added: 2026-12-20`
 - **Arbor Planner: open questions 14 and 15.** Whether the account screen's switches all start on, and where the check-in wish is asked. `added: 2026-12-20`
+- **Kith's colour: rose to hot pink.** Kith's new mark is hot pink `#FF2D87` on Kith black `#140F11`, but Kith's `lead`, `onInk` and `textOnInk` in `src/lib/brand.ts` and its share-card colour in `scripts/generate-og-images.mjs` are still rose `#EB729A`. Change them together, then regenerate the share images on a Mac with Poppins installed. `added: 2026-12-21`
+- **Sage needs a new mark.** Its icon no longer sits with the redrawn Kith, Salus and Nura marks. Design it, then update the Sage app and both websites' brand icons. `added: 2026-12-21`
 
 ## Later
 - **Lint errors already on main.** `npx eslint src` fails on `src/components/home/GoldenForest.tsx` (modifies `gl` from a hook, two errors) and `src/components/profile/CountryRegionFields.tsx` (setState in an effect). Found 20 Dec while finishing PR #24. `added: 2026-12-20`
