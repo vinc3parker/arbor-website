@@ -167,9 +167,9 @@ export const AREAS: Area[] = [
     guide: "Connector",
     app: "kith",
     appName: "Kith",
-    colour: "#EB729A",
+    colour: "#FF2D87",
     onColour: INK,
-    ink: "#A8365C",
+    ink: "#BD0051",
     things: "plans with friends",
     words: ["Close", "Loved", "Present", "Fun", "Together", "Open", "Loyal", "Belonging"],
     motifs: [

@@ -28,7 +28,7 @@ const apps = [
   ["thrive", "Thrive", "Organisation", "assistant", "#DC143C", "Your time, habits and routines, shaped around who you want to be."],
   ["nura", "Nura", "Money", "money manager", "#FF6B5B", "See how your money is doing and make it work for the life you want."],
   ["wend", "Wend", "Experiences", "explorer", "#F4E7D0", "Make the most of your free time, from holidays to nights in."],
-  ["kith", "Kith", "Relationships", "connector", "#EB729A", "Stay close to your people and meet new ones you will click with."],
+  ["kith", "Kith", "Relationships", "connector", "#FF2D87", "Stay close to your people and meet new ones you will click with."],
   ["telos", "Telos", "Purpose", "mentor", "#F9F6EC", "Find purpose in your work and build a career that feels like yours."],
   ["sage", "Sage", "Growth", "tutor", "#DCE8DB", "Learn what you need to grow, from courses to new curiosities."],
 ];
