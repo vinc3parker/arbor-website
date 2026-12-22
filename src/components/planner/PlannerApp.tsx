@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   bookYear, CHAPTER_IDS, chaptersWritten, dryChapter, longDate, newBook, seal, timeLabel, type Book, type ChapterId, type CoverId,
 } from "@/lib/planner/book";
@@ -216,12 +216,13 @@ export function PlannerApp() {
     body = (
       <StepFrame step={step} book={book} photos={photos} go={go} nav={<Nav label={book.dry[step.ch] && last ? "Back to contents" : step.next} onNext={book.dry[step.ch] && last ? () => go("contents") : next} onBack={back} />}>
         {step.intro ? <Intro step={step} /> : (
-          <>
+          // Keyed by step, so a tab or a half-made crossing-out never carries over to the next one.
+          <Fragment key={step.id}>
             {step.arbor && <Arbor>{step.arbor}</Arbor>}
             {step.tabs ? <TabsStep step={step} /> : step.custom ? <CustomStep kind={step.custom} /> : <BlocksStep step={step} />}
             {step.hint && <p className="pl-hint">{step.hint}</p>}
             {step.why && <Why>{step.why}</Why>}
-          </>
+          </Fragment>
         )}
       </StepFrame>
     );

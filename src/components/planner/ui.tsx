@@ -71,44 +71,46 @@ export function Ink({ value, onChange, lines = 1, placeholder, label, readOnly, 
   );
 }
 
-/**
- * A field bound to an answer path. Wet ink edits freely; dry ink (a finished
- * chapter) can only be crossed out and written beside, never rubbed out.
- */
-export function Field({ path, label, lines = 1, ph, sub }: { path: string; label: string; lines?: number; ph?: string; sub?: string }) {
+/** A line of dry ink: it can be crossed out and written beside, never rubbed out. */
+export function DryLine({ path, label, lines = 1 }: { path: string; label: string; lines?: number }) {
   const { book, update } = useBook();
-  const dry = isDry(book, path);
   const [crossing, setCrossing] = useState(false);
   const [draft, setDraft] = useState("");
   const c = book.crossings[path];
   const value = current(book, path);
+  return crossing ? (
+    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+      <div className="pl-dry pl-struck">{value}</div>
+      <Ink label={`Write beside: ${label}`} value={draft} lines={lines} onChange={setDraft} placeholder="Write it again" />
+      <div style={{ display: "flex", gap: 14 }}>
+        <button type="button" className="pl-link" onClick={() => { if (draft.trim()) update((b) => cross(b, path, draft.trim())); setCrossing(false); }}>Keep the new line</button>
+        <button type="button" className="pl-link" style={{ color: "var(--ink-3)" }} onClick={() => setCrossing(false)}>Cancel</button>
+      </div>
+    </div>
+  ) : (
+    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+      <div className="pl-dry">
+        {c && <span className="pl-struck">{c.original} </span>}
+        {value || <span style={{ color: "var(--ink-3)" }}> </span>}
+      </div>
+      {value && (
+        <button type="button" className="pl-link" style={{ alignSelf: "flex-start", fontWeight: 400, fontSize: 12 }} onClick={() => { setDraft(value); setCrossing(true); }}>
+          Cross out and write beside
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** A field bound to an answer path. Wet ink edits freely; dry ink (a finished chapter) is a DryLine. */
+export function Field({ path, label, lines = 1, ph, sub }: { path: string; label: string; lines?: number; ph?: string; sub?: string }) {
+  const { book, update } = useBook();
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
       <span className="pl-flabel">{label}</span>
       {sub && <span className="pl-sub">{sub}</span>}
-      {!dry ? (
+      {isDry(book, path) ? <DryLine path={path} label={label} lines={lines} /> : (
         <Ink label={label} value={typeof book.answers[path] === "string" ? (book.answers[path] as string) : ""} lines={lines} placeholder={ph} onChange={(v) => update((b) => set(b, path, v))} />
-      ) : crossing ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <div className="pl-dry pl-struck">{value}</div>
-          <Ink label={`Write beside: ${label}`} value={draft} lines={lines} onChange={setDraft} placeholder="Write it again" />
-          <div style={{ display: "flex", gap: 14 }}>
-            <button type="button" className="pl-link" onClick={() => { if (draft.trim()) update((b) => cross(b, path, draft.trim())); setCrossing(false); }}>Keep the new line</button>
-            <button type="button" className="pl-link" style={{ color: "var(--ink-3)" }} onClick={() => setCrossing(false)}>Cancel</button>
-          </div>
-        </div>
-      ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          <div className="pl-dry">
-            {c && <span className="pl-struck">{c.original} </span>}
-            {value || <span style={{ color: "var(--ink-3)" }}> </span>}
-          </div>
-          {value && (
-            <button type="button" className="pl-link" style={{ alignSelf: "flex-start", fontWeight: 400, fontSize: 12 }} onClick={() => { setDraft(value); setCrossing(true); }}>
-              Cross out and write beside
-            </button>
-          )}
-        </div>
       )}
     </div>
   );

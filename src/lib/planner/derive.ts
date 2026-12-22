@@ -1,4 +1,4 @@
-import { current, list, str, type Book } from "./book.ts";
+import { current, list, rows, set, str, type Book } from "./book.ts";
 import { AREAS5, LITTLE_PARTS, VALUES } from "./content.ts";
 
 // Things worked out from what someone has written: never written for them.
@@ -15,13 +15,25 @@ export const MONTH_NAMES = ["January", "February", "March", "April", "May", "Jun
 export const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export const months = (b: Book): Month[] => {
-  const m = list<Month>(b, "c1.months");
+  const m = rows<Month>(b, "c1.months");
   return Array.from({ length: 12 }, (_, i) => m[i] ?? { text: "" });
 };
-export const remembered = (b: Book) => list<Remembered>(b, "c1.remember");
+export const remembered = (b: Book) => rows<Remembered>(b, "c1.remember");
+/** Change one of the three moments. A month on its own counts, so choosing one can offer its sentences. */
+export function withMoment(rem: Remembered[], i: number, r: Partial<Remembered>): Remembered[] {
+  const next: Remembered[] = [0, 1, 2].map((j) => rem[j] ?? { month: null, text: "" });
+  next[i] = { ...next[i], ...r };
+  while (next.length && !next[next.length - 1].text && !next[next.length - 1].why && next[next.length - 1].month == null) next.pop();
+  return next;
+}
 export const goals = (b: Book) => list<Goal>(b, "c4.three").filter((g) => g && g.title);
 export const values = (b: Book) => list<string>(b, "c2.values");
-export const twoYears = (b: Book) => list<{ t: string }>(b, "c4.twoYears").map((r) => r?.t ?? "").filter(Boolean);
+export const twoYears = (b: Book) => rows<{ t: string }>(b, "c4.twoYears").map((r) => r?.t ?? "").filter(Boolean);
+/** The 2028 line a goal moves towards, as it reads now: the goal keeps the line as it was when chosen. */
+export function twoYearsNow(b: Book, chosen: string): string {
+  const i = list<{ t: string }>(b, "c4.twoYears").findIndex((r) => r?.t === chosen);
+  return i < 0 ? chosen : current(b, `c4.twoYears.${i}.t`);
+}
 export const scenes = (b: Book) => list<Scene>(b, "c5.scenes");
 export const workTiles = (b: Book) => list<{ words: string; goal: number }>(b, "c5.work");
 export const tiles = (b: Book) => list<Tile>(b, "c5.tiles");
@@ -60,6 +72,20 @@ export function goalOptions(b: Book): Goal[] {
   return out.filter((g) => !seen.has(g.title) && seen.add(g.title));
 }
 
+/** What "choose three" lists: the options, their own, and any of their three made smaller since. */
+export function threeOptions(b: Book): Goal[] {
+  const seen = new Set<string>();
+  return [...goalOptions(b), ...list<Goal>(b, "c4.own"), ...goals(b)].filter((g) => !seen.has(g.title) && seen.add(g.title));
+}
+
+/** Swap one of their three for the smaller version, and keep it as an option of their own. */
+export function takeSmaller(b: Book, i: number, title: string): Book {
+  const g = { ...goals(b)[i], title };
+  const own = list<Goal>(b, "c4.own");
+  const next = set(b, "c4.three", goals(b).map((x, j) => (j === i ? g : x)));
+  return set(own.some((x) => x.title === title) ? next : set(next, "c4.own", [...own, g]), `c4.honest.${i}.score`, "");
+}
+
 /** Everything offered but not chosen: kept for later, never dropped. */
 export function notThisYear(b: Book): Goal[] {
   const chosen = new Set(goals(b).map((g) => g.title));
@@ -90,7 +116,7 @@ export function valueOptions(b: Book): string[] {
 /** Moments from their year, to jog Chapter II. */
 export function yearMoments(b: Book): string[] {
   const r = remembered(b).map((m) => shortLabel(m.text));
-  const p = list<{ did: string }>(b, "c1.proud").map((x) => shortLabel(x?.did ?? ""));
+  const p = rows<{ did: string }>(b, "c1.proud").map((x) => shortLabel(x?.did ?? ""));
   return [...r, ...p].filter(Boolean).slice(0, 6);
 }
 
@@ -126,7 +152,7 @@ export function acrossLife(b: Book): LifeRow[] {
   }
   text.wellbeing.push(...leaving(b).map((l) => l.instead), ...littleBetter(b).map((l) => l.t), ...littleWorse(b).map((l) => l.t), str(b, "c1.hard.what"));
   text.purpose.push(str(b, "c3.work.w1"), str(b, "c3.work.w2"), str(b, "c2.known.work"));
-  text.connections.push(...list<{ name: string; line: string }>(b, "c1.people").map((p) => (p ? `${p.name} ${p.line}` : "")), str(b, "c3.become.people"), str(b, "c6.corner.name"));
+  text.connections.push(...rows<{ name: string; line: string }>(b, "c1.people").map((p) => (p ? `${p.name} ${p.line}` : "")), str(b, "c3.become.people"), str(b, "c6.corner.name"));
 
   return LIFE.map((l) => {
     const goal = gs.find((g) => TAG_TO_LIFE[g.tag] === l.id);
