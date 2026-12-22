@@ -6,7 +6,6 @@ What's open in arbor-website. Finished work lives in git history and pull reques
 - **Arbor Planner launch date.** 3 or 17 January, decided on Mon 28 Dec against the test in `docs/arbor-year.md` §12. `added: 2026-12-20` `blocks: Planner launch`
 - **Arbor Planner: AA contrast pass and a real-phone test.** Only checked at phone width in a desktop browser so far. `added: 2026-12-20` `needed-before: Planner launch`
 - **Arbor Planner: verify or soften the `[check]` claims.** The evidence list in spec §10.4, the Safari storage claim (§9.1) and the photo library terms (open question 7). `added: 2026-12-20` `needed-before: Planner launch`
-- **Arbor Planner: plans follow a goal's place, not the goal.** Take one of the three out in `Ch4-S2` after writing plans, and the goals below it move up and pick up the wrong plan, sureness score and first step (answers are kept as `c4.plan.0`, `c4.honest.0`, `c6.first.0`). `added: 2026-12-22` `needed-before: Planner launch`
 
 ## Next
 - **Arbor Planner: crossing out on the lines still without it.** "Instead, I'll…" in `Ch4-S2b`, and the words on the board's tiles. Changing an "instead" also has to keep page 19's "Not this year" right. `added: 2026-12-22`

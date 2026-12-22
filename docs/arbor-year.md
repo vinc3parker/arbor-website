@@ -277,7 +277,9 @@ After the chapter:
    "Choose three at most for 2027: the ones that move your 2028 forward." Options gathered from
    earlier chapters, each tagged with where it came from (Moving, Learning, Work, Spare time,
    Home, Money, Little things), plus "+ Something for 2028". **Three at most, a hard limit**
-   ("Three at most. Take one out first."). The rest go to **Not this year**, kept for later
+   ("Three at most. Take one out first."). A goal's plan, sureness, first step and work tiles
+   stay with it when the three change; take one out and its writing is kept aside, and comes back
+   if they choose it again. The rest go to **Not this year**, kept for later
    (next year's book, or a chapter they're waiting for). If no Work item is chosen and work came up in Chapter III,
    one line offers it without pushing.
 3. **Keep doing, leave in 2026** (`Ch4-S2b`). Chips from Chapter I's little things. Everything
