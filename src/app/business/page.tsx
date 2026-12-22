@@ -35,7 +35,6 @@ export default async function BusinessPage({
       <main className="min-h-screen bg-bg text-fg">
         <Navbar />
         <div className="site-container pt-32 pb-24 sm:pt-36">
-          <p className="ui-kicker">Arbor for businesses</p>
           <h1 className="type-h1 max-w-3xl">Put your business, club or team on the Arbor map</h1>
           <p className="ui-copy mt-4 max-w-2xl text-lg">
             People use Arbor&apos;s apps to find places to train, things to do, places to eat and drink, classes to join
@@ -72,7 +71,6 @@ export default async function BusinessPage({
       <div className="site-container pt-32 pb-24 sm:pt-36">
         <header className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="ui-kicker">Arbor for businesses</p>
             <h1 className="type-h1">Your businesses</h1>
             <p className="mt-3 type-caption text-fg-2">Signed in as {session.email}</p>
           </div>
@@ -100,12 +98,12 @@ export default async function BusinessPage({
                 return (
                   <li key={organisation.id} className="ui-surface flex flex-col p-6">
                     <p className="type-caption text-fg-2">
-                      {kindLabel(organisation.kind)} · You&apos;re {membership.role === "editor" ? "an editor" : `an ${membership.role}`}
+                      {kindLabel(organisation.kind)}, you&apos;re {membership.role === "editor" ? "an editor" : `an ${membership.role}`}
                     </p>
                     <h3 className="mt-1 text-xl font-semibold">{organisation.name}</h3>
                     <p className="ui-copy mt-1">
                       {places.length === 1 ? places[0].location ?? "No address yet" : `${places.length} locations`}
-                      {` · ${sessions.length} weekly session${sessions.length === 1 ? "" : "s"}`}
+                      {`, ${sessions.length} weekly session${sessions.length === 1 ? "" : "s"}`}
                     </p>
                     {offerings.length > 0 && (
                       <p className="mt-3 flex flex-wrap gap-2">

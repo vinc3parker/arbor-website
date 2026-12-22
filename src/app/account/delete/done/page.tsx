@@ -2,7 +2,7 @@ import Link from "next/link";
 import { appDisplayName, appScheme, isRegisteredApp } from "@/lib/app-auth";
 
 export const metadata = {
-  title: "Account deleted — Arbor",
+  title: "Account deleted | Arbor",
   robots: { index: false, follow: false },
 };
 
@@ -27,9 +27,6 @@ export default async function DeleteDonePage({
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-bg px-6 text-center text-fg">
       <div className="max-w-md">
-        <p className="ui-kicker">
-          ACCOUNT DELETED
-        </p>
         <h1 className="ui-title">Your Arbor account was deleted.</h1>
         <p className="mt-4 leading-7 text-fg-2">
           {appName

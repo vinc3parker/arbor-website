@@ -5,7 +5,7 @@ import { appDisplayName, isRegisteredApp, sanitizeState } from "@/lib/app-auth";
 import { AppAuthForm } from "./AppAuthForm";
 
 export const metadata = {
-  title: "Sign in to your app — Arbor",
+  title: "Sign in to your app | Arbor",
   robots: { index: false, follow: false },
 };
 
@@ -36,7 +36,7 @@ export default async function AppAuthPage({
         {children}
         <p className="mt-8 text-center text-sm text-fg-3">
           <Link href="/" className="transition hover:text-fg">
-            ← Back to home
+            Back to home
           </Link>
         </p>
       </section>
@@ -47,13 +47,10 @@ export default async function AppAuthPage({
   if (!isRegisteredApp(app)) {
     return shell(
       <div className="w-full max-w-md ui-surface p-8 text-center md:p-10">
-        <p className="ui-kicker">
-          SOMETHING&apos;S OFF
-        </p>
         <h1 className="text-2xl font-semibold">Open this from an Arbor app.</h1>
         <p className="mt-3 text-sm leading-7 text-fg-2">
           This sign-in page is launched by the Arbor apps. Open the app you want
-          to sign in to and start from there — that way we know where to send you
+          to sign in to and start from there, so we know where to send you
           back.
         </p>
         <Link

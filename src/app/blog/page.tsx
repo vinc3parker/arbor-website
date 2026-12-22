@@ -5,16 +5,16 @@ import { Footer } from "@/components/Footer";
 import { getAllPosts, formatDate } from "@/lib/blog";
 
 export const metadata: Metadata = {
-  title: "Blog — Notes from Arbor | Building Arbor",
+  title: "Blog | Notes from building Arbor",
   description:
-    "Updates, ideas, and behind-the-scenes notes from Vince — building Arbor, a guide for your whole life.",
+    "Updates, ideas and behind-the-scenes notes from Vince on building Arbor, a guide for your whole life.",
   keywords:
     "arbor blog, arbor news, arbor updates, intentional living, product updates",
   alternates: {
     canonical: "https://arborapps.co/blog",
   },
   openGraph: {
-    title: "Blog — Notes from Arbor",
+    title: "Blog | Notes from Arbor",
     description:
       "Updates, ideas, and behind-the-scenes notes from Vince, building Arbor.",
     url: "https://arborapps.co/blog",
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Blog — Notes from Arbor",
+    title: "Blog | Notes from Arbor",
     description:
       "Updates, ideas, and behind-the-scenes notes from Vince, building Arbor.",
     images: ["https://arborapps.co/og-image.png"],
@@ -49,9 +49,6 @@ export default async function BlogIndexPage() {
       <Navbar />
 
       <section className="site-container pt-40 pb-16 sm:pt-44">
-        <p className="ui-kicker">
-          The Arbor blog
-        </p>
         <h1 className="type-display max-w-4xl">
           Notes from building Arbor.
         </h1>
@@ -80,7 +77,7 @@ export default async function BlogIndexPage() {
                         </span>
                         <span>{post.readingTime}</span>
                       </div>
-                      <h2 className="mt-4 text-2xl font-semibold leading-snug decoration-moss underline-offset-4 group-hover:underline md:text-[1.75rem]">
+                      <h2 className="mt-4 text-2xl font-semibold leading-snug decoration-1 underline-offset-4 group-hover:underline md:text-[1.75rem]">
                         {post.title}
                       </h2>
                       <p className="mt-3 text-base leading-7 text-fg-2">

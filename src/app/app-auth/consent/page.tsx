@@ -13,7 +13,7 @@ import { readPendingAuth } from "@/lib/pending-auth";
 import { ConsentForm } from "./ConsentForm";
 
 export const metadata = {
-  title: "A few permissions — Arbor",
+  title: "A few permissions | Arbor",
   robots: { index: false, follow: false },
 };
 
@@ -49,9 +49,6 @@ export default async function ConsentPage() {
       <section className="mx-auto flex min-h-screen max-w-6xl flex-col items-center justify-center px-8 py-32">
         <div className="w-full max-w-md">
           <div className="ui-surface p-8 md:p-10">
-            <p className="ui-kicker">
-              {appName}
-            </p>
 
             <ConsentForm
               appName={appName}
@@ -63,7 +60,7 @@ export default async function ConsentPage() {
 
           <p className="mt-8 text-center text-sm text-fg-3">
             <Link href="/" className="transition hover:text-fg">
-              ← Back to home
+              Back to home
             </Link>
           </p>
         </div>

@@ -15,15 +15,14 @@
   --color-ink: #0a0a0a;
   --color-paper: #f6f5f2;
   --color-grey: #d8d8d2;
-  --color-moss: #8a8f7a;
+  --color-honey: #eeb23d; /* Arbor's colour. A flat fill under Ink type; never text on Paper (1.7:1) */
+  --color-violet: #875bff; /* One flat band per piece (5.8). Never a word, a gradient or a glow */
+  --color-stone: #686052; /* Quieter text on Paper */
 
-  /* Woodland: the deep greens shared by the immersive pages (home journey,
-     guides room) and the dark story bands, so they read as one world. */
-  --color-forest: #142019; /* dark bands and scene backgrounds */
+  /* Woodland: only the two 3D scenes (the Why Arbor walk and the guides room). Not brand colours. */
+  --color-forest: #142019; /* scene backgrounds */
   --color-forest-deep: #0d1712; /* scene fades, fog */
-  --color-fern: #dce8c5; /* accent line on forest */
   --color-lichen: #bdc5b8; /* secondary text on forest */
-  --color-moss-deep: #67705b; /* accent line on Paper */
 
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -44,15 +43,15 @@
   --bg: #f6f5f2; /* Warm Paper — replaces white */
   --surface: #edece6; /* cards on Paper */
   --raised: #e4e3dc;
-  --line: #d8d8d2; /* Arbor Grey */
+  --line: rgb(10 10 10 / 0.13); /* Arbor Grey on Paper, as alpha so it sits right on any surface */
   --fg: #0a0a0a; /* Ink */
-  --fg-2: #4d4d47;
-  --fg-3: #65655e;
-  --accent: #8a8f7a; /* Moss: large text and graphics only on Paper (3.1:1) */
+  --fg-2: #686052; /* Stone, 5.7:1 */
+  --fg-3: #6e6960; /* footers and notes, 5.0:1 */
+  --accent: #eeb23d; /* Honey: graphics only */
   --success: #1f7a4d;
   --warning: #a15c07;
   --danger: #b3261e;
-  --info: #2b5fab;
+  --info: #2b5faa;
   color-scheme: light;
 }
 
@@ -60,37 +59,16 @@
   --bg: #0a0a0a; /* Ink */
   --surface: #161616;
   --raised: #2a2a2a;
-  --line: #3f3f46;
+  --line: rgb(246 245 242 / 0.22); /* #3F3F46 on Ink, as alpha */
   --fg: #f6f5f2; /* Paper, 16.6:1 */
   --fg-2: #a1a1aa; /* 7.1:1 */
   --fg-3: #a1a1aa; /* #71717A is large-only, so small text stays secondary */
-  --accent: #a3a895; /* Moss, dark */
+  --accent: #eeb23d; /* Honey */
   --success: #5cc08a;
-  --warning: #f0a64a;
+  --warning: #fd8706;
   --danger: #f2b8b5;
   --info: #8ab4f8;
   color-scheme: dark;
-}
-
-.theme-grove {
-  --bg: #edf2ef;
-  --surface: #ffffff;
-  --raised: #dfe7e2;
-  --line: #c8d3cd;
-  --fg: #16231d;
-  --fg-2: #52645c;
-  --fg-3: #718078;
-  --accent: #2f6f5e;
-  --success: #1f7a4d;
-  --warning: #986018;
-  --danger: #b3261e;
-  --info: #2e6377;
-  color-scheme: light;
-}
-
-.theme-grove ::selection {
-  background: var(--accent);
-  color: #ffffff;
 }
 
 html {
@@ -110,11 +88,12 @@ h1,
 h2,
 h3 {
   letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 ::selection {
-  background: var(--color-moss);
-  color: var(--color-paper);
+  background: var(--color-honey);
+  color: var(--color-ink);
 }
 
 :focus-visible {
@@ -128,18 +107,6 @@ h3 {
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.01em;
-}
-
-.home-headline {
-  font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -0.045em;
-  text-wrap: balance;
-}
-
-.guide-map-centre {
-  box-shadow: 0 0 0 12px rgb(138 143 122 / 0.04),
-    0 0 0 25px rgb(138 143 122 / 0.025);
 }
 
 @keyframes portal-arrive {
@@ -189,27 +156,11 @@ h3 {
 .page-shell-narrow { width: min(100% - 3rem, 42rem); }
 
 /* --- Shared UI --- */
-.ui-kicker {
-  margin: 0 0 0.75rem;
-  color: var(--fg-2);
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.3;
-}
-
-/* Story type: the uppercase eyebrow and tight headline used across the
-   marketing pages, the home journey and the guides room. */
-.story-eyebrow {
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.13em;
-  line-height: 1.4;
-  text-transform: uppercase;
-}
+/* The headline over the two 3D scenes. */
 
 .story-headline {
   font-weight: 500;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.02em;
   line-height: 1.08;
   text-wrap: balance;
 }
@@ -265,12 +216,15 @@ h3 {
   font-weight: 500;
   line-height: 1.3;
   text-align: center;
-  transition: background 160ms ease, border-color 160ms ease, color 160ms ease, opacity 160ms ease;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease, opacity 160ms ease, transform 120ms ease;
 }
 
 /* Arbor's own buttons are Ink on Paper (Paper on Ink in dark mode). */
 .ui-primary { background: var(--fg); color: var(--bg); }
 .ui-primary:hover { opacity: 0.88; }
+.ui-primary:active,
+.ui-secondary:active,
+.ui-danger:active { transform: scale(0.98); }
 .ui-secondary { border: 1px solid var(--line); color: var(--fg); }
 .ui-secondary:hover { border-color: var(--fg-3); background: var(--raised); }
 .ui-danger { background: var(--danger); color: var(--bg); }
@@ -325,7 +279,7 @@ h3 {
   color: var(--fg);
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-color: var(--accent);
+  text-decoration-color: color-mix(in srgb, var(--fg) 40%, transparent);
   transition: text-decoration-color 0.2s;
 }
 
@@ -356,9 +310,10 @@ h3 {
 }
 
 .article blockquote {
-  border-left: 2px solid var(--accent);
-  padding-left: 1.25rem;
-  color: var(--fg-2);
+  border-radius: 1rem;
+  background: var(--surface);
+  padding: 1.25rem 1.5rem;
+  color: var(--fg);
 }
 
 .article code {
@@ -396,7 +351,7 @@ h3 {
 }
 
 .site-navbar {
-  transition: background-color 240ms ease, border-color 240ms ease, backdrop-filter 240ms ease, -webkit-backdrop-filter 240ms ease;
+  transition: background-color 240ms ease, border-color 240ms ease;
 }
 
 /* Over a full-screen 3D scene the bar has no surface of its own: a soft fade from the
@@ -407,28 +362,24 @@ h3 {
   inset: 0 0 -3rem;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(180deg, rgb(5 12 8 / 0.7), rgb(5 12 8 / 0.4) 55%, rgb(5 12 8 / 0));
+  background: linear-gradient(180deg, rgb(10 10 10 / 0.7), rgb(10 10 10 / 0.4) 55%, rgb(10 10 10 / 0));
   opacity: 0;
   transition: opacity 240ms ease;
 }
 .site-navbar[data-overlay="true"] {
   background-color: transparent;
   border-color: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 .site-navbar[data-overlay="true"]::before { opacity: 1; }
 .site-navbar[data-overlay="true"] .site-container a:not(.ui-primary),
 .site-navbar[data-overlay="true"] .site-navbar__apps {
   color: rgb(246 245 242 / 0.9);
-  text-shadow: 0 1px 14px rgb(5 12 8 / 0.65);
+  text-shadow: 0 1px 14px rgb(10 10 10 / 0.65);
 }
 .site-navbar[data-overlay="true"] .founding-banner {
-  background: rgb(8 18 11 / 0.3);
+  background: var(--color-ink);
   color: var(--color-paper);
-  border-color: rgb(244 240 230 / 0.12);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  backdrop-filter: blur(14px) saturate(1.2);
+  border-color: transparent;
 }
 
 /* --- Breathing halos (6.1, 6.7): two soft rings around a centre. One per
@@ -529,7 +480,7 @@ h3 {
   }
 }
 
-/* --- Quick-download dock: the guides as glossy, pressable app icons. Ready guides
+/* --- Quick-download dock: the guides as their app icons. Ready guides
        link straight to their download; the rest sit greyed out until they open. --- */
 .app-dock {
   display: grid;
@@ -553,62 +504,46 @@ h3 {
   -webkit-tap-highlight-color: transparent;
 }
 .app-dock__name {
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1;
   color: var(--fg);
 }
 .app-bubble {
   --size: 4rem;
-  position: relative;
   display: block;
   width: min(var(--size), 100%);
   aspect-ratio: 1;
   border-radius: 23%;
   overflow: hidden;
-  isolation: isolate;
-  box-shadow:
-    0 1px 0 rgb(255 255 255 / 0.22) inset,
-    0 -2px 4px rgb(0 0 0 / 0.35) inset,
-    0 2px 3px rgb(0 0 0 / 0.25),
-    0 10px 22px -8px rgb(0 0 0 / 0.55),
-    0 8px 26px -14px var(--glow, transparent);
-  transition: transform 180ms cubic-bezier(.2,.8,.3,1.4), box-shadow 180ms ease, filter 200ms ease, opacity 200ms ease;
+  transition: transform 120ms ease, opacity 200ms ease;
 }
 .app-dock--sm .app-bubble { --size: 3.5rem; }
 .app-bubble img { width: 100%; height: 100%; object-fit: cover; }
-/* Gloss: a soft top sheen and a thin bright rim, as if light sits on a curved glass face. */
-.app-bubble::before,
-.app-bubble::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  z-index: 1;
-}
-.app-bubble::before {
-  inset: 0;
-  border-radius: inherit;
-  background:
-    radial-gradient(130% 75% at 50% -14%, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.12) 50%, transparent 51%),
-    linear-gradient(180deg, transparent 60%, rgb(0 0 0 / 0.22));
-}
-.app-bubble::after {
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18), inset 0 0 12px rgb(255 255 255 / 0.06);
-}
-a.app-dock__item:hover .app-bubble { transform: translateY(-3px) scale(1.06); }
-a.app-dock__item:active .app-bubble {
-  transform: translateY(1px) scale(0.94);
-  box-shadow:
-    0 1px 0 rgb(255 255 255 / 0.18) inset,
-    0 -1px 3px rgb(0 0 0 / 0.4) inset,
-    0 1px 2px rgb(0 0 0 / 0.3);
-}
+a.app-dock__item:hover .app-bubble { opacity: 0.85; }
+a.app-dock__item:active .app-bubble { transform: scale(0.95); }
 .app-dock__item[data-soon] { cursor: default; }
-.app-dock__item[data-soon] .app-bubble { filter: grayscale(1) brightness(0.75); opacity: 0.38; box-shadow: none; }
+.app-dock__item[data-soon] .app-bubble { filter: grayscale(1); opacity: 0.45; }
 .app-dock__item[data-soon] .app-dock__name { color: var(--fg-3); }
-@media (prefers-reduced-motion: reduce) {
-  .app-bubble { transition: none; }
-  a.app-dock__item:hover .app-bubble { transform: none; }
+
+/* A drawn guide on its own app colour or a dark field gets a cut-out edge and a soft shadow, so it never
+   disappears into the ground (shared/design-system/characters-and-animation.md). */
+.guide-sticker {
+  filter:
+    drop-shadow(3px 0 0 var(--color-paper)) drop-shadow(-3px 0 0 var(--color-paper))
+    drop-shadow(0 3px 0 var(--color-paper)) drop-shadow(0 -3px 0 var(--color-paper))
+    drop-shadow(0 10px 14px rgb(10 10 10 / 0.25));
 }
+
+/* The way back up: a quiet link above a page's title. */
+.ui-back {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--fg-2);
+  font-size: 0.9375rem;
+  transition: color 160ms ease;
+}
+.ui-back::before { content: "‹" / ""; font-size: 1.25em; line-height: 1; }
+.ui-back:hover { color: var(--fg); }

@@ -17,7 +17,7 @@ function loadLinks(): Promise<Links> {
 }
 
 /**
- * The eight guides as glossy app icons, one tap from a download. Guides that
+ * The eight guides as their app icons, one tap from a download. Guides that
  * aren't ready yet sit greyed out with a "Soon" note instead of a link.
  */
 export function AppDock({ size = "md", showNames = true, className = "" }: {
@@ -40,7 +40,7 @@ export function AppDock({ size = "md", showNames = true, className = "" }: {
         const url = links?.[id] ?? null;
         const icon = (
           <>
-            <span className="app-bubble" style={{ "--glow": app.onInk } as React.CSSProperties}>
+            <span className="app-bubble">
               <Image src={app.icon} alt="" width={128} height={128} />
             </span>
             {showNames && <span className="app-dock__name">{app.name}</span>}

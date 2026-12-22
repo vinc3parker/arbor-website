@@ -16,11 +16,11 @@ export type MapPoint = {
 };
 
 const UK_CENTRE: LatLngExpression = [54.5, -2.5];
-// Arbor colours: Warning amber for possible matches, Moss for nearby. A selected
+// Arbor colours: Warning amber for possible matches, Stone for nearby. A selected
 // listing keeps its colour and gains a thick Ink ring, so it never looks like the pin.
 const TONE = {
   match: { color: "#a15c07", fill: "#a15c07" },
-  nearby: { color: "#65655e", fill: "#8a8f7a" },
+  nearby: { color: "#686052", fill: "#686052" },
 };
 const SELECTED_RING = "#0a0a0a";
 

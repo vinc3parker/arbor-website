@@ -127,7 +127,7 @@ export function ScatteredLife() {
                   className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface px-4 py-2 text-base font-medium text-fg sm:gap-2.5 sm:px-5 sm:py-3 sm:text-lg"
                   style={{ rotate: `${spot.r}deg` }}
                 >
-                  <span className="h-2.5 w-2.5 rounded-full bg-moss" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-honey" />
                   {APP_BRANDS[id].domain}
                 </span>
               </span>

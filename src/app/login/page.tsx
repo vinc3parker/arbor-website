@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase-server";
 import { LoginForm } from "./LoginForm";
 
 export const metadata = {
-  title: "Sign in — Arbor",
+  title: "Sign in | Arbor",
   robots: { index: false, follow: false },
 };
 
@@ -43,7 +43,7 @@ export default async function LoginPage({
 
         <p className="mt-6 text-center text-sm text-fg-3">
           <Link href="/" className="transition hover:text-fg">
-            ← Back to home
+            Back to home
           </Link>
         </p>
       </section>

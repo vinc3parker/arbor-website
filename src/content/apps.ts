@@ -108,7 +108,7 @@ export const apps: Record<AppId, AppContent> = {
       { title: "Understand where you stand", description: "A clearer view of everyday spending, commitments and the money available for your plans." },
       { title: "Give savings a purpose", description: "Plan towards the things you care about, from a little breathing room to a bigger future goal." },
       { title: "Talk it through", description: "A guide being developed to explain money in plain language and help you consider your options." },
-      { title: "Plan for your real life", description: "The aim is money planning that accounts for your priorities and circumstances, without judging your choices." },
+      { title: "Plan around your life", description: "The aim is money planning that accounts for your priorities and circumstances, without judging your choices." },
     ],
   },
 

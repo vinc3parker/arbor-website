@@ -1,124 +1,91 @@
-/* The home page: a forest hero, the eight guides, real screens, Arbor Planner and one last nudge. */
+/* The home page (brand guide 10.2): the tagline and the eight guides on Honey with one Violet band,
+   the eight apps, two guides at work on Ink, the five promises, the planner, and membership. */
 .page { background: var(--bg); color: var(--fg); }
 
-/* --- Hero: the woodland as a still, filling the first screen, with the words low on the left. --- */
-.hero {
-  position: relative; isolation: isolate; overflow: hidden;
-  display: flex; align-items: flex-end;
-  min-height: 100svh;
-  color: var(--color-paper); background: var(--color-forest);
-}
-.heroImage { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 62%; }
-.heroShade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(13 23 18 / 0.35) 0%, rgb(13 23 18 / 0.2) 40%, rgb(13 23 18 / 0.7) 100%); }
-.heroInner { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; padding: 180px 0 96px; }
-.heroTitle { max-width: 860px; margin: 0; font-size: clamp(3rem, 6.4vw, 5.75rem); font-weight: 600; line-height: 0.98; letter-spacing: -0.04em; }
-.heroLede { max-width: 560px; margin: 0; font-size: clamp(1.0625rem, 1.5vw, 1.3125rem); line-height: 1.45; color: #e4e8dc; }
-.heroActions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.quietLink { display: inline-flex; min-height: 48px; align-items: center; font-weight: 500; text-decoration: underline; text-underline-offset: 6px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); transition: text-decoration-color 160ms ease; }
+.quietLink:hover { text-decoration-color: currentColor; }
 
-.paperButton, .quietLink, .outlineButton {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px;
-  padding: 0 28px; border-radius: 12px; font-size: 16px; font-weight: 500; line-height: 1.2;
-  transition: opacity 160ms ease, background 160ms ease, border-color 160ms ease;
-}
-.paperButton { color: var(--color-ink); background: var(--color-paper); }
-.paperButton:hover { opacity: 0.9; }
-.quietLink { padding: 0 20px; color: var(--color-paper); }
-.quietLink:hover { background: rgb(246 245 242 / 0.1); }
-.outlineButton { padding: 0 24px; color: var(--color-paper); border: 1px solid rgb(246 245 242 / 0.5); }
-.outlineButton:hover { border-color: var(--color-paper); background: rgb(246 245 242 / 0.08); }
-.paperButton:focus-visible, .quietLink:focus-visible, .outlineButton:focus-visible { outline: 2px solid var(--color-paper); outline-offset: 3px; }
+/* --- Hero --- */
+.hero { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; min-height: min(100svh, 60rem); padding-top: 9rem; background: var(--color-honey); color: var(--color-ink); }
+/* The band leans at the angle of the mark's legs (28 degrees), as on the brand guide's cover. */
+.band { position: absolute; z-index: -1; top: 0; bottom: 0; left: 58%; width: 29%; background: var(--color-violet); transform: skewX(28deg); transform-origin: 0 0; }
+.heroTitle { max-width: 10.5em; font-size: clamp(2.75rem, 6.9vw, 6rem); font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; text-wrap: balance; }
+.heroLede { max-width: 32rem; margin-top: 1.5rem; font-size: 1.25rem; line-height: 1.5; text-wrap: pretty; }
+.heroActions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.75rem; margin-top: 2rem; }
+.cast { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: end; margin-top: 1.5rem; }
+.cast img { width: 112%; max-width: none; height: auto; margin-inline: -6%; }
 
-/* --- Shared section type. --- */
-.sectionTitle { margin: 0; font-size: clamp(2.125rem, 3.9vw, 3.5rem); font-weight: 600; line-height: 1.02; letter-spacing: -0.04em; }
-.centred { text-align: center; }
-.underline { display: inline-block; padding: 10px 0; font-size: 16px; font-weight: 500; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
-.underline:hover { text-decoration-thickness: 2px; }
+/* --- The eight apps --- */
+.guides { padding-block: 7rem; }
+.sectionTop { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 4rem; align-items: end; margin-bottom: 3rem; }
+.sectionTop p { max-width: 34rem; color: var(--fg-2); font-size: 1.25rem; line-height: 1.5; text-wrap: pretty; }
+.guideList { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4rem; }
+.guideList li { border-top: 1px solid var(--line); }
+.guide { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.25rem; height: 100%; padding: 1.5rem 0; }
+.guide img { width: 4rem; height: 4rem; border-radius: 23%; }
+.guideWords { display: grid; gap: 0.25rem; }
+.guideWords strong { font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
+.guideWords > span { color: var(--fg-2); line-height: 1.5; }
+.guideWords small { font-size: 0.9375rem; font-weight: 500; }
+.chevron { color: var(--fg-3); font-size: 1.75rem; line-height: 1; transition: color 160ms ease; }
+.guide:hover strong { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.guide:hover .chevron { color: var(--fg); }
 
-/* --- The eight guides, on one thread. --- */
-.guides { --icon: clamp(4.5rem, 7.8vw, 7rem); display: flex; flex-direction: column; gap: 56px; padding: 128px 0 112px; }
-.sectionTop { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
-.guideRow { position: relative; }
-.thread { position: absolute; left: 6.25%; right: 6.25%; top: calc(var(--icon) / 2); height: 1px; background: #c9c8c0; }
-.guideList { position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
-.guide { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; border-radius: 20px; outline-offset: 6px; }
-.guideIcon {
-  width: var(--icon); height: var(--icon); margin-bottom: 12px; border-radius: 23%;
-  box-shadow: 0 14px 28px -12px rgb(10 10 10 / 0.35);
-  transition: transform 180ms cubic-bezier(.2, .8, .3, 1.4);
-}
-.guide:hover .guideIcon { transform: translateY(-4px); }
-.guideName { font-size: 19px; font-weight: 600; line-height: 1.1; }
-.guideDomain { font-size: 14px; color: var(--fg-2); }
-.status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fg-3); }
-.status i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.status[data-testing] { color: #1f7a4d; }
+/* --- Two guides at work --- */
+.together { overflow: hidden; background: var(--bg); color: var(--fg); }
+.togetherInner { display: grid; grid-template-columns: 1.25fr 1fr; gap: 5rem; align-items: center; padding-block: 7rem; }
+.talk { display: grid; gap: 1rem; margin-top: 2.5rem; }
+.talk li { display: grid; grid-template-columns: 4.5rem 1fr; align-items: end; gap: 1rem; }
+.talk img { width: 4.5rem; height: 4.5rem; border-radius: 50%; background: var(--color-grey); }
+.talk p { justify-self: start; border-radius: 1rem 1rem 1rem 0.25rem; padding: 1rem 1.25rem; background: var(--color-paper); color: var(--color-ink); line-height: 1.5; text-wrap: pretty; }
+.learns { display: grid; gap: 0.75rem; max-width: 36rem; margin: 2.5rem 0 2rem; color: var(--fg-2); font-size: 1.125rem; line-height: 1.5; }
+.phoneFrame { justify-self: center; width: min(100%, 21.25rem); }
+.phone { overflow: hidden; border: 8px solid var(--raised); border-radius: 3rem; background: var(--raised); }
+.phone img { display: block; width: 100%; height: auto; border-radius: 2.5rem; }
+.phoneFrame figcaption { margin-top: 1rem; color: var(--fg-2); font-size: 0.9375rem; text-align: center; }
 
-/* --- Real screens. --- */
-.screens { display: flex; flex-direction: column; gap: 48px; padding: 0 0 128px; }
-.screenRail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; width: min(100% - 3rem, 75rem); margin-inline: auto; }
-.screen { display: flex; flex-direction: column; gap: 18px; margin: 0; }
-.screenPanel { display: flex; align-items: flex-end; justify-content: center; padding-top: 50px; border-radius: 24px; overflow: hidden; }
-.phone { width: min(248px, 86%); aspect-ratio: 248 / 410; border: 7px solid #0a0a0a; border-bottom: 0; border-radius: 34px 34px 0 0; overflow: hidden; background: #0a0a0a; }
-.phoneScreen { display: block; width: 100%; height: 100%; object-fit: cover; }
-.screenCaption { display: flex; flex-direction: column; gap: 4px; padding: 0 4px; }
-.screenCaption span { font-size: 13px; color: var(--fg-3); }
-.screenCaption strong { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+/* --- Promises --- */
+.promises { display: grid; grid-template-columns: 1fr 1.25fr; gap: 3rem 5rem; padding-block: 7rem; }
+.promises h2 { margin-bottom: 1rem; }
+.promises dl > div { padding: 1.5rem 0; border-top: 1px solid var(--line); }
+.promises dl > div:last-child { border-bottom: 1px solid var(--line); }
+.promises dt { font-size: 1.5rem; font-weight: 600; line-height: 1.3; }
+.promises dd { margin-top: 0.375rem; color: var(--fg-2); font-size: 1.125rem; line-height: 1.5; text-wrap: pretty; }
 
-/* --- Closing: back into the woods for one last nudge. --- */
-.closing { position: relative; isolation: isolate; overflow: hidden; padding: 140px 0; color: var(--color-paper); text-align: center; background: var(--color-forest) url("/images/woodland/golden-sanctuary-fallback.webp") center 85% / cover no-repeat; }
-.closingShade { position: absolute; inset: 0; z-index: -1; background: rgb(13 23 18 / 0.6); }
-.closingInner { display: flex; flex-direction: column; align-items: center; gap: 28px; }
-.closingTitle { margin: 0; font-size: clamp(2.25rem, 4.2vw, 3.75rem); font-weight: 600; line-height: 1.02; letter-spacing: -0.04em; }
-.closingActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-.narrowOnly { display: none; }
+/* --- Membership --- */
+.offer { background: var(--color-honey); color: var(--color-ink); }
+.offerInner { display: grid; grid-template-columns: 1.5fr 1fr; gap: 3rem 5rem; align-items: end; padding-block: 6rem; }
+.offerText { max-width: 38rem; margin-top: 1.5rem; font-size: 1.25rem; line-height: 1.5; text-wrap: pretty; }
+.offerPrice { display: grid; justify-items: start; gap: 1.25rem; }
+.offerPrice strong { font-size: 4rem; font-weight: 600; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.offerNote { font-size: 0.9375rem; }
 
-/* --- Tablet: the guides go to two rows of four, and the screens become a rail you swipe. --- */
 @media (max-width: 1023px) {
-  .guides { --icon: 5rem; gap: 40px; padding: 96px 0 80px; }
-  .thread { display: none; }
-  .guideList { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 12px; }
-  .screens { gap: 32px; padding-bottom: 96px; }
-  .screenRail {
-    display: flex; gap: 12px; width: 100%; padding-inline: 1.5rem; scroll-padding-inline: 1.5rem;
-    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
-  }
-  .screenRail::-webkit-scrollbar { display: none; }
-  .screen { flex: none; width: 280px; gap: 14px; scroll-snap-align: start; }
-  .screenPanel { padding-top: 40px; border-radius: 20px; }
-  .phone { width: 216px; border-width: 6px; border-radius: 28px 28px 0 0; }
-  .screenCaption { padding: 0; gap: 2px; }
-  .screenCaption span { font-size: 12px; }
-  .screenCaption strong { font-size: 18px; }
+  .guideList { column-gap: 2.5rem; }
+  .togetherInner { grid-template-columns: 1fr; gap: 3.5rem; }
 }
-
-/* --- Phone. --- */
 @media (max-width: 767px) {
-  .heroInner { gap: 20px; padding: 140px 0 32px; }
-  /* Sized so "One connected life." keeps to one line on any phone, rather than leaving a word alone. */
-  .heroTitle { font-size: min(calc((100vw - 3rem) / 9.2), 3.5rem); line-height: 1.02; }
-  .heroActions { flex-direction: column; align-items: stretch; align-self: stretch; gap: 6px; }
-  .guides { --icon: 4.25rem; gap: 32px; padding: 72px 0 64px; }
-  .guideList { gap: 24px 8px; }
-  .guide { gap: 3px; }
-  .guideIcon { margin-bottom: 6px; border-radius: 16px; box-shadow: 0 10px 20px -10px rgb(10 10 10 / 0.35); }
-  .guideName { font-size: 14px; }
-  .guideDomain { display: none; }
-  .status { gap: 4px; font-size: 11px; }
-  .status i { width: 5px; height: 5px; }
-  .underline { font-size: 14px; }
-  .wideOnly { display: none; }
-  .sectionTitle { letter-spacing: -0.035em; }
-  .screens { gap: 24px; padding-bottom: 72px; }
-  .screens .sectionTitle { text-align: left; }
-  .screenPanel { height: 380px; }
-  .phone { height: 340px; }
-  .closing { padding: 88px 0; background-image: url("/images/woodland/golden-sanctuary-fallback-mobile.webp"); }
-  .closingInner { gap: 22px; }
-  .closingActions { flex-direction: column; align-self: stretch; }
-  .narrowOnly { display: inline; }
+  .hero { min-height: 0; padding-top: 8.75rem; }
+  /* On a phone the band comes in from the left edge, below the words, and runs behind the guides. */
+  .band { left: -132%; width: 70%; }
+  .cast { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 2.5rem; }
+  /* Two rows, like a team photo: the front four stand over the back four's feet. */
+  .cast img { width: 124%; margin-inline: -12%; }
+  .cast img:nth-child(n + 5) { position: relative; margin-top: -34%; }
+  .guides, .togetherInner, .promises { padding-block: 4.5rem; }
+  .sectionTop, .guideList, .promises, .offerInner { grid-template-columns: 1fr; }
+  .sectionTop { margin-bottom: 2rem; }
+  .sectionTop p, .offerText { font-size: 1.125rem; }
+  .guide { gap: 1rem; padding: 1.25rem 0; }
+  .guide img { width: 3.5rem; height: 3.5rem; }
+  .talk li { grid-template-columns: 3.5rem 1fr; gap: 0.75rem; }
+  .talk img { width: 3.5rem; height: 3.5rem; }
+  .phoneFrame { width: min(100%, 17.5rem); }
+  .promises { gap: 1.5rem; }
+  .offerInner { padding-block: 4.5rem; gap: 2.5rem; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .guideIcon, .paperButton, .quietLink, .outlineButton { transition: none; }
-  .guide:hover .guideIcon { transform: none; }
+/* On the narrowest phones the two links stack, so the band starts lower. */
+@media (max-width: 359px) {
+  .band { left: -172%; }
 }

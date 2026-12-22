@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { isRegisteredApp } from "@/lib/app-auth";
 
 export const metadata = {
-  title: "Account — Arbor",
+  title: "Account | Arbor",
   robots: { index: false, follow: false },
 };
 

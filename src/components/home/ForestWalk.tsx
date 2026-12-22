@@ -12,7 +12,7 @@ const JourneyScene = dynamic(() => import("./JourneyScene"), { ssr: false });
 // How long the 3D may take to start at all before the page settles on the still, scrollable version.
 const LOAD_GIVE_UP_MS = 20000;
 
-/** One stop on the walk. The first title is the page's <h1>; a <span> in a title is its second, softer line. */
+/** One stop on the walk. The first title is the page's <h1>. */
 export type WalkChapter = { label: string; title: ReactNode; body?: string };
 type WalkLink = { href: string; label: string };
 
@@ -286,7 +286,7 @@ export function ForestWalk({ chapters, finale, label }: {
               {index === 0 ? <h1 id={`arbor-heading-${index}`}>{chapter.title}</h1> : <h2 id={`arbor-heading-${index}`}>{chapter.title}</h2>}
               {chapter.body && <p className={styles.copy}>{chapter.body}</p>}
               {index === lastChapter && finale && <div className={styles.actions}>
-                <Link href={finale.primary.href} className={styles.primary}>{finale.primary.label} <span aria-hidden>→</span></Link>
+                <Link href={finale.primary.href} className={styles.primary}>{finale.primary.label}</Link>
                 {finale.secondary && <a href={finale.secondary.href} className={styles.secondary}>{finale.secondary.label}</a>}
               </div>}
             </section>

@@ -6,7 +6,7 @@ import { hasAccess } from "@/lib/subscription";
 import { getProfile } from "@/lib/profile";
 
 export const metadata = {
-  title: "Your account — Arbor",
+  title: "Your account | Arbor",
   robots: { index: false, follow: false },
 };
 
