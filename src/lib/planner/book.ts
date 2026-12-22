@@ -94,14 +94,38 @@ export function set(book: Book, path: string, value: unknown): Book {
   return { ...book, answers, updatedAt: new Date().toISOString() };
 }
 
+/** A line as first written: an answer of its own, or one cell of a list ("c1.proud.0.did"). */
+export function written(book: Book, path: string): string {
+  const own = str(book, path);
+  if (own) return own;
+  const m = /^(.+)\.(\d+)\.(\w+)$/.exec(path);
+  const v = m ? list<Record<string, unknown> | null>(book, m[1])[Number(m[2])]?.[m[3]] : undefined;
+  return typeof v === "string" ? v : "";
+}
+
 /** The text a line shows now: the replacement if it was crossed out. */
 export function current(book: Book, path: string): string {
   const c = book.crossings[path];
-  return c ? c.replacement : str(book, path);
+  return c ? c.replacement : written(book, path);
+}
+
+/** A list of written rows as they read now, with crossed-out cells replaced. */
+export function rows<T extends object>(book: Book, key: string): T[] {
+  const prefix = `${key}.`;
+  const crossed = Object.keys(book.crossings).filter((p) => p.startsWith(prefix));
+  const all = list<T>(book, key);
+  if (!crossed.length) return all;
+  const out = all.map((r) => (r ? { ...r } : r));
+  for (const p of crossed) {
+    const [i, k] = p.slice(prefix.length).split(".");
+    const row = out[Number(i)] as Record<string, unknown> | undefined;
+    if (row) row[k] = book.crossings[p].replacement;
+  }
+  return out;
 }
 
 export function cross(book: Book, path: string, replacement: string): Book {
-  const original = book.crossings[path]?.original ?? str(book, path);
+  const original = book.crossings[path]?.original ?? written(book, path);
   return {
     ...book,
     crossings: { ...book.crossings, [path]: { original, replacement, at: new Date().toISOString() } },

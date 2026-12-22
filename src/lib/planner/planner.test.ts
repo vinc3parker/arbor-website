@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bookYear, cross, current, dryChapter, isBook, isDry, newBook, normalise, seal, set, timeLabel, type Book } from "./book.ts";
+import { bookYear, cross, current, dryChapter, isBook, isDry, list, newBook, normalise, rows, seal, set, timeLabel, type Book } from "./book.ts";
 import { CHAPTERS, STEPS, STEP_BY_ID, stepNumber, stepsOf } from "./content.ts";
 import { icsFile, nextWeekday, plannerDates, seasonDates } from "./dates.ts";
-import { acrossLife, goalOptions, littleBetter, notThisYear, quietThisYear, sceneOptions, shortLabel } from "./derive.ts";
+import { acrossLife, chooseThree, goalOptions, goals, littleBetter, months, notThisYear, quietThisYear, remembered, sceneOptions, shortLabel, takeSmaller, threeOptions, twoYearsNow, withMoment, workTiles } from "./derive.ts";
 
 const DEC = new Date(2026, 11, 19, 10);
 
@@ -35,6 +35,38 @@ test("dry ink can be crossed out, and the original stays", () => {
   b = cross(b, "c1.taught.1", "ask for help much sooner");
   assert.equal(current(b, "c1.taught.1"), "ask for help much sooner");
   assert.equal(b.crossings["c1.taught.1"].original, "say yes first");
+});
+
+test("a line in a list can be crossed out too, and the book reads the new one", () => {
+  let b = dryChapter(book({
+    "c1.months": [{ text: "Started the new job" }, { text: "", quiet: true }],
+    "c1.remember": [{ month: 0, text: "The new job", why: "It was time" }],
+    "c1.proud": [{ did: "kept going", took: "patience" }],
+    "c4.twoYears": [{ t: "I have three clients" }],
+  }), "c1");
+  b = cross(b, "c1.months.0.text", "Started at the studio");
+  b = cross(b, "c1.remember.0.why", "I was ready");
+  b = cross(b, "c1.proud.0.did", "kept running");
+  b = cross(b, "c4.twoYears.0.t", "I have two clients");
+  assert.equal(months(b)[0].text, "Started at the studio");
+  assert.equal(months(b)[1].quiet, true);
+  assert.equal(remembered(b)[0].why, "I was ready");
+  assert.deepEqual(rows(b, "c1.proud"), [{ did: "kept running", took: "patience" }]);
+  assert.equal(b.crossings["c1.proud.0.did"].original, "kept going");
+  // What they first wrote is never changed.
+  assert.deepEqual(list(b, "c1.proud"), [{ did: "kept going", took: "patience" }]);
+  // A goal chosen for the old line follows it to the new one.
+  assert.equal(twoYearsNow(b, "I have three clients"), "I have two clients");
+});
+
+test("choosing a month for a moment sticks before anything is written", () => {
+  let rem = withMoment([], 0, { month: 5 });
+  assert.deepEqual(rem, [{ month: 5, text: "" }]);
+  rem = withMoment(rem, 2, { text: "Moved flat" });
+  assert.equal(rem.length, 3);
+  assert.equal(rem[0].month, 5);
+  rem = withMoment(rem, 2, { text: "" });
+  assert.deepEqual(withMoment(rem, 0, { month: null }), []);
 });
 
 test("sealing dries every chapter", () => {
@@ -85,6 +117,76 @@ test("goal options come from their own words, and the rest wait for later", () =
   const opts = goalOptions(b).map((g) => g.title);
   assert.deepEqual(opts, ["I run three times a week", "Leading a small team", "read for twenty minutes"]);
   assert.deepEqual(notThisYear(b).map((g) => g.title), ["I run three times a week", "read for twenty minutes"]);
+});
+
+test("a goal made smaller stays in the list, chosen or not", () => {
+  let b = book({ "c3.work.w1": "Designing for charities", "c4.three": [{ title: "Designing for charities", tag: "Work" }], "c4.honest.0.score": "5" });
+  b = takeSmaller(b, 0, "One client by June");
+  assert.deepEqual(goals(b), [{ title: "One client by June", tag: "Work" }]);
+  assert.equal(b.answers["c4.honest.0.score"], undefined);
+  assert.deepEqual(threeOptions(b).map((g) => g.title), ["Designing for charities", "One client by June"]);
+  b = set(b, "c4.three", []);
+  assert.deepEqual(threeOptions(b).map((g) => g.title), ["Designing for charities", "One client by June"]);
+  // A book made before this fix has the smaller goal only among its three.
+  const old = book({ "c4.three": [{ title: "One client by June", tag: "Work" }] });
+  assert.deepEqual(threeOptions(old).map((g) => g.title), ["One client by June"]);
+});
+
+const RUN = { title: "Run a 10k", tag: "Moving" };
+const CLIENTS = { title: "Win five clients", tag: "Work" };
+const READ = { title: "Read twelve books", tag: "Learning" };
+const planned = () => book({
+  "c4.three": [RUN, CLIENTS, READ],
+  "c4.plan.0.week": "run Tuesdays", "c4.plan.1.week": "client Fridays", "c4.plan.2.week": "ten pages a night",
+  "c4.honest.0.score": "8", "c4.honest.1.score": "5", "c4.honest.2.score": "9",
+  "c6.first.1.step": "email Priya", "c6.first.2.step": "pick a book",
+  "c5.work": [{ words: "Client Fridays", goal: 1 }, { words: "Ten pages", goal: 2 }],
+});
+
+test("taking a goal out moves the others' plans, scores, first steps and tiles with them", () => {
+  const b = chooseThree(planned(), [RUN, READ]);
+  assert.deepEqual(goals(b).map((g) => g.title), ["Run a 10k", "Read twelve books"]);
+  assert.equal(b.answers["c4.plan.0.week"], "run Tuesdays");
+  assert.equal(b.answers["c4.plan.1.week"], "ten pages a night");
+  assert.equal(b.answers["c4.honest.1.score"], "9");
+  assert.equal(b.answers["c6.first.1.step"], "pick a book");
+  assert.deepEqual(workTiles(b), [{ words: "Client Fridays", goal: -1 }, { words: "Ten pages", goal: 1 }]);
+  // Nothing is left behind for the next goal to pick up.
+  assert.ok(!Object.keys(b.answers).some((k) => /^(c4\.plan|c4\.honest|c6\.first)\.2\./.test(k)));
+  const fresh = chooseThree(b, [RUN, READ, { title: "Learn to swim", tag: "Moving" }]);
+  assert.equal(fresh.answers["c4.plan.2.week"], undefined);
+  assert.equal(workTiles(fresh)[0].goal, -1);
+});
+
+test("choosing a goal again brings back what was written for it, wherever it lands", () => {
+  const start = planned();
+  const b = chooseThree(chooseThree(start, [RUN, READ]), [RUN, READ, CLIENTS]);
+  assert.equal(b.answers["c4.plan.2.week"], "client Fridays");
+  assert.equal(b.answers["c4.honest.2.score"], "5");
+  assert.equal(b.answers["c6.first.2.step"], "email Priya");
+  assert.deepEqual(workTiles(b).map((w) => w.goal), [2, 1]);
+  assert.equal(b.answers["c4.aside"], undefined);
+  // All three out, one at a time, and back in the first order: the same book.
+  let c = chooseThree(start, [CLIENTS, READ]);
+  c = chooseThree(c, [READ]);
+  c = chooseThree(c, []);
+  for (const t of [[RUN], [RUN, CLIENTS], [RUN, CLIENTS, READ]]) c = chooseThree(c, t);
+  assert.deepEqual(c.answers, start.answers);
+});
+
+test("a crossed-out first step moves with its goal, and a smaller goal keeps its plan", () => {
+  let b = cross(dryChapter(planned(), "c6"), "c6.first.2.step", "borrow a book");
+  b = chooseThree(b, [CLIENTS, READ]);
+  assert.equal(current(b, "c6.first.1.step"), "borrow a book");
+  assert.equal(b.crossings["c6.first.2.step"], undefined);
+  b = chooseThree(chooseThree(b, [CLIENTS]), [READ]);
+  assert.equal(b.crossings["c6.first.0.step"].original, "pick a book");
+  const small = takeSmaller(planned(), 1, "One client by June");
+  assert.equal(small.answers["c4.plan.1.week"], "client Fridays");
+  assert.equal(chooseThree(small, [goals(small)[1]]).answers["c4.plan.0.week"], "client Fridays");
+  // The same goal twice would share one plan, so it's left as it was.
+  assert.deepEqual(goals(takeSmaller(planned(), 1, "Run a 10k")).length, 3);
+  assert.equal(chooseThree(planned(), [RUN, CLIENTS, RUN]).answers["c4.plan.0.week"], "run Tuesdays");
 });
 
 test("scenes for the board are short labels from 2031", () => {

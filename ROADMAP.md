@@ -8,6 +8,8 @@ What's open in arbor-website. Finished work lives in git history and pull reques
 - **Arbor Planner: verify or soften the `[check]` claims.** The evidence list in spec §10.4, the Safari storage claim (§9.1) and the photo library terms (open question 7). `added: 2026-12-20` `needed-before: Planner launch`
 
 ## Next
+- **Arbor Planner: crossing out on the lines still without it.** "Instead, I'll…" in `Ch4-S2b`, and the words on the board's tiles. Changing an "instead" also has to keep page 19's "Not this year" right. `added: 2026-12-22`
+- **Arbor Planner: small wording and layout fixes.** First steps say "in the next seven" days but land in the first week of January when written in December; "learned to stop" or "learned to say no" as the year's name suggests the Open Book, "a year of learning"; some buttons wrap onto two lines at phone width. `added: 2026-12-22`
 - **Arbor Planner: Across your life dots.** The person sets "How much does each part matter to you?"; the book shows Arbor's suggestion only. `added: 2026-12-20`
 - **Arbor Planner: saving to an Arbor account.** The `Ch6-S6` "What goes to your Arbor account" screen and the Core reshape of `POST /api/year-plan` (spec §11.3). Needs Vince's approval for the migration; the long view's field shapes wait for the Aevo work. Update the privacy policy's Planner section before it ships. `added: 2026-12-20`
 - **Arbor Planner: open questions 14 and 15.** Whether the account screen's switches all start on, and where the check-in wish is asked. `added: 2026-12-20`

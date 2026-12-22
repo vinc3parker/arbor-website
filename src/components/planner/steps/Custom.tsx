@@ -5,13 +5,13 @@ import { current, isDry, list, set, str } from "@/lib/planner/book";
 import { ASKS, LIFE_APPS_NOTE, WORK_Q, type Custom } from "@/lib/planner/content";
 import { plannerDates, icsFile } from "@/lib/planner/dates";
 import {
-  LIFE, MONTH_NAMES, MONTH_SHORT, acrossLife, goalOptions, goals, littleBetter, littleWorse, months, quietThisYear,
-  sceneOptions, scenes, sentences, shortLabel, valueOptions, workTiles, yearMoments,
+  LIFE, MONTH_NAMES, MONTH_SHORT, acrossLife, chooseThree, goals, littleBetter, littleWorse, months, quietThisYear,
+  sceneOptions, scenes, sentences, shortLabel, takeSmaller, threeOptions, valueOptions, withMoment, workTiles, yearMoments,
   type Goal, type Month, type Remembered, type Scene, type Tile,
 } from "@/lib/planner/derive";
 import { track } from "@/lib/planner/analytics";
 import { boardCells, TileFace } from "../book/Pages";
-import { Chips, Field, Ink, Paper, download, useBook } from "../ui";
+import { Chips, DryLine, Field, Ink, Paper, download, useBook } from "../ui";
 
 // The steps with screens of their own.
 
@@ -39,7 +39,7 @@ function Months() {
         <div key={i} className={i ? "pl-rowsep" : undefined} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
           <span className="serif" style={{ width: 82, flex: "none", fontSize: 16, lineHeight: "28px" }}>{MONTH_NAMES[i]}</span>
           <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-            {dry ? <div className="pl-dry">{m.text || (m.quiet ? "A quiet month." : "")}</div> : (
+            {dry ? (m.text ? <DryLine path={`c1.months.${i}.text`} label={MONTH_NAMES[i]} lines={2} /> : <div className="pl-dry">{m.quiet ? "A quiet month." : ""}</div>) : (
               <Ink label={MONTH_NAMES[i]} value={m.text ?? ""} lines={2} placeholder={m.quiet ? "A quiet month." : "What happened?"} onChange={(v) => put(i, { text: v })} />
             )}
             {!dry && (
@@ -68,12 +68,17 @@ function Remember() {
   const [rem, setRem, dry] = useAnswer<Remembered>("c1.remember");
   const ms = months(book);
   const written = ms.map((m, i) => ({ i, m })).filter((x) => x.m.text);
-  const put = (i: number, r: Partial<Remembered>) => {
-    const next: Remembered[] = [0, 1, 2].map((j) => rem[j] ?? { month: null, text: "" });
-    next[i] = { ...next[i], ...r };
-    setRem(next.filter((x, j) => x.text || x.why || j < next.findLastIndex((y) => y.text || y.why)));
-  };
-  if (dry) return <Paper>{rem.map((r, i) => <div key={i} className="pl-dry">{r.month != null ? MONTH_SHORT[r.month] + " · " : ""}{r.text}</div>)}</Paper>;
+  const put = (i: number, r: Partial<Remembered>) => setRem(withMoment(rem, i, r));
+  if (dry) return (
+    <Paper>
+      {rem.map((r, i) => r?.text ? (
+        <div key={i} className={i ? "pl-rowsep" : undefined} style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          {r.month != null && <span className="pl-sub">{MONTH_NAMES[r.month]}</span>}
+          <DryLine path={`c1.remember.${i}.text`} label={`Moment ${i + 1}`} />
+        </div>
+      ) : null)}
+    </Paper>
+  );
   return (
     <Paper>
       {[0, 1, 2].map((i) => {
@@ -98,6 +103,7 @@ function Remember() {
 }
 
 function Whys() {
+  const { book } = useBook();
   const [rem, setRem, dry] = useAnswer<Remembered>("c1.remember");
   const filled = rem.filter((r) => r?.text);
   if (!filled.length) return <Paper><p className="pl-sub" style={{ margin: 0 }}>Choose what you’ll remember in the step before, then come back.</p></Paper>;
@@ -105,8 +111,8 @@ function Whys() {
     <Paper>
       {rem.map((r, i) => r?.text ? (
         <div key={i} className={i ? "pl-rowsep" : undefined} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          <span className="pl-quote">{r.month != null ? `${MONTH_SHORT[r.month]} · ` : ""}{r.text}</span>
-          {dry ? <div className="pl-dry">{r.why}</div> : <Ink label={`Why ${r.text} mattered`} value={r.why ?? ""} lines={2} placeholder="It mattered because…" onChange={(v) => setRem(rem.map((x, j) => (j === i ? { ...x, why: v } : x)))} />}
+          <span className="pl-quote">{r.month != null ? `${MONTH_SHORT[r.month]} · ` : ""}{current(book, `c1.remember.${i}.text`)}</span>
+          {dry ? <DryLine path={`c1.remember.${i}.why`} label={`Why ${r.text} mattered`} lines={2} /> : <Ink label={`Why ${r.text} mattered`} value={r.why ?? ""} lines={2} placeholder="It mattered because…" onChange={(v) => setRem(rem.map((x, j) => (j === i ? { ...x, why: v } : x)))} />}
         </div>
       ) : null)}
     </Paper>
@@ -185,12 +191,14 @@ function Work() {
 const TAGS = ["Work", "Moving", "Money", "Learning", "Home", "Spare time", "People", "Little things"];
 
 function Three() {
-  const { book } = useBook();
-  const [three, setThree, dry] = useAnswer<Goal>("c4.three");
+  const { book, update } = useBook();
+  const three = goals(book);
+  const dry = isDry(book, "c4.three");
+  const setThree = (v: Goal[]) => update((b) => chooseThree(b, v));
   const [own, setOwn] = useAnswer<Goal>("c4.own");
   const [title, setTitle] = useState("");
   const [tag, setTag] = useState("");
-  const opts = [...goalOptions(book), ...own];
+  const opts = threeOptions(book);
   const on = (g: Goal) => three.some((x) => x.title === g.title);
   const toggle = (g: Goal) => !dry && setThree(on(g) ? three.filter((x) => x.title !== g.title) : three.length < 3 ? [...three, g] : three);
   return (
@@ -261,8 +269,8 @@ function Honest() {
             {score > 0 && score < 7 && (
               <>
                 <Field path={`c4.honest.${i}.smaller`} label="Below 7? Make it smaller, so it fits your real year" ph="e.g. Run twice a week, not every day" />
-                {current(book, `c4.honest.${i}.smaller`) && !isDry(book, "c4.three") && (
-                  <button type="button" className="pl-link" style={{ alignSelf: "flex-start" }} onClick={() => update((b) => set(set(b, "c4.three", goals(b).map((x, j) => (j === i ? { ...x, title: current(b, `c4.honest.${i}.smaller`) } : x))), `c4.honest.${i}.score`, ""))}>
+                {current(book, `c4.honest.${i}.smaller`).trim() && !isDry(book, "c4.three") && (
+                  <button type="button" className="pl-link" style={{ alignSelf: "flex-start" }} onClick={() => update((b) => takeSmaller(b, i, current(b, `c4.honest.${i}.smaller`).trim()))}>
                     Use the smaller one
                   </button>
                 )}
