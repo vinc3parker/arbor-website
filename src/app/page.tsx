@@ -90,10 +90,10 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
-              {/* How Arbor learns (brand guide 8.2). Seeing and removing it is the next section. */}
+              {/* What the trip shows, in our own words. The exact wording (brand guide 8.2) is for consent and the account page. */}
               <div className={styles.learns}>
-                <p>Each Arbor app learns from what you share with it.</p>
-                <p>Arbor brings that together, so every guide understands the whole of you.</p>
+                <p>You don’t have to tell every guide your whole story.</p>
+                <p>What you share with one can help the others, so a weekend away and the money for it get thought about together.</p>
               </div>
               <Link href="/how-it-works" className="ui-secondary">Why Arbor</Link>
             </div>
