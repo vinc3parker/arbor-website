@@ -4,7 +4,7 @@ import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { FoundingOffer } from "@/components/home/FoundingOffer";
 import { PlannerBand } from "@/components/home/PlannerBand";
-import { APP_ROADMAP } from "@/content/roadmap";
+import { Remembers } from "@/components/home/Remembers";
 import { APP_BRANDS, APP_ORDER, type AppId } from "@/lib/brand";
 import { bookYear } from "@/lib/planner/book";
 import { getPageSocialMetadata } from "@/lib/seo";
@@ -28,15 +28,6 @@ export const revalidate = 3600;
 const TRIP: { id: AppId; text: string }[] = [
   { id: "wend", text: "Wend planned a weekend in Brighton for £140." },
   { id: "nura", text: "Nura saw it was £20 more than you’d set aside, and asked what you’d like to do." },
-];
-
-// Brand guide 8.1, word for word. Each one is a promise: check the privacy policy before changing it.
-const PROMISES = [
-  { name: "Never sold.", text: "Arbor never sells your data and never uses it for adverts." },
-  { name: "One clear yes.", text: "You agree to sharing on its own screen when you join, never in the small print." },
-  { name: "Yours to see and remove.", text: "Everything Arbor has learned, any time, in one place." },
-  { name: "Only to help you.", text: "What Arbor learns is used to guide you, nothing else." },
-  { name: "Locks are respected.", text: "What you keep in one app stays in that app." },
 ];
 
 export default function Home() {
@@ -78,7 +69,6 @@ export default function Home() {
                     <span className={styles.guideWords}>
                       <strong>{app.name}, your {app.title}</strong>
                       <span>{app.line}</span>
-                      <small>{APP_ROADMAP[id].label}</small>
                     </span>
                     <span className={styles.chevron} aria-hidden>›</span>
                   </Link>
@@ -100,36 +90,32 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
-              {/* How Arbor learns, word for word (brand guide 8.2). */}
+              {/* How Arbor learns (brand guide 8.2). Seeing and removing it is the next section. */}
               <div className={styles.learns}>
                 <p>Each Arbor app learns from what you share with it.</p>
                 <p>Arbor brings that together, so every guide understands the whole of you.</p>
-                <p>You can see and remove anything Arbor has learned, any time.</p>
               </div>
               <Link href="/how-it-works" className="ui-secondary">Why Arbor</Link>
             </div>
-            <figure className={styles.phoneFrame}>
+            <div className={styles.phoneFrame}>
               <div className={styles.phone}>
                 <Image src="/images/home/nura-wend-trip.webp" alt="Nura showing that a weekend Wend planned costs £140, with £120 set aside, so it is £20 over" width={760} height={1652} sizes="(min-width: 1024px) 340px, 280px" />
               </div>
-              <figcaption>Nura, {APP_ROADMAP.nura.label.toLowerCase()}</figcaption>
-            </figure>
+            </div>
           </div>
         </section>
 
-        <section className={`site-container ${styles.promises}`} aria-labelledby="promises-heading">
-          <div>
-            <h2 id="promises-heading" className="type-h1">Five promises about what you share</h2>
+        <section className={`site-container ${styles.remembers}`} aria-labelledby="remembers-heading">
+          <div className={styles.sectionTop}>
+            <h2 id="remembers-heading" className="type-h1">You decide what Arbor remembers</h2>
+            <p>Your guides pick things up as you talk to them. Remove one here and see: it goes for every guide, straight away.</p>
+          </div>
+          <Remembers />
+          {/* The brand guide's promises (8.1) in plain words. Check the privacy policy before changing them. */}
+          <div className={styles.word}>
+            <p>Arbor asks before your guides share anything. It uses what you tell it to guide you, never for adverts, and never sells it.</p>
             <Link href="/privacy" className={styles.quietLink}>Read the privacy policy</Link>
           </div>
-          <dl>
-            {PROMISES.map(({ name, text }) => (
-              <div key={name}>
-                <dt>{name}</dt>
-                <dd>{text}</dd>
-              </div>
-            ))}
-          </dl>
         </section>
 
         <PlannerBand year={year} />
