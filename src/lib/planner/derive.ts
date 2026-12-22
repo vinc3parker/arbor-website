@@ -78,8 +78,55 @@ export function threeOptions(b: Book): Goal[] {
   return [...goalOptions(b), ...list<Goal>(b, "c4.own"), ...goals(b)].filter((g) => !seen.has(g.title) && seen.add(g.title));
 }
 
+/** What was written for a goal they've taken out, kept in case they choose it again. Its place in each path is "#". */
+interface Aside { title: string; answers: Record<string, unknown>; crossings: Book["crossings"]; tiles: number[] }
+
+/**
+ * Change their three. A goal's plan, sureness and first step are stored by its
+ * place (c4.plan.0…), and work tiles point to that place, so they all move
+ * with the goal. A goal taken out has its writing kept aside, and gets it back
+ * if it's chosen again.
+ */
+export function chooseThree(b: Book, next: Goal[]): Book {
+  const before = goals(b).map((g) => g.title);
+  const three = next.filter((g, i) => next.findIndex((x) => x.title === g.title) === i).slice(0, 3);
+  const place = (title: string) => three.findIndex((g) => g.title === title);
+  const kept = list<Aside>(b, "c4.aside");
+  const back = kept.filter((a) => place(a.title) >= 0);
+  const out: Aside[] = before.filter((t) => place(t) < 0).map((title) => ({ title, answers: {}, crossings: {}, tiles: [] }));
+  const outFor = (title: string) => out.find((a) => a.title === title)!;
+
+  const move = <V>(from: Record<string, V>, aside: "answers" | "crossings"): Record<string, V> => {
+    const to: Record<string, V> = {};
+    for (const [path, v] of Object.entries(from)) {
+      const m = /^(c4\.plan|c4\.honest|c6\.first)\.(\d+)\.(.+)$/.exec(path);
+      const title = m ? before[Number(m[2])] : undefined;
+      if (!m || title === undefined) to[path] = v;
+      else if (place(title) >= 0) to[`${m[1]}.${place(title)}.${m[3]}`] = v;
+      else (outFor(title)[aside] as Record<string, V>)[`${m[1]}.#.${m[3]}`] = v;
+    }
+    for (const a of back)
+      for (const [k, v] of Object.entries(a[aside] as Record<string, V>)) to[k.replace("#", String(place(a.title)))] = v;
+    return to;
+  };
+  const moved = { ...b, answers: move(b.answers, "answers"), crossings: move(b.crossings, "crossings") };
+
+  const work = workTiles(b).map((w, i) => {
+    const title = before[w.goal];
+    if (title !== undefined) {
+      if (place(title) < 0) outFor(title).tiles.push(i);
+      return { ...w, goal: place(title) };
+    }
+    const a = back.find((x) => x.tiles.includes(i));
+    return a ? { ...w, goal: place(a.title) } : w;
+  });
+  const aside = [...kept.filter((a) => !back.includes(a)), ...out].filter((a) => Object.keys(a.answers).length || a.tiles.length);
+  return set(set(set(moved, "c4.three", three), "c5.work", work), "c4.aside", aside);
+}
+
 /** Swap one of their three for the smaller version, and keep it as an option of their own. */
 export function takeSmaller(b: Book, i: number, title: string): Book {
+  if (goals(b).some((x) => x.title === title)) return b;
   const g = { ...goals(b)[i], title };
   const own = list<Goal>(b, "c4.own");
   const next = set(b, "c4.three", goals(b).map((x, j) => (j === i ? g : x)));

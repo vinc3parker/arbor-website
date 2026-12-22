@@ -5,7 +5,7 @@ import { current, isDry, list, set, str } from "@/lib/planner/book";
 import { ASKS, LIFE_APPS_NOTE, WORK_Q, type Custom } from "@/lib/planner/content";
 import { plannerDates, icsFile } from "@/lib/planner/dates";
 import {
-  LIFE, MONTH_NAMES, MONTH_SHORT, acrossLife, goals, littleBetter, littleWorse, months, quietThisYear,
+  LIFE, MONTH_NAMES, MONTH_SHORT, acrossLife, chooseThree, goals, littleBetter, littleWorse, months, quietThisYear,
   sceneOptions, scenes, sentences, shortLabel, takeSmaller, threeOptions, valueOptions, withMoment, workTiles, yearMoments,
   type Goal, type Month, type Remembered, type Scene, type Tile,
 } from "@/lib/planner/derive";
@@ -191,8 +191,10 @@ function Work() {
 const TAGS = ["Work", "Moving", "Money", "Learning", "Home", "Spare time", "People", "Little things"];
 
 function Three() {
-  const { book } = useBook();
-  const [three, setThree, dry] = useAnswer<Goal>("c4.three");
+  const { book, update } = useBook();
+  const three = goals(book);
+  const dry = isDry(book, "c4.three");
+  const setThree = (v: Goal[]) => update((b) => chooseThree(b, v));
   const [own, setOwn] = useAnswer<Goal>("c4.own");
   const [title, setTitle] = useState("");
   const [tag, setTag] = useState("");
