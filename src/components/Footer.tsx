@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { APP_BRANDS, APP_ORDER } from "@/lib/brand";
 import { AppDock } from "./AppDock";
+import { CookieChoicesButton } from "./GoogleAnalytics";
 
 export function Footer() {
   return (
@@ -57,7 +58,7 @@ export function Footer() {
         </div>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-5 border-t border-line pt-6 text-sm text-fg-3">
           <span>© 2026 Arbor</span>
-          <div className="flex flex-wrap gap-6"><Link href="/legal" className="transition hover:text-fg">Legal centre</Link><Link href="/privacy" className="transition hover:text-fg">Privacy</Link><Link href="/terms" className="transition hover:text-fg">Terms</Link></div>
+          <div className="flex flex-wrap gap-6"><Link href="/legal" className="transition hover:text-fg">Legal centre</Link><Link href="/privacy" className="transition hover:text-fg">Privacy</Link><Link href="/terms" className="transition hover:text-fg">Terms</Link><CookieChoicesButton className="transition hover:text-fg" /></div>
         </div>
       </div>
     </footer>

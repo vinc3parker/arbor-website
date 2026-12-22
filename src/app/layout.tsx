@@ -3,7 +3,7 @@ import { Poppins } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
-import { GoogleAnalytics } from "@next/third-parties/google";
+import { VisitCount } from "@/components/GoogleAnalytics";
 import { getOrganizationSchema, getWebsiteSchema } from "@/lib/schema";
 
 // Poppins is the only brand typeface (brand guide 5.14).
@@ -73,10 +73,10 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col">
+        <VisitCount />
         {children}
         <Analytics />
         <SpeedInsights />
-        <GoogleAnalytics gaId="G-K74WZKGYCY" />
       </body>
     </html>
   );

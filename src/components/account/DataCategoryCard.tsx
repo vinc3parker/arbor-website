@@ -9,7 +9,7 @@ import {
   type RemoveState,
 } from "@/app/profile/actions";
 import { Icon } from "@/components/Icon";
-import { appIcon, domainLabel, formatDay } from "./labels";
+import { appIcon, appName, domainLabel, formatDay } from "./labels";
 
 const initial: RemoveState = {};
 
@@ -169,6 +169,12 @@ function ItemRow({
       <div className="min-w-0 flex-1">
         <p className="text-base text-fg">{item.text}</p>
         {meta && <p className="mt-1 type-caption text-fg-2">{meta}</p>}
+        {item.locked && (
+          <p className="mt-1 flex items-center gap-1.5 type-caption text-fg-2">
+            <Icon name="lock" size={14} className="shrink-0" />
+            {item.source ? `Only ${appName(item.source)}’s guide uses this` : "None of your guides use this"}
+          </p>
+        )}
         {state.error && (
           <p role="alert" className="mt-1 type-caption text-danger">
             {state.error}
