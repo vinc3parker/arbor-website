@@ -61,7 +61,7 @@ export default async function DeleteAccountPage({
               Permanently delete account
             </button>
             <Link
-              href="/profile"
+              href={app ? `/profile?app=${app}` : "/profile"}
               className="ui-secondary"
             >
               Keep account
