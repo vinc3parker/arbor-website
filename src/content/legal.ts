@@ -8,8 +8,8 @@
  * This file is a mirror of that canonical source. When the wording changes
  * there, update it here too (and bump CONSENT_VERSIONS.arbor_core in Arbor Core
  * to the new effective date so users re-accept). Keep the two in step.
- * Current version / effective date: December 2, 2026 (Arbor account Terms and
- * Privacy Policy; arbor_core).
+ * Current version / effective date: Privacy Policy December 23, 2026; Terms
+ * December 2, 2026 (arbor_core follows the later of the two).
  * ────────────────────────────────────────────────────────────────────────────
  *
  * Framed for Arbor as a connected family of guide apps. Account-wide data flows
@@ -20,8 +20,9 @@
  * the registered legal entity (and company number/registered address) once
  * formed, and revisit the subprocessor list, transfers, and analytics sections if
  * the app's data practices change (e.g. adding Sentry). These documents are a
- * solid starting point, not legal advice — have a UK-qualified lawyer review
- * before launch.
+ * solid starting point, not legal advice, and no lawyer has reviewed them. Vince
+ * decided on 22 December 2026 to launch without a review and get one as the
+ * company grows; the questions to ask are in docs/legal-five-promises-draft.md.
  */
 
 export interface LegalSection {
@@ -54,7 +55,7 @@ export const LEGAL_META = {
   /**
    * Arbor-wide account and privacy notice revision.
    */
-  privacyEffectiveDate: "December 2, 2026",
+  privacyEffectiveDate: "December 23, 2026",
   governingLaw: "England and Wales",
   homeCountry: "the United Kingdom",
 } as const;
@@ -80,7 +81,8 @@ export const PRIVACY_POLICY: LegalDoc = {
       heading: "2. How Arbor apps work together",
       body: [
         "Each guide uses what you choose to share with it to give support in that area. If you separately agree to “Connect my life to Arbor”, selected summaries or useful facts an app has learned may be added to your shared Arbor understanding so another guide can take relevant context into account. This is not a blanket transfer of every message, journal, transaction, or record between apps.",
-        "Some information can be kept within the app where you shared it, or marked as locked so other guides do not use it. You can review, remove, or lock information shown in “What Arbor knows” in your account. The app’s own notice explains what it keeps and what it contributes to the shared understanding.",
+        "Some information stays within the app where you shared it. Arbor locks the most sensitive things it learns, so only the guide in that app uses them. You’ll see a lock on those in “What Arbor knows”. You can review and remove information shown there in your account. The app’s own notice explains what it keeps and what it contributes to the shared understanding.",
+        "What Arbor learns about you is used to guide you, and for nothing else, except where we need it to keep the Service secure or to meet a legal obligation.",
       ],
     },
     {
@@ -90,7 +92,7 @@ export const PRIVACY_POLICY: LegalDoc = {
         "Arbor Planner (arborapps.co/year) is a planner on our website. You don’t need an account to use it. Everything you put in your book (your answers, the photos you add, the names and birthdays of people you mention, and your choices) is kept only in this browser on this device. It is not sent to Arbor, and we can’t see it.",
         "Because your book is kept only in your browser, clearing this site’s data, or your browser clearing it for you, deletes it, and we can’t get it back. You can delete a book yourself from your shelf at any time. To keep a copy, download your book file: it contains your writing and photos, so anyone who has the file can open it.",
         "The things you can make from your book (the printable book and PDF, the calendar file, the book file and the share images) are made in your browser and are not sent to us. The share images never include your writing: they show only things like your book’s cover, how far you got, or the name of your year’s constellation, and you choose whether to share them.",
-        "On the website we count which steps of the planner people reach, which chapters they finish, which of these things they make and which Arbor apps they ask to hear about, using Google Analytics, so we can see where the planner could be clearer. Those counts never include anything you wrote.",
+        "If you say yes to Google Analytics on our website, we count which steps of the planner people reach, which chapters they finish, which of these things they make and which Arbor apps they ask to hear about, so we can see where the planner could be clearer. Those counts never include anything you wrote.",
         "Saving your plan to an Arbor account is not available yet. Before it is, we will update this section, and nothing will be saved to an account unless you choose it.",
       ],
     },
@@ -124,20 +126,22 @@ export const PRIVACY_POLICY: LegalDoc = {
     {
       heading: "8. How we use information and our legal bases",
       body: [
-        "We use your information to operate and secure your account, provide the apps and features you choose, maintain your membership, respond to support requests, and meet legal obligations. Depending on the purpose, our legal basis may be providing the service under our agreement with you, our legitimate interests in keeping and improving a secure service, a legal obligation, or your consent.",
+        "We use your information to operate and secure your account, provide the apps and features you choose, maintain your membership, respond to support requests, and meet legal obligations. Depending on the purpose, our legal basis may be providing the service under our agreement with you, our legitimate interests in keeping the Service secure and working well, a legal obligation, or your consent. We do not rely on those interests to use what Arbor has learned about you for anything other than guiding you and keeping the Service secure.",
         "Where an app processes special-category information such as health or wellbeing data, it will explain the relevant information and ask for the required separate consent. You can withdraw consent as described in the app; this does not affect processing that already took place before withdrawal.",
       ],
     },
     {
       heading: "9. Who helps us provide Arbor",
       body: [
-        "We use service providers to run Arbor, and share only the information they need for their role. These currently include Supabase for account authentication and databases; Railway for Arbor Core hosting; Anthropic for AI responses you request; Stripe for website membership payments; RevenueCat for memberships bought through the App Store or Google Play; and Apple and Google for app distribution, platform services and in-app payments. An app may also connect to an outside service when you choose to enable that feature; the app will explain this at the point of connection.",
+        "We use service providers to run Arbor, and share only the information they need for their role. These currently include Supabase for account authentication and databases; Railway for Arbor Core hosting; Anthropic for AI responses you request; Stripe for website membership payments; RevenueCat for memberships bought through the App Store or Google Play; Vercel for hosting our website and counting its visits and speed; Google Analytics for counting website visits, only if you say yes; and Apple and Google for app distribution, platform services and in-app payments. An app may also connect to an outside service when you choose to enable that feature; the app will explain this at the point of connection.",
       ],
     },
     {
       heading: "10. Advertising and analytics",
       body: [
-        "We do not sell your personal information or use it to target advertising. We do not currently use third-party advertising or cross-company tracking. If we introduce analytics or another materially different use, we will update this policy and provide any additional notice or choice required.",
+        "We do not sell your personal information or use it to target advertising. We do not use third-party advertising or cross-company tracking.",
+        "On our website, we ask whether we can use Google Analytics to see which pages and steps people use. It sets cookies and sends information about your visit to Google. It stays off unless you say yes, and you can change your answer at any time under “Cookie choices” at the foot of our pages. We don’t use it on the pages an app opens to sign you in, and we keep Google’s advertising features switched off.",
+        "We also use Vercel to count visits and measure how quickly pages load. It does not use cookies. If we introduce another materially different use, we will update this policy and provide any additional notice or choice required.",
       ],
     },
     {

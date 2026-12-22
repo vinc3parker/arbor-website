@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { GoogleAnalytics } from "@next/third-parties/google";
@@ -8,6 +8,7 @@ import {
   GA_ID,
   answerVisitChoice,
   clearAnalyticsCookies,
+  countOnly,
   isReopened,
   isSignInHandoff,
   reopenVisitChoice,
@@ -24,6 +25,11 @@ export function VisitCount() {
   const reopened = useSyncExternalStore(subscribe, isReopened, () => false);
   const handoff = isSignInHandoff(usePathname());
   const counting = choice === "yes" && !handoff;
+
+  // Runs before Google's script is added, so it starts with advertising off.
+  useLayoutEffect(() => {
+    if (counting) countOnly();
+  }, [counting]);
 
   useEffect(() => {
     if (choice === null) return;

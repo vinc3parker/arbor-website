@@ -63,6 +63,30 @@ export function answerVisitChoice(choice: "yes" | "no"): void {
   announce();
 }
 
+/**
+ * Tells Google to count visits and nothing else: no advertising storage, no
+ * signals from people's Google accounts. The privacy policy (section 10) says
+ * so. Has to be queued before Google's own setup, which reads the queue in order.
+ */
+export function countOnly(): void {
+  const w = window as unknown as { dataLayer?: unknown[] };
+  const queue = (w.dataLayer ??= []);
+  // Google only understands real `arguments` objects here, never plain arrays.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  function gtag(..._args: unknown[]) {
+    // eslint-disable-next-line prefer-rest-params
+    queue.push(arguments);
+  }
+  gtag("consent", "default", {
+    ad_storage: "denied",
+    ad_user_data: "denied",
+    ad_personalization: "denied",
+    analytics_storage: "granted",
+  });
+  gtag("set", "allow_google_signals", false);
+  gtag("set", "allow_ad_personalization_signals", false);
+}
+
 /** Pages an app opens to sign someone in. Their addresses carry one-time codes, so they're never counted and never asked on. */
 export function isSignInHandoff(pathname: string): boolean {
   return /^\/(app|app-auth|auth)(\/|$)/.test(pathname);

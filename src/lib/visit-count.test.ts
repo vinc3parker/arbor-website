@@ -74,3 +74,19 @@ test("only Google Analytics cookies are cleared", async () => {
   const { analyticsCookies } = await load();
   assert.deepEqual(analyticsCookies("_ga=1; sb-auth=2; _ga_K74WZKGYCY=3; _gallery=4"), ["_ga", "_ga_K74WZKGYCY"]);
 });
+
+test("Google is told to keep advertising off before anything else", async () => {
+  const w = globalThis.window as unknown as { dataLayer?: IArguments[] };
+  delete w.dataLayer;
+  (await load()).countOnly();
+  const [consent, ...sets] = w.dataLayer!.map((entry) => Array.from(entry));
+  assert.deepEqual(consent.slice(0, 2), ["consent", "default"]);
+  const answer = consent[2] as Record<string, string>;
+  assert.equal(answer.ad_storage, "denied");
+  assert.equal(answer.ad_user_data, "denied");
+  assert.equal(answer.ad_personalization, "denied");
+  assert.deepEqual(sets, [
+    ["set", "allow_google_signals", false],
+    ["set", "allow_ad_personalization_signals", false],
+  ]);
+});
