@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bookYear, cross, current, dryChapter, isBook, isDry, newBook, normalise, seal, set, timeLabel, type Book } from "./book.ts";
+import { bookYear, cross, current, dryChapter, isBook, isDry, list, newBook, normalise, rows, seal, set, timeLabel, type Book } from "./book.ts";
 import { CHAPTERS, STEPS, STEP_BY_ID, stepNumber, stepsOf } from "./content.ts";
 import { icsFile, nextWeekday, plannerDates, seasonDates } from "./dates.ts";
-import { acrossLife, goalOptions, littleBetter, notThisYear, quietThisYear, sceneOptions, shortLabel } from "./derive.ts";
+import { acrossLife, goalOptions, goals, littleBetter, months, notThisYear, quietThisYear, remembered, sceneOptions, shortLabel, takeSmaller, threeOptions, twoYearsNow, withMoment } from "./derive.ts";
 
 const DEC = new Date(2026, 11, 19, 10);
 
@@ -35,6 +35,38 @@ test("dry ink can be crossed out, and the original stays", () => {
   b = cross(b, "c1.taught.1", "ask for help much sooner");
   assert.equal(current(b, "c1.taught.1"), "ask for help much sooner");
   assert.equal(b.crossings["c1.taught.1"].original, "say yes first");
+});
+
+test("a line in a list can be crossed out too, and the book reads the new one", () => {
+  let b = dryChapter(book({
+    "c1.months": [{ text: "Started the new job" }, { text: "", quiet: true }],
+    "c1.remember": [{ month: 0, text: "The new job", why: "It was time" }],
+    "c1.proud": [{ did: "kept going", took: "patience" }],
+    "c4.twoYears": [{ t: "I have three clients" }],
+  }), "c1");
+  b = cross(b, "c1.months.0.text", "Started at the studio");
+  b = cross(b, "c1.remember.0.why", "I was ready");
+  b = cross(b, "c1.proud.0.did", "kept running");
+  b = cross(b, "c4.twoYears.0.t", "I have two clients");
+  assert.equal(months(b)[0].text, "Started at the studio");
+  assert.equal(months(b)[1].quiet, true);
+  assert.equal(remembered(b)[0].why, "I was ready");
+  assert.deepEqual(rows(b, "c1.proud"), [{ did: "kept running", took: "patience" }]);
+  assert.equal(b.crossings["c1.proud.0.did"].original, "kept going");
+  // What they first wrote is never changed.
+  assert.deepEqual(list(b, "c1.proud"), [{ did: "kept going", took: "patience" }]);
+  // A goal chosen for the old line follows it to the new one.
+  assert.equal(twoYearsNow(b, "I have three clients"), "I have two clients");
+});
+
+test("choosing a month for a moment sticks before anything is written", () => {
+  let rem = withMoment([], 0, { month: 5 });
+  assert.deepEqual(rem, [{ month: 5, text: "" }]);
+  rem = withMoment(rem, 2, { text: "Moved flat" });
+  assert.equal(rem.length, 3);
+  assert.equal(rem[0].month, 5);
+  rem = withMoment(rem, 2, { text: "" });
+  assert.deepEqual(withMoment(rem, 0, { month: null }), []);
 });
 
 test("sealing dries every chapter", () => {
@@ -85,6 +117,19 @@ test("goal options come from their own words, and the rest wait for later", () =
   const opts = goalOptions(b).map((g) => g.title);
   assert.deepEqual(opts, ["I run three times a week", "Leading a small team", "read for twenty minutes"]);
   assert.deepEqual(notThisYear(b).map((g) => g.title), ["I run three times a week", "read for twenty minutes"]);
+});
+
+test("a goal made smaller stays in the list, chosen or not", () => {
+  let b = book({ "c3.work.w1": "Designing for charities", "c4.three": [{ title: "Designing for charities", tag: "Work" }], "c4.honest.0.score": "5" });
+  b = takeSmaller(b, 0, "One client by June");
+  assert.deepEqual(goals(b), [{ title: "One client by June", tag: "Work" }]);
+  assert.equal(b.answers["c4.honest.0.score"], undefined);
+  assert.deepEqual(threeOptions(b).map((g) => g.title), ["Designing for charities", "One client by June"]);
+  b = set(b, "c4.three", []);
+  assert.deepEqual(threeOptions(b).map((g) => g.title), ["Designing for charities", "One client by June"]);
+  // A book made before this fix has the smaller goal only among its three.
+  const old = book({ "c4.three": [{ title: "One client by June", tag: "Work" }] });
+  assert.deepEqual(threeOptions(old).map((g) => g.title), ["One client by June"]);
 });
 
 test("scenes for the board are short labels from 2031", () => {

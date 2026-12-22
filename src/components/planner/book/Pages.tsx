@@ -1,9 +1,9 @@
 import type { CSSProperties, ReactNode } from "react";
-import { current, list, longDate, str, type Book } from "@/lib/planner/book";
+import { current, list, longDate, rows, str, type Book } from "@/lib/planner/book";
 import { AREAS5, CHAPTERS, WEEKDAY } from "@/lib/planner/content";
 import {
   MONTH_NAMES, MONTH_SHORT, acrossLife, goals, leaving, littleBetter, littleWorse, months, notThisYear, pastYear,
-  quietThisYear, remembered, scenes, tiles, twoYears, values, workTiles, type Tile,
+  quietThisYear, remembered, scenes, tiles, twoYearsNow, values, workTiles, type Tile,
 } from "@/lib/planner/derive";
 import { plannerDates } from "@/lib/planner/dates";
 import { YearRing } from "../YearRing";
@@ -35,16 +35,19 @@ function Lbl({ children, style }: { children: ReactNode; style?: CSSProperties }
 }
 
 /** A written line, or ruled space when it's empty. Crossed-out lines keep the original, struck. */
-function T({ b, path, text, lines = 1, size = 15, italic = true }: { b: Book; path?: string; text?: string; lines?: number; size?: number; italic?: boolean }) {
-  const cross = path ? b.crossings[path] : undefined;
-  const value = text ?? (path ? current(b, path) : "");
-  if (!value && !cross) return <Ruled h={lines * 26} />;
+function T({ b, path, lines = 1, size = 15, italic = true }: { b: Book; path?: string; lines?: number; size?: number; italic?: boolean }) {
+  if (!path || (!current(b, path) && !b.crossings[path])) return <Ruled h={lines * 26} />;
   return (
     <p style={{ margin: 0, fontSize: size, lineHeight: 1.5, fontStyle: italic ? "italic" : "normal", overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>
-      {cross && <span style={{ textDecoration: "line-through", color: "#7a6850" }}>{cross.original} </span>}
-      {value}
+      <S b={b} path={path} />
     </p>
   );
+}
+
+/** A written line inside another: the same crossing-out as T, without the paragraph. */
+function S({ b, path }: { b: Book; path: string }) {
+  const cross = b.crossings[path];
+  return <>{cross && <span style={{ textDecoration: "line-through", color: "#7a6850" }}>{cross.original} </span>}{current(b, path)}</>;
 }
 
 function Page({ b, n, part, children, gap = 14, pad = "44px 56px 40px 60px", noHead, style }: { b: Book; n: number; part?: string; children: ReactNode; gap?: number; pad?: string; noHead?: boolean; style?: CSSProperties }) {
@@ -139,7 +142,7 @@ function P2({ b }: { b: Book }) {
 
 function P3({ b }: { b: Book }) {
   return (
-    <Opener b={b} n={3} num="I" title="The year behind me" big={<div style={{ fontSize: 30, lineHeight: 1.25, fontStyle: "italic" }}>{current(b, "c1.name.title") || <Ruled h={78} />}</div>}>
+    <Opener b={b} n={3} num="I" title="The year behind me" big={<div style={{ fontSize: 30, lineHeight: 1.25, fontStyle: "italic" }}>{current(b, "c1.name.title") ? <S b={b} path="c1.name.title" /> : <Ruled h={78} />}</div>}>
       <div style={sub}>{pastLabel(b)}, in one sentence</div>
       <T b={b} path="c1.name.sentence" lines={3} size={18} />
     </Opener>
@@ -159,7 +162,7 @@ function Months({ b, n, from, photos }: { b: Book; n: number; from: number; phot
         <div key={i} style={{ display: "flex", gap: 12, borderTop: "1px solid rgba(60,45,30,.15)", paddingTop: 8, minHeight: 92 }}>
           <div style={{ width: 70, flex: "none", fontSize: 15 }}>{MONTH_NAMES[from + i]}</div>
           <div style={{ flex: 1, minWidth: 0, fontSize: 14, lineHeight: 1.45, fontStyle: "italic", overflow: "hidden", maxHeight: 84 }}>
-            {m.quiet && !m.text ? <span style={tag}>A quiet month.</span> : m.text || <Ruled h={78} />}
+            {m.quiet && !m.text ? <span style={tag}>A quiet month.</span> : m.text ? <S b={b} path={`c1.months.${from + i}.text`} /> : <Ruled h={78} />}
           </div>
           {m.photo && <Photo url={photos[m.photo]} h={64} />}
         </div>
@@ -170,7 +173,6 @@ function Months({ b, n, from, photos }: { b: Book; n: number; from: number; phot
 
 function P6({ b }: { b: Book }) {
   const r = remembered(b);
-  const people = list<{ name: string; line: string }>(b, "c1.people");
   return (
     <Page b={b} n={6} part="Part I · The year behind me" gap={12}>
       <Lbl>What I’ll remember</Lbl>
@@ -178,16 +180,16 @@ function P6({ b }: { b: Book }) {
         <div key={i} style={{ display: "flex", flexDirection: "column", gap: 3 }}>
           <div style={{ display: "flex", gap: 10, alignItems: "baseline" }}>
             <span style={{ ...tag, width: 34 }}>{r[i]?.month != null ? MONTH_SHORT[r[i].month!] : ""}</span>
-            {r[i]?.text ? <span style={{ fontSize: 16 }}>{r[i].text}</span> : <div style={{ flex: 1 }}><Ruled h={26} /></div>}
+            {r[i]?.text ? <span style={{ fontSize: 16 }}><S b={b} path={`c1.remember.${i}.text`} /></span> : <div style={{ flex: 1 }}><Ruled h={26} /></div>}
           </div>
-          <div style={{ paddingLeft: 44 }}><T b={b} text={r[i]?.why} size={14} /></div>
+          <div style={{ paddingLeft: 44 }}><T b={b} path={`c1.remember.${i}.why`} size={14} /></div>
         </div>
       ))}
       <Lbl style={{ marginTop: 8 }}>Who mattered</Lbl>
       {[0, 1, 2, 3, 4].map((i) => (
         <div key={i} style={{ display: "flex", gap: 10, alignItems: "baseline", borderBottom: "1px solid rgba(60,45,30,.2)", minHeight: 28 }}>
-          <span style={{ fontSize: 15, flex: "none" }}>{people[i]?.name}</span>
-          <span style={{ fontSize: 14, fontStyle: "italic" }}>{people[i]?.line}</span>
+          <span style={{ fontSize: 15, flex: "none" }}><S b={b} path={`c1.people.${i}.name`} /></span>
+          <span style={{ fontSize: 14, fontStyle: "italic" }}><S b={b} path={`c1.people.${i}.line`} /></span>
         </div>
       ))}
     </Page>
@@ -195,7 +197,6 @@ function P6({ b }: { b: Book }) {
 }
 
 function P7({ b }: { b: Book }) {
-  const p = list<{ did: string; took: string }>(b, "c1.proud");
   return (
     <Page b={b} n={7} part="Part I · The year behind me" gap={14}>
       <Lbl>What I’m proud of</Lbl>
@@ -205,9 +206,9 @@ function P7({ b }: { b: Book }) {
           <span style={{ ...tag, width: 12 }}>{i + 1}</span>
           <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 4 }}>
             <div style={sub}>I’m proud that I</div>
-            <T b={b} text={p[i]?.did} lines={2} size={16} italic={false} />
+            <T b={b} path={`c1.proud.${i}.did`} lines={2} size={16} italic={false} />
             <div style={sub}>What it took</div>
-            <T b={b} text={p[i]?.took} size={14} />
+            <T b={b} path={`c1.proud.${i}.took`} size={14} />
           </div>
         </div>
       ))}
@@ -327,14 +328,14 @@ function P14({ b }: { b: Book }) {
 }
 
 function P15({ b }: { b: Book }) {
-  const people = list<{ name: string; age: string }>(b, "c3.date.people");
+  const people = rows<{ name: string; age: string }>(b, "c3.date.people");
   const my = Number(str(b, "c3.date.myAge"));
   return (
     <Page b={b} n={15} part="Part III · Five years from now" gap={10}>
       <Lbl>December {b.year + 4}</Lbl>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 18px", fontSize: 15 }}>
         <span>I’ll be {my ? my + 5 : "__"}</span>
-        {people.filter((p) => p?.name).map((p, i) => <span key={i}>{p.name} {Number(p.age) ? Number(p.age) + 5 : ""}</span>)}
+        {people.map((p, i) => p?.name ? <span key={i}><S b={b} path={`c3.date.people.${i}.name`} /> {Number(p.age) ? Number(p.age) + 5 : ""}</span> : null)}
       </div>
       <Lbl style={{ marginTop: 8 }}>An ordinary Tuesday</Lbl>
       {WEEKDAY.map((w) => (
@@ -342,7 +343,7 @@ function P15({ b }: { b: Book }) {
       ))}
       <Lbl style={{ marginTop: 8 }}>Who I’ve become</Lbl>
       <T b={b} path="c3.become.kind" size={14} />
-      {[0, 1, 2].map((i) => <div key={i} style={{ fontSize: 14, fontStyle: "italic" }}>{list<{ t: string }>(b, "c3.become.someone")[i]?.t ? `I’m someone who ${list<{ t: string }>(b, "c3.become.someone")[i].t}` : <Ruled h={26} />}</div>)}
+      {[0, 1, 2].map((i) => <div key={i} style={{ fontSize: 14, fontStyle: "italic" }}>{current(b, `c3.become.someone.${i}.t`) ? <>I’m someone who <S b={b} path={`c3.become.someone.${i}.t`} /></> : <Ruled h={26} />}</div>)}
     </Page>
   );
 }
@@ -424,7 +425,7 @@ function P20({ b }: { b: Book }) {
     <Page b={b} n={20} part="Part IV · This year" gap={10}>
       <Lbl>Two years out · December {b.year + 1}</Lbl>
       <div style={tag}>By then, it’s true that…</div>
-      {[0, 1, 2].map((i) => <T key={i} b={b} text={twoYears(b)[i]} size={15} />)}
+      {[0, 1, 2].map((i) => <T key={i} b={b} path={`c4.twoYears.${i}.t`} size={15} />)}
       <Lbl style={{ marginTop: 10 }}>Keep doing</Lbl>
       <p style={{ margin: 0, fontSize: 15, fontStyle: "italic" }}>{keep.join(" · ") || <Ruled h={26} />}</p>
       <Lbl style={{ marginTop: 10 }}>Leave in {b.year - 1}</Lbl>
@@ -438,10 +439,7 @@ function P20({ b }: { b: Book }) {
   );
 }
 
-const twoYearsLine = (b: Book, i: number) => {
-  const to = str(b, `c4.plan.${i}.to`);
-  return to || "";
-};
+const twoYearsLine = (b: Book, i: number) => twoYearsNow(b, str(b, `c4.plan.${i}.to`));
 
 function P21({ b }: { b: Book }) {
   const gs = goals(b);

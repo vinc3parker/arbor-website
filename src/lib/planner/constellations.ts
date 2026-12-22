@@ -1,4 +1,4 @@
-import { current, list, str, type Book } from "./book.ts";
+import { current, list, rows, str, type Book } from "./book.ts";
 import { AREAS5, LITTLE_PARTS } from "./content.ts";
 import { months, remembered } from "./derive.ts";
 
@@ -150,7 +150,7 @@ function sources(b: Book): Source[] {
   for (const r of remembered(b)) { add(r.text, 2.5); add(r.why ?? "", 2); }
   add(current(b, "c1.taught.1"), 2);
   add(current(b, "c1.taught.2"), 2);
-  for (const p of list<{ did: string }>(b, "c1.proud")) add(p?.did ?? "", 2);
+  for (const p of rows<{ did: string }>(b, "c1.proud")) add(p?.did ?? "", 2);
   for (const m of months(b)) add(m.text ?? "", 1);
   for (const [part] of LITTLE_PARTS) { add(current(b, `c1.little.${part}.better`), 1); add(current(b, `c1.little.${part}.worse`), 1); }
   for (const a of AREAS5) add(current(b, `c1.living.${a.id}.a1`), 1);

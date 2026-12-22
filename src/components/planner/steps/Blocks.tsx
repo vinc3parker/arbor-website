@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { current, isDry, list, set, str, type Book } from "@/lib/planner/book";
+import { current, isDry, list, rows as rowsNow, set, str, type Book } from "@/lib/planner/book";
 import type { Block, OptionSource, QuoteSource, Step, TabSource } from "@/lib/planner/content";
-import { goals, leaving, strengths, twoYears, values } from "@/lib/planner/derive";
+import { goals, leaving, strengths, twoYears, twoYearsNow, values } from "@/lib/planner/derive";
 import { YearRing } from "../YearRing";
-import { Chips, Field, Ink, Paper, Tabs, useBook } from "../ui";
+import { Chips, DryLine, Field, Ink, Paper, Tabs, useBook } from "../ui";
 
 // The shared blocks most steps are made of. A block's key is a full answer
 // path, or (inside tabs) a key under `${base}.${tab}`.
@@ -30,7 +30,7 @@ function options(b: Book, src: string[] | OptionSource): string[] {
 
 function quote(b: Book, from: QuoteSource, tab?: TabDef): string {
   switch (from) {
-    case "proud": return list<{ did: string }>(b, "c1.proud").map((p) => p?.did).filter(Boolean).join("; ");
+    case "proud": return rowsNow<{ did: string }>(b, "c1.proud").map((p) => p?.did).filter(Boolean).join("; ");
     case "sentence": return current(b, "c3.sentence");
     case "thisYear": return tab ? [current(b, `c1.living.${tab.id}.a1`), str(b, `c1.living.${tab.id}.felt`) && `Felt ${str(b, `c1.living.${tab.id}.felt`).toLowerCase()}.`].filter(Boolean).join(" ") : "";
     case "letterNearly": return current(b, "c3.letter.nearly");
@@ -60,7 +60,7 @@ function Rows({ block }: { block: Extract<Block, { t: "rows" }> }) {
             {block.cols.map((c) => (
               <div key={c.k}>
                 {block.cols.length > 1 && (block.numbered || c.lines) && <span className="pl-flabel">{c.label}</span>}
-                {dry ? <div className="pl-dry">{rows[i]?.[c.k] ?? ""}</div> : (
+                {dry ? <DryLine path={`${block.key}.${i}.${c.k}`} label={`${c.label} ${i + 1}`} lines={c.lines} /> : (
                   <Ink label={`${c.label} ${i + 1}`} value={rows[i]?.[c.k] ?? ""} lines={c.lines ?? 1} placeholder={c.ph} onChange={(v) => setCell(i, c.k, v)} />
                 )}
               </div>
@@ -83,7 +83,7 @@ export function BlockView({ block, base, tab }: { block: Block; base?: string; t
     case "chips": {
       const p = path(block.key);
       const opts = options(book, block.options);
-      const v = book.answers[p];
+      const v = block.options === "twoYears" ? twoYearsNow(book, str(book, p)) : book.answers[p];
       return (
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           <span className="pl-flabel">{block.label}</span>
