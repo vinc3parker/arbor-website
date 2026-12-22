@@ -5,14 +5,14 @@ import { GroveConceptIllustration } from "@/components/GroveSection";
 import { GroveFooter, GroveHeader } from "@/components/grove/GroveChrome";
 
 const description =
-  "Explore the idea behind Arbor Grove: a future web workspace for deeper planning and reflection with your personal guides. Development has not started.";
+  "Arbor Grove is a web workspace for deeper planning and reflection with your personal guides. It is in development, with no release date yet.";
 
 export const metadata: Metadata = {
-  title: "Arbor Grove, a future workspace",
+  title: "Arbor Grove, a workspace in development",
   description,
   alternates: { canonical: "https://arborapps.co/grove" },
   openGraph: {
-    title: "Arbor Grove, a future workspace",
+    title: "Arbor Grove, a workspace in development",
     description,
     url: "https://arborapps.co/grove",
     siteName: "Arbor",
@@ -21,13 +21,13 @@ export const metadata: Metadata = {
         url: "https://arborapps.co/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Arbor Grove, a future workspace concept",
+        alt: "Arbor Grove, a workspace in development",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Arbor Grove, a future workspace",
+    title: "Arbor Grove, a workspace in development",
     description,
     images: ["https://arborapps.co/og-image.png"],
   },
@@ -55,8 +55,8 @@ export default function GroveConceptPage() {
 
       <section className="site-container pb-16 pt-32 sm:pb-24 sm:pt-36">
         <div className="mb-10 flex flex-wrap items-center justify-between gap-5 border-b border-line pb-6">
-          <p className="text-base font-medium">A future Arbor workspace</p>
-          <span className="ui-status bg-transparent">Concept stage, development not started</span>
+          <p className="text-base font-medium">Arbor’s web workspace</p>
+          <span className="ui-status bg-transparent">In development</span>
         </div>
 
         <div className="grid gap-10 pb-14 lg:grid-cols-[1.3fr_0.7fr] lg:items-end lg:gap-16">
@@ -65,11 +65,11 @@ export default function GroveConceptPage() {
           </div>
           <div className="lg:pb-2">
             <p className="type-body text-fg-2">
-              Grove is our vision for a web workspace: a larger surface to plan,
-              reflect and bring your guides together.
+              Grove is a web workspace: a larger surface to plan, reflect and bring
+              your guides together.
             </p>
             <p className="mt-5 text-base text-fg-2">
-              It is still an idea. Development has not begun and there is no
+              We are building it now. Access is not open yet and there is no
               release date.
             </p>
             <Link href="#vision" className="mt-6 inline-flex min-h-11 items-center gap-3 text-base font-medium underline decoration-line underline-offset-8 transition hover:decoration-fg">
@@ -87,7 +87,7 @@ export default function GroveConceptPage() {
             <div>
               <h2 className="type-h1 max-w-3xl">Some things need space to think.</h2>
               <p className="mt-6 max-w-2xl type-body text-fg-2">
-                Your phone is with you in the moment. Grove would offer a place
+                Your phone is with you in the moment. Grove is being built as a place
                 to step back, see the connections and spend time with the plans
                 that deserve more attention.
               </p>
@@ -103,7 +103,7 @@ export default function GroveConceptPage() {
             ))}
           </div>
           <p className="mt-10 text-sm text-fg-2">
-            These are directions we are exploring. The design and scope are still open.
+            This is what we are building towards. The design is still changing.
           </p>
         </div>
       </section>
@@ -112,8 +112,8 @@ export default function GroveConceptPage() {
         <div>
           <h2 className="type-h2 max-w-2xl">The apps come first.</h2>
           <p className="mt-6 max-w-2xl type-body text-fg-2">
-            Our focus is testing and building the Arbor apps. Grove remains a
-            future concept while that work continues.
+            Our main focus is testing and building the Arbor apps. Grove is in
+            development alongside them.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/guides" className="ui-primary px-6">Meet the guides</Link>

@@ -33,7 +33,7 @@ export function GroveConceptIllustration({ compact = false }: { compact?: boolea
       </div>
 
       <figcaption className="border-t border-line px-6 py-4 text-sm leading-relaxed text-fg-2">
-        An illustration of the vision. Grove has not entered development.
+        An illustration of the vision. Grove is in development, and this is not a picture of the product.
       </figcaption>
     </figure>
   );
@@ -44,18 +44,18 @@ export function GroveSection() {
     <section className="border-y border-line bg-surface">
       <div className="site-container grid gap-12 py-24 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-20">
         <div>
-          <span className="ui-status mb-7 bg-transparent">A future idea</span>
+          <span className="ui-status mb-7 bg-transparent">In development</span>
           <h2 className="type-h1 max-w-lg">More room to see the whole picture.</h2>
           <p className="mt-6 max-w-lg type-body text-fg-2">
-            Our vision for a web workspace, bringing your guides together for
+            A web workspace that brings your guides together for
             deeper planning and reflection on a larger screen.
           </p>
           <p className="mt-5 max-w-lg text-base text-fg-2">
-            Grove is at the concept stage. Development has not started and there
-            is no release date.
+            Grove is in development. Access is not open yet and there is no
+            release date.
           </p>
           <Link href="/grove" className="ui-secondary mt-8 px-6">
-            Explore the idea
+            See what we’re building
           </Link>
         </div>
 

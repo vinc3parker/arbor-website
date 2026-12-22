@@ -3,13 +3,13 @@ import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { GuideGrowthMap } from "@/components/guides/GuideGrowthMap";
-import { APP_ROADMAP, type DevelopmentStage } from "@/content/roadmap";
+import { APP_ROADMAP, ROADMAP_CHECKED, type DevelopmentStage } from "@/content/roadmap";
 import { APP_BRANDS, APP_ORDER } from "@/lib/brand";
 import styles from "@/components/marketing/StoryPages.module.css";
 import { getPageSocialMetadata } from "@/lib/seo";
 
 const title = "Arbor app development progress | Testing and roadmap";
-const description = "See which Arbor guide apps are in testing, development or early planning, and what each stage means for access and release.";
+const description = "See which Arbor guide apps are in testing and which are being built, and what each stage means for access and release.";
 
 export const metadata: Metadata = {
   title,
@@ -25,7 +25,19 @@ const stageNotes: { stage: DevelopmentStage; label: string; title: string; body:
   { stage: "pre-development", label: "Pre-development", title: "Shaping what comes next.", body: "We’re defining the direction of these guides. Product development has not started, so there is no release date or testing access yet." },
 ];
 const inWords = (n: number) => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"][n];
-const count = (...stages: DevelopmentStage[]) => APP_ORDER.filter(id => stages.includes(APP_ROADMAP[id].stage)).length;
+const appsAt = (stage: DevelopmentStage) => APP_ORDER.filter(id => APP_ROADMAP[id].stage === stage);
+// "three apps are in testing, two are getting ready for it and three are being built", leaving out empty stages.
+const summary = new Intl.ListFormat("en-GB").format(
+  ([
+    ["testing", "in testing"],
+    ["approaching-testing", "getting ready for testing"],
+    ["development", "being built"],
+    ["pre-development", "still being planned"],
+  ] as const)
+    .map(([stage, words]) => ({ n: appsAt(stage).length, words }))
+    .filter(({ n }) => n > 0)
+    .map(({ n, words }, index) => `${inWords(n)}${index === 0 ? (n === 1 ? " app" : " apps") : ""} ${n === 1 ? "is" : "are"} ${words}`),
+);
 
 export default function ProgressPage() {
   return (
@@ -35,16 +47,16 @@ export default function ProgressPage() {
 
         <div className={styles.progressLead}>
           <h1 className={styles.title}>Where each app is now</h1>
-          <p className={styles.intro}>As of October 2026, {inWords(count("testing"))} apps are in testing, {inWords(count("development", "approaching-testing"))} are being built and {inWords(count("pre-development"))} are still being planned.</p>
+          <p className={styles.intro}>As of {ROADMAP_CHECKED}, {summary}.</p>
         </div>
       </div></header>
       <GuideGrowthMap />
       <section className={`site-container ${styles.progressDetails}`} aria-labelledby="stages-heading">
         <div><h2 id="stages-heading" className={styles.sectionTitle}>What “in testing” means</h2><p className={styles.body}>A useful guide has to earn its place in your day. These stages show where the work is. They don&apos;t tell you how long you&apos;ll have to wait.</p></div>
         <div className={styles.detailsList}>
-          {stageNotes.map(({ stage, label, title, body }, index) => <details key={stage} open={index === 0}>
+          {stageNotes.filter(({ stage }) => appsAt(stage).length > 0).map(({ stage, label, title, body }, index) => <details key={stage} open={index === 0}>
             <summary>{label}</summary>
-            <p><strong className="font-medium text-fg">{title}</strong><br />{body}<br /><span className="mt-3 inline-block">{APP_ORDER.filter(id => APP_ROADMAP[id].stage === stage).map((id, appIndex) => <span key={id}>{appIndex > 0 && ", "}<Link href={`/${id}`} className="underline underline-offset-4">{APP_BRANDS[id].name}</Link></span>)}</span></p>
+            <p><strong className="font-medium text-fg">{title}</strong><br />{body}<br /><span className="mt-3 inline-block">{appsAt(stage).map((id, appIndex) => <span key={id}>{appIndex > 0 && ", "}<Link href={`/${id}`} className="underline underline-offset-4">{APP_BRANDS[id].name}</Link></span>)}</span></p>
           </details>)}
         </div>
       </section>
@@ -55,8 +67,8 @@ export default function ProgressPage() {
       </div></section>
 
       <section className={`site-container ${styles.future}`} aria-labelledby="grove-future-heading">
-        <div><h2 id="grove-future-heading">Arbor Grove is an idea for later</h2></div>
-        <div><p className={styles.body}>Grove would be a web workspace for your guides. Our focus now is the guide apps; Grove&apos;s development has not started and there&apos;s no release date.</p><Link href="/grove" className={styles.textLink}>Explore the Grove idea</Link></div>
+        <div><h2 id="grove-future-heading">Arbor Grove is in development too</h2></div>
+        <div><p className={styles.body}>Grove is a web workspace for your guides. The guide apps come first, and we&apos;re building Grove alongside them. Access is not open yet and there&apos;s no release date.</p><Link href="/grove" className={styles.textLink}>See what we&apos;re building</Link></div>
       </section>
       <Footer />
     </main>

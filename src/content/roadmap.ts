@@ -6,7 +6,11 @@ export type DevelopmentStage =
   | "development"
   | "pre-development";
 
-// Public milestones reviewed October 2026. Download availability is separate:
+// The month the stages below were last checked. Our progress shows it, so change it only
+// after checking every app, never on its own.
+export const ROADMAP_CHECKED = "December 2026";
+
+// Public milestones. Download availability is separate:
 // reaching testing does not imply an open beta or a published release date.
 export const APP_ROADMAP: Record<AppId, {
   stage: DevelopmentStage;
@@ -17,8 +21,8 @@ export const APP_ROADMAP: Record<AppId, {
   salus: { stage: "testing", label: "In testing", note: "Salus is in testing, with reflection and the guide experience being refined ahead of a wider release." },
   thrive: { stage: "testing", label: "In testing", note: "Thrive is in testing. Early access will be announced when it is available." },
   nura: { stage: "approaching-testing", label: "Approaching testing", note: "Nura is in development and approaching the testing phase. Access is not open yet." },
-  wend: { stage: "development", label: "In development", note: "Wend is in active development. Access is not open yet." },
-  sage: { stage: "pre-development", label: "Pre-development", note: "Sage is in pre-development. Its direction is being shaped; product development has not started." },
-  telos: { stage: "pre-development", label: "Pre-development", note: "Telos is in pre-development. Its direction is being shaped; product development has not started." },
-  kith: { stage: "pre-development", label: "Pre-development", note: "Kith is in pre-development. Its direction is being shaped; product development has not started." },
+  wend: { stage: "approaching-testing", label: "Approaching testing", note: "Wend is in development and approaching the testing phase. Access is not open yet." },
+  sage: { stage: "development", label: "In development", note: "Sage is in development. Access is not open yet." },
+  telos: { stage: "development", label: "In development", note: "Telos is in development. Access is not open yet." },
+  kith: { stage: "development", label: "In development", note: "Kith is in development. Access is not open yet." },
 };

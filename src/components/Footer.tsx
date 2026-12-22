@@ -48,7 +48,7 @@ export function Footer() {
           </div>
           <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-x-10 gap-y-4 text-sm text-fg-2 sm:grid-cols-3">
             <Link href="/guides" className="transition hover:text-fg">The guides</Link>
-            <Link href="/grove" className="transition hover:text-fg">The Grove idea</Link>
+            <Link href="/grove" className="transition hover:text-fg">Arbor Grove</Link>
             <Link href="/blog" className="transition hover:text-fg">From Arbor</Link>
             <Link href="/subscription" className="transition hover:text-fg">Membership</Link>
             <Link href="/business" className="transition hover:text-fg">For businesses</Link>
