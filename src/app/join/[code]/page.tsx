@@ -16,7 +16,7 @@ import { activityName, readInvite, weeklyTimes, type InviteCard } from "@/lib/gr
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "You're invited — Arbor",
+  title: "You're invited | Arbor",
   robots: { index: false, follow: false },
 };
 
@@ -59,7 +59,6 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
 function Message({ title, body }: { title: string; body: string }) {
   return (
     <div className="text-center">
-      <p className="ui-kicker">Arbor invite</p>
       <h1 className="text-2xl font-semibold">{title}</h1>
       <p className="mt-3 text-sm leading-7 text-fg-2">{body}</p>
     </div>
@@ -81,12 +80,10 @@ function Invite({ card, code }: { card: InviteCard; code: string }) {
 
   return (
     <div>
-      <p className="ui-kicker text-center">
-        {appName} · {kind}
-      </p>
       <h1 className="text-center text-2xl font-semibold">
         {card.invitedBy ? `${card.invitedBy} invited you to join ${card.name}` : `Join ${card.name}`}
       </h1>
+      <p className="mt-2 text-center text-fg-2">{kind} in {appName}</p>
 
       <dl className="mt-6 space-y-3 text-sm">
         <Row label="Who">{people} so far</Row>

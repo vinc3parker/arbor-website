@@ -108,7 +108,7 @@ export const apps: Record<AppId, AppContent> = {
       { title: "Understand where you stand", description: "A clearer view of everyday spending, commitments and the money available for your plans." },
       { title: "Give savings a purpose", description: "Plan towards the things you care about, from a little breathing room to a bigger future goal." },
       { title: "Talk it through", description: "A guide being developed to explain money in plain language and help you consider your options." },
-      { title: "Plan for your real life", description: "The aim is money planning that accounts for your priorities and circumstances, without judging your choices." },
+      { title: "Plan around your life", description: "The aim is money planning that accounts for your priorities and circumstances, without judging your choices." },
     ],
   },
 
@@ -121,7 +121,7 @@ export const apps: Record<AppId, AppContent> = {
     },
     hero: APP_BRANDS.wend.line,
     overviewTitle: "More possibility in your free time.",
-    intro: "Wend is in development. We are building a place to discover ideas, shape a plan and make free time feel well spent, close to home or further away.",
+    intro: "Wend is approaching testing. We are building a place to discover ideas, shape a plan and make free time feel well spent, close to home or further away.",
     detailedDescription: "The aim for Wend is to turn the endless search for something to do into ideas that fit. Your explorer will help you think about what you enjoy, the time you have and the budget you have available. Its connection to Arbor is intended to make those suggestions more useful.",
     targetAudience: "Being built for people who love a big trip, people who prefer a quiet weekend and everyone in between. A free afternoon and a low-cost night in deserve as much thought as a holiday.",
     features: [
@@ -137,12 +137,12 @@ export const apps: Record<AppId, AppContent> = {
     tag: APP_BRANDS.kith.domain,
     guide: {
       role: `Your ${APP_BRANDS.kith.title}`,
-      blurb: "We are planning Kith as a warm connector: a guide to staying close to the people who matter and making room for new connections.",
+      blurb: "Kith is being built as a warm connector: a guide to staying close to the people who matter and making room for new connections.",
     },
     hero: "A future guide to staying close to your people.",
     overviewTitle: "Relationships deserve a little room.",
-    intro: "Kith is in pre-development. The planned direction is thoughtful support for friendship, family and community: remembering what matters and making time for one another.",
-    detailedDescription: "The idea behind Kith is simple: relationships matter, and busy lives can get in the way. A future connector could help you remember important moments, think of a small way to reach out and find time for the people you choose. These are intentions being explored, rather than available features.",
+    intro: "Kith is in development. We are building thoughtful support for friendship, family and community: remembering what matters and making time for one another.",
+    detailedDescription: "The idea behind Kith is simple: relationships matter, and busy lives can get in the way. A future connector could help you remember important moments, think of a small way to reach out and find time for the people you choose. It is still being built, so none of this is available yet.",
     targetAudience: "The intended audience is anyone who wants to care for their relationships more intentionally, whether that means a few close friendships or a wider community. You would decide when and how to reach out.",
     features: [
       { title: "Remember what matters", description: "We plan to explore gentle support for the dates, details and moments that matter to your people." },
@@ -157,12 +157,12 @@ export const apps: Record<AppId, AppContent> = {
     tag: APP_BRANDS.telos.domain,
     guide: {
       role: `Your ${APP_BRANDS.telos.title}`,
-      blurb: "We are planning Telos as your mentor: a thoughtful guide for exploring your strengths, your work and the direction you want your life to take.",
+      blurb: "Telos is being built as your mentor: a thoughtful guide for exploring your strengths, your work and the direction you want your life to take.",
     },
     hero: "A future mentor for work, purpose and what comes next.",
     overviewTitle: "Work that feels more like yours.",
-    intro: "Telos is in pre-development. We are shaping a guide that would help you reflect on your work, consider different directions and find a useful next step on your own terms.",
-    detailedDescription: "Telos begins with the questions behind a career: what you value, what you are good at and what you want work to make possible. The planned mentor would help you explore those questions and turn a direction into practical steps. Its scope and experience are still being defined.",
+    intro: "Telos is in development. We are building a guide to help you reflect on your work, consider different directions and find a useful next step on your own terms.",
+    detailedDescription: "Telos begins with the questions behind a career: what you value, what you are good at and what you want work to make possible. The aim is a mentor that helps you explore those questions and turn a direction into practical steps. It is still being built, so the details may change.",
     targetAudience: "Intended for people starting a career, considering a change, feeling stuck or thinking about a new chapter. Staying where you are and changing course would both be valid outcomes.",
     features: [
       { title: "Understand your direction", description: "We plan to explore reflection on your strengths, values and the work that feels meaningful to you." },
@@ -177,12 +177,12 @@ export const apps: Record<AppId, AppContent> = {
     tag: APP_BRANDS.sage.domain,
     guide: {
       role: `Your ${APP_BRANDS.sage.title}`,
-      blurb: "We are planning Sage as a patient tutor: a guide to exploring a curiosity, understanding something new and building the skills you want.",
+      blurb: "Sage is being built as a patient tutor: a guide to exploring a curiosity, understanding something new and building the skills you want.",
     },
     hero: "A future tutor for the things you want to learn.",
     overviewTitle: "Follow your curiosity, with a little guidance.",
-    intro: "Sage is in pre-development. Its planned direction brings patient explanation, useful practice and a sense of progress to learning, from a new skill to a question that catches your interest.",
-    detailedDescription: "The idea for Sage is learning with direction and less overwhelm. A future tutor would help you decide what to explore, break something unfamiliar into understandable parts and return to what helps it stick. These are planned capabilities; the product is still being shaped.",
+    intro: "Sage is in development. The aim is to bring patient explanation, useful practice and a sense of progress to learning, from a new skill to a question that catches your interest.",
+    detailedDescription: "The idea for Sage is learning with direction and less overwhelm. A future tutor would help you decide what to explore, break something unfamiliar into understandable parts and return to what helps it stick. It is still being built, so none of this is available yet.",
     targetAudience: "Intended for students, people building skills for work and lifelong learners following their interests. Learning for enjoyment would matter just as much as learning towards a qualification or career goal.",
     features: [
       { title: "Choose what to explore", description: "We plan to help you find a starting point that fits what you want to understand or become able to do." },

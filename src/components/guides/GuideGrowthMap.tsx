@@ -21,21 +21,20 @@ export function GuideGrowthMap() {
       <div className={`site-container ${styles.inner}`}>
         <header className={styles.heading}>
           <div>
-            <p className={styles.kicker}>The Arbor growth map / October 2026</p>
-            <h2 id="growth-map-heading">Eight apps.<br /><span>One bigger picture.</span></h2>
+            <h2 id="growth-map-heading">Eight apps, each at its own stage</h2>
           </div>
-          <p>Your training, your headspace, your money, your next adventure. Each guide has its own path to becoming part of your life. Here&apos;s where they are now.</p>
+          <p>Each guide has its own path to becoming part of your life.</p>
         </header>
 
         <div className={styles.mapIntro}>
           <p><span className={styles.seed} aria-hidden /> A marker shows where each guide is now.</p>
-          <span className={styles.swipe}>Scroll across to explore the map <span aria-hidden>→</span></span>
+          <span className={styles.swipe}>Scroll across to see every stage</span>
         </div>
         <div className={styles.scroll} role="region" aria-label="Arbor app development map, scroll horizontally on smaller screens" tabIndex={0}>
           <table className={styles.map}>
             <caption className="sr-only">Current development stages of all eight Arbor apps. Stages, not dates or percentage completion.</caption>
             <colgroup><col className={styles.appColumn} />{stages.map(stage => <col key={stage} />)}</colgroup>
-            <thead><tr><th scope="col" className={styles.appHeader}>Your guide</th>{stages.map((stage, index) => <th scope="col" key={stage}><span className={styles.stageNumber}>0{index + 1}</span>{stage}</th>)}</tr></thead>
+            <thead><tr><th scope="col" className={styles.appHeader}>Your guide</th>{stages.map((stage) => <th scope="col" key={stage}>{stage}</th>)}</tr></thead>
             <tbody>
               {APP_ORDER.map(id => {
                 const app = APP_BRANDS[id];
@@ -49,7 +48,6 @@ export function GuideGrowthMap() {
                       <Link href={`/${id}`} className={styles.appLink}>
                         <Image src={app.icon} alt="" width={44} height={44} unoptimized={id === "nura" || id === "wend"} />
                         <span><strong>{app.name}</strong><small>{app.domain}</small></span>
-                        <span className={styles.arrow} aria-hidden>↗</span>
                       </Link>
                     </th>
                     <td colSpan={5} className={styles.trailCell}>
@@ -63,7 +61,7 @@ export function GuideGrowthMap() {
                           <path d={`M${x - 6} ${y + 6} Q${x - 10} ${y - 8} ${x + 8} ${y - 9} Q${x + 10} ${y + 7} ${x - 6} ${y + 6}Z`} className={styles.leaf} />
                           <path d={`M${x - 7} ${y + 8} L${x + 3} ${y - 3}`} className={styles.leafVein} />
                         </svg>
-                        <Link className={styles.currentStage} href={`/${id}`} style={{ left: `${10 + step * 20}%` }} aria-label={`${app.name}: ${roadmap.label}. Explore ${app.name}.`} title={roadmap.note}>{roadmap.label}<span aria-hidden> ↗</span></Link>
+                        <Link className={styles.currentStage} href={`/${id}`} style={{ left: `${10 + step * 20}%` }} aria-label={`${app.name}: ${roadmap.label}. Explore ${app.name}.`} title={roadmap.note}>{roadmap.label}</Link>
                       </div>
                     </td>
                   </tr>
@@ -75,7 +73,7 @@ export function GuideGrowthMap() {
 
         <footer className={styles.footnote}>
           <p>This is a map of stages, not a release calendar. Testing doesn&apos;t always mean access is open. Each guide&apos;s page shows any available beta links.</p>
-          <Link href="/early-access">Hear when a guide opens <span aria-hidden>↗</span></Link>
+          <Link href="/early-access">Hear when a guide opens</Link>
         </footer>
       </div>
     </section>

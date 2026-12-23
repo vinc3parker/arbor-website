@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { FOUNDING_PLACES, PLANS, TRIAL } from "@/lib/subscription";
+import { useOpenPlan } from "@/lib/use-open-plan";
 
 const HIDDEN_ON = ["/subscription", "/login", "/account", "/billing", "/app-auth", "/auth"];
 const DISMISS_KEY = "arbor:founding-banner-dismissed";
@@ -39,44 +40,28 @@ function subscribe(listener: () => void) {
  */
 export function FoundingBanner() {
   const pathname = usePathname();
-  const [plan, setPlan] = useState<"founder" | "standard">("founder");
+  const founder = useOpenPlan() === "founder";
   const dismissed = useSyncExternalStore(
     subscribe,
     () => memoryDismissed || readDismissed(),
     () => false
   );
 
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/billing/offer")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { plan?: string } | null) => {
-        if (!cancelled && data?.plan === "standard") setPlan("standard");
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   if (dismissed || HIDDEN_ON.some((p) => pathname?.startsWith(p))) return null;
 
-  const founder = plan === "founder";
-
   return (
-    <div className="founding-banner border-b border-line/70 bg-fg text-bg">
+    <div className="founding-banner bg-fg text-bg">
       <div className="site-container flex h-9 items-center justify-center gap-3 text-sm">
         <Link
           href="/subscription"
-          className="group flex min-w-0 items-center gap-2 truncate font-medium hover:opacity-90"
+          className="flex min-w-0 items-center gap-2 truncate font-medium hover:opacity-90"
         >
           {founder ? (
             <>
               <span className="hidden sm:inline">
-                Founding membership: only {FOUNDING_PLACES} places at {PLANS.founder.price} a
-                month.
+                {PLANS.founder.price} a month for our first {FOUNDING_PLACES} members.
               </span>
-              <span className="sm:hidden">{FOUNDING_PLACES} founding places.</span>
+              <span className="sm:hidden">{PLANS.founder.price} a month.</span>
               <span className="underline underline-offset-4">
                 <span className="hidden sm:inline">Try it free for {TRIAL.days} days</span>
                 <span className="sm:hidden">{TRIAL.days} days free</span>
@@ -87,9 +72,6 @@ export function FoundingBanner() {
               Try every Arbor guide free for {TRIAL.days} days
             </span>
           )}
-          <span aria-hidden className="transition group-hover:translate-x-0.5">
-            →
-          </span>
         </Link>
         <button
           type="button"

@@ -6,7 +6,6 @@ export function AboutSection() {
     <section id="how-it-works" className="site-container py-16 sm:py-24">
       <div className="grid gap-7 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
         <div>
-          <p className="ui-kicker">Why Arbor</p>
           <h2 className="type-h1 max-w-xl">You are one whole person.<br /><span className="text-fg-3">Your guides should see that.</span></h2>
         </div>
         <div className="lg:pt-9">

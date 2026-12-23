@@ -4,12 +4,9 @@ import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { WaitlistSection } from "@/components/WaitlistSection";
-import { GuideSparkles } from "@/components/GuideSparkles";
-import { Halo } from "@/components/Halo";
 import { APP_ROADMAP } from "@/content/roadmap";
-import { APP_PHOTOGRAPHY } from "@/content/photography";
 import type { AppContent } from "@/content/apps";
-import { appBrand } from "@/lib/brand";
+import { appBrand, builtOnArbor } from "@/lib/brand";
 import { getAppStates } from "@/lib/app-states";
 
 export async function AppLanding({ app }: { app: AppContent }) {
@@ -30,7 +27,6 @@ export async function AppLanding({ app }: { app: AppContent }) {
     : undefined;
 
   const colour = brand.onInk;
-  const guideLabel = `${brand.name}, your ${brand.title}`;
   // Thrive's red is a graphic accent; Paper keeps small button text legible.
   const primaryButton = brand.id === "thrive"
     ? undefined
@@ -40,16 +36,13 @@ export async function AppLanding({ app }: { app: AppContent }) {
     <main className="theme-dark min-h-screen bg-bg text-fg">
       <Navbar tone="dark" />
 
-      <section className="relative isolate overflow-hidden border-b border-line pt-28 pb-16 sm:pt-32 sm:pb-24">
-        <Image src={APP_PHOTOGRAPHY[brand.id]} alt="" fill sizes="100vw" loading="eager" className="-z-20 object-cover object-[50%_45%]" />
-        <div className="absolute inset-0 -z-10 bg-linear-to-r from-ink/95 via-ink/85 to-ink/55" />
-        <div className="site-container relative">
+      <section className="border-b border-line pt-28 pb-16 sm:pt-32 sm:pb-24">
+        <div className="site-container">
           <Link
             href="/guides"
-            className="mb-10 inline-flex min-h-11 items-center gap-3 rounded-xl type-caption text-fg-2 transition hover:text-fg"
+            className="ui-back mb-8"
           >
-            <span aria-hidden="true">←</span>
-            Back to all guides
+            All Arbor guides
           </Link>
 
           <div className="grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
@@ -65,7 +58,7 @@ export async function AppLanding({ app }: { app: AppContent }) {
                 />
                 <div>
                   <p className="type-label">Your {brand.title}</p>
-                  <p className="mt-1 type-caption text-fg-2">{brand.domain} · by Arbor</p>
+                  <p className="mt-1 type-caption text-fg-2">{brand.domain}</p>
                 </div>
               </div>
 
@@ -74,9 +67,9 @@ export async function AppLanding({ app }: { app: AppContent }) {
                 {app.hero}
               </p>
 
-              <div className="mt-8 max-w-xl border-l-2 pl-5" style={{ borderColor: colour }}>
-                <p className="type-label">{roadmap.label}</p>
-                <p className="mt-2 text-base leading-relaxed text-fg-2">{roadmap.note}</p>
+              <div className="mt-8 max-w-xl">
+                <p className="ui-status">{roadmap.label}</p>
+                <p className="mt-3 text-base leading-relaxed text-fg-2">{roadmap.note}</p>
               </div>
 
               <div className="mt-8 flex flex-wrap gap-3">
@@ -88,7 +81,7 @@ export async function AppLanding({ app }: { app: AppContent }) {
                   style={primaryButton}
                 >
                   {betaUrl ? "Join the beta" : "Keep me updated"}
-                  <span className="ml-3" aria-hidden="true">{betaUrl ? "↗" : "→"}</span>
+                  {betaUrl && <span className="ml-3" aria-hidden="true">↗</span>}
                 </a>
                 <a href="#overview" className="ui-secondary px-7">
                   {planned ? "Explore the idea" : "Meet your guide"}
@@ -101,25 +94,25 @@ export async function AppLanding({ app }: { app: AppContent }) {
               )}
             </div>
 
-            <div className="relative isolate overflow-hidden rounded-3xl border border-paper/20 bg-ink/80 p-7 backdrop-blur-sm sm:p-10">
-              <Halo colour={colour} size={460} className="-right-40 -top-32 -z-10 opacity-50" />
-              <GuideSparkles colour={colour} label={guideLabel} size={52} />
-              <p className="mt-8 type-caption text-fg-2">{planned ? "The guide we are planning" : "A guide on your side"}</p>
-              <h2 className="mt-3 text-3xl font-medium leading-tight sm:text-4xl">
-                Meet {app.name},<br />your {brand.title}.
-              </h2>
-              <p className="mt-5 text-base leading-relaxed text-fg-2">{app.guide.blurb}</p>
-              <div className="mt-8 border-t border-line pt-6">
-                <p className="type-label">
-                  {planned ? "A personal AI guide, shaped around you." : "Your personal AI guide."}
-                </p>
-                <p className="mt-3 text-sm leading-relaxed text-fg-2">
-                  {planned
-                    ? `The aim is specialist guidance for ${brand.domain.toLowerCase()}, connected to the life you choose. You set the direction.`
-                    : `Specialist guidance for ${brand.domain.toLowerCase()}, grounded in what matters to you. It offers a next step. You decide what to do.`}
-                </p>
+            {/* The guide, on their own app's colour. */}
+            <figure className="overflow-hidden rounded-3xl border border-fg/15 bg-surface">
+              <div className="flex justify-center px-6 pt-10" style={{ background: brand.lead }}>
+                <Image
+                  src={`/images/guides/drawn/${brand.id}.webp`}
+                  alt=""
+                  width={480}
+                  height={819}
+                  loading="eager"
+                  className="guide-sticker h-72 w-auto sm:h-80"
+                />
               </div>
-            </div>
+              <figcaption className="p-7 sm:p-9">
+                <h2 className="text-3xl font-semibold leading-tight">
+                  Meet {app.name}, your {brand.title}
+                </h2>
+                <p className="mt-4 text-base leading-relaxed text-fg-2">{app.guide.blurb}</p>
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>
@@ -127,19 +120,17 @@ export async function AppLanding({ app }: { app: AppContent }) {
       <section id="overview" className="site-container scroll-mt-24 py-16 sm:py-24">
         <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
           <div>
-            <p className="ui-kicker">{planned ? "Planned direction" : "The experience"}</p>
             <h2 className="type-h1 max-w-3xl">{app.overviewTitle}</h2>
           </div>
-          <p className="type-body text-fg-2 lg:pt-9">{app.intro}</p>
+          <p className="type-body text-fg-2 lg:pt-2">{app.intro}</p>
         </div>
 
         {app.features.length > 0 && (
           <div className="mt-10 grid gap-5 md:grid-cols-2 sm:mt-14">
-            {app.features.map((feature, index) => (
+            {app.features.map((feature) => (
               <article key={feature.title} className="overflow-hidden rounded-2xl border border-line bg-surface">
                 <div className="p-6 sm:p-8">
-                  <p className="type-caption text-fg-2">{String(index + 1).padStart(2, "0")}</p>
-                  <h3 className="mt-4 text-xl font-medium sm:text-2xl">{feature.title}</h3>
+                  <h3 className="text-xl font-semibold sm:text-2xl">{feature.title}</h3>
                   <p className="mt-3 text-base leading-relaxed text-fg-2">{feature.description}</p>
                 </div>
                 {feature.screenshot && (
@@ -153,7 +144,7 @@ export async function AppLanding({ app }: { app: AppContent }) {
                       className="mx-auto h-auto max-h-80 w-auto max-w-full rounded-xl object-contain"
                     />
                     <figcaption className="mt-4 text-center type-caption text-fg-2">
-                      Development preview · the design continues to evolve
+                      Development preview. The design is still changing.
                     </figcaption>
                   </figure>
                 )}
@@ -177,20 +168,17 @@ export async function AppLanding({ app }: { app: AppContent }) {
       <section className="border-y border-line bg-surface">
         <div className="site-container grid gap-6 py-12 md:grid-cols-[0.8fr_1.2fr] md:gap-16 sm:py-16">
           <div>
-            <p className="ui-kicker">Part of Arbor</p>
-            <h2 className="type-h2">One part of your life.<br />A view of the whole.</h2>
+            <h2 className="type-h2">Built on Arbor</h2>
           </div>
           <div>
-            <p className="type-body text-fg-2">
+            <p className="type-body">{builtOnArbor(brand)}</p>
+            <p className="mt-4 text-base leading-relaxed text-fg-2">
               {planned
                 ? `${app.name} is planned as part of Arbor's team of guides. The wider Arbor picture will help make its guidance fit your life.`
                 : `${app.name} is part of Arbor's team of guides. The wider Arbor picture helps its guidance take your life into account.`}
             </p>
-            <p className="mt-4 text-base text-fg-2">
-              The more your guides understand how the pieces fit together, the more useful their guidance can become.
-            </p>
-            <Link href="/how-it-works" className="mt-6 inline-flex min-h-11 items-center gap-3 rounded-xl type-label transition hover:opacity-75">
-              How the guides work together <span aria-hidden="true">→</span>
+            <Link href="/how-it-works" className="mt-6 inline-flex min-h-11 items-center type-label underline decoration-fg/40 underline-offset-[6px] transition hover:decoration-fg">
+              How the guides work together
             </Link>
           </div>
         </div>

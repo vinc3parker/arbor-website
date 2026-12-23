@@ -63,7 +63,7 @@ export async function ThriveLanding() {
       <section className={styles.hero}>
         <div className="site-container">
           <Link href="/guides" className={styles.backLink}>
-            <span aria-hidden="true">←</span> All Arbor guides
+            <span aria-hidden="true">‹</span> All Arbor guides
           </Link>
 
           <div className={styles.heroGrid}>
@@ -78,18 +78,18 @@ export async function ThriveLanding() {
                   className={styles.appIcon}
                 />
                 <div>
-                  <p>Thrive · your assistant</p>
-                  <span>Time, plans and routines · by Arbor</span>
+                  <p>Thrive, your assistant</p>
+                  <span>Time, plans and routines</span>
                 </div>
               </div>
 
-              <p className={styles.eyebrow}>{roadmap.label}</p>
               <h1>A plan that can survive the day.</h1>
               <p className={styles.heroLead}>
                 Bring tasks, projects, routines and scheduled commitments into
                 one realistic picture. Thrive helps you choose what matters
-                now—and reorganise without turning a changed plan into failure.
+                now, and reorganise without turning a changed plan into failure.
               </p>
+              <p className={styles.stage}>{roadmap.label}</p>
 
               <div className={styles.heroActions}>
                 <a
@@ -99,28 +99,30 @@ export async function ThriveLanding() {
                   className={styles.primaryCta}
                 >
                   {betaUrl ? "Join the Thrive beta" : "Follow Thrive's progress"}
-                  <span aria-hidden="true">{betaUrl ? "↗" : "→"}</span>
+                  {betaUrl && <span aria-hidden="true">↗</span>}
                 </a>
                 <a href="#how-it-works" className={styles.secondaryCta}>
-                  See how Thrive works <span aria-hidden="true">↓</span>
+                  See how Thrive works
                 </a>
               </div>
             </div>
 
             <div className={styles.heroVisual}>
-              <div className={styles.dayTrack} aria-hidden="true">
-                <span>morning</span><i /><span>now</span><i /><span>evening</span>
-              </div>
               <ProductScreen
                 src={screens.home}
                 alt="Thrive home screen showing today's one focus, a realistic assistant note, projects to keep in sight and the next tasks"
                 className={styles.heroPhone}
                 priority
               />
-              <div className={styles.focusNote}>
-                <span>Today&apos;s one thing</span>
-                <strong>Clarity before quantity.</strong>
-              </div>
+              <Image
+                src="/images/guides/drawn/thrive.webp"
+                alt={`${brand.name}, your ${brand.title}`}
+                width={480}
+                height={819}
+                sizes="220px"
+                priority
+                className={`guide-sticker ${styles.heroGuide}`}
+              />
             </div>
           </div>
         </div>
@@ -130,7 +132,6 @@ export async function ThriveLanding() {
         <div className="site-container">
           <div className={styles.problemGrid}>
             <div>
-              <p className={styles.kicker}>The problem</p>
               <h2>Your tasks are not the same thing as your capacity.</h2>
             </div>
             <div className={styles.problemCopy}>
@@ -151,15 +152,14 @@ export async function ThriveLanding() {
       <section id="how-it-works" className={styles.workflowSection}>
         <div className="site-container">
           <div className={styles.sectionIntro}>
-            <p className={styles.kicker}>How Thrive works</p>
-            <h2>Capture the noise. Find the next action. Keep the day movable.</h2>
+            <h2>Write it all down, pick what’s next and move things when you need to.</h2>
           </div>
 
           <ol className={styles.steps}>
-            <li><span>01</span><h3>Put it down</h3><p>Add one task, paste a longer plan or empty a whole brain-dump.</p></li>
-            <li><span>02</span><h3>Give it shape</h3><p>Connect tasks to an area, project, milestone, place, estimate and energy level.</p></li>
-            <li><span>03</span><h3>Commit the day</h3><p>See routines and commitments together, then choose a realistic focus.</p></li>
-            <li><span>04</span><h3>Close the loop</h3><p>Finish, move or release open work and set tomorrow up deliberately.</p></li>
+            <li><h3>Put it down</h3><p>Add one task, paste a longer plan or empty a whole brain-dump.</p></li>
+            <li><h3>Give it shape</h3><p>Connect tasks to an area, project, milestone, place, estimate and energy level.</p></li>
+            <li><h3>Commit the day</h3><p>See routines and commitments together, then choose a realistic focus.</p></li>
+            <li><h3>Close the loop</h3><p>Finish, move or release open work and set tomorrow up deliberately.</p></li>
           </ol>
         </div>
       </section>
@@ -168,8 +168,7 @@ export async function ThriveLanding() {
         <div className="site-container">
           <div className={styles.captureGrid}>
             <div className={styles.captureCopy}>
-              <p className={styles.kicker}>Start untidy</p>
-              <h2>Tell Thrive what is on your mind. Structure can come second.</h2>
+              <h2>Tell Thrive what’s on your mind and sort it out later.</h2>
               <p>
                 The assistant accepts a task, several things at once or a
                 longer plan. It can help turn that raw material into a project
@@ -194,12 +193,11 @@ export async function ThriveLanding() {
       <section className={styles.structureSection}>
         <div className="site-container">
           <div className={styles.structureHeader}>
-            <p className={styles.kicker}>More than a list</p>
             <h2>Keep work connected to the part of life it belongs to.</h2>
             <p>
               Areas hold the bigger picture. Projects show progress and the
               next milestone. Tasks carry the practical context needed to fit
-              them into a real day.
+              them into your day.
             </p>
           </div>
 
@@ -226,7 +224,7 @@ export async function ThriveLanding() {
                 alt="Thrive task detail with subtasks, location, labels, priority, energy, estimate, schedule, area, project and focus controls"
                 className={styles.taskPhone}
               />
-              <figcaption><strong>Task</strong><span>Enough context to decide when and how it fits—not just what it is called.</span></figcaption>
+              <figcaption><strong>Task</strong><span>Enough context to decide when and how it fits.</span></figcaption>
             </figure>
           </div>
         </div>
@@ -248,8 +246,7 @@ export async function ThriveLanding() {
               />
             </div>
             <div className={styles.rhythmCopy}>
-              <p className={styles.kicker}>A day has a shape</p>
-              <h2>Plan around rhythms, not just deadlines.</h2>
+              <h2>Plan around your routines as well as your deadlines.</h2>
               <p>
                 Morning and evening routines, weekly habits, calendar events,
                 wake and sleep anchors and focused work all share the same day.
@@ -269,7 +266,6 @@ export async function ThriveLanding() {
         <div className="site-container">
           <div className={styles.wrapGrid}>
             <div className={styles.wrapCopy}>
-              <p className={styles.kicker}>The plan can change</p>
               <h2>End the day without carrying every loose end into tomorrow.</h2>
               <p>
                 The evening wrap-up puts each open item back in your hands:
@@ -292,7 +288,6 @@ export async function ThriveLanding() {
 
       <section className={styles.peopleSection}>
         <div className="site-container">
-          <p className={styles.kicker}>Useful in a life with moving parts</p>
           <h2>Structure without pretending every day is predictable.</h2>
           <div className={styles.peopleGrid}>
             <div><strong>Work and home together</strong><span>See personal admin, relationships, wellbeing and work without forcing them into separate systems.</span></div>
@@ -307,7 +302,6 @@ export async function ThriveLanding() {
         <div className="site-container">
           <div className={styles.ecosystemGrid}>
             <div>
-              <p className={styles.kicker}>Thrive + Arbor</p>
               <h2>Your commitments can help every guide stay realistic.</h2>
             </div>
             <div>
@@ -321,7 +315,7 @@ export async function ThriveLanding() {
                 <span>Thrive gives the wider Arbor system a grounded view of what your days can actually hold.</span>
               </div>
               <Link href="/how-it-works" className={styles.textLink}>
-                See how the Arbor guides work together <span aria-hidden="true">→</span>
+                See how the Arbor guides work together
               </Link>
             </div>
           </div>
@@ -331,7 +325,6 @@ export async function ThriveLanding() {
       <section id="access" className={styles.practicalSection}>
         <div className="site-container">
           <div className={styles.practicalHeader}>
-            <p className={styles.kicker}>Before you join</p>
             <h2>The practical details.</h2>
           </div>
           <dl className={styles.practicalList}>
@@ -340,7 +333,7 @@ export async function ThriveLanding() {
             <div><dt>Account</dt><dd>You need an Arbor account and must be 18 or older.</dd></div>
             <div><dt>Private planning</dt><dd>Your tasks, routines and notes stay securely on your phone and can be managed in Thrive.</dd></div>
             <div><dt>AI assistant</dt><dd>Thrive uses AI to turn what you share into tasks, plans and suggested routines.</dd></div>
-            <div><dt>Connected planning</dt><dd>Calendar, reminders and context from across Arbor help Thrive build plans around the reality of your life.</dd></div>
+            <div><dt>Connected planning</dt><dd>Calendar, reminders and context from across Arbor help Thrive build plans around your life.</dd></div>
           </dl>
           <div className={styles.policyLinks}>
             <Link href="/legal/thrive">Thrive data &amp; use</Link>
@@ -355,8 +348,7 @@ export async function ThriveLanding() {
         <div className="site-container">
           <div className={styles.finalCtaInner}>
             <div>
-              <p>Thrive · your assistant</p>
-              <h2>Make room for what matters today.</h2>
+                            <h2>Make room for what matters today.</h2>
             </div>
             <a
               href={betaUrl || "/progress"}
@@ -365,7 +357,7 @@ export async function ThriveLanding() {
               className={styles.finalButton}
             >
               {betaUrl ? "Join the beta" : "Follow Thrive's progress"}
-              <span aria-hidden="true">{betaUrl ? "↗" : "→"}</span>
+              {betaUrl && <span aria-hidden="true">↗</span>}
             </a>
           </div>
         </div>

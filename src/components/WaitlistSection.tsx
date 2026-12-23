@@ -38,11 +38,10 @@ export function WaitlistSection({ showSocialLinks = false }: { showSocialLinks?:
 
   return (
     <section id="early-access" className="site-container py-20 sm:py-24">
-      <div className="grid gap-8 rounded-3xl border border-line bg-surface/60 p-6 sm:p-10 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-16">
+      <div className="grid gap-8 rounded-3xl border border-line bg-surface p-6 sm:p-10 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-16">
         <div>
-          <p className="ui-kicker">Grow with us</p>
           <h2 className="type-h2 max-w-md">Be here for what comes next.</h2>
-          <p className="mt-4 max-w-lg leading-relaxed text-fg-2">Hear when your guides are ready to meet you. Join the waitlist for new app access and updates from Arbor.</p>
+          <p className="mt-4 max-w-lg leading-relaxed text-fg-2">Hear when new guides are ready. Join the waitlist for new app access and updates from Arbor.</p>
           {showSocialLinks && (
             <nav aria-label="Follow Arbor" className="mt-7 border-t border-line pt-6">
               <h3 className="ui-label">Follow Arbor</h3>
@@ -68,10 +67,10 @@ export function WaitlistSection({ showSocialLinks = false }: { showSocialLinks?:
                 <button type="submit" disabled={pending} className="ui-primary shrink-0">{pending ? "Joining…" : "Join the waitlist"}</button>
               </div>
               {errorMessage && <p id={`${fieldId}-error`} role="alert" className="mt-3 text-sm text-danger">{errorMessage}</p>}
-              <p id={`${fieldId}-privacy`} className="mt-4 text-xs leading-relaxed text-fg-2">App access opens in stages. By joining, you&apos;ll receive Arbor updates. See our <Link href="/privacy" className="underline underline-offset-4">privacy policy</Link>.</p>
+              <p id={`${fieldId}-privacy`} className="mt-4 text-sm leading-relaxed text-fg-2">App access opens in stages. By joining, you&apos;ll receive Arbor updates. See our <Link href="/privacy" className="underline underline-offset-4">privacy policy</Link>.</p>
             </form>
           ) : (
-            <div role="status" className="border-l-2 border-fg pl-6">
+            <div role="status" className="rounded-2xl bg-bg p-6">
               <p className="text-2xl font-medium">You&apos;re on the list.</p>
               <p className="mt-3 text-fg-2">We&apos;ll email you when new app access opens. Thanks for being part of the beginning.</p>
             </div>

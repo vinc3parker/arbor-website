@@ -5,7 +5,7 @@ import {
 } from "../../callback-fallback";
 
 export const metadata = {
-  title: "Returning to Aevo — Arbor",
+  title: "Returning to Aevo | Arbor",
   robots: { index: false, follow: false },
 };
 

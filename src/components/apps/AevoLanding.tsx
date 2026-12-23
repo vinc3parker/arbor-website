@@ -63,7 +63,7 @@ export async function AevoLanding() {
       <section className={styles.hero}>
         <div className="site-container">
           <Link href="/guides" className={styles.backLink}>
-            <span aria-hidden="true">←</span> All Arbor guides
+            <span aria-hidden="true">‹</span> All Arbor guides
           </Link>
 
           <div className={styles.heroGrid}>
@@ -78,18 +78,18 @@ export async function AevoLanding() {
                   className={styles.appIcon}
                 />
                 <div>
-                  <p>Aevo · your coach</p>
-                  <span>Health, training and recovery · by Arbor</span>
+                  <p>Aevo, your coach</p>
+                  <span>Health, training and recovery</span>
                 </div>
               </div>
 
-              <p className={styles.eyebrow}>{roadmap.label}</p>
               <h1>Training that adjusts when life does.</h1>
               <p className={styles.heroLead}>
                 Aevo brings strength, running, conditioning and sport into one
-                plan—then helps you decide what to move, protect or change as
+                plan, then helps you decide what to move, protect or change as
                 the week unfolds.
               </p>
+              <p className={styles.stage}>{roadmap.label}</p>
 
               <div className={styles.heroActions}>
                 <a
@@ -99,38 +99,40 @@ export async function AevoLanding() {
                   className={styles.primaryCta}
                 >
                   {betaUrl ? "Join the Aevo beta" : "Follow Aevo's progress"}
-                  <span aria-hidden="true">{betaUrl ? "↗" : "→"}</span>
+                  {betaUrl && <span aria-hidden="true">↗</span>}
                 </a>
                 <a href="#how-it-works" className={styles.secondaryCta}>
-                  See how Aevo works <span aria-hidden="true">↓</span>
+                  See how Aevo works
                 </a>
               </div>
             </div>
 
             <div className={styles.heroVisual}>
-              <div className={styles.orbitLabel} aria-hidden="true">
-                <span>plan</span><span>train</span><span>review</span>
-              </div>
               <ProductScreen
                 src={screenshots.today}
                 alt="Aevo Today screen showing a missed run that needs a decision, today's strength session, and the rest of the training week"
                 className={styles.heroPhone}
                 priority
               />
-              <div className={styles.decisionNote}>
-                <span>Plan changed?</span>
-                <strong>Move it. Do it. Let it go.</strong>
-              </div>
+              <Image
+                src="/images/guides/drawn/aevo.webp"
+                alt={`${brand.name}, your ${brand.title}`}
+                width={480}
+                height={819}
+                sizes="220px"
+                priority
+                className={`guide-sticker ${styles.heroGuide}`}
+              />
             </div>
           </div>
         </div>
 
         <div className={styles.disciplineRail}>
           <div className="site-container">
-            <span>Strength</span><i aria-hidden="true" />
-            <span>Running</span><i aria-hidden="true" />
-            <span>Conditioning</span><i aria-hidden="true" />
-            <span>Classes</span><i aria-hidden="true" />
+            <span>Strength</span>
+            <span>Running</span>
+            <span>Conditioning</span>
+            <span>Classes</span>
             <span>Sport</span>
           </div>
         </div>
@@ -140,8 +142,7 @@ export async function AevoLanding() {
         <div className="site-container">
           <div className={styles.tensionGrid}>
             <div>
-              <p className={styles.sectionKicker}>The problem</p>
-              <h2>Your training does not happen in separate apps—or in a perfect week.</h2>
+              <h2>Your training is spread across apps, and no week goes to plan.</h2>
             </div>
             <div className={styles.tensionCopy}>
               <p>
@@ -162,30 +163,25 @@ export async function AevoLanding() {
       <section id="how-it-works" className={styles.workflowSection}>
         <div className="site-container">
           <div className={styles.sectionIntro}>
-            <p className={styles.sectionKicker}>How Aevo works</p>
             <h2>One training cycle, kept in context.</h2>
           </div>
 
           <ol className={styles.steps}>
             <li>
-              <span>01</span>
               <h3>Set the direction</h3>
               <p>Choose the goal, event, focus areas and time you can realistically give it.</p>
             </li>
             <li>
-              <span>02</span>
               <h3>Build the week</h3>
               <p>Bring running, strength, conditioning and classes into one progressive programme.</p>
             </li>
             <li>
-              <span>03</span>
               <h3>Check before you start</h3>
               <p>Tell your coach what changed. Ease, move or protect a session before forcing it.</p>
             </li>
             <li>
-              <span>04</span>
               <h3>Review the evidence</h3>
-              <p>See what the plan, recovery and your own feedback suggest—and correct the record.</p>
+              <p>See what the plan, recovery and your own feedback suggest, and correct the record.</p>
             </li>
           </ol>
         </div>
@@ -208,8 +204,7 @@ export async function AevoLanding() {
             </div>
 
             <div className={styles.programCopy}>
-              <p className={styles.sectionKicker}>From block to set</p>
-              <h2>See the whole programme. Know exactly what to do next.</h2>
+              <h2>See the whole programme and what to do next.</h2>
               <p>
                 Aevo connects the long view to the session in front of you. A
                 six-week block shows how different disciplines fit together;
@@ -218,7 +213,7 @@ export async function AevoLanding() {
               </p>
               <ul className={styles.signalList}>
                 <li><span>Programme</span> A progressive block around the outcome you chose</li>
-                <li><span>Session</span> Precise work with coach context, not a generic workout</li>
+                <li><span>Session</span> Exact work, with a note from your coach</li>
                 <li><span>Adjustment</span> A decision point before the session begins</li>
               </ul>
             </div>
@@ -230,16 +225,15 @@ export async function AevoLanding() {
         <div className="site-container">
           <div className={styles.evidenceGrid}>
             <div className={styles.evidenceCopy}>
-              <p className={styles.sectionKicker}>Progress without pretending</p>
               <h2>A coaching read, with the evidence left visible.</h2>
               <p>
                 Aevo brings together your completed work, the plan, recovery
                 signals, goal evidence and how training felt. It explains what
-                is developing and what still needs time—without treating
+                is developing and what still needs time, without treating
                 attendance as proof of fitness gains.
               </p>
               <div className={styles.evidenceQuote}>
-                <span>Built for scrutiny</span>
+                <strong>Check it yourself</strong>
                 <p>You can inspect the signals, correct them and confirm changes before the plan moves.</p>
               </div>
             </div>
@@ -261,8 +255,7 @@ export async function AevoLanding() {
               className={styles.profilePhone}
             />
             <div className={styles.profileCopy}>
-              <p className={styles.sectionKicker}>Personal by design</p>
-              <h2>Your plan starts with the athlete—not a template.</h2>
+              <h2>Your plan starts with you.</h2>
               <p>
                 Goals, seasons, events, availability, routines and current
                 capabilities give Aevo a working picture of what you are
@@ -284,7 +277,6 @@ export async function AevoLanding() {
         <div className="site-container">
           <div className={styles.ecosystemGrid}>
             <div>
-              <p className={styles.sectionKicker}>Aevo + Arbor</p>
               <h2>Your training is one part of your life.</h2>
             </div>
             <div>
@@ -295,11 +287,11 @@ export async function AevoLanding() {
                 the rest of Arbor protect your recovery.
               </p>
               <div className={styles.connectionLine}>
-                <span>One connected picture</span>
+                <strong>One connected picture</strong>
                 <p>Time, energy, recovery and training no longer have to live in separate apps making separate plans.</p>
               </div>
               <Link href="/how-it-works" className={styles.textLink}>
-                See how the Arbor guides work together <span aria-hidden="true">→</span>
+                See how the Arbor guides work together
               </Link>
             </div>
           </div>
@@ -309,7 +301,6 @@ export async function AevoLanding() {
       <section id="access" className={styles.practicalSection}>
         <div className="site-container">
           <div className={styles.practicalHeader}>
-            <p className={styles.sectionKicker}>Before you join</p>
             <h2>The practical details.</h2>
           </div>
           <dl className={styles.practicalList}>
@@ -333,8 +324,7 @@ export async function AevoLanding() {
         <div className="site-container">
           <div className={styles.finalCtaInner}>
             <div>
-              <p>Aevo · your coach</p>
-              <h2>Build a plan for the week you will actually live.</h2>
+                            <h2>Build a plan for the week you will actually live.</h2>
             </div>
             <a
               href={betaUrl || "/progress"}
@@ -343,7 +333,7 @@ export async function AevoLanding() {
               className={styles.finalButton}
             >
               {betaUrl ? "Join the beta" : "Follow Aevo's progress"}
-              <span aria-hidden="true">{betaUrl ? "↗" : "→"}</span>
+              {betaUrl && <span aria-hidden="true">↗</span>}
             </a>
           </div>
         </div>

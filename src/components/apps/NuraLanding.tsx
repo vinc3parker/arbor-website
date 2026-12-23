@@ -58,7 +58,7 @@ export function NuraLanding() {
       <section className={styles.hero}>
         <div className="site-container">
           <Link href="/guides" className={styles.backLink}>
-            <span aria-hidden="true">←</span> All Arbor guides
+            <span aria-hidden="true">‹</span> All Arbor guides
           </Link>
 
           <div className={styles.heroGrid}>
@@ -73,35 +73,39 @@ export function NuraLanding() {
                   className={styles.appIcon}
                 />
                 <div>
-                  <p>Nura · your money manager</p>
-                  <span>Spending, saving and planning ahead · by Arbor</span>
+                  <p>Nura, your money manager</p>
+                  <span>Spending, saving and planning ahead</span>
                 </div>
               </div>
 
-              <p className={styles.eyebrow}>{roadmap.label}</p>
               <h1>Give every pound a job.</h1>
               <p className={styles.heroLead}>
                 Nura turns accounts, income, budgets and future plans into a
-                clear picture of what your money needs to do next—without
+                clear picture of what your money needs to do next, without
                 judging what matters to you.
               </p>
+              <p className={styles.stage}>{roadmap.label}</p>
 
               <div className={styles.heroActions}>
                 <a href="#access" className={styles.primaryCta}>
-                  Follow Nura&apos;s progress <span aria-hidden="true">→</span>
+                  Follow Nura&apos;s progress
                 </a>
                 <a href="#how-it-works" className={styles.secondaryCta}>
-                  See how Nura works <span aria-hidden="true">↓</span>
+                  See how Nura works
                 </a>
               </div>
             </div>
 
             <div className={styles.heroVisual}>
-              <div className={styles.heroLedger} aria-hidden="true">
-                <span>Now</span><strong>£756</strong><small>left to spend</small>
-                <span>Next</span><strong>4 days</strong><small>until payday</small>
-                <span>Goal</span><strong>34%</strong><small>Australia fund</small>
-              </div>
+              <Image
+                src="/images/guides/drawn/nura.webp"
+                alt={`${brand.name}, your ${brand.title}`}
+                width={480}
+                height={819}
+                sizes="220px"
+                priority
+                className={`guide-sticker ${styles.heroGuide}`}
+              />
               <ProductScreen
                 src={screens.home}
                 alt="Nura home screen showing an over-budget transport decision, monthly spending pace, money left, payday timing and savings progress"
@@ -117,8 +121,7 @@ export function NuraLanding() {
         <div className="site-container">
           <div className={styles.problemGrid}>
             <div>
-              <p className={styles.kicker}>The problem</p>
-              <h2>A balance tells you what is there. Not what to do with it.</h2>
+              <h2>A balance shows what you have. Nura helps you decide what to do with it.</h2>
             </div>
             <div className={styles.problemCopy}>
               <p>
@@ -138,15 +141,14 @@ export function NuraLanding() {
       <section id="how-it-works" className={styles.workflowSection}>
         <div className="site-container">
           <div className={styles.sectionIntro}>
-            <p className={styles.kicker}>How Nura works</p>
-            <h2>See today. Order the next moves. Make room for what is coming.</h2>
+            <h2>See where you are, decide what’s next and plan for what’s coming.</h2>
           </div>
 
           <ol className={styles.steps}>
-            <li><span>01</span><h3>Build the picture</h3><p>Bring accounts in or add them manually, then organise balances, pots and income.</p></li>
-            <li><span>02</span><h3>Set the jobs</h3><p>Give everyday categories limits and bigger plans a target, date and funding pace.</p></li>
-            <li><span>03</span><h3>Work payday</h3><p>Keep a buffer, fill important pots and move down the list in a sensible order.</p></li>
-            <li><span>04</span><h3>Handle the change</h3><p>Respond to overspending, price rises and new plans with one clear decision.</p></li>
+            <li><h3>Build the picture</h3><p>Bring accounts in or add them manually, then organise balances, pots and income.</p></li>
+            <li><h3>Set the jobs</h3><p>Give everyday categories limits and bigger plans a target, date and funding pace.</p></li>
+            <li><h3>Work payday</h3><p>Keep a buffer, fill important pots and move down the list in a sensible order.</p></li>
+            <li><h3>Handle the change</h3><p>Respond to overspending, price rises and new plans with one clear decision.</p></li>
           </ol>
         </div>
       </section>
@@ -155,8 +157,7 @@ export function NuraLanding() {
         <div className="site-container">
           <div className={styles.paydayGrid}>
             <div className={styles.paydayCopy}>
-              <p className={styles.kicker}>From income to intention</p>
-              <h2>Payday becomes a plan, not a reset.</h2>
+              <h2>Payday becomes a plan.</h2>
               <p>
                 Nura brings expected income, unpaid work and recurring sources
                 into one view. Then it turns the money arriving into a short,
@@ -195,7 +196,6 @@ export function NuraLanding() {
               className={styles.goalsPhone}
             />
             <div className={styles.goalsCopy}>
-              <p className={styles.kicker}>Every pound gets a job</p>
               <h2>Separate everyday spending from the things you are building.</h2>
               <p>
                 Budgets pace the month. Pots prepare for bills and one-off
@@ -216,8 +216,7 @@ export function NuraLanding() {
       <section className={styles.planSection}>
         <div className="site-container">
           <div className={styles.planHeader}>
-            <p className={styles.kicker}>A plan with an order</p>
-            <h2>Clarity is knowing what comes first—and what can wait.</h2>
+            <h2>Clarity is knowing what comes first and what can wait.</h2>
           </div>
 
           <div className={styles.planGrid}>
@@ -243,8 +242,7 @@ export function NuraLanding() {
       <section className={styles.proofSection}>
         <div className="site-container">
           <div className={styles.proofIntro}>
-            <p className={styles.kicker}>Progress you can read</p>
-            <h2>See the whole position—and the pressure points inside it.</h2>
+            <h2>See the whole position, and the pressure points inside it.</h2>
             <p>
               Nura separates available cash, pots, business money and
               investments, follows wealth over time and shows which spending
@@ -272,7 +270,6 @@ export function NuraLanding() {
 
       <section className={styles.peopleSection}>
         <div className="site-container">
-          <p className={styles.kicker}>Built for real money lives</p>
           <h2>Useful whether income is predictable, irregular or still taking shape.</h2>
           <div className={styles.peopleGrid}>
             <div><strong>Variable income</strong><span>See expected pay, unpaid work and the moves that matter when money lands.</span></div>
@@ -287,12 +284,11 @@ export function NuraLanding() {
         <div className="site-container">
           <div className={styles.ecosystemGrid}>
             <div className={styles.ecosystemCopy}>
-              <p className={styles.kicker}>Nura + Arbor</p>
               <h2>The rest of life stops arriving as a financial surprise.</h2>
               <p>
                 Aevo can surface an upcoming race entry, Sage a course and Wend
                 a weekend away. Nura shows what those plans mean alongside
-                bills, goals and payday—then gives the relevant guide a price
+                bills, goals and payday, then gives the relevant guide a price
                 range it can use to suggest something that fits.
               </p>
               <div className={styles.connectionNote}>
@@ -300,7 +296,7 @@ export function NuraLanding() {
                 <span>Wend proposes a £140 weekend against £120 already set aside. Nura makes the £20 trade-off visible before the plan is committed.</span>
               </div>
               <Link href="/how-it-works" className={styles.textLink}>
-                See how the Arbor guides work together <span aria-hidden="true">→</span>
+                See how the Arbor guides work together
               </Link>
             </div>
             <ProductScreen
@@ -316,7 +312,6 @@ export function NuraLanding() {
       <section id="access" className={styles.practicalSection}>
         <div className="site-container">
           <div className={styles.practicalHeader}>
-            <p className={styles.kicker}>Before you join</p>
             <h2>The practical details.</h2>
           </div>
           <dl className={styles.practicalList}>
@@ -340,11 +335,10 @@ export function NuraLanding() {
         <div className="site-container">
           <div className={styles.finalCtaInner}>
             <div>
-              <p>Nura · your money manager</p>
-              <h2>Make money work for the life you want.</h2>
+                            <h2>Make money work for the life you want.</h2>
             </div>
             <a href="#access" className={styles.finalButton}>
-              Follow Nura&apos;s progress <span aria-hidden="true">→</span>
+              Follow Nura&apos;s progress
             </a>
           </div>
         </div>

@@ -5,7 +5,7 @@ import { NewBusinessForm } from "@/components/business/NewBusinessForm";
 import { requireBusinessSession } from "@/lib/arbor-business";
 
 export const metadata = {
-  title: "Add your business — Arbor",
+  title: "Add your business | Arbor",
   robots: { index: false, follow: false },
 };
 
@@ -15,7 +15,7 @@ export default async function NewBusinessPage() {
     <main className="min-h-screen bg-bg text-fg">
       <Navbar />
       <div className="site-container pt-32 pb-24 sm:pt-36">
-        <p className="ui-kicker"><Link href="/business" className="hover:text-fg">Arbor for businesses</Link></p>
+        <Link href="/business" className="ui-back">Arbor for businesses</Link>
         <h1 className="type-h1">Add your business</h1>
         <p className="ui-copy mt-3 max-w-2xl">
           For gyms, studios, clubs and instructors that aren&apos;t on the Arbor map yet. We&apos;ll check the details,

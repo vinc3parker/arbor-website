@@ -6,7 +6,7 @@ import {
 } from "../../callback-fallback";
 
 export const metadata = {
-  title: "Return to your app — Arbor",
+  title: "Return to your app | Arbor",
   robots: { index: false, follow: false },
 };
 

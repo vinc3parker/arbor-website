@@ -130,9 +130,9 @@ export const APP_LEGAL_NOTICES: Record<AppId, AppLegalNotice> = {
   },
   wend: {
     appId: "wend",
-    status: "In development",
+    status: "Approaching testing",
     summary: "Places, experiences, hobbies and travel planning.",
-    dataStatus: "Wend is in development and is not currently collecting app-specific data through this website.",
+    dataStatus: "Wend is approaching testing and is not currently collecting app-specific data through this website.",
     dataCategories: [
       "The planned service may use interests, saved ideas, trip or activity plans, time, budget and locations you choose to provide.",
       "Location access, if introduced, will be optional and requested when a feature needs it.",
@@ -147,9 +147,9 @@ export const APP_LEGAL_NOTICES: Record<AppId, AppLegalNotice> = {
   },
   kith: {
     appId: "kith",
-    status: "Pre-development",
+    status: "In development",
     summary: "Friendships, family and community.",
-    dataStatus: "Kith is in pre-development and is not currently collecting app-specific data through this website.",
+    dataStatus: "Kith is in development and is not currently collecting app-specific data through this website.",
     dataCategories: [
       "A future service may use relationship notes, important dates, reminders and contact details you choose to add.",
       "Contacts access, if introduced, will be optional and requested at the point a feature needs it.",
@@ -161,9 +161,9 @@ export const APP_LEGAL_NOTICES: Record<AppId, AppLegalNotice> = {
   },
   telos: {
     appId: "telos",
-    status: "Pre-development",
+    status: "In development",
     summary: "Work, strengths, direction and purpose.",
-    dataStatus: "Telos is in pre-development and is not currently collecting app-specific data through this website.",
+    dataStatus: "Telos is in development and is not currently collecting app-specific data through this website.",
     dataCategories: ["A future service may use work history, skills, interests, values, goals and plans you choose to provide."],
     purposes: ["The planned purpose is reflection on work and direction, followed by practical next steps you choose."],
     connections: ["Any future connection to a professional profile or document source will be optional and explained first."],
@@ -172,9 +172,9 @@ export const APP_LEGAL_NOTICES: Record<AppId, AppLegalNotice> = {
   },
   sage: {
     appId: "sage",
-    status: "Pre-development",
+    status: "In development",
     summary: "Learning, skills and personal curiosity.",
-    dataStatus: "Sage is in pre-development and is not currently collecting app-specific data through this website.",
+    dataStatus: "Sage is in development and is not currently collecting app-specific data through this website.",
     dataCategories: ["A future service may use learning goals, questions, study activity, practice responses and progress you choose to record."],
     purposes: ["The planned purpose is to explain topics, create useful practice and help you track learning over time."],
     connections: ["Any future connection to a course, document or learning service will be optional and explained first."],

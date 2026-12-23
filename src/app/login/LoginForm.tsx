@@ -39,9 +39,6 @@ export function LoginForm({
   return (
     <div className={`w-full ${mode === "signup" ? "max-w-2xl" : "max-w-md"}`}>
       <div className="ui-surface p-6 sm:p-8">
-        <p className="ui-kicker">
-          {mode === "login" ? "Welcome back" : "Create account"}
-        </p>
 
         <h1 className="ui-title">
           {mode === "login" ? "Sign in" : "Join Arbor"}

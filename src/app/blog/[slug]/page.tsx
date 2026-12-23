@@ -86,9 +86,9 @@ export default async function BlogPostPage({
       <article className="site-container max-w-3xl pt-40 pb-32 sm:pt-44">
         <Link
           href="/blog"
-          className="text-sm text-fg-3 transition hover:text-fg"
+          className="ui-back"
         >
-          ← Back to blog
+          All posts
         </Link>
 
         <div className="mt-10 flex items-center gap-3 type-caption text-fg-2">

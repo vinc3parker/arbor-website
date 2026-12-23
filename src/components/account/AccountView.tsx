@@ -64,11 +64,10 @@ export function AccountView({
 
       <div className="site-container pt-32 pb-24 sm:pt-36">
         <header>
-          <p className="ui-kicker">Your account</p>
           <h1 className="type-h1">Hi, {name}</h1>
           <p className="mt-3 type-caption text-fg-2">
             {email}
-            {memberSince ? ` · Member since ${memberSince}` : ""}
+            {memberSince ? `, member since ${memberSince}` : ""}
           </p>
         </header>
 

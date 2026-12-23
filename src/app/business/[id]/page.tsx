@@ -19,7 +19,7 @@ import {
 } from "@/lib/arbor-business";
 
 export const metadata = {
-  title: "Manage your business — Arbor",
+  title: "Manage your business | Arbor",
   robots: { index: false, follow: false },
 };
 
@@ -53,10 +53,10 @@ export default async function ManageBusinessPage({ params }: { params: Promise<{
       <Navbar />
       <div className="site-container pt-32 pb-24 sm:pt-36">
         <header>
-          <p className="ui-kicker"><Link href="/business" className="hover:text-fg">Your businesses</Link></p>
+          <Link href="/business" className="ui-back">Your businesses</Link>
           <h1 className="type-h1">{organisation.name}</h1>
           <p className="mt-3 type-caption text-fg-2">
-            {kindLabel(organisation.kind)} · {places.length} location{places.length === 1 ? "" : "s"} · You&apos;re{" "}
+            {kindLabel(organisation.kind)}, {places.length} location{places.length === 1 ? "" : "s"}. You&apos;re{" "}
             {membership.role === "editor" ? "an editor" : `an ${membership.role}`}
           </p>
         </header>

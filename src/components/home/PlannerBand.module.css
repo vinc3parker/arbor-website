@@ -1,79 +1,30 @@
-/* Arbor Planner's band on the home page, in the planner's own palette: cocoa, amber and warm paper.
-   The books are the planner's own Cover component; this file only places them in the fan. */
-.band {
-  --cocoa: #231915;
-  --amber: #e0a866;
-  --cream: #f3e7d3;
-  --sand: #dccbb0;
-  overflow: hidden;
-  padding: 104px 0;
-  color: var(--cream);
-  background-color: var(--cocoa);
-  background-image: radial-gradient(ellipse 60% 70% at 72% 40%, rgb(255 180 105 / 0.26), transparent 70%);
-}
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: 40px;
-  align-items: center;
-}
+/* Arbor Planner's band on the home page. The books are the planner's own Cover component and bring the
+   colour; this file only places them in the fan. */
+.band { overflow: hidden; padding: 6rem 0; background: var(--surface); }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; align-items: center; }
 .words { display: flex; flex-direction: column; }
-.copy { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; }
-.chip {
-  display: inline-flex; align-items: center; gap: 10px; margin: 0;
-  padding: 7px 14px; border: 1px solid rgb(224 168 102 / 0.5); border-radius: 999px;
-  font-size: 14px; color: var(--amber);
-}
-.chip b { font-weight: 500; }
-.title {
-  margin: 0;
-  font-family: var(--font-newsreader), Georgia, serif;
-  font-size: clamp(2.6rem, 4.5vw, 4rem);
-  font-weight: 400; line-height: 1.04; letter-spacing: -0.01em;
-}
-.lede { margin: 0; max-width: 460px; font-size: 19px; line-height: 1.5; color: var(--sand); }
-
-.cta { display: flex; align-items: center; gap: 22px; margin-top: 32px; }
-.start {
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px;
-  padding: 0 34px; border-radius: 14px;
-  font-size: 18px; font-weight: 600; color: #241a15; background: var(--amber);
-  box-shadow: 0 12px 30px -10px rgb(224 168 102 / 0.6);
-  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
-}
-.start:hover { background: #e8b677; transform: translateY(-1px); box-shadow: 0 16px 36px -10px rgb(224 168 102 / 0.75); }
-.start:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+.lede { max-width: 30rem; margin-top: 1.5rem; color: var(--fg-2); font-size: 1.25rem; line-height: 1.5; text-wrap: pretty; }
+.cta { margin-top: 2rem; }
 
 /* The fan of books. Each one is placed by its custom properties (see COVERS in PlannerBand.tsx). */
 .fan { position: relative; width: 100%; max-width: 620px; aspect-ratio: 620 / 520; margin-inline: auto; container-type: inline-size; }
 .fan .book {
   position: absolute; left: var(--x); top: var(--y); width: calc(var(--w) * 1%);
   transform: rotate(var(--r)); font-size: calc(var(--w) * 1cqw / 13);
-  box-shadow: 0 22px 40px -14px rgb(0 0 0 / 0.7);
+  box-shadow: 0 20px 32px -16px rgb(60 44 24 / 0.45);
 }
 
 /* Tablet and phone: words, then the books, then the button, all in one column. */
 @media (max-width: 1023px) {
-  .band { padding: 72px 0 56px; background-image: radial-gradient(ellipse 90% 45% at 50% 62%, rgb(255 180 105 / 0.28), transparent 72%); }
+  .band { padding: 4.5rem 0; }
   .grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "fan" "cta"; }
   .words { display: contents; }
   .copy { grid-area: copy; }
-  .fan { grid-area: fan; }
+  .fan { grid-area: fan; margin-block: 28px 8px; max-width: 520px; }
   .cta { grid-area: cta; }
-  .copy { gap: 20px; }
-  .fan { margin-block: 28px 8px; max-width: 520px; }
-  .cta { flex-direction: column; align-items: stretch; gap: 14px; margin-top: 16px; }
 }
 @media (max-width: 767px) {
-  .band { padding: 56px 0 48px; }
-  .title { font-size: clamp(2rem, 9.6vw, 2.6rem); line-height: 1.08; }
-  .lede { font-size: 16px; }
-  .chip { font-size: 13px; padding: 6px 12px; gap: 8px; }
+  .lede { font-size: 1.125rem; }
   .fan { aspect-ratio: 350 / 300; margin-block: 20px 4px; }
   .fan .book { left: var(--mx); top: var(--my); width: calc(var(--mw) * 1%); transform: rotate(var(--mr)); font-size: calc(var(--mw) * 1cqw / 13); }
-  .start { min-height: 58px; font-size: 17px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .start { transition: none; }
-  .start:hover { transform: none; }
 }

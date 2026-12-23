@@ -59,9 +59,6 @@ export function AppCallbackFallback({
       {returnUrl && <ReturnToApp returnUrl={returnUrl} />}
       <section className="mx-auto flex min-h-screen max-w-6xl flex-col items-center justify-center px-8 py-32">
         <div className="w-full max-w-md ui-surface p-8 text-center md:p-10">
-          <p className="ui-kicker">
-            {name}
-          </p>
           <h1 className="text-2xl font-semibold">
             {error ? `Couldn't return to ${name}.` : `Returning to ${name}...`}
           </h1>
