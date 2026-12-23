@@ -140,13 +140,12 @@ const VALUE_LEAN: Record<string, ConstellationId[]> = {
 
 interface Source { text: string; weight: number }
 
-/** Their Chapter I writing, heaviest where it says most about the year. */
+/** Their Chapter I writing, heaviest where it says most about the year. Never the hard part: that stays on its own page. */
 function sources(b: Book): Source[] {
   const out: Source[] = [];
   const add = (text: string, weight: number) => { if (text.trim()) out.push({ text: text.trim(), weight }); };
   add(current(b, "c1.name.title"), 3);
   add(current(b, "c1.name.sentence"), 3);
-  add(current(b, "c1.hard.what"), 3);
   for (const r of remembered(b)) { add(r.text, 2.5); add(r.why ?? "", 2); }
   add(current(b, "c1.taught.1"), 2);
   add(current(b, "c1.taught.2"), 2);

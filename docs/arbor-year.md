@@ -480,7 +480,7 @@ are, and they aren't all positive. The aim is a moment of "yep, that's been my y
 - **Matching (written 19 Dec, `src/lib/planner/constellations.ts`):** Arbor suggests the nearest,
   leaning on Chapter I and then on values. There's no AI: plain word lists for each figure,
   matched as whole words (or word starts where marked) in their own writing.
-  - **Weights:** the year's name, its sentence and the hard part count 3; the moments they'll
+  - **Weights:** the year's name and its sentence count 3 (never the hard part: it stays on its page); the moments they'll
     remember 2.5; why they mattered, what 2026 taught them and what they're proud of 2; the
     months, the little things and how they've been living 1.
   - **Shape of the year:** four or more quiet months lean to the Mist (and two or more to the

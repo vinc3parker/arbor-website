@@ -245,7 +245,7 @@ test("there are 22 constellations in five kinds, each drawn inside its box", asy
 
 test("the constellation leans on Chapter I, quotes them back, and never cheers a hard year", async () => {
   const { suggestConstellation, chosenConstellation } = await import("./constellations.ts");
-  const loss = book({ "c1.hard.what": "Grandad died in March. I still miss him.", "c1.name.title": "The quiet year" });
+  const loss = book({ "c1.remember": [{ month: 2, text: "Grandad died in March. I still miss him." }], "c1.name.title": "The quiet year" });
   const s = suggestConstellation(loss);
   assert.equal(s.id, "candle");
   assert.equal(s.why, "You wrote “Grandad died in March”, and called it “The quiet year”.");
@@ -263,4 +263,13 @@ test("the constellation leans on Chapter I, quotes them back, and never cheers a
 
   assert.equal(suggestConstellation(book()).id, "compass");
   assert.equal(chosenConstellation({ ...work, answers: { ...work.answers, "mark.c2": "kite" } }).c.id, "kite");
+});
+
+test("the hard part stays on its page: nothing quotes it, weighs it or picks from it", async () => {
+  const { rankConstellations } = await import("./constellations.ts");
+  const rest = { "c1.name.title": "The quiet year", "c2.values": ["Family"] };
+  const words = "I lost someone, was in hospital, moved house and changed job. I grew.";
+  const hard = Object.fromEntries(["what", "helped", "differently", "friend"].map((k) => [`c1.hard.${k}`, words]));
+  assert.deepEqual(rankConstellations(book({ ...rest, ...hard })), rankConstellations(book(rest)));
+  assert.deepEqual(acrossLife(book({ ...rest, ...hard })), acrossLife(book(rest)));
 });
