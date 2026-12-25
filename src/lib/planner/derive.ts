@@ -197,7 +197,8 @@ export function acrossLife(b: Book): LifeRow[] {
     const f = str(b, `c1.living.${a}.felt`);
     if (f) felt[id] = f;
   }
-  text.wellbeing.push(...leaving(b).map((l) => l.instead), ...littleBetter(b).map((l) => l.t), ...littleWorse(b).map((l) => l.t), str(b, "c1.hard.what"));
+  // Never the hard part ("c1.hard."): nothing repeats it outside its own page.
+  text.wellbeing.push(...leaving(b).map((l) => l.instead), ...littleBetter(b).map((l) => l.t), ...littleWorse(b).map((l) => l.t));
   text.purpose.push(str(b, "c3.work.w1"), str(b, "c3.work.w2"), str(b, "c2.known.work"));
   text.connections.push(...rows<{ name: string; line: string }>(b, "c1.people").map((p) => (p ? `${p.name} ${p.line}` : "")), str(b, "c3.become.people"), str(b, "c6.corner.name"));
 
