@@ -46,7 +46,6 @@ export function AppAuthForm({
       return (
         <div className="w-full max-w-md">
           <div className="ui-surface p-8 md:p-10">
-            <p className="ui-kicker">{appName}</p>
             <h1 className="ui-title">Forgot your password?</h1>
             <p className="mt-3 text-sm leading-7 text-fg-2">
               Enter your email and we&apos;ll send you a link to reset your password.
@@ -65,9 +64,6 @@ export function AppAuthForm({
     return (
       <div className="w-full max-w-md">
         <div className="ui-surface p-8 md:p-10">
-          <p className="ui-kicker">
-            {appName}
-          </p>
           <h1 className="ui-title">
             {intent === "signup"
               ? "Create your Arbor account."
@@ -166,7 +162,6 @@ function PasswordStep({
     return (
       <div className="w-full max-w-md">
         <div className="ui-surface p-8 md:p-10" role="status">
-          <p className="ui-kicker">{appName}</p>
           <h1 className="ui-title">Check your email</h1>
           <p className="mt-3 text-sm leading-7 text-fg-2">
             We sent a confirmation link to {authState.confirmationEmail}. Open it
@@ -184,9 +179,6 @@ function PasswordStep({
   return (
     <div className={`w-full ${mode === "signup" ? "max-w-2xl" : "max-w-md"}`}>
       <div className="ui-surface p-8 md:p-10">
-        <p className="ui-kicker">
-          {mode === "signin" ? "Welcome back" : "Join Arbor"}
-        </p>
         <h1 className="ui-title">
           {mode === "signin"
             ? `Sign in to ${appName}.`

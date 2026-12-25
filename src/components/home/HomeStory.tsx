@@ -6,7 +6,6 @@ export function HomeStruggle() {
     <section className="theme-dark bg-bg text-fg" aria-labelledby="struggle-heading">
       <div className="site-container grid gap-10 py-20 sm:py-28 lg:grid-cols-[1fr_0.8fr] lg:gap-24">
         <div>
-          <p className="ui-kicker">The struggle</p>
           <h2 id="struggle-heading" className="type-h1 max-w-2xl">
             Life doesn&apos;t come one question at a time.
           </h2>
@@ -17,7 +16,7 @@ export function HomeStruggle() {
             and the people around you. Yet the support you turn to often sees just
             one piece. You carry the rest of the story yourself.
           </p>
-          <p className="mt-7 border-l-2 border-moss pl-5 text-lg leading-relaxed">
+          <p className="mt-7 border-l-2 border-honey pl-5 text-lg leading-relaxed">
             What if your support could start with the whole person?
           </p>
         </div>
@@ -31,7 +30,6 @@ export function HomeAnswer() {
     <section className="site-container py-20 sm:py-28" aria-labelledby="answer-heading">
       <div className="grid gap-10 lg:grid-cols-[1fr_0.9fr] lg:gap-20">
         <div>
-          <p className="ui-kicker">The Arbor idea</p>
           <h2 id="answer-heading" className="type-h1 max-w-2xl">
             One whole person. <span className="text-fg-3">Guidance for every part.</span>
           </h2>
@@ -68,7 +66,6 @@ export function HomeGuideInvitation() {
       />
       <div className="absolute inset-0 -z-10 bg-linear-to-r from-ink/95 via-ink/80 to-ink/45" />
       <div className="site-container py-24 sm:py-32">
-        <p className="ui-kicker">Your next step</p>
         <h2 id="guide-invitation-heading" className="type-h1 max-w-3xl">
           Start with the part of life asking for your attention.
         </h2>

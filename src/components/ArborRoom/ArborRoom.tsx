@@ -24,11 +24,10 @@ function StaticArchways() {
       <Image src="/images/arbor-woodland.webp" alt="" fill sizes="100vw" className="-z-20 object-cover" />
       <div className="absolute inset-0 -z-10 bg-forest/85" />
       <div className="site-container">
-        <p className="story-eyebrow text-lichen">The Arbor guides</p>
-        <h1 className="story-headline mt-5 max-w-2xl text-[clamp(2.5rem,6vw,4.5rem)]">Eight guides.<br /><span className="text-fern">Choose where to begin.</span></h1>
-        <p className="mt-6 max-w-xl text-[15px] leading-[1.85] text-lichen">Choose the part of life you want to explore. Each doorway introduces a specialist app and its personal AI guide.</p>
+        <h1 className="story-headline max-w-2xl text-[clamp(2.5rem,6vw,4.5rem)]">Choose where to begin</h1>
+        <p className="mt-6 max-w-xl text-[15px] leading-[1.85] text-lichen">Choose the part of life you want to explore. Each doorway introduces a specialist app and its guide.</p>
         <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-8">
-          {arborApps.map(app => <Link key={app.id} href={app.route} className="group relative flex min-h-56 flex-col items-center justify-end overflow-hidden rounded-t-[6rem] rounded-b-2xl border border-paper/25 bg-forest/60 px-3 pt-10 pb-6 text-center transition hover:border-paper hover:bg-forest-deep/85"><Image src={APP_BRANDS[app.id].icon} alt="" width={48} height={48} className="mb-7 h-12 w-12 rounded-xl transition group-hover:-translate-y-1" /><span className="font-medium">{app.name}</span><span className="mt-1 text-sm text-lichen">Your {APP_BRANDS[app.id].title}</span><span className="story-eyebrow mt-4 text-[10px] text-lichen">{APP_ROADMAP[app.id].label}</span></Link>)}
+          {arborApps.map(app => <Link key={app.id} href={app.route} className="group relative flex min-h-56 flex-col items-center justify-end overflow-hidden rounded-t-[6rem] rounded-b-2xl border border-paper/25 bg-forest/60 px-3 pt-10 pb-6 text-center transition hover:border-paper hover:bg-forest-deep/85"><Image src={APP_BRANDS[app.id].icon} alt="" width={48} height={48} className="mb-7 h-12 w-12 rounded-xl" /><span className="font-medium">{app.name}</span><span className="mt-1 text-sm text-lichen">Your {APP_BRANDS[app.id].title}</span><span className="mt-4 text-sm text-lichen">{APP_ROADMAP[app.id].label}</span></Link>)}
         </div>
       </div>
     </section>
@@ -42,8 +41,7 @@ function RoomShell() {
   return (
     <section className="theme-dark relative min-h-[42rem] bg-forest text-fg" style={{ height: "100svh" }} aria-label="Explore Arbor through the archways" data-nav-overlay="on">
       <div className="pointer-events-none absolute inset-x-0 top-[44%] z-10 mx-auto w-[min(48rem,calc(100vw-3rem))] -translate-y-1/2 text-center" style={{ textShadow: "0 2px 25px rgba(7,19,13,0.55)" }}>
-        <p className="story-eyebrow text-lichen">The Arbor guides</p>
-        <h1 className="story-headline mt-5 text-[clamp(2.5rem,5.6vw,5rem)]">Eight guides.<br /><span className="text-fern">Choose where to begin.</span></h1>
+        <h1 className="story-headline text-[clamp(2.5rem,5.6vw,5rem)]">Choose where to begin</h1>
       </div>
       <nav aria-label="Choose an Arbor guide" className="sr-only">
         <ul>{arborApps.map(app => <li key={app.id}><Link href={app.route}>Explore {app.name}</Link></li>)}</ul>
@@ -230,8 +228,7 @@ function InteractiveRoom() {
         className={`pointer-events-none absolute inset-x-0 top-[44%] z-10 mx-auto w-[min(48rem,calc(100vw-3rem))] -translate-y-1/2 text-center transition-opacity duration-700 ${locked ? "opacity-0" : "opacity-100"}`}
         style={{ textShadow: "0 2px 25px rgba(7,19,13,0.55)" }}
       >
-        <p className="story-eyebrow text-lichen">The Arbor guides</p>
-        <h1 className="story-headline mt-5 text-[clamp(2.5rem,5.6vw,5rem)]">Eight guides.<br /><span className="text-fern">Choose where to begin.</span></h1>
+        <h1 className="story-headline text-[clamp(2.5rem,5.6vw,5rem)]">Choose where to begin</h1>
       </div>
       <div className="absolute inset-0 overflow-hidden">
         {/* Hidden until every texture is in and every shader compiled, then
@@ -254,15 +251,14 @@ function InteractiveRoom() {
       >
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
           <button type="button" className={arrow} onClick={() => heroState.goTo?.(focus - 1)} aria-label={`Walk to ${prev.name}`}>
-            <span aria-hidden>←</span><span className="hidden sm:inline">{prev.name}</span>
+            <span aria-hidden>‹</span><span className="hidden sm:inline">{prev.name}</span>
           </button>
           <div className="min-w-0 text-center" role="status" aria-live="polite">
-            <p className="story-eyebrow" style={{ color: APP_BRANDS[app.id].textOnInk }}>{app.dimension}</p>
-            <p className="story-headline mt-2 text-5xl text-fg sm:text-6xl">{app.name}</p>
+            <p className="story-headline text-5xl text-fg sm:text-6xl">{app.name}</p>
             <p className="mt-2 text-[15px] text-lichen">Your {APP_BRANDS[app.id].title}</p>
           </div>
           <button type="button" className={arrow} onClick={() => heroState.goTo?.(focus + 1)} aria-label={`Walk to ${next.name}`}>
-            <span className="hidden sm:inline">{next.name}</span><span aria-hidden>→</span>
+            <span className="hidden sm:inline">{next.name}</span><span aria-hidden>›</span>
           </button>
         </div>
         <div className="mt-4 flex flex-col items-center gap-2">

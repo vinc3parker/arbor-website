@@ -19,8 +19,8 @@ export function AppNoticeGrid() {
               <span className="type-caption text-fg-3">{notice.status}</span>
             </div>
             <p className="mt-2 text-sm leading-6 text-fg-2">{notice.summary}</p>
-            <span className="mt-4 inline-block text-sm font-medium text-fg transition group-hover:translate-x-0.5">
-              Read app notice →
+            <span className="mt-4 inline-block text-sm font-medium text-fg underline-offset-4 group-hover:underline">
+              Read app notice
             </span>
           </Link>
         );

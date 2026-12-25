@@ -9,7 +9,7 @@ import { AddConnectionForm } from "@/components/life-map/AddConnectionForm";
 import { AREA_ORDER, areaOf, areaTitle } from "@/components/life-map/lifeMapText";
 
 export const metadata = {
-  title: "How things connect — Arbor",
+  title: "How things connect | Arbor",
   robots: { index: false, follow: false },
 };
 
@@ -38,13 +38,12 @@ export default async function ConnectionsPage() {
       <div className="site-container max-w-3xl pt-32 pb-24 sm:pt-36">
         <Link
           href="/profile#what-arbor-knows"
-          className="inline-flex min-h-11 items-center rounded-xl px-2 -ml-2 type-label text-fg-2 transition hover:bg-surface hover:text-fg"
+          className="ui-back"
         >
-          ← Your account
+          Your account
         </Link>
 
         <header className="mt-6">
-          <p className="ui-kicker">What Arbor knows</p>
           <h1 className="type-h1">How things connect</h1>
           <div className="mt-4 max-w-2xl space-y-2 type-body text-fg-2">
             <p>As you use the apps, Arbor notices how parts of your life affect each other.</p>

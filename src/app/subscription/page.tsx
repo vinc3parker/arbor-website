@@ -304,7 +304,7 @@ export default async function SubscriptionPage({
             ? "Join to keep the full guide"
             : isComp
               ? "Set up payment early"
-              : `Join — ${price.price} a month`}
+              : `Join for ${price.price} a month`}
       </Link>
     );
   } else {
@@ -393,7 +393,6 @@ export default async function SubscriptionPage({
       <Navbar />
 
       <section className="page-shell">
-        <p className="ui-kicker">Membership</p>
         <h1 className="ui-title">Start free. Join when you’re ready.</h1>
         <p className="mt-3 max-w-2xl text-lg text-fg-2">
           Every Arbor account is free, with a limited version of the apps. Membership opens
@@ -421,11 +420,8 @@ export default async function SubscriptionPage({
             }`}
           >
             <div>
-              <p className="ui-kicker !mb-1">
-                {trialReady ? "Your account is ready" : "New to Arbor?"}
-              </p>
               <h2 className="text-[1.375rem] font-semibold">
-                Try the full guide free for {TRIAL.days} days.
+                {trialReady ? "Your account is ready. " : ""}Try the full guide free for {TRIAL.days} days.
               </h2>
               <p className="mt-1 text-fg-2">
                 Every Arbor app, every guide. No card, and nothing renews. When it ends you
@@ -505,8 +501,7 @@ export default async function SubscriptionPage({
         )}
 
         <section className="mt-20 border-t border-line pt-16" aria-labelledby="included-services">
-          <p className="ui-kicker">What membership includes</p>
-          <h2 id="included-services" className="type-h1 mt-2 max-w-3xl">
+          <h2 id="included-services" className="type-h1 max-w-3xl">
             Eight guides for the different parts of life.
           </h2>
           <p className="mt-4 max-w-2xl text-lg text-fg-2">
@@ -528,8 +523,8 @@ export default async function SubscriptionPage({
                   <p className="mt-3 text-sm leading-relaxed text-fg-2">
                     {service.overviewTitle}
                   </p>
-                  <span className="mt-4 inline-block text-sm font-medium text-fg transition group-hover:translate-x-0.5">
-                    Explore {service.name} →
+                  <span className="mt-4 inline-block text-sm font-medium text-fg underline-offset-4 group-hover:underline">
+                    Explore {service.name}
                   </span>
                 </Link>
               );
@@ -538,8 +533,8 @@ export default async function SubscriptionPage({
         </section>
 
         <p className="mt-6 type-caption text-fg-2">
-          <Link href={user ? "/account" : "/"} className="transition hover:text-fg">
-            ← {user ? "Back to your account" : "Back to Arbor"}
+          <Link href={user ? "/account" : "/"} className="ui-back">
+            {user ? "Back to your account" : "Back to Arbor"}
           </Link>
         </p>
       </section>

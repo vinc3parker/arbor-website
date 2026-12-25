@@ -1,6 +1,7 @@
 "use client";
 
 import { sendGAEvent } from "@next/third-parties/google";
+import { visitChoice } from "@/lib/visit-count";
 
 // Arbor Year's GA4 events (docs/arbor-year.md §6). Only where someone got to
 // and what they tapped: never a score, a seed, a word, an intention or the
@@ -29,6 +30,8 @@ type YearEvent =
   | { name: "year_offer" };
 
 export function track(event: YearEvent): void {
+  // Only once they've said yes to being counted.
+  if (visitChoice() !== "yes") return;
   try {
     sendGAEvent("event", event.name, "params" in event && event.params ? event.params : {});
   } catch {

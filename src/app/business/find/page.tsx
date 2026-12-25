@@ -15,7 +15,7 @@ import {
 } from "@/lib/arbor-business";
 
 export const metadata = {
-  title: "Find your business — Arbor",
+  title: "Find your business | Arbor",
   robots: { index: false, follow: false },
 };
 
@@ -51,7 +51,7 @@ export default async function FindBusinessPage({
     <main className="min-h-screen bg-bg text-fg">
       <Navbar />
       <div className="site-container pt-32 pb-24 sm:pt-36">
-        <p className="ui-kicker"><Link href="/business" className="hover:text-fg">Arbor for businesses</Link></p>
+        <Link href="/business" className="ui-back">Arbor for businesses</Link>
         <h1 className="type-h1">Find your business</h1>
         <p className="ui-copy mt-3 max-w-2xl">
           Search for your pub, café, gym, studio, workshop, club, team or classes by name, by town or postcode, or

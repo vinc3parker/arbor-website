@@ -43,7 +43,7 @@ export const CONSENT_COPY: Record<string, ConsentCopy> = {
   },
   arbor_connected: {
     title: "Connect my life to Arbor",
-    body: "Let every Arbor app share what it learns with Arbor, so each guide can help with your whole life, including how you've been feeling and your health. You can see, remove or lock anything, any time, in \"What Arbor knows\".",
+    body: "Let every Arbor app share what it learns with Arbor, so each guide can help with your whole life, including how you've been feeling and your health. You can see and remove anything, any time, in \"What Arbor knows\".",
   },
   // Account-level so one yes covers every app, but asked in an app when the
   // person turns on sleep sharing (alongside the Apple Health permission), not

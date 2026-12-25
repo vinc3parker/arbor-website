@@ -14,9 +14,6 @@ export function LegalDocument({ doc }: { doc: LegalDoc }) {
       <Navbar />
 
       <section className="site-container max-w-3xl pt-40 pb-24 sm:pt-44">
-        <p className="ui-kicker">
-          Arbor
-        </p>
         <h1 className="type-h1">
           {doc.title}
         </h1>
@@ -60,8 +57,7 @@ export function LegalDocument({ doc }: { doc: LegalDoc }) {
         </div>
 
         <section className="mt-16 border-t border-line pt-12" aria-labelledby="app-notices-title">
-          <p className="ui-kicker">App-specific notices</p>
-          <h2 id="app-notices-title" className="mt-2 text-2xl font-semibold text-fg">
+          <h2 id="app-notices-title" className="text-2xl font-semibold text-fg">
             How each guide uses its own kind of data
           </h2>
           <p className="mt-3 mb-7 max-w-2xl leading-7 text-fg-2">
@@ -83,7 +79,7 @@ export function LegalDocument({ doc }: { doc: LegalDoc }) {
             Privacy Policy
           </Link>
           <Link href="/" className="transition hover:text-fg">
-            ← Back to home
+            Back to home
           </Link>
         </div>
       </section>

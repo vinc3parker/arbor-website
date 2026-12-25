@@ -1,17 +1,18 @@
-import Image, { getImageProps } from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
+import { FoundingOffer } from "@/components/home/FoundingOffer";
 import { PlannerBand } from "@/components/home/PlannerBand";
-import { APP_ROADMAP } from "@/content/roadmap";
-import { APP_BRANDS, APP_ORDER } from "@/lib/brand";
+import { Remembers } from "@/components/home/Remembers";
+import { APP_BRANDS, APP_ORDER, type AppId } from "@/lib/brand";
 import { bookYear } from "@/lib/planner/book";
 import { getPageSocialMetadata } from "@/lib/seo";
 import styles from "@/components/home/HomeLanding.module.css";
 
-const title = "Personal self-help apps for a connected life — Arbor";
+const title = "Arbor | A guide for your whole life";
 const description =
-  "Meet eight personal guide apps for your health, mind, money, time and more, built to work together. Start with one guide, or plan your year with Arbor Planner.";
+  "Eight guides, one for every part of your life, that learn from each other. Start with one guide, or plan your year with Arbor Planner.";
 
 export const metadata = {
   title,
@@ -20,111 +21,105 @@ export const metadata = {
   ...getPageSocialMetadata(title, description, "/"),
 };
 
-// Rebuilt every hour, so the Planner's countdown and year stay right without loading anything in the browser.
+// Rebuilt every hour, so the Planner's year stays right without loading anything in the browser.
 export const revalidate = 3600;
 
-// Real screens from the apps in testing, each on its own soft colour.
-const SCREENS = [
-  { app: "Aevo", caption: "Training built around you.", src: "/images/home/aevo-body.webp", width: 760, height: 1218, position: "center bottom", tint: "#e9f2c4", alt: "Aevo showing your current focus, programme and body scores for strength, speed and endurance" },
-  { app: "Thrive", caption: "Your day, kept realistic.", src: "/images/home/thrive-today.webp", width: 760, height: 1652, position: "center top", tint: "#f3d9dc", alt: "Thrive suggesting the next useful step for today and the one thing to get done" },
-  { app: "Nura, with Wend", caption: "Guides that work together.", src: "/images/home/nura-wend-trip.webp", width: 760, height: 1652, position: "center top", tint: "#fbe0dc", alt: "Nura showing that a weekend Wend planned is £20 over what was set aside for it" },
-  { app: "Salus", caption: "Notice your patterns.", src: "/images/home/salus-emotions.webp", width: 760, height: 1652, position: "center top", tint: "#d7f1ed", alt: "Salus showing your top themes from the last month and your recent emotions" },
+// What the two guides did in the screen beside them. It describes that screen, so change them together.
+const TRIP: { id: AppId; text: string }[] = [
+  { id: "wend", text: "Wend planned a weekend in Brighton for £140." },
+  { id: "nura", text: "Nura saw it was £20 more than you’d set aside, and asked what you’d like to do." },
 ];
 
-function HeroImage() {
-  const common = { alt: "", sizes: "100vw", fetchPriority: "high" as const, loading: "eager" as const };
-  const { props: { srcSet: wide } } = getImageProps({ ...common, src: "/images/woodland/golden-sanctuary-fallback.webp", width: 1440, height: 810 });
-  const { props: { srcSet: narrow, ...rest } } = getImageProps({ ...common, src: "/images/woodland/golden-sanctuary-fallback-mobile.webp", width: 960, height: 540 });
-  return (
-    <picture>
-      <source media="(min-width: 768px)" srcSet={wide} />
-      <source srcSet={narrow} />
-      {/* eslint-disable-next-line jsx-a11y/alt-text -- the alt (empty: the woodland is decoration) comes from getImageProps */}
-      <img {...rest} className={styles.heroImage} />
-    </picture>
-  );
-}
-
 export default function Home() {
-  const now = new Date();
-  const year = bookYear(now);
+  const year = bookYear(new Date());
 
   return (
     <>
-      <Navbar tone="dark" overlay />
+      <Navbar />
       <main id="main-content" className={styles.page}>
-        <header className={styles.hero} data-nav-overlay="on">
-          <HeroImage />
-          <div className={styles.heroShade} aria-hidden />
+        <header className={styles.hero}>
+          <div className={styles.band} aria-hidden />
           <div className={`site-container ${styles.heroInner}`}>
-            <h1 className={styles.heroTitle}>Eight guides.<br /> One connected life.</h1>
-            <p className={styles.heroLede}>Personal guide apps for your health, mind, money, time and more.</p>
+            <h1 className={styles.heroTitle}>Live more of the life you choose.</h1>
+            <p className={styles.heroLede}>Eight guides, one for every part of your life, that learn from each other.</p>
             <div className={styles.heroActions}>
-              <Link href="/guides" className={styles.paperButton}>Find your guide</Link>
-              <Link href="/year" className={styles.quietLink}>Plan your {year} <span aria-hidden>→</span></Link>
+              <Link href="/guides" className="ui-primary">Find your guide</Link>
+              <Link href="/year" className={styles.quietLink}>Plan your {year}</Link>
             </div>
+          </div>
+          <div className={`site-container ${styles.cast}`} role="img" aria-label={`The eight Arbor guides standing together: ${APP_ORDER.map((id) => APP_BRANDS[id].name).join(", ")}`}>
+            {APP_ORDER.map((id) => (
+              <Image key={id} src={`/images/guides/drawn/${id}.webp`} alt="" width={480} height={819} sizes="(min-width: 768px) 13vw, 30vw" loading="eager" />
+            ))}
           </div>
         </header>
 
         <section className={`site-container ${styles.guides}`} aria-labelledby="guides-heading">
           <div className={styles.sectionTop}>
-            <h2 id="guides-heading" className={styles.sectionTitle}>One for each<br /> part of life.</h2>
-            <Link href="/guides" className={styles.underline}>See all<span className={styles.wideOnly}> eight</span> <span aria-hidden>→</span></Link>
+            <h2 id="guides-heading" className="type-h1">Start with one guide</h2>
+            <p>Each app has its own guide: a coach, a mentor, a money manager and more. They share one understanding of you, so every suggestion fits your whole life.</p>
           </div>
-          <div className={styles.guideRow}>
-            <span className={styles.thread} aria-hidden />
-            <ul className={styles.guideList}>
-              {APP_ORDER.map((id) => {
-                const app = APP_BRANDS[id];
-                const testing = APP_ROADMAP[id].stage === "testing";
-                return (
+          <ul className={styles.guideList}>
+            {APP_ORDER.map((id) => {
+              const app = APP_BRANDS[id];
+              return (
+                <li key={id}>
+                  <Link href={`/${id}`} className={styles.guide}>
+                    <Image src={app.icon} alt="" width={112} height={112} unoptimized={id === "nura" || id === "wend"} />
+                    <span className={styles.guideWords}>
+                      <strong>{app.name}, your {app.title}</strong>
+                      <span>{app.line}</span>
+                    </span>
+                    <span className={styles.chevron} aria-hidden>›</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section className={`theme-dark ${styles.together}`} aria-labelledby="together-heading">
+          <div className={`site-container ${styles.togetherInner}`}>
+            <div>
+              <h2 id="together-heading" className="type-h1">One guide plans the trip, another checks the money</h2>
+              <ul className={styles.talk}>
+                {TRIP.map(({ id, text }) => (
                   <li key={id}>
-                    <Link href={`/${id}`} className={styles.guide}>
-                      <Image src={app.icon} alt="" width={112} height={112} className={styles.guideIcon} unoptimized={id === "nura" || id === "wend"} />
-                      <span className={styles.guideName}>{app.name}</span>
-                      <span className={styles.guideDomain}>{app.domain}</span>
-                      <span className={styles.status} data-testing={testing || undefined}><i aria-hidden />{testing ? "In testing" : "Coming"}</span>
-                    </Link>
+                    <Image src={`/images/guides/drawn/${id}-bust.webp`} alt="" width={256} height={256} />
+                    <p>{text}</p>
                   </li>
-                );
-              })}
-            </ul>
-          </div>
-        </section>
-
-        <section className={styles.screens} aria-labelledby="screens-heading">
-          <div className="site-container">
-            <h2 id="screens-heading" className={`${styles.sectionTitle} ${styles.centred}`}>Help that fits<br /> your real week.</h2>
-          </div>
-          <div className={styles.screenRail}>
-            {SCREENS.map((screen) => (
-              <figure key={screen.src} className={styles.screen}>
-                <div className={styles.screenPanel} style={{ background: screen.tint }}>
-                  <div className={styles.phone}>
-                    <Image src={screen.src} alt={screen.alt} width={screen.width} height={screen.height} sizes="(min-width: 1024px) 250px, 220px" className={styles.phoneScreen} style={{ objectPosition: screen.position }} />
-                  </div>
-                </div>
-                <figcaption className={styles.screenCaption}>
-                  <span>{screen.app}</span>
-                  <strong>{screen.caption}</strong>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-
-        <PlannerBand now={now} />
-
-        <section className={styles.closing} aria-labelledby="closing-heading">
-          <div className={styles.closingShade} aria-hidden />
-          <div className={`site-container ${styles.closingInner}`}>
-            <h2 id="closing-heading" className={styles.closingTitle}>Start with<br className={styles.narrowOnly} /> one guide.</h2>
-            <div className={styles.closingActions}>
-              <Link href="/guides" className={styles.paperButton}>Find your guide</Link>
-              <Link href="/early-access" className={styles.outlineButton}>Join early access</Link>
+                ))}
+              </ul>
+              {/* What the trip shows, in our own words. The exact wording (brand guide 8.2) is for consent and the account page. */}
+              <div className={styles.learns}>
+                <p>You don’t have to tell every guide your whole story.</p>
+                <p>What you share with one can help the others, so a weekend away and the money for it get thought about together.</p>
+              </div>
+              <Link href="/how-it-works" className="ui-secondary">Why Arbor</Link>
+            </div>
+            <div className={styles.phoneFrame}>
+              <div className={styles.phone}>
+                <Image src="/images/home/nura-wend-trip.webp" alt="Nura showing that a weekend Wend planned costs £140, with £120 set aside, so it is £20 over" width={760} height={1652} sizes="(min-width: 1024px) 340px, 280px" />
+              </div>
             </div>
           </div>
         </section>
+
+        <section className={`site-container ${styles.remembers}`} aria-labelledby="remembers-heading">
+          <div className={styles.sectionTop}>
+            <h2 id="remembers-heading" className="type-h1">You decide what Arbor remembers</h2>
+            <p>Your guides pick things up as you talk to them. Remove one here and see: it goes for every guide, straight away.</p>
+          </div>
+          <Remembers />
+          {/* The brand guide's promises (8.1) in plain words. Check the privacy policy before changing them. */}
+          <div className={styles.word}>
+            <p>Arbor asks before your guides share anything. It uses what you tell it to guide you, never for adverts, and never sells it.</p>
+            <Link href="/privacy" className={styles.quietLink}>Read the privacy policy</Link>
+          </div>
+        </section>
+
+        <PlannerBand year={year} />
+        <FoundingOffer />
       </main>
       <Footer />
     </>

@@ -22,13 +22,13 @@ const nodes = APP_ORDER.map((id, i) => {
 
 /**
  * "A guide for your whole life": the Arbor tree. Each app is a branch drawn
- * from the same trunk, over a single breathing Moss halo (6.1). Branches grow
+ * from the same trunk, over a single breathing Honey halo (6.1). Branches grow
  * in when the section is revealed (see `.tree-*` in globals.css).
  */
 export function WholeLifeTree() {
   return (
     <div className="relative w-full">
-      {/* The one halo in this view: Moss on Paper. Filled, soft-edged
+      {/* The one halo in this view: Honey on Paper. Filled, soft-edged
           discs, so the breath reads as a swell of light, not two rings. */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div
@@ -37,7 +37,7 @@ export function WholeLifeTree() {
             width: "82%",
             aspectRatio: "1",
             background:
-              "radial-gradient(circle, color-mix(in srgb, var(--color-moss) 38%, transparent) 0%, color-mix(in srgb, var(--color-moss) 26%, transparent) 55%, color-mix(in srgb, var(--color-moss) 10%, transparent) 66%, transparent 71%)",
+              "radial-gradient(circle, color-mix(in srgb, var(--color-honey) 38%, transparent) 0%, color-mix(in srgb, var(--color-honey) 26%, transparent) 55%, color-mix(in srgb, var(--color-honey) 10%, transparent) 66%, transparent 71%)",
           }}
         />
         <div
@@ -46,7 +46,7 @@ export function WholeLifeTree() {
             width: "52%",
             aspectRatio: "1",
             background:
-              "radial-gradient(circle, color-mix(in srgb, var(--color-moss) 48%, transparent) 0%, color-mix(in srgb, var(--color-moss) 34%, transparent) 58%, color-mix(in srgb, var(--color-moss) 14%, transparent) 67%, transparent 71%)",
+              "radial-gradient(circle, color-mix(in srgb, var(--color-honey) 48%, transparent) 0%, color-mix(in srgb, var(--color-honey) 34%, transparent) 58%, color-mix(in srgb, var(--color-honey) 14%, transparent) 67%, transparent 71%)",
           }}
         />
       </div>
@@ -55,7 +55,7 @@ export function WholeLifeTree() {
         viewBox={`0 0 ${W} ${H}`}
         className="relative w-full"
         role="img"
-        aria-label="The Arbor tree: one trunk with eight branches, one for each Arbor app — Aevo, Salus, Thrive, Nura, Wend, Kith, Telos and Sage"
+        aria-label="The Arbor tree: one trunk with eight branches, one for each Arbor app: Aevo, Salus, Thrive, Nura, Wend, Kith, Telos and Sage"
       >
         <defs>
           {nodes.map((n) => (
@@ -71,7 +71,7 @@ export function WholeLifeTree() {
           d={`M${TRUNK.x} ${TRUNK.base} L${TRUNK.x} ${TRUNK.top - 10}`}
           pathLength={1}
           fill="none"
-          stroke="var(--color-moss)"
+          stroke="var(--color-honey)"
           strokeWidth={10}
           strokeLinecap="round"
         />
@@ -85,7 +85,7 @@ export function WholeLifeTree() {
             d={`M${TRUNK.x} ${n.from} C${TRUNK.x} ${n.from - 60}, ${n.x} ${n.y + 90}, ${n.x} ${n.y}`}
             pathLength={1}
             fill="none"
-            stroke="var(--color-moss)"
+            stroke="var(--color-honey)"
             strokeWidth={4}
             strokeLinecap="round"
           />

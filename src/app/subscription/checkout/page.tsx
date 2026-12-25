@@ -10,7 +10,7 @@ import { EmbeddedCheckoutForm } from "./EmbeddedCheckoutForm";
 import { redeemCodeAction } from "../actions";
 
 export const metadata = {
-  title: "Join — Arbor",
+  title: "Join | Arbor",
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";
@@ -118,7 +118,6 @@ export default async function CheckoutPage({
     <main className="min-h-screen bg-bg text-fg">
       <Navbar />
       <section className="page-shell page-shell-narrow">
-        <p className="ui-kicker">Subscription</p>
         <h1 className="ui-title">Join Arbor</h1>
         <p className="mt-3 text-fg-2">
           One membership opens the full guide in every Arbor app. Pay by card,
@@ -218,8 +217,8 @@ export default async function CheckoutPage({
         )}
 
         <p className="mt-10 type-caption text-fg-2">
-          <Link href={back} className="transition hover:text-fg">
-            ← Back to your subscription
+          <Link href={back} className="ui-back">
+            Back to your subscription
           </Link>
         </p>
       </section>

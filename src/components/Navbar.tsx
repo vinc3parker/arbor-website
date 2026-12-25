@@ -61,7 +61,7 @@ export function Navbar({
         }));
       });
     };
-    // Scenes switch themselves off too (the homepage does on its final, paper-coloured chapter).
+    // Scenes switch themselves off too (the Why Arbor walk does on its final, paper-coloured chapter).
     const watch = new MutationObserver(check);
     watch.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["data-nav-overlay"] });
     window.addEventListener("scroll", check, { passive: true });
@@ -101,7 +101,7 @@ export function Navbar({
   }, [open]);
 
   return (
-    <nav aria-label="Main navigation" data-overlay={overlay && overScene && !open && !appsOpen ? "true" : undefined} className={`site-navbar fixed left-0 right-0 top-0 z-50 border-b border-line/70 bg-bg/95 text-fg backdrop-blur-xl ${
+    <nav aria-label="Main navigation" data-overlay={overlay && overScene && !open && !appsOpen ? "true" : undefined} className={`site-navbar fixed left-0 right-0 top-0 z-50 border-b border-line bg-bg text-fg ${
         tone === "dark" ? "theme-dark" : "theme-light"
       }`}>
       <FoundingBanner />
@@ -233,7 +233,7 @@ export function Navbar({
               id="app-downloads"
               role="region"
               aria-label="Download the Arbor guides"
-              className="app-tray absolute right-0 top-full z-10 mt-2 w-[min(25rem,calc(100vw-2rem))] rounded-2xl border border-line bg-bg p-5 shadow-2xl"
+              className="app-tray absolute right-0 top-full z-10 mt-2 w-[min(25rem,calc(100vw-2rem))] rounded-2xl border border-line bg-bg p-5 shadow-[0_16px_40px_-16px_rgb(60_44_24/0.35)]"
             >
               <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <p className="whitespace-nowrap text-sm font-semibold text-fg">Get the apps</p>

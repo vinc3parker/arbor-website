@@ -66,7 +66,7 @@ export async function SalusLanding() {
       <section className={styles.hero}>
         <div className="site-container">
           <Link href="/guides" className={styles.backLink}>
-            <span aria-hidden="true">←</span> All Arbor guides
+            <span aria-hidden="true">‹</span> All Arbor guides
           </Link>
 
           <div className={styles.heroGrid}>
@@ -81,18 +81,18 @@ export async function SalusLanding() {
                   className={styles.appIcon}
                 />
                 <div>
-                  <p>Salus · your companion</p>
-                  <span>Mind, reflection and resilience · by Arbor</span>
+                  <p>Salus, your companion</p>
+                  <span>Mind, reflection and resilience</span>
                 </div>
               </div>
 
-              <p className={styles.eyebrow}>{roadmap.label}</p>
               <h1>A quieter place to understand what is going on.</h1>
               <p className={styles.heroLead}>
                 Check in, write freely, follow a prompt or talk something
-                through. Salus helps you notice what keeps returning—without
+                through. Salus helps you notice what keeps returning, without
                 judging it or rushing you towards an answer.
               </p>
+              <p className={styles.stage}>{roadmap.label}</p>
 
               <div className={styles.heroActions}>
                 <a
@@ -102,26 +102,30 @@ export async function SalusLanding() {
                   className={styles.primaryCta}
                 >
                   {betaUrl ? "Join the Salus beta" : "Follow Salus's progress"}
-                  <span aria-hidden="true">{betaUrl ? "↗" : "→"}</span>
+                  {betaUrl && <span aria-hidden="true">↗</span>}
                 </a>
                 <a href="#how-it-works" className={styles.secondaryCta}>
-                  See how Salus works <span aria-hidden="true">↓</span>
+                  See how Salus works
                 </a>
               </div>
             </div>
 
             <div className={styles.heroVisual}>
-              <div className={styles.rings} aria-hidden="true"><i /><i /></div>
               <ProductScreen
                 src={screens.home}
                 alt="Salus home screen offering a check-in, journal or conversation and highlighting a new reflection insight"
                 className={styles.heroPhone}
                 priority
               />
-              <div className={styles.heroNote}>
-                <span>A little space</span>
-                <strong>Notice first. Decide later.</strong>
-              </div>
+              <Image
+                src="/images/guides/drawn/salus.webp"
+                alt={`${brand.name}, your ${brand.title}`}
+                width={480}
+                height={819}
+                sizes="220px"
+                priority
+                className={`guide-sticker ${styles.heroGuide}`}
+              />
             </div>
           </div>
         </div>
@@ -131,7 +135,6 @@ export async function SalusLanding() {
         <div className="site-container">
           <div className={styles.problemGrid}>
             <div>
-              <p className={styles.kicker}>The problem</p>
               <h2>It is hard to understand a pattern while you are still inside it.</h2>
             </div>
             <div className={styles.problemCopy}>
@@ -152,15 +155,14 @@ export async function SalusLanding() {
       <section id="how-it-works" className={styles.workflowSection}>
         <div className="site-container">
           <div className={styles.sectionIntro}>
-            <p className={styles.kicker}>How Salus works</p>
             <h2>From a moment to something you can see more clearly.</h2>
           </div>
 
           <ol className={styles.steps}>
-            <li><span>01</span><h3>Name what is here</h3><p>A quick mood and energy check-in can be enough to begin.</p></li>
-            <li><span>02</span><h3>Choose your way in</h3><p>Write freely, start from a prompt, use a guided journal or talk.</p></li>
-            <li><span>03</span><h3>Look at the thread</h3><p>Salus can surface a possible pattern and keep its source visible.</p></li>
-            <li><span>04</span><h3>Return over time</h3><p>Review themes, emotions and what the evidence is beginning to suggest.</p></li>
+            <li><h3>Name what is here</h3><p>A quick mood and energy check-in can be enough to begin.</p></li>
+            <li><h3>Choose your way in</h3><p>Write freely, start from a prompt, use a guided journal or talk.</p></li>
+            <li><h3>Look at the thread</h3><p>Salus can surface a possible pattern and keep its source visible.</p></li>
+            <li><h3>Return over time</h3><p>Review themes, emotions and what the evidence is beginning to suggest.</p></li>
           </ol>
         </div>
       </section>
@@ -169,7 +171,6 @@ export async function SalusLanding() {
         <div className="site-container">
           <div className={styles.beginGrid}>
             <div className={styles.beginCopy}>
-              <p className={styles.kicker}>Begin where you are</p>
               <h2>No perfect journal entry required.</h2>
               <p>
                 Some days call for two sliders. Others need a blank page, a
@@ -208,8 +209,7 @@ export async function SalusLanding() {
               className={styles.guidedPhone}
             />
             <div className={styles.guidedCopy}>
-              <p className={styles.kicker}>Guidance without a script</p>
-              <h2>A prompt for today—or a thread worth following.</h2>
+              <h2>A prompt for today, or a thread worth following.</h2>
               <p>
                 Daily practices offer a steady starting point: an intention, a
                 wind-down, highs and lows, or three good things. Adaptive
@@ -229,7 +229,6 @@ export async function SalusLanding() {
       <section className={styles.insightSection}>
         <div className="site-container">
           <div className={styles.insightHeader}>
-            <p className={styles.kicker}>From entry to insight</p>
             <h2>Your words stay connected to what Salus notices.</h2>
             <p>
               A reflection can suggest a thread, but it does not replace the
@@ -275,8 +274,7 @@ export async function SalusLanding() {
               />
             </div>
             <div className={styles.patternCopy}>
-              <p className={styles.kicker}>Patterns, not labels</p>
-              <h2>See what has been around—and how certain that picture is.</h2>
+              <h2>See what has been around, and how certain that picture is.</h2>
               <p>
                 Monthly themes and recent emotions make change easier to
                 notice. A wider personal model can bring together signals from
@@ -293,7 +291,6 @@ export async function SalusLanding() {
 
       <section className={styles.peopleSection}>
         <div className="site-container">
-          <p className={styles.kicker}>Made for real moments</p>
           <h2>There is more than one useful way to reflect.</h2>
           <div className={styles.peopleGrid}>
             <div><strong>When the day feels full</strong><span>Capture a mood or a few words before the detail disappears.</span></div>
@@ -308,7 +305,6 @@ export async function SalusLanding() {
         <div className="site-container">
           <div className={styles.ecosystemGrid}>
             <div>
-              <p className={styles.kicker}>Salus + Arbor</p>
               <h2>Your inner world helps Arbor understand the whole picture.</h2>
             </div>
             <div>
@@ -322,7 +318,7 @@ export async function SalusLanding() {
                 <span>Your private writing stays in Salus while the useful understanding it creates can strengthen every guide.</span>
               </div>
               <Link href="/how-it-works" className={styles.textLink}>
-                See how the Arbor guides work together <span aria-hidden="true">→</span>
+                See how the Arbor guides work together
               </Link>
             </div>
           </div>
@@ -332,7 +328,6 @@ export async function SalusLanding() {
       <section id="access" className={styles.practicalSection}>
         <div className="site-container">
           <div className={styles.practicalHeader}>
-            <p className={styles.kicker}>Before you join</p>
             <h2>The practical details.</h2>
           </div>
           <dl className={styles.practicalList}>
@@ -358,8 +353,7 @@ export async function SalusLanding() {
         <div className="site-container">
           <div className={styles.finalCtaInner}>
             <div>
-              <p>Salus · your companion</p>
-              <h2>Give the moment somewhere to land.</h2>
+                            <h2>Give the moment somewhere to land.</h2>
             </div>
             <a
               href={betaUrl || "/progress"}
@@ -368,7 +362,7 @@ export async function SalusLanding() {
               className={styles.finalButton}
             >
               {betaUrl ? "Join the beta" : "Follow Salus's progress"}
-              <span aria-hidden="true">{betaUrl ? "↗" : "→"}</span>
+              {betaUrl && <span aria-hidden="true">↗</span>}
             </a>
           </div>
         </div>

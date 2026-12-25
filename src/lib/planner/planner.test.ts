@@ -674,3 +674,12 @@ test("books that answered the old Part III keep its pages, and new ones never se
   assert.deepEqual(asks(book({})).filter((k) => /^(does|still)/.test(k)), ["does.0"]);
   assert.deepEqual(asks(book({ "c3.done": [{ t: "a" }, {}, { t: "b" }] })).filter((k) => /^(does|still)/.test(k)), ["still", "does.0", "does.2"]);
 });
+
+test("the hard part stays on its page: nothing quotes it, weighs it or picks from it", async () => {
+  const { rankConstellations } = await import("./constellations.ts");
+  const rest = { "c1.name.title": "The quiet year", "c2.values": ["Family"] };
+  const words = "I lost someone, was in hospital, moved house and changed job. I grew.";
+  const hard = Object.fromEntries(["what", "helped", "differently", "friend"].map((k) => [`c1.hard.${k}`, words]));
+  assert.deepEqual(rankConstellations(book({ ...rest, ...hard })), rankConstellations(book(rest)));
+  assert.deepEqual(acrossLife(book({ ...rest, ...hard })), acrossLife(book(rest)));
+});

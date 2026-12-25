@@ -315,6 +315,7 @@ export function acrossLife(b: Book): LifeRow[] {
     const f = str(b, `c1.living.${a}.felt`);
     if (f) felt[id] = f;
   }
+  // Never the hard part ("c1.hard."): nothing repeats it outside its own page.
   text.wellbeing.push(...leaving(b).map((l) => l.instead), ...littleBetter(b).map((l) => l.t), ...littleWorse(b).map((l) => l.t));
   for (const d of doneBy(b)) if (d.part) text[TAG_TO_LIFE[d.part]].push(d.t && `I’ve ${d.t}`, d.does && `I ${d.does}`);
   text.connections.push(current(b, "c3.later"));

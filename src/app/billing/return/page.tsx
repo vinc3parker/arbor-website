@@ -8,7 +8,7 @@ import {
 import { BillingReturnRedirect } from "./ReturnClient";
 
 export const metadata = {
-  title: "Billing — Arbor",
+  title: "Billing | Arbor",
   robots: { index: false, follow: false },
 };
 
@@ -44,7 +44,7 @@ export default async function BillingReturnPage({
         <h1 className="ui-title">{heading}</h1>
         <p className="mt-4 leading-7 text-fg-2">
           {appName
-            ? `Your membership is up to date. Head back to ${appName} — it will pick up the change automatically.`
+            ? `Your membership is up to date. Head back to ${appName}. It will pick up the change automatically.`
             : "Your membership is up to date."}
         </p>
 

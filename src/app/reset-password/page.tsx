@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ForgotPasswordForm, ResetPasswordForm } from "@/app/auth/PasswordRecoveryForm";
-import { appDisplayName, isRegisteredApp, sanitizeState } from "@/lib/app-auth";
+import { isRegisteredApp, sanitizeState } from "@/lib/app-auth";
 
-export const metadata = { title: "Reset your password — Arbor", robots: { index: false, follow: false } };
+export const metadata = { title: "Reset your password | Arbor", robots: { index: false, follow: false } };
 
 function signInPath(app?: string, state?: string) {
   if (!app) return "/login";
@@ -26,7 +26,6 @@ export default async function ResetPasswordPage({
     <main className="min-h-screen bg-bg text-fg">
       <section className="mx-auto flex min-h-screen max-w-6xl flex-col items-center justify-center px-8 py-24">
         <div className="w-full max-w-md ui-surface p-8 md:p-10">
-          <p className="ui-kicker">{app ? appDisplayName(app) : "Arbor account"}</p>
           <h1 className="ui-title">{isReset ? "Choose a new password" : "Forgot your password?"}</h1>
           <p className="mt-3 text-sm leading-7 text-fg-2">
             {isReset
@@ -45,7 +44,7 @@ export default async function ResetPasswordPage({
           )}
         </div>
         <p className="mt-8 text-center text-sm text-fg-3">
-          <Link href="/" className="transition hover:text-fg">← Back to home</Link>
+          <Link href="/" className="transition hover:text-fg">Back to home</Link>
         </p>
       </section>
     </main>

@@ -363,7 +363,7 @@ export interface OverviewItem {
   /** App it came from, or null when Arbor pieced it together. */
   source: string | null;
   domains: string[];
-  /** Handled privately: guides don't bring it up unprompted. */
+  /** Stays in the app it came from: only that app's guide ever sees it. Arbor decides this, not the person. */
   locked: boolean;
   updatedAt: string | null;
 }

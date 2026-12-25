@@ -5,7 +5,7 @@ import { appDisplayName, isRegisteredApp } from "@/lib/app-auth";
 import { deleteAccountAction } from "./actions";
 
 export const metadata = {
-  title: "Delete account — Arbor",
+  title: "Delete account | Arbor",
   robots: { index: false, follow: false },
 };
 

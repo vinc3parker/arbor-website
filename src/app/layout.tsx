@@ -3,7 +3,7 @@ import { Poppins } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
-import { GoogleAnalytics } from "@next/third-parties/google";
+import { VisitCount } from "@/components/GoogleAnalytics";
 import { getOrganizationSchema, getWebsiteSchema } from "@/lib/schema";
 
 // Poppins is the only brand typeface (brand guide 5.14).
@@ -18,16 +18,16 @@ export const metadata: Metadata = {
   verification: {
     google: "Glp10hFviQoJXfudbRS3Q5ajAmIKUQ_cnbusiGoei-k",
   },
-  title: "Arbor — Eight specialist apps for one connected life",
+  title: "Arbor | A guide for your whole life",
   description:
-    "Arbor is building eight specialist apps, each with its own AI guide, for different parts of life. Designed to work together as one connected system with a fuller understanding of your life.",
+    "Eight guides, one for every part of your life, that learn from each other.",
   alternates: {
     canonical: "https://arborapps.co",
   },
   openGraph: {
-    title: "Arbor — Eight specialist apps for one connected life",
+    title: "Arbor | A guide for your whole life",
     description:
-      "Eight specialist apps, each with its own AI guide, designed to work together across the different parts of your life.",
+      "Eight guides, one for every part of your life, that learn from each other.",
     url: "https://arborapps.co",
     type: "website",
     images: [
@@ -41,9 +41,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Arbor — Eight specialist apps for one connected life",
+    title: "Arbor | A guide for your whole life",
     description:
-      "Eight specialist apps, each with its own AI guide, designed to work together across the different parts of your life.",
+      "Eight guides, one for every part of your life, that learn from each other.",
     images: ["https://arborapps.co/og-image.png"],
   },
 };
@@ -73,10 +73,10 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col">
+        <VisitCount />
         {children}
         <Analytics />
         <SpeedInsights />
-        <GoogleAnalytics gaId="G-K74WZKGYCY" />
       </body>
     </html>
   );
