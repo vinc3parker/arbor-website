@@ -1,5 +1,5 @@
 import { current, str, type Book } from "./book.ts";
-import { listedBefore, fiveBefore, months, things } from "./derive.ts";
+import { doneBy, listedBefore, fiveBefore, months, things } from "./derive.ts";
 
 // How much each space in the book holds (docs/arbor-year.md, "How much a space holds"). The pages set their writing with
 // this and the slips stop at it, so nothing can be written that the page won't show.
@@ -116,7 +116,8 @@ export const VALUE: Space = { w: 180, most: 28 };
 /** Someone close to them, and their age. */
 export const PERSON: Space = { w: 205 };
 export const LEAVE: Space = { w: 214, size: 16 };
-export const KEEP: Space = { w: 443, n: 3 };
+/** One of the things they could do this year, on page 24's list. */
+export const COULD: Space = { w: 403, size: 16.5, line: 24 };
 /** A month's lines are shorter with a photo beside them. */
 export const MONTH: Space = { w: 347, n: 4, size: 15.5, line: 21 };
 export const monthWide = (photo?: string): number => (photo ? 240 : MONTH.w);
@@ -200,6 +201,9 @@ export function spaceIn(b: Book, path: string): Space {
   if (month) return { ...s, w: monthWide(months(b)[Number(month[1])]?.photo) };
   if (path.startsWith("c1.hard.") && listedBefore(b)) return { w: 214, n: 2, size: 16 };
   if (path.startsWith("c3.weekday.") && fiveBefore(b)) return { ...s, n: 2, size: 16 };
+  // A two-year line has what it's on the way to printed over it, so it's one line.
+  const two = /^c4\.twoYears\.(\d)\./.exec(path);
+  if (two && !fiveBefore(b) && doneBy(b)[Number(two[1])]?.t) return { ...s, n: 1 };
   // Books from before 23 December have what each proud thing took under it.
   if (path === "c1.proudSays" && [0, 1, 2].some((i) => current(b, `c1.proud.${i}.took`))) return { ...s, n: 2 };
   const proud = /^(c1\.proud\.\d)\.did$/.exec(path);

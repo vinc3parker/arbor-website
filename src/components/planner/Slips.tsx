@@ -7,11 +7,11 @@ import { track } from "@/lib/planner/analytics";
 import { AREAS5, ASKS, CHAPTER_BY_ID, DAYS, DO_NOW, FELT, GLAD, LITTLE_PARTS, LIVING_Q, NOW, REST_Q, VALUES, WEEKDAY, WORK_Q } from "@/lib/planner/content";
 import { icsFile, plannerDates } from "@/lib/planner/dates";
 import {
-  LIFE, MONTH_NAMES, MONTH_SHORT, aboutMe, acrossLife, addIdea, chooseThree, doesLines, doneBy, doneLines, goalLeadsTo, goals, keptFrom, knownBefore, leaving, littleBetter, littleWorse, months, moreOf, pastYear, remembered, saidAtWork, saidOfMe, sceneOptions, scenes, sentences,
+  LIFE, MONTH_NAMES, MONTH_SHORT, aboutMe, acrossLife, addIdea, capital, chooseThree, couldRows, doesLines, doneBy, doneLines, fiveBefore, goalLeadsTo, goals, keptFrom, knownBefore, leaving, littleWorse, months, moreOf, pastYear, remembered, saidAtWork, saidOfMe, sceneOptions, scenes, sentences,
   shortLabel, strengths, takeSmaller, things, threeOptions, tiles, twoYears, valueOptions, values, withMoment, workTiles, type Goal, type Month, type Remembered, type Scene, type Tile,
 } from "@/lib/planner/derive";
 import { PLACES, chapterOfPage, finishes, headLeft, laidOut } from "@/lib/planner/places";
-import { DATES, GOAL, KEEP, LEAVE, PERSON, TILE, VALUE, backLeft, clip, dateLeft, dateRows, left, leftAt, shorten, spaceFor, type Space } from "@/lib/planner/room";
+import { DATES, GOAL, LEAVE, PERSON, TILE, VALUE, backLeft, clip, dateLeft, dateRows, left, leftAt, shorten, spaceFor, type Space } from "@/lib/planner/room";
 import { ConstellationMark } from "./ConstellationMark";
 import { Chips, DryLine, Ink, Left, download, keepTo, useBook } from "./ui";
 
@@ -266,7 +266,6 @@ function LiftedSlip() {
   return (
     <>
       <SayThings path="c1.lifted.what" label="What kept making an ordinary day better, and why?" ideas={["Mornings with…", "Walking…", "Time with…", "Finishing…"]} />
-      <Note>You’ll choose what to keep doing on page 24.</Note>
     </>
   );
 }
@@ -582,26 +581,13 @@ function ThreeSlip() {
       <span className="pl-flabel">{three.length < 3 ? "Choose up to three for this year" : "That’s your three. The rest can wait."}</span>
       {opts.length > 0 && (
         <div className="pl-goals" role="group" aria-label="What you could choose, from what you wrote">
-          {opts.map((g) => <button key={g.title} type="button" className="pl-chip" aria-pressed={at(g) >= 0} disabled={at(g) < 0 && three.length >= 3} onClick={() => (at(g) < 0 && !g.tag ? setMine(g.title) : update((b) => chooseThree(b, at(g) >= 0 ? goals(b).filter((x) => x.title !== g.title) : [...goals(b), g])))}>{at(g) >= 0 ? `${at(g) + 1}  ` : ""}{g.title}</button>)}
+          {opts.map((g) => <button key={g.title} type="button" className="pl-chip" aria-pressed={at(g) >= 0} disabled={at(g) < 0 && three.length >= 3} onClick={() => (at(g) < 0 && !g.tag ? setMine(g.title) : update((b) => chooseThree(b, at(g) >= 0 ? goals(b).filter((x) => x.title !== g.title) : [...goals(b), g])))}>{at(g) >= 0 ? `${at(g) + 1}  ` : ""}{capital(g.title)}</button>)}
         </div>
       )}
-      {mine === undefined ? <AddOwn label="Write your own" ph={opts.length ? "Or one of your own" : "e.g. Run a 10k by October"} space={GOAL} onAdd={setMine} /> : (
+      {mine === undefined ? opts.length < couldRows(book) && <AddOwn label="Write your own" ph={opts.length ? "Or one of your own" : "e.g. Run a 10k by October"} space={GOAL} onAdd={setMine} /> : (
         <><span className="pl-flabel">Which part of life is “{mine}”?</span><Chips label="Which part of life" options={TAGS} value="" onChange={(v) => add(v as string)} /></>
       )}
     </div>
-  );
-}
-
-function KeepSlip() {
-  const { book, update } = useBook();
-  const keep = list<string>(book, "c4.keep");
-  const all = [...new Set([...littleBetter(book).map((l) => l.t), ...keep])];
-  const room = (t: string) => left([...keep, t].join(" · "), KEEP);
-  return (
-    <>
-      <Choose path="c4.keep" label="Which little things come with you?" options={all} multi fits={(v) => left(v.join(" · "), KEEP) >= 0} />
-      {!isDry(book, "c4.keep") && room("") > 8 && <AddOwn label="Something else to keep doing" ph={all.length ? "Something else" : "e.g. coffee on the step"} room={room} onAdd={(t) => update((b) => { const was = list<string>(b, "c4.keep"); return was.includes(t) ? b : set(b, "c4.keep", [...was, t]); })} />}
-    </>
   );
 }
 
@@ -630,7 +616,7 @@ function LeaveSlip() {
 function NeedsGoal({ i, children }: { i: number; children: ReactNode }) {
   const { book } = useBook();
   const g = goals(book)[i];
-  if (!g) return <Note>{i && goals(book).length ? "This is here if you choose another. Fewer than three is fine." : "This is for one of your three. Choose them at the top of page 25 first."}</Note>;
+  if (!g) return <Note>{i && goals(book).length ? "This is here if you choose another. Fewer than three is fine." : "This is for one of your three. Ring them on page 24 first."}</Note>;
   return <><div className="pl-slipfor">{g.title}</div>{children}</>;
 }
 
@@ -923,7 +909,7 @@ function Body({ k, onSeal }: { k: string; onSeal: () => void }) {
     case "self": return <SelfSlip at={at} />;
     case "others": return <OthersSlip at={at} />;
     case "known":
-      if (at === "how") return <><Say path="c2.known.how" label={knownBefore(book) ? "For that to be true, what would you have to do differently?" : "What’s one thing you’d do differently?"} lines={3} ideas={["Stop…", "Start…", "Say…", "Make time for…"]} /><Note>It’ll be there when you choose your three on page 25.</Note></>;
+      if (at === "how") return <><Say path="c2.known.how" label={knownBefore(book) ? "For that to be true, what would you have to do differently?" : "What’s one thing you’d do differently?"} lines={3} ideas={["Stop…", "Start…", "Say…", "Make time for…"]} /><Note>It’ll be there when you choose your three on page 24.</Note></>;
       return <><Say path={`c2.known.${at}`} label={at === "close" ? "What do you want the people close to you to know you for?" : "And in your work?"} lines={3} ideas={["Always…", "Being…", "Never…"]} />{str(book, `c2.known.${at}Now`) && <Choose path={`c2.known.${at}Now`} label="Would they say so now?" options={NOW} />}</>;
     case "room": return <RoomSlip at={at} />;
 
@@ -949,8 +935,7 @@ function Body({ k, onSeal }: { k: string; onSeal: () => void }) {
 
     case "yearFor": return <Head ch="c4" />;
     case "three": return <ThreeSlip />;
-    case "two": return <><RowLines rowKey="c4.twoYears" n={3} i={i} cols={[{ k: "t", label: `What’s true by December ${book.year + 1}?`, lines: 2, ideas: ["I have…", "I’m…", "I can…"] }]} /><Said on="In five years, you want to be" says="" lines={wrote(book, "c3.sentence")} /><Said on={`By ${book.year + 4}:`} says="" lines={doneLines(book)} /></>;
-    case "keep": return <KeepSlip />;
+    case "two": return <><RowLines rowKey="c4.twoYears" n={3} i={i} cols={[{ k: "t", label: `What’s true by December ${book.year + 1}?`, lines: 2, ideas: ["I have…", "I’m…", "I can…"] }]} /><Said on="In five years, you want to be" says="" lines={wrote(book, "c3.sentence")} /><Said on={`By ${book.year + 4}:`} says="" lines={!fiveBefore(book) && doneBy(book)[i]?.t ? [`I’ve ${doneBy(book)[i].t}`] : doneLines(book)} /></>;
     case "leave": return <LeaveSlip />;
     case "plan": return <PlanSlip i={i} />;
     case "stuck": return <StuckSlip i={i} />;

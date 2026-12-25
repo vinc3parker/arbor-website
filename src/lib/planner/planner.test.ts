@@ -4,10 +4,10 @@ import { bookYear, canSeal, chapterOpen, CHAPTER_IDS, cross, current, dryChapter
 import { CHAPTERS, COVER_NAMES, COVERS } from "./content.ts";
 import { coverArt, daylight } from "./covers.ts";
 import { icsFile, nextWeekday, plannerDates, seasonDates } from "./dates.ts";
-import { doneLines, goalLeadsTo, strengths, aboutMe, acrossLife, addIdea, cameBefore, chooseThree, goalOptions, goals, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, quietThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, takeSmaller, things, threeOptions, twoYearsNow, withMoment, withoutHardParts, workTiles, wroteHardParts } from "./derive.ts";
+import { couldDo, couldRows, doneLines, goalLeadsTo, strengths, aboutMe, acrossLife, addIdea, cameBefore, chooseThree, goalOptions, goals, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, quietThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, takeSmaller, things, threeOptions, twoYearsNow, withMoment, withoutHardParts, workTiles, wroteHardParts } from "./derive.ts";
 import { isHeic } from "./heic.ts";
 import { learnable } from "./learn.ts";
-import { beside, clip, dateLines, left, leftAt, spaceFor, take } from "./room.ts";
+import { beside, clip, dateLines, left, leftAt, spaceFor, spaceIn, take } from "./room.ts";
 import { lastToWrite, LENGTHS, PLACES, carryOn, chapterOfPage, emptyOn, laidOut, locked, markPage, pageFrom, finishes, headLeft, placeAfter, placeAt, waits, withMark, written } from "./places.ts";
 
 const DEC = new Date(2026, 11, 19, 10);
@@ -685,4 +685,20 @@ test("the hard part stays on its page: nothing quotes it, weighs it or picks fro
   const hard = Object.fromEntries(["what", "helped", "differently", "friend"].map((k) => [`c1.hard.${k}`, words]));
   assert.deepEqual(rankConstellations(book({ ...rest, ...hard })), rankConstellations(book(rest)));
   assert.deepEqual(acrossLife(book({ ...rest, ...hard })), acrossLife(book(rest)));
+});
+
+test("page 24 lists what they could do, and never leaves off one they've ringed", () => {
+  const own = Array.from({ length: 12 }, (_, i) => ({ title: `Thing ${i + 1}`, tag: "Work" }));
+  const b = book({ "c4.own": own, "c4.three": [own[11]] });
+  assert.equal(couldRows(b), 9);
+  assert.deepEqual(couldDo(b).map((g) => g.title), [...own.slice(0, 8).map((g) => g.title), "Thing 12"]);
+  // A book that wrote "Keep doing" before 25 December still has it on the page, so the list is shorter.
+  assert.equal(couldRows(book({ "c4.keep": ["Sunday lunch"] })), 7);
+});
+
+test("they ring their three on page 24, after what they leave, and a two-year line under a 2031 thing is one line", () => {
+  const ks = PLACES.filter((p) => p.page === 24).map((p) => p.k);
+  assert.deepEqual(ks, ["two.0", "two.1", "two.2", "leave", "three"]);
+  assert.equal(spaceIn(book({ "c3.done": [{ t: "run my own studio" }] }), "c4.twoYears.0.t").n, 1);
+  assert.equal(spaceIn(book({}), "c4.twoYears.0.t").n, 2);
 });

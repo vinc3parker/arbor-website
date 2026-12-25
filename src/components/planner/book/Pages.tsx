@@ -2,12 +2,12 @@ import { Fragment, useContext, useState, type CSSProperties, type ReactNode } fr
 import { current, list, longDate, rows, str, type Book, type ChapterId } from "@/lib/planner/book";
 import { AREAS5, ASKS, CHAPTERS, COVER_NAMES, DAYS, DO_NOW, FELT, GLAD, LITTLE_PARTS, LIVING_Q, NOW, REST_Q, VALUE_ROWS, WEEKDAY } from "@/lib/planner/content";
 import {
-  cameBefore, doneBy, fiveBefore, knownBefore, MONTH_NAMES, MONTH_SHORT, acrossLife, goals, leaving, listedBefore, livedBefore, moreOf, months, notThisYear, pastYear,
+  cameBefore, doneBy, fiveBefore, knownBefore, MONTH_NAMES, MONTH_SHORT, acrossLife, capital, couldDo, couldRows, goals, leaving, listedBefore, livedBefore, moreOf, months, notThisYear, pastYear,
   remembered, scenes, tiles, things, twoYearsNow, values, workTiles, type Tile,
 } from "@/lib/planner/derive";
 import { laidOut, waits } from "@/lib/planner/places";
 import { plannerDates } from "@/lib/planner/dates";
-import { KEEP, LEAVE, MONTH, PERSON, backLeft, backSized, beside, clip, cut, dateLines, linesOf, monthWide, shorten, sized, spaceIn, type Space } from "@/lib/planner/room";
+import { COULD, LEAVE, MONTH, PERSON, backLeft, backSized, beside, clip, cut, dateLines, linesOf, monthWide, shorten, sized, spaceIn, type Space } from "@/lib/planner/room";
 import { YearRing } from "../YearRing";
 import { Band } from "./Band";
 import { PageCtx, Spot, LaterSpot } from "./Spot";
@@ -798,7 +798,7 @@ function P23({ b }: { b: Book }) {
           <div key={i} style={{ display: "flex", gap: 10, paddingTop: 12 }}>
             <span style={{ width: 12, flex: "none", fontSize: 18, lineHeight: "28px", color: "#8a4f1c" }}>{i + 1}</span>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <Lines {...GOAL_ON_23} size={size} text={gs[i]?.title}><span style={{ fontStyle: "normal" }}>{narrow ? gs[i]?.title : clip(gs[i]?.title ?? "", { ...GOAL_ON_23, size })}</span></Lines>
+              <Lines {...GOAL_ON_23} size={size} text={capital(gs[i]?.title)}><span style={{ fontStyle: "normal" }}>{narrow ? capital(gs[i]?.title) : clip(capital(gs[i]?.title), { ...GOAL_ON_23, size })}</span></Lines>
               <Row q="Most weeks, I’ll" w={98}><Lines {...WEEK_ON_23} size={week} text={weeks[i]} /></Row>
             </div>
           </div>
@@ -814,27 +814,48 @@ const GOAL_ON_23 = { w: 413, size: 18, line: 28 };
 const WEEK_ON_23 = { w: 293, n: 2, size: 15.5, line: 24 };
 
 function P24({ b }: { b: Book }) {
+  const { narrow } = useContext(PageCtx);
   const out = leaving(b);
+  const done = fiveBefore(b) ? [] : doneBy(b);
+  const kept = list<string>(b, "c4.keep");
+  const could = couldDo(b);
+  const chosen = new Set(goals(b).map((g) => g.title));
   return (
-    <Page b={b} n={24} part="Part IV · This year" gap={9}>
+    <Page b={b} n={24} part="Part IV · This year" gap={8} pad="40px 56px 34px 60px">
       <Head title="Two years out">December {b.year + 1}. By then, it’s true that…</Head>
       {[0, 1, 2].map((i) => (
         <Spot key={i} k={`two.${i}`} label={`${ORDER[i]} thing that’s true`} style={{ display: "flex", gap: 10 }}>
-          <span style={{ width: 12, flex: "none", fontSize: 17, lineHeight: "26px", color: "#8a4f1c" }}>{i + 1}</span>
-          <div style={{ flex: 1, minWidth: 0 }}><Put b={b} path={`c4.twoYears.${i}.t`} /></div>
+          <span style={{ width: 12, flex: "none", fontSize: 17, lineHeight: "26px", color: "#8a4f1c", paddingTop: done[i]?.t && !narrow ? 19 : 0 }}>{i + 1}</span>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            {/* What it's on the way to, in their own words from page 19, so the line has something to be about. */}
+            {done[i]?.t && <div style={{ ...ask, lineHeight: "19px", ...(narrow ? {} : { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }) }}>By {b.year + 4}, I’ve {done[i].t}</div>}
+            <Put b={b} path={`c4.twoYears.${i}.t`} />
+          </div>
         </Spot>
       ))}
-      <Spot k="keep" label="Keep doing" style={{ marginTop: 10 }}>
-        <Head title="Keep doing">The little things that come with me.</Head>
-        <div style={{ paddingTop: 4 }}><Lines {...KEEP} text={list<string>(b, "c4.keep").join(" · ")} /></div>
-      </Spot>
-      <Spot k="leave" label={`Leave in ${b.year - 1}`} style={{ marginTop: 10 }}>
+      <Spot k="leave" label={`Leave in ${b.year - 1}`} style={{ marginTop: 8 }}>
         <Head title={`Leave in ${b.year - 1}`}>And what I’ll do in its place.</Head>
         <div style={{ paddingTop: 4, display: "flex", flexDirection: "column", gap: 4 }}>
-          {[0, 1, 2].map((i) => (
-            <div key={i} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 15 }}>
-              <Lines {...LEAVE} text={out[i]?.t}><span style={{ textDecoration: "line-through", color: "#7a6850" }}>{clip(out[i]?.t ?? "", LEAVE)}</span></Lines>
-              <Lines {...LEAVE} text={out[i]?.instead} />
+          {[0, 1, 2].map((i) => {
+            // The pair is written at one size: whichever the longer of the two needs.
+            const size = narrow ? LEAVE.size : Math.min(sized(out[i]?.t ?? "", LEAVE)[0], sized(out[i]?.instead ?? "", LEAVE)[0]);
+            return (
+              <div key={i} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 15 }}>
+                <Lines {...LEAVE} size={size} text={out[i]?.t}><span style={{ textDecoration: "line-through", color: "#7a6850" }}>{narrow ? out[i]?.t : clip(out[i]?.t ?? "", { ...LEAVE, size })}</span></Lines>
+                <Lines {...LEAVE} size={size} text={out[i]?.instead} />
+              </div>
+            );
+          })}
+        </div>
+      </Spot>
+      {kept.length > 0 && <Ask q="Keep doing"><p style={{ margin: 0, fontSize: 15, lineHeight: 1.4, fontStyle: "italic", overflowWrap: "anywhere" }}>{cut(kept.join(" · "), 443, 15, 2)}</p></Ask>}
+      <Spot k="three" label={`What I could do in ${b.year}: ring three`} style={{ marginTop: 8 }}>
+        <Head title={`What I could do in ${b.year}`}>Ring three at most. The rest wait.</Head>
+        <div style={{ paddingTop: 4 }}>
+          {Array.from({ length: Math.max(couldRows(b), narrow ? could.length : 0) }, (_, i) => (
+            <div key={i} style={{ display: "flex", gap: 6 }}>
+              <span style={{ width: 24, height: 23, marginLeft: -7, flex: "none", textAlign: "center", fontSize: 15.5, lineHeight: "21px", color: "#8a4f1c", border: `1.5px solid ${could[i] && chosen.has(could[i].title) ? "#8a4f1c" : "transparent"}`, borderRadius: "52% 48% 55% 45% / 60% 52% 48% 40%" }}>{i + 1}</span>
+              <div style={{ flex: 1, minWidth: 0 }}><Lines {...COULD} text={capital(could[i]?.title)} /></div>
             </div>
           ))}
         </div>
@@ -855,7 +876,7 @@ function P25({ b }: { b: Book }) {
           <div key={i} style={rule}>
             <Spot k="three" pen={!i} label={gs[i]?.title ?? `Choose goal ${i + 1}`} style={{ display: "flex", gap: 10, paddingBottom: 2 }}>
               <span style={{ width: 12, flex: "none", fontSize: 19, lineHeight: "28px", color: "#8a4f1c" }}>{i + 1}</span>
-              <div style={{ flex: 1, minWidth: 0 }}><Lines w={420} size={19} line={28} text={gs[i]?.title}><span style={{ fontStyle: "normal" }}>{clip(gs[i]?.title ?? "", { w: 420, line: 28 })}</span></Lines></div>
+              <div style={{ flex: 1, minWidth: 0 }}><Lines w={420} size={19} line={28} text={capital(gs[i]?.title)}><span style={{ fontStyle: "normal" }}>{clip(capital(gs[i]?.title), { w: 420, line: 28 })}</span></Lines></div>
             </Spot>
             <Spot k={`plan.${i}`} label={`The plan for ${gs[i]?.title ?? `goal ${i + 1}`}`}>
               <Row q="It moves me towards" w={128}><Lines w={307} size={15.5} text={to} /></Row>
@@ -883,7 +904,7 @@ function P26({ b }: { b: Book }) {
         return (
           <Spot key={i} k={`stuck.${i}`} label={`When ${gs[i]?.title ?? `goal ${i + 1}`} gets hard`} style={rule}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
-              <span style={{ minWidth: 0, fontSize: 18, lineHeight: "26px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}><span style={{ color: "#8a4f1c", marginRight: 10 }}>{i + 1}</span>{gs[i]?.title}</span>
+              <span style={{ minWidth: 0, fontSize: 18, lineHeight: "26px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}><span style={{ color: "#8a4f1c", marginRight: 10 }}>{i + 1}</span>{capital(gs[i]?.title)}</span>
               <span style={{ ...ask, lineHeight: "26px", flex: "none" }}>I’m {str(b, `c4.honest.${i}.score`) || "__"}/10 sure</span>
             </div>
             {r("What could stop me", "stop")}

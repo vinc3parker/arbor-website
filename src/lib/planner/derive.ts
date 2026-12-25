@@ -202,6 +202,20 @@ export function threeOptions(b: Book): Goal[] {
   return [...goalOptions(b), ...list<Goal>(b, "c4.own"), ...goals(b)].filter((g) => !seen.has(g.title) && seen.add(g.title));
 }
 
+/** A goal as it is printed in a list. One that began as "Instead, I'll…" was written to read on from that. */
+export const capital = (t = ""): string => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** How many lines page 24 has for what they could do. A book from before 25 December keeps its "Keep doing" there, so it has fewer. */
+export const couldRows = (b: Book): number => (list<string>(b, "c4.keep").length ? 7 : 9);
+
+/** What page 24 lists to ring three from. If there's more than the page holds, the ones they've ringed are never the ones left off. */
+export function couldDo(b: Book): Goal[] {
+  const all = threeOptions(b);
+  const chosen = new Set(goals(b).map((g) => g.title));
+  let spare = couldRows(b) - chosen.size;
+  return all.length <= couldRows(b) ? all : all.filter((g) => chosen.has(g.title) || spare-- > 0);
+}
+
 /** What was written for a goal they've taken out, kept in case they choose it again. Its place in each path is "#". */
 interface Aside { title: string; answers: Record<string, unknown>; crossings: Book["crossings"]; tiles: number[] }
 

@@ -330,20 +330,26 @@ people around me; and who inspires me. Books that answered any of those keep the
 
 ### 5.5 Chapter IV · Working back to this year (about 14 min, 7 steps)
 
-1. **Two years out** (`Ch4-S1`). Their 2031 sentence is quoted. "December 2028: by then, it's
-   true that…" on three lines, written as already true: conditions, not to-dos.
-2. **By 31 December: choose three** (`Ch4-S2`). Their three December 2028 lines sit at the top:
-   "Choose three at most for 2027: the ones that move your 2028 forward." Options gathered from
-   earlier chapters, each tagged with where it came from (Moving, Learning, Work, Spare time,
-   Home, Money, Little things), plus "+ Something for 2028". **Three at most, a hard limit**
+1. **Two years out** (`Ch4-S1`). "December 2028: by then, it's true that…" on three lines, written as
+   already true: conditions, not to-dos. Each line has one of their three 2031 things from page 19 printed
+   faintly over it ("By 2031, I've…"), so it has something to be about (25 Dec, Vince), and its slip quotes
+   that one. With one printed over it, a line is one line long. Books from the old Part III have plain lines.
+2. **What I could do in 2027: ring three** (`Ch4-S2`, the foot of page 24; 25 Dec, Vince). A written list
+   to narrow down from, so the three are chosen from everything in view and "Not this year" is what they
+   passed over. It already holds what the book gathered from earlier chapters, in their own words, with
+   empty lines for their own: nine lines, as many as the page holds. They ring three at most, as they ring
+   numbers on page 19. It isn't an open "list everything": Part III did the gathering. It comes after what
+   they leave, because an "Instead, I'll…" is one of the things they can ring. **Three at most, a hard limit**
    ("Three at most. Take one out first."). A goal's plan, sureness, first step and work tiles
    stay with it when the three change; take one out and its writing is kept aside, and comes back
    if they choose it again. The rest go to **Not this year**, kept for later
    (next year's book, or a chapter they're waiting for). Nothing is listed there until they've chosen (25 Dec, Vince), or the
    page would rule things out for them, and an "Instead, I'll…" line is never listed: they're doing it. If no Work item is chosen and work came up in Chapter III,
    one line offers it without pushing.
-3. **Keep doing, leave in 2026** (`Ch4-S2b`). Chips from Chapter I's little things. Everything
-   left behind gets an "Instead of '…', I'll…" line, so goals are things to do, not things to
+3. **Leave in 2026** (`Ch4-S2b`, before the list on the page). Chips from what wore them down in Chapter I.
+   "Keep doing" was cut on 25 Dec (Vince): nobody says they'll stop what lifted their days, so it wasn't a
+   choice, and nothing used the answer. A book that wrote it keeps it on page 24, with a shorter list.
+   Each pair is written at one size. Everything left behind gets an "Instead of '…', I'll…" line, so goals are things to do, not things to
    stop. What they leave makes room for their three.
 4. **A plan for each** (`Ch4-S3`). Tabs for the three. Each has:
    - **This moves me towards, in 2028:** one of their 2028 lines, or "None of them";
@@ -461,7 +467,7 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 | 21 | (none yet) | An ordinary Tuesday, and whether I'd be glad to live it |
 | 22 | `Page14` | A letter from me in 2031; "Part III written · read it again in 2031" |
 | 23 | `Book5-ThisYear` | **Part IV opens:** this year is for; my three, all at one size, each with "Most weeks, I'll…" from page 25 under it; Not this year. Also the stand-alone fridge page, so it says what to do this week (25 Dec, Vince). How sure they are stays on page 26: on the fridge it's a doubt beside a goal. |
-| 24 | `Page16` | Two years out; keep doing, leave in 2026 (struck through, with "Instead, I'll…") |
+| 24 | `Page16` | Two years out, each line under the 2031 thing it's on the way to; leave in 2026 (struck through, with "Instead, I'll…"); what I could do in 2027, with three ringed |
 | 25 | `Page16a-Plans` | My three, planned: moves me towards (2028), why, most weeks, where the time comes from, each month |
 | 26 | `Page16b-Hard` | When it gets hard: what could stop me, the "When…, I'll…" plan, a strength, if I miss two weeks; "Part IV written" |
 | 27 | `Page17` | **Part V:** my board, with photo credits |
