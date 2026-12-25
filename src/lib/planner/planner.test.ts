@@ -4,7 +4,7 @@ import { bookYear, canSeal, chapterOpen, CHAPTER_IDS, cross, current, dryChapter
 import { CHAPTERS, COVER_NAMES, COVERS } from "./content.ts";
 import { coverArt, daylight } from "./covers.ts";
 import { icsFile, nextWeekday, plannerDates, seasonDates } from "./dates.ts";
-import { couldDo, couldRows, doneLines, goalLeadsTo, strengths, aboutMe, acrossLife, addIdea, cameBefore, chooseThree, goalOptions, goals, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, quietThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, takeSmaller, things, threeOptions, twoYearsNow, withMoment, withoutHardParts, workTiles, wroteHardParts } from "./derive.ts";
+import { couldDo, couldRows, doneLines, goalLeadsTo, knownLine, movesTo, strengths, aboutMe, acrossLife, addIdea, cameBefore, chooseThree, goalOptions, goals, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, quietThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, takeSmaller, things, threeOptions, twoYearsNow, withMoment, withoutHardParts, workTiles, wroteHardParts } from "./derive.ts";
 import { isHeic } from "./heic.ts";
 import { learnable } from "./learn.ts";
 import { beside, clip, dateLines, left, leftAt, spaceFor, spaceIn, take } from "./room.ts";
@@ -663,6 +663,15 @@ test("Part III works back from what they've done to what it takes most weeks, an
   assert.equal(offered.find((g) => g.title === "Put aside £100")?.tag, "", "asked for a part of life when it's chosen");
   assert.deepEqual(goalLeadsTo(b, "Talk to one possible client"), ["I’ve run my own studio for two years"]);
   assert.deepEqual(goalLeadsTo(b, "Something else"), []);
+  // A goal from a five-year thing is tied to the two-year line under it, so page 25 doesn't ask. What they chose themselves wins.
+  const tied = { ...b, answers: { ...b.answers, "c4.three": [{ title: "Talk to one possible client", tag: "" }, { title: "Something else", tag: "" }], "c4.twoYears": [{ t: "I have three clients" }, { t: "I can run 10k" }] } };
+  assert.equal(knownLine(tied, 0), "I have three clients");
+  assert.equal(movesTo(tied, 0), "I have three clients");
+  assert.equal(knownLine(tied, 1), "");
+  assert.equal(movesTo(tied, 1), "");
+  assert.equal(movesTo({ ...tied, answers: { ...tied.answers, "c4.plan.0.to": "I can run 10k", "c4.plan.1.to": "Knowing Dad better" } }, 0), "I can run 10k");
+  assert.equal(movesTo({ ...tied, answers: { ...tied.answers, "c4.plan.1.to": "Knowing Dad better" } }, 1), "Knowing Dad better");
+  assert.equal(spaceIn(tied, "c4.plan.0.week").n, 2);
   assert.ok(sceneOptions(b).some((x) => x.full === "I’ve run my own studio for two years"));
   assert.match(acrossLife(b).find((x) => x.id === "purpose")!.line, /own studio/);
 });

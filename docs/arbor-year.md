@@ -352,11 +352,17 @@ people around me; and who inspires me. Books that answered any of those keep the
    Each pair is written at one size. Everything left behind gets an "Instead of '…', I'll…" line, so goals are things to do, not things to
    stop. What they leave makes room for their three.
 4. **A plan for each** (`Ch4-S3`). Tabs for the three. Each has:
-   - **This moves me towards, in 2028:** one of their 2028 lines, or "None of them";
-   - why it matters to me;
-   - in a normal week, it looks like (process goals are welcome);
+   - **It moves me towards:** a goal that came from a 2031 thing already has the 2028 line written under that
+     thing on page 24, so the book writes it in and doesn't ask (25 Dec, Vince). Any other goal is asked, with
+     their 2028 lines as chips and room to write something else;
+   - why it matters to me. The chips only open a sentence ("I want to feel…", "It lets me…", "I don't want
+     to…"); "I value ambition" answered for them and was cut on 25 Dec;
+   - most weeks, I'll (process goals are welcome). Two lines, as on page 23, so it reads the same in both;
    - **where the time comes from**, with what they're leaving in 2026 shown as a prompt;
-   - **each month, I'll look at:** one simple sign of progress (a count, or one honest question).
+   - **each season, I'll ask:** a count, or one honest question. It was "each month, I'll look at" until
+     25 Dec (Vince): the book has no monthly dates, only the three season check-ins, so it asks for what it
+     can bring back. The answer is still handed to the area's app (section 11, row 5), which runs its own
+     check-ins. Where the question comes back on the season dates is settled with Part VI.
 5. **When it gets hard** (`Ch4-S3b`). Tabs for the three. Each has:
    - what's most likely to stop me ("in me, not out there");
    - "When ___, I'll ___";
@@ -468,7 +474,7 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 | 22 | `Page14` | A letter from me in 2031; "Part III written · read it again in 2031" |
 | 23 | `Book5-ThisYear` | **Part IV opens:** this year is for; my three, all at one size, each with "Most weeks, I'll…" from page 25 under it; Not this year. Also the stand-alone fridge page, so it says what to do this week (25 Dec, Vince). How sure they are stays on page 26: on the fridge it's a doubt beside a goal. |
 | 24 | `Page16` | Two years out, each line under the 2031 thing it's on the way to; leave in 2026 (struck through, with "Instead, I'll…"); what I could do in 2027, with three ringed |
-| 25 | `Page16a-Plans` | My three, planned: moves me towards (2028), why, most weeks, where the time comes from, each month |
+| 25 | `Page16a-Plans` | My three, planned: moves me towards (2028, written in where the book knows it), why, most weeks (two lines), where the time comes from, each season I'll ask |
 | 26 | `Page16b-Hard` | When it gets hard: what could stop me, the "When…, I'll…" plan, a strength, if I miss two weeks; "Part IV written" |
 | 27 | `Page17` | **Part V:** my board, with photo credits |
 | 28 | `Page18` | The back of the board, mirrored left to right so each back sits behind its tile; "Part V written" |
@@ -772,7 +778,7 @@ raw writing and Core keeps information.
 | 2 | **In a normal week, it looks like** | The goal's rhythm (`goalKind: rhythm`, times a week if they gave a number), with their words | Thrive places it on the week; the person confirms each time |
 | 3 | **Why it matters to me** | The goal's why | The area's app |
 | 4 | **Where the time comes from** | `details.timeFrom` | Thrive, as a prompt when placing time; never acted on alone |
-| 5 | **Each month, I'll look at** | `details.monthlySign` | The area's app, for its own check-in |
+| 5 | **Each season, I'll ask** (was "Each month, I'll look at" until 25 Dec) | `details.monthlySign`, name to settle with Core now it isn't monthly | The area's app, for its own check-in |
 | 6 | **When ___, I'll ___** and **If I miss a couple of weeks…** | `details.whenThen`, `details.wayBack` | The area's app; Thrive shows the way back when a rhythm slips |
 | 7 | **First steps**: the step, its day, "right after ___" | A dated to-do under the goal, with the anchor in their words | Thrive puts it on the day, after the named routine if it can find one, otherwise asks |
 | 8 | **Keep doing** and each **"Instead…, I'll…"** | A shared habit with no time set. **Core matches it against habits it already holds**, so nothing is added twice | Core hands it to Thrive and the area's app |

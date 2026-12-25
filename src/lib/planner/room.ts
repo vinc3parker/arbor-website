@@ -117,6 +117,8 @@ export const VALUE: Space = { w: 180, most: 28 };
 export const PERSON: Space = { w: 205 };
 export const LEAVE: Space = { w: 214, size: 16 };
 /** One of the things they could do this year, on page 24's list. */
+/** "Most weeks, I'll" on page 25. Page 23 prints it again, so it has the same two lines there. */
+export const WEEK: Space = { w: 307, n: 2, size: 15.5, line: 24 };
 export const COULD: Space = { w: 403, size: 16.5, line: 24 };
 /** A month's lines are shorter with a photo beside them. */
 export const MONTH: Space = { w: 347, n: 4, size: 15.5, line: 21 };
@@ -181,6 +183,7 @@ const SPACES: [RegExp, Space][] = [
   [/^c4\.twoYears\./, { w: 420, n: 2 }],
   [/^c4\.honest\.\d\.smaller$/, GOAL],
   [/^c4\.leave\./, LEAVE],
+  [/^c4\.plan\.\d\.week$/, WEEK],
   [/^c4\.plan\./, { w: 307, size: 15.5 }],
 
   [/^c5\.(work|scenes)\.\d\.words$/, TILE],

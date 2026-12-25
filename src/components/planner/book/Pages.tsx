@@ -3,7 +3,7 @@ import { current, list, longDate, rows, str, type Book, type ChapterId } from "@
 import { AREAS5, ASKS, CHAPTERS, COVER_NAMES, DAYS, DO_NOW, FELT, GLAD, LITTLE_PARTS, LIVING_Q, NOW, REST_Q, VALUE_ROWS, WEEKDAY } from "@/lib/planner/content";
 import {
   cameBefore, doneBy, fiveBefore, knownBefore, MONTH_NAMES, MONTH_SHORT, acrossLife, capital, couldDo, couldRows, goals, leaving, listedBefore, livedBefore, moreOf, months, notThisYear, pastYear,
-  remembered, scenes, tiles, things, twoYearsNow, values, workTiles, type Tile,
+  remembered, scenes, tiles, things, movesTo, values, workTiles, type Tile,
 } from "@/lib/planner/derive";
 import { laidOut, waits } from "@/lib/planner/places";
 import { plannerDates } from "@/lib/planner/dates";
@@ -868,9 +868,8 @@ function P25({ b }: { b: Book }) {
   const gs = goals(b);
   return (
     <Page b={b} n={25} part="Part IV · This year" gap={9} pad="40px 56px 36px 60px">
-      <Head title="My three, planned">Three at most. Each moves something on page 24.</Head>
+      <Head title="My three, planned">The three I ringed on page 24.</Head>
       {[0, 1, 2].map((i) => {
-        const to = twoYearsNow(b, str(b, `c4.plan.${i}.to`));
         const r = (q: string, k: string) => <Row q={q} w={128}><Put b={b} path={`c4.plan.${i}.${k}`} /></Row>;
         return (
           <div key={i} style={rule}>
@@ -879,11 +878,11 @@ function P25({ b }: { b: Book }) {
               <div style={{ flex: 1, minWidth: 0 }}><Lines w={420} size={19} line={28} text={capital(gs[i]?.title)}><span style={{ fontStyle: "normal" }}>{clip(capital(gs[i]?.title), { w: 420, line: 28 })}</span></Lines></div>
             </Spot>
             <Spot k={`plan.${i}`} label={`The plan for ${gs[i]?.title ?? `goal ${i + 1}`}`}>
-              <Row q="It moves me towards" w={128}><Lines w={307} size={15.5} text={to} /></Row>
+              <Row q="It moves me towards" w={128}><Lines w={307} size={15.5} text={movesTo(b, i)} /></Row>
               {r("It matters because", "why")}
               {r("Most weeks, I’ll", "week")}
               {r("Time comes from", "room")}
-              {r("Monthly check", "month")}
+              {r("Each season, I’ll ask", "month")}
             </Spot>
           </div>
         );

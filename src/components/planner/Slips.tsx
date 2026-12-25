@@ -7,7 +7,7 @@ import { track } from "@/lib/planner/analytics";
 import { AREAS5, ASKS, CHAPTER_BY_ID, DAYS, DO_NOW, FELT, GLAD, LITTLE_PARTS, LIVING_Q, NOW, REST_Q, VALUES, WEEKDAY, WORK_Q } from "@/lib/planner/content";
 import { icsFile, plannerDates } from "@/lib/planner/dates";
 import {
-  LIFE, MONTH_NAMES, MONTH_SHORT, aboutMe, acrossLife, addIdea, capital, chooseThree, couldRows, doesLines, doneBy, doneLines, fiveBefore, goalLeadsTo, goals, keptFrom, knownBefore, leaving, littleWorse, months, moreOf, pastYear, remembered, saidAtWork, saidOfMe, sceneOptions, scenes, sentences,
+  LIFE, MONTH_NAMES, MONTH_SHORT, aboutMe, acrossLife, addIdea, capital, chooseThree, couldRows, doesLines, doneBy, doneLines, fiveBefore, goalLeadsTo, knownLine, movesTo, goals, keptFrom, knownBefore, leaving, littleWorse, months, moreOf, pastYear, remembered, saidAtWork, saidOfMe, sceneOptions, scenes, sentences,
   shortLabel, strengths, takeSmaller, things, threeOptions, tiles, twoYears, valueOptions, values, withMoment, workTiles, type Goal, type Month, type Remembered, type Scene, type Tile,
 } from "@/lib/planner/derive";
 import { PLACES, chapterOfPage, finishes, headLeft, laidOut } from "@/lib/planner/places";
@@ -624,18 +624,21 @@ function PlanSlip({ i }: { i: number }) {
   const { book } = useBook();
   const p = (k: string) => `c4.plan.${i}.${k}`;
   const lines = twoYears(book);
-  // What they said they value, the one they want more of first.
-  const cares = [...new Set([moreOf(book), ...values(book)])].filter(Boolean).slice(0, 3).map((v) => `I value ${VALUES.includes(v) ? v.toLowerCase() : v}`);
   const out = leaving(book).map((l) => l.t);
   const to = goalLeadsTo(book, goals(book)[i]?.title ?? "");
+  // A goal that came from a five-year thing already has its two-year line, so it isn't asked for again.
+  const known = knownLine(book, i);
+  const theirs = !!known && movesTo(book, i) === known;
   return (
     <NeedsGoal i={i}>
-      {lines.length > 0 && <Choose path={p("to")} label="Which of your two-year lines does it move?" options={lines} />}
-      <Say path={p("why")} label="Why does it matter to you?" ideas={[...cares, "I want to feel…", "It lets me…"]} />
+      {theirs
+        ? <Said on={`It moves you towards this, by ${book.year + 1}:`} says="" lines={[known]} whole />
+        : <Say path={p("to")} label={`What does it move you towards, by ${book.year + 1}?`} ideas={lines} ph="One of your two-year lines, or something else" />}
+      <Say path={p("why")} label="Why does it matter to you?" ideas={["I want to feel…", "It lets me…", "I don’t want to…"]} />
       <Said on={`It’s on the way to this, by ${book.year + 4}:`} says="" lines={to} />
-      <Say path={p("week")} label={to.length ? "When does it happen, most weeks?" : "What does it look like, most weeks?"} ideas={["Tuesdays and…", "Every morning…", "One evening…"]} />
+      <Say path={p("week")} label={to.length ? "When does it happen, most weeks?" : "What does it look like, most weeks?"} lines={2} ideas={["Tuesdays and…", "Every morning…", "One evening…"]} />
       <Say path={p("room")} label="Where does the time come from?" ideas={[...out.map((t) => `Less of ${t.charAt(0).toLowerCase()}${t.slice(1)}`), "Lunch breaks", "Getting up earlier"].slice(0, 4)} />
-      <Say path={p("month")} label="What will you check each month?" ph="A count, or one honest question" ideas={["How many times I…", "Did I enjoy it?"]} />
+      <Say path={p("month")} label="What will you ask yourself each season?" ph="A count, or one honest question" ideas={["How many times did I…", "Am I still enjoying it?"]} />
     </NeedsGoal>
   );
 }

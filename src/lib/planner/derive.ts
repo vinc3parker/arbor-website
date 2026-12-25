@@ -191,10 +191,20 @@ export function goalOptions(b: Book): Goal[] {
 }
 
 /** What a goal is on the way to, if it's something they said they'd have to do most weeks. */
-export function goalLeadsTo(b: Book, title: string): string[] {
+const leadsTo = (title: string) => {
   const same = (x: string) => x.toLowerCase().replace(/[.]$/, "");
-  return doneBy(b).filter((d) => d.t && d.does && same(sentences(d.does)[0] ?? "") === same(title)).map((d) => `I’ve ${d.t}`);
+  return (d: Done) => !!d.t && !!d.does && same(sentences(d.does)[0] ?? "") === same(title);
+};
+export function goalLeadsTo(b: Book, title: string): string[] {
+  return doneBy(b).filter(leadsTo(title)).map((d) => `I’ve ${d.t}`);
 }
+/** The two-year line a goal is already tied to: the one they wrote under the five-year thing it came from. They aren't asked what they've already said. */
+export function knownLine(b: Book, i: number): string {
+  const j = fiveBefore(b) ? -1 : doneBy(b).findIndex(leadsTo(goals(b)[i]?.title ?? ""));
+  return j < 0 ? "" : current(b, `c4.twoYears.${j}.t`);
+}
+/** What a goal moves them towards, as page 25 prints it: what they chose or wrote, or else the line it's tied to. */
+export const movesTo = (b: Book, i: number): string => twoYearsNow(b, str(b, `c4.plan.${i}.to`)) || knownLine(b, i);
 
 /** What "choose three" lists: the options, their own, and any of their three made smaller since. */
 export function threeOptions(b: Book): Goal[] {
