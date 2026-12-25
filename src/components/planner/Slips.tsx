@@ -4,7 +4,7 @@ import { Fragment, createContext, useContext, useEffect, useId, useRef, useState
 import { flushSync } from "react-dom";
 import { canSeal, current, isDry, list, longDate, set, str, type Book, type ChapterId } from "@/lib/planner/book";
 import { track } from "@/lib/planner/analytics";
-import { AREAS5, ASKS, CHAPTER_BY_ID, DAYS, DO_NOW, FELT, GLAD, LITTLE_PARTS, LIVING_Q, NOW, REST_Q, VALUES, WEEKDAY, WORK_Q } from "@/lib/planner/content";
+import { AREAS5, ASKS, CHAPTER_BY_ID, DAYS, DO_NOW, FELT, GLAD, LITTLE_PARTS, LIVING_Q, MAP, NOW, REST_Q, WEEKDAY, WORK_Q } from "@/lib/planner/content";
 import { icsFile, plannerDates, seasonMonths } from "@/lib/planner/dates";
 import {
   LIFE, MONTH_NAMES, MONTH_SHORT, aboutMe, acrossLife, addIdea, COULD_ROWS, NUDGES, capital, chooseThree, doesLines, doneBy, doneLines, goalLeadsTo, goals, knownBefore, leaving, littleWorse, months, moreOf, pastYear, remembered, saidAtWork, saidOfMe, sceneOptions, scenes, sentences,
@@ -275,7 +275,7 @@ function WoreSlip() {
   return (
     <>
       <SayThings path="c1.wore.what" label="What small things kept wearing you down, and why?" ideas={["Saying yes, because…", "Putting off…", "Not enough…", "Too much…"]} />
-      <Note>You can leave them in {pastYear(book)}, on page 25.</Note>
+      <Note>You can leave them in {pastYear(book)}, on page 26.</Note>
     </>
   );
 }
@@ -464,16 +464,26 @@ function LaterSlip() {
   );
 }
 
-/** Something they'll have done by then: first in their work, then anywhere else. */
-const DONE: [string, string[]][] = [
-  ["What have you done in your work, paid or not? By then, I’ve…", ["started my own…", "been leading…", "finished…", "moved into…"]],
-  ["What else, away from work? I’ve…", ["learned to…", "paid off…", "run…", "moved to…"]],
-  ["And one more? I’ve…", ["been to…", "made time for…", "been there for…", "stopped…"]],
-];
-function DoneSlip({ i }: { i: number }) {
+/** One branch of the five-year map: what they've done in this part of life, then what someone who's done that does most weeks. */
+const DOES = ["spend an hour on…", "practise…", "talk to…", "say no to…", "put aside…"];
+function BranchSlip({ i }: { i: number }) {
   const { book, update } = useBook();
-  const [label, ideas] = DONE[i];
-  return <Line path={`c3.done.${i}.t`} label={label} lines={3} value={list<Record<string, string>>(book, "c3.done")[i]?.t ?? ""} ideas={ideas} onChange={(v) => update((b) => putRow(b, "c3.done", 3, i, { t: v }))} />;
+  const m = MAP[i];
+  if (!m) return null;
+  const row = list<Record<string, string>>(book, "c3.done")[i];
+  const { t } = doneBy(book)[i];
+  return (
+    <>
+      <div className="pl-slipfor">{m.name}, by December {book.year + 4}</div>
+      <Line path={`c3.done.${i}.t`} label={m.q} lines={2} value={row?.t ?? ""} ideas={[...m.ideas]} onChange={(v) => update((b) => putRow(b, "c3.done", MAP.length, i, { t: v }))} />
+      {t ? (
+        <>
+          <Line path={`c3.done.${i}.does`} label="What does someone who’s done that do, most weeks? I…" lines={2} value={row?.does ?? ""} ideas={DOES} onChange={(v) => update((b) => putRow(b, "c3.done", MAP.length, i, { does: v }))} />
+          <Choose path={`c3.now.${i}`} label="Do you do it now?" options={DO_NOW} />
+        </>
+      ) : <Note>Nothing coming for this one? Leave it empty and go on.</Note>}
+    </>
+  );
 }
 
 /** It's easy to write down what someone else would be proud of. This is where they can tell. */
@@ -481,7 +491,7 @@ function StillSlip() {
   const { book, update } = useBook();
   const done = doneBy(book).map((d, i) => ({ ...d, n: String(i + 1) })).filter((d) => d.t);
   const still = list<string>(book, "c3.still");
-  if (!done.length) return <Note>Write something you’ve done first, just above.</Note>;
+  if (!done.length) return <Note>Write something you’ve done on the map first.</Note>;
   if (isDry(book, "c3.still")) return <Note>The ink is dry here.</Note>;
   return (
     <div className="pl-line">
@@ -493,24 +503,6 @@ function StillSlip() {
     </div>
   );
 }
-
-/** What it takes, as something they do. Whether they do it already decides if it's offered for this year. */
-const DOES = ["spend an hour on…", "practise…", "talk to…", "say no to…", "put aside…"];
-function DoesSlip({ i }: { i: number }) {
-  const { book, update } = useBook();
-  const { t } = doneBy(book)[i];
-  if (!t) return <Note>This works back from what you’ve done by {book.year + 4}. Write that on page 19 first.</Note>;
-  const row = list<Record<string, string>>(book, "c3.done")[i];
-  return (
-    <>
-      <div className="pl-slipfor">I’ve {t}</div>
-      <Line path={`c3.done.${i}.does`} label="What does someone who’s done that do, most weeks? I…" lines={3} value={row?.does ?? ""} ideas={DOES} onChange={(v) => update((b) => putRow(b, "c3.done", 3, i, { does: v }))} />
-      <Choose path={`c3.now.${i}`} label="Do you do it now?" options={DO_NOW} />
-      {i === 0 && <Said on={`On page 12, you said more ${moreOf(book) ? inWords(moreOf(book)) : "of it"} looks like`} says="" lines={wrote(book, "c2.moreLooks")} />}
-    </>
-  );
-}
-const inWords = (v: string) => (VALUES.includes(v) ? v.toLowerCase() : v);
 
 /** The day it all adds up to. What they do most weeks is offered in their own words, so it ends up somewhere in the day. */
 function TuesdaySlip({ at }: { at: string }) {
@@ -531,7 +523,7 @@ function GladSlip() {
   return (
     <>
       <Choose path="c3.glad" label="Would you be glad to live this day?" options={GLAD} />
-      {(glad === "Mostly" || glad === "No") && !isDry(book, "c3.glad") && <Note>{glad === "No" ? "Then it may be something on page 19 that needs to change, not the day." : "What spoils it? If it’s there because of something on page 19, you can still change that."}</Note>}
+      {(glad === "Mostly" || glad === "No") && !isDry(book, "c3.glad") && <Note>{glad === "No" ? "Then it may be something on your map that needs to change, not the day." : "What spoils it? If it’s there because of something on your map, you can still change that."}</Note>}
     </>
   );
 }
@@ -619,7 +611,7 @@ function LeaveSlip() {
 function NeedsGoal({ i, children }: { i: number; children: ReactNode }) {
   const { book } = useBook();
   const g = goals(book)[i];
-  if (!g) return <Note>{i && goals(book).length ? "This is here if you choose another. Fewer than three is fine." : "This is for one of your three. Ring them on page 23 first."}</Note>;
+  if (!g) return <Note>{i && goals(book).length ? "This is here if you choose another. Fewer than three is fine." : "This is for one of your three. Ring them on page 24 first."}</Note>;
   return <><div className="pl-slipfor">{g.title}</div>{children}</>;
 }
 
@@ -900,7 +892,7 @@ function Body({ k, onSeal }: { k: string; onSeal: () => void }) {
     case "remember": return <RememberSlip i={i} />;
     case "people": return <RowLines rowKey="c1.people" n={5} i={i} cols={[{ k: "name", label: "Who shaped your year?", ph: "Their name" }, { k: "line", label: "How?", ideas: ["Always there", "Made me laugh", "Told me the truth", "We drifted apart", "It was hard going"] }]} />;
     case "proud": return <ProudSlip i={i} />;
-    case "proudSays": return <><SayThings path="c1.proudSays" label="What do these show you about yourself?" ideas={["I can…", "I’m happiest when…", "I keep going", "I’m braver than I think"]} /><Note>You’ll see this on page 11, and on page 26 when a goal gets hard.</Note></>;
+    case "proudSays": return <><SayThings path="c1.proudSays" label="What do these show you about yourself?" ideas={["I can…", "I’m happiest when…", "I keep going", "I’m braver than I think"]} /><Note>You’ll see this on page 11, and on page 27 when a goal gets hard.</Note></>;
     case "lifted": return <LiftedSlip />;
     case "wore": return <WoreSlip />;
     case "hardest": return <><Say path={`c1.hard.${at}`} label={HARDEST[at].label} ideas={HARDEST[at].ideas} lines={HARDEST[at].lines} /><HardNote /></>;
@@ -928,9 +920,8 @@ function Body({ k, onSeal }: { k: string; onSeal: () => void }) {
     case "sentence": return <Head ch="c3" />;
     case "date": return <DateSlip />;
     case "later": return <LaterSlip />;
-    case "done": return <DoneSlip i={i} />;
+    case "done": return <BranchSlip i={i} />;
     case "still": return <StillSlip />;
-    case "does": return <DoesSlip i={i} />;
     case "weekday": return <TuesdaySlip at={at} />;
     case "glad": return <GladSlip />;
     case "was": return <Say path={`c3.weekday.${at}.text`} label={WEEKDAY.find((w) => w.id === at)!.q} lines={4} ideas={TUESDAY[at]} />;

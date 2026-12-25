@@ -1,6 +1,6 @@
 import { CHAPTER_IDS, canSeal, chapterOpen, current, list, type Book, type ChapterId } from "./book.ts";
-import { AREAS5, CHAPTERS, LITTLE_PARTS, WEEKDAY } from "./content.ts";
-import { cameBefore, doneBy, fiveBefore, MONTH_NAMES, goals, knownBefore, leaving, listedBefore, livedBefore, months, scenes, values, workTiles, type Scene, type Tile } from "./derive.ts";
+import { AREAS5, CHAPTERS, LITTLE_PARTS, MAP, WEEKDAY, mapRows } from "./content.ts";
+import { cameBefore, doneBy, MONTH_NAMES, goals, knownBefore, leaving, listedBefore, livedBefore, months, scenes, values, workTiles, type Scene, type Tile } from "./derive.ts";
 
 // Every place to write in the book, in the order they come (docs/arbor-year.md §3). The pages draw them (book/Pages.tsx),
 // and tapping one brings a slip with what it needs (Fill.tsx).
@@ -34,7 +34,6 @@ const forGoal = (i: number) => (b: Book) => i === 0 || i < goals(b).length;
 
 const now = (b: Book) => !listedBefore(b);
 const since = (b: Book) => !cameBefore(b);
-const working = (b: Book) => !fiveBefore(b);
 
 export const PLACES: Place[] = [
   { k: "name", page: 3, label: "name the year", empty: none("c1.name.title", "c1.name.sentence"), aside: true, last: true },
@@ -89,45 +88,34 @@ export const PLACES: Place[] = [
 
   { k: "sentence", page: 18, label: "in five years", empty: none("c3.sentence"), aside: true, last: true },
   { k: "date", page: 19, label: "set the date", empty: none("c3.date.myAge", "c3.date.people") },
-  { k: "later", page: 19, label: "what not to leave", exists: working, empty: none("c3.later") },
-  ...upTo(3, (i) => ({ k: `done.${i}`, page: 19, label: `${nth[i]} thing I’ve done`, exists: working, empty: cells("c3.done", i, "t") })),
-  { k: "still", page: 19, label: "if nobody knew", exists: (b) => working(b) && doneBy(b).some((d) => d.t), empty: none("c3.still") },
-  // One without anything done to be for has nothing to ask. The first is always there, so it can say so.
-  ...upTo(3, (i) => ({ k: `does.${i}`, page: 20, label: i ? `the ${nth[i]}` : "what I do most weeks", exists: (b) => working(b) && (i === 0 || !!doneBy(b)[i].t), empty: (b) => cells("c3.done", i, "does")(b) && none(`c3.now.${i}`)(b) })),
-  ...WEEKDAY.map((w): Place => ({ k: `weekday.${w.id}`, page: 21, label: w.label.toLowerCase(), exists: working, empty: none(`c3.weekday.${w.id}.text`) })),
-  { k: "glad", page: 21, label: "would I be glad?", exists: working, empty: none("c3.glad") },
-  ...WEEKDAY.map((w): Place => ({ k: `was.${w.id}`, page: 19, label: w.label.toLowerCase(), exists: fiveBefore, empty: none(`c3.weekday.${w.id}.text`) })),
-  { k: "kind", page: 19, exists: fiveBefore, label: "who I’ve become", empty: none("c3.become.kind") },
-  ...upTo(3, (i) => ({ k: `someone.${i}`, page: 19, exists: fiveBefore, label: "I’m someone who", empty: cells("c3.become.someone", i, "t") })),
-  { k: "work.facts", page: 20, exists: fiveBefore, label: "my work", empty: none("c3.work.heading", "c3.work.where", "c3.work.changed", "c3.work.matters") },
-  { k: "work.w1", page: 20, exists: fiveBefore, label: "my days", empty: none("c3.work.w1") },
-  { k: "work.w2", page: 20, exists: fiveBefore, label: "why that", empty: none("c3.work.w2") },
-  { k: "work.w3", page: 20, exists: fiveBefore, label: "what it gives", empty: none("c3.work.w3") },
-  { k: "around", page: 20, exists: fiveBefore, label: "the people", empty: none("c3.become.people") },
-  { k: "inspires", page: 20, exists: fiveBefore, label: "who inspires me", empty: none("c3.become.inspires") },
-  ...AREAS5.map((a, i): Place => ({ k: `rest.${i}`, page: 21, exists: fiveBefore, label: a.label.toLowerCase(), empty: none(`c3.rest.${a.id}.a1`, `c3.rest.${a.id}.a2`) })),
-  { k: "letter", page: 22, label: "the letter", empty: none("c3.letter.body", "c3.letter.place") },
-  { k: "nearly", page: 22, label: "what got in the way", empty: none("c3.letter.nearly") },
-  finish("c3", 22),
+  { k: "later", page: 19, label: "what not to leave", empty: none("c3.later") },
+  // The map: a branch for each part of life, down the left page and then the right. Any of them can stay empty.
+  ...[20, 21].flatMap((page) => mapRows(page).map((i): Place => ({ k: `done.${i}`, page, label: MAP[i].name.toLowerCase(), empty: cells("c3.done", i, "t", "does") }))),
+  { k: "still", page: 21, label: "if nobody knew", exists: (b) => doneBy(b).some((d) => d.t), empty: none("c3.still") },
+  ...WEEKDAY.map((w): Place => ({ k: `weekday.${w.id}`, page: 22, label: w.label.toLowerCase(), empty: none(`c3.weekday.${w.id}.text`) })),
+  { k: "glad", page: 22, label: "would I be glad?", empty: none("c3.glad") },
+  { k: "letter", page: 23, label: "the letter", empty: none("c3.letter.body", "c3.letter.place") },
+  { k: "nearly", page: 23, label: "what got in the way", empty: none("c3.letter.nearly") },
+  finish("c3", 23),
 
-  { k: "yearFor", page: 23, label: "this year is for", empty: none("c4.yearFor"), aside: true, last: true },
-  { k: "three", page: 23, label: "ring my three", empty: none("c4.three") },
-  ...upTo(3, (i) => ({ k: `goal.${i}`, page: 24, label: i ? `the ${nth[i]}` : "what done looks like", exists: forGoal(i), empty: cells("c4.plan", i, "dec", "s0", "s1", "why") })),
-  { k: "leave", page: 25, label: "leave behind", empty: (b) => !leaving(b).length },
-  ...upTo(3, (i) => ({ k: `week.${i}`, page: 25, label: i ? `the ${nth[i]}` : "my week", exists: forGoal(i), empty: cells("c4.plan", i, "week", "days") })),
-  ...upTo(3, (i) => ({ k: `stuck.${i}`, page: 26, label: i ? `the ${nth[i]}` : "when it gets hard", exists: forGoal(i), empty: cells("c4.plan", i, "stop", "when", "ill", "miss") })),
-  finish("c4", 26),
+  { k: "yearFor", page: 24, label: "this year is for", empty: none("c4.yearFor"), aside: true, last: true },
+  { k: "three", page: 24, label: "ring my three", empty: none("c4.three") },
+  ...upTo(3, (i) => ({ k: `goal.${i}`, page: 25, label: i ? `the ${nth[i]}` : "what done looks like", exists: forGoal(i), empty: cells("c4.plan", i, "dec", "s0", "s1", "why") })),
+  { k: "leave", page: 26, label: "leave behind", empty: (b) => !leaving(b).length },
+  ...upTo(3, (i) => ({ k: `week.${i}`, page: 26, label: i ? `the ${nth[i]}` : "my week", exists: forGoal(i), empty: cells("c4.plan", i, "week", "days") })),
+  ...upTo(3, (i) => ({ k: `stuck.${i}`, page: 27, label: i ? `the ${nth[i]}` : "when it gets hard", exists: forGoal(i), empty: cells("c4.plan", i, "stop", "when", "ill", "miss") })),
+  finish("c4", 27),
 
-  ...upTo(8, (i): Place => ({ k: `tile.${i}`, page: 27, label: i < 6 ? `${nth[i]} piece` : `${nth[i - 6]} piece of work`, empty: (b) => !(i < 6 ? scenes(laidOut(b))[i]?.words : workTiles(b)[i - 6]?.words) })),
-  finish("c5", 28),
+  ...upTo(8, (i): Place => ({ k: `tile.${i}`, page: 28, label: i < 6 ? `${nth[i]} piece` : `${nth[i - 6]} piece of work`, empty: (b) => !(i < 6 ? scenes(laidOut(b))[i]?.words : workTiles(b)[i - 6]?.words) })),
+  finish("c5", 29),
 
-  ...upTo(3, (i) => ({ k: `first.${i}`, page: 29, label: `${nth[i]} step`, exists: forGoal(i), empty: cells("c6.first", i, "step", "day", "after") })),
-  { k: "corner", page: 29, label: "in my corner", empty: none("c6.corner.name", "c6.corner.findBy") },
-  ...MONTH_NAMES.map((m, i): Place => ({ k: `dates.${i}`, page: 30, label: m, aside: true, empty: (b) => !list<{ date: string }>(b, "c6.dates.extra").some((d) => Number(d?.date?.slice(5, 7)) === i + 1) })),
-  { k: "calendar", page: 30, label: "my calendar", empty: () => false },
-  { k: "pull", page: 31, label: "pulling apart", empty: none("c6.pull") },
-  finish("c6", 31),
-  ...["30", "2", "3"].map((x, i): Place => ({ k: `note.${x}`, page: 32 + i, label: "notes", aside: true, empty: none(`notes.${x}`) })), // the first keeps the name it had in older books
+  ...upTo(3, (i) => ({ k: `first.${i}`, page: 30, label: `${nth[i]} step`, exists: forGoal(i), empty: cells("c6.first", i, "step", "day", "after") })),
+  { k: "corner", page: 30, label: "in my corner", empty: none("c6.corner.name", "c6.corner.findBy") },
+  ...MONTH_NAMES.map((m, i): Place => ({ k: `dates.${i}`, page: 31, label: m, aside: true, empty: (b) => !list<{ date: string }>(b, "c6.dates.extra").some((d) => Number(d?.date?.slice(5, 7)) === i + 1) })),
+  { k: "calendar", page: 31, label: "my calendar", empty: () => false },
+  { k: "pull", page: 32, label: "pulling apart", empty: none("c6.pull") },
+  finish("c6", 32),
+  ...["30", "2"].map((x, i): Place => ({ k: `note.${x}`, page: 33 + i, label: "notes", aside: true, empty: none(`notes.${x}`) })), // the first keeps the name it had in older books
   { k: "seal", page: 35, label: "seal the book", empty: (b) => canSeal(b) },
 ];
 

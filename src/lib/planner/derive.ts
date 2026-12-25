@@ -1,5 +1,5 @@
 import { current, list, rows, set, str, type Book } from "./book.ts";
-import { AREAS5, LITTLE_PARTS, VALUES } from "./content.ts";
+import { AREAS5, LITTLE_PARTS, MAP, VALUES } from "./content.ts";
 
 // Things worked out from what someone has written: never written for them.
 // No AI anywhere (docs/arbor-year.md §11.4): every line is their own words.
@@ -75,14 +75,15 @@ export const fiveBefore = (b: Book): boolean => {
   return !has(/^c3\.(done|later|now|still|glad)/) && has(/^c3\.(work|become|rest)\./);
 };
 
-/** Something they've done by five years from now, and what they do most weeks to get there. The first is from their work; the others only need a part of life if they become goals. */
-export interface Done { t: string; does: string; part: string; now: string }
+/** Something they've done by five years from now, and what they do most weeks to get there: one for each part of life on the map (pages 20 and 21). */
+export interface Done { t: string; does: string; part: string; now: string; name: string }
 const lower = (t: string) => (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
-/** All three, with blanks for the ones they haven't written. They read on from "I've" and "Most weeks, I". */
-export const doneBy = (b: Book): Done[] => [0, 1, 2].map((i) => ({
+/** All eight, in the map's order, with blanks for the parts they've left empty. They read on from "I've" and "Most weeks, I". */
+export const doneBy = (b: Book): Done[] => MAP.map((m, i) => ({
   t: lower(current(b, `c3.done.${i}.t`).trim().replace(/^(i[’']ve|i have)\s+/i, "")),
   does: lower(current(b, `c3.done.${i}.does`).trim().replace(/^i\s+/i, "")),
-  part: i ? "" : "Work",
+  part: m.tag,
+  name: m.name,
   now: str(b, `c3.now.${i}`),
 }));
 /** What they've done by then, to quote: "I've run my own studio". */

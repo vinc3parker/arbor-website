@@ -115,6 +115,9 @@ export const GOAL: Space = { w: 310, size: 18 };
 export const VALUE: Space = { w: 180, most: 28 };
 /** Someone close to them, and their age. */
 export const PERSON: Space = { w: 205 };
+/** A branch of the five-year map: what they've done in one part of life, and under it what that takes most weeks. */
+export const BRANCH: Space = { w: 400, n: 2, size: 17, line: 26, most: 110 };
+export const TWIG: Space = { w: 288, n: 1, size: 15.5, line: 24, most: 70 };
 export const LEAVE: Space = { w: 214, size: 16 };
 /** One of the things they could do this year, on page 24's list. */
 /** "Most weeks, I'll" on page 25, under the week it sits in. */
@@ -169,8 +172,8 @@ const SPACES: [RegExp, Space][] = [
   [/^c3\.sentence$/, { w: 435, n: 4, size: 27, line: 42, most: 240 }],
   [/^c3\.weekday\./, { w: 367, n: 4 }],
   [/^c3\.later$/, { w: 443, n: 3, most: 160 }], // it can become a goal
-  [/^c3\.done\.\d\.t$/, { w: 411, n: 2, size: 19, line: 30, most: 140 }],
-  [/^c3\.done\.\d\.does$/, { w: 443, n: 3, most: 160 }], // and so can this
+  [/^c3\.done\.\d\.t$/, BRANCH],
+  [/^c3\.done\.\d\.does$/, TWIG], // and so can this
   [/^c3\.become\.kind$/, { w: 443, size: 16 }],
   [/^c3\.become\.someone\./, { w: 317, size: 16 }],
   [/^c3\.(work|become)\./, { w: 443, n: 2, size: 16 }],
