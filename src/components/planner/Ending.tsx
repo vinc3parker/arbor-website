@@ -90,7 +90,7 @@ function Extras({ book, onShelf }: { book: Book; onShelf: () => void }) {
   };
   return (
     <div className="pl-extrarow">
-      <button type="button" className="pl-link pl-link--light" onClick={() => { track({ name: "planner_output", params: { output: "page19" } }); window.open(`/year/book?b=${book.id}&page=23`, "_blank"); }}>Print page 23 for the fridge</button>
+      <button type="button" className="pl-link pl-link--light" onClick={() => { track({ name: "planner_output", params: { output: "page19" } }); window.open(`/year/book?b=${book.id}&page=fridge`, "_blank"); }}>Print my week for the fridge</button>
       <button type="button" className="pl-link pl-link--light" onClick={share}>Share that I did it</button>
       <button type="button" className="pl-link pl-link--light" onClick={file}>Download the book file</button>
       <button type="button" className="pl-link pl-link--light" onClick={onShelf}>My shelf</button>

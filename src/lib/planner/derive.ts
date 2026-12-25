@@ -100,12 +100,6 @@ const VALUE_TAG: Record<string, string> = {
   Health: "Moving", Home: "Home", Security: "Money", Growth: "Learning", Learning: "Learning", Craft: "Learning", Creativity: "Learning",
   Ambition: "Work", "Making a difference": "Work", Freedom: "Spare time", Adventure: "Spare time", Fun: "Spare time", Independence: "Spare time", Nature: "Spare time",
 };
-export const twoYears = (b: Book) => rows<{ t: string }>(b, "c4.twoYears").map((r) => r?.t ?? "").filter(Boolean);
-/** The 2028 line a goal moves towards, as it reads now: the goal keeps the line as it was when chosen. */
-export function twoYearsNow(b: Book, chosen: string): string {
-  const i = list<{ t: string }>(b, "c4.twoYears").findIndex((r) => r?.t === chosen);
-  return i < 0 ? chosen : current(b, `c4.twoYears.${i}.t`);
-}
 export const scenes = (b: Book) => rows<Scene>(b, "c5.scenes");
 export const workTiles = (b: Book) => rows<{ words: string; goal: number }>(b, "c5.work");
 export const tiles = (b: Book) => list<Tile>(b, "c5.tiles");
@@ -185,7 +179,6 @@ export function goalOptions(b: Book): Goal[] {
   }
   const later = sentences(current(b, "c3.later"))[0];
   if (later) out.push({ title: later.charAt(0).toUpperCase() + later.slice(1).replace(/[.]$/, ""), tag: "People" });
-  for (const l of leaving(b)) if (l.instead) out.push({ title: l.instead.replace(/[.]$/, ""), tag: "Little things" });
   const seen = new Set<string>();
   return out.filter((g) => !seen.has(g.title) && seen.add(g.title));
 }
@@ -198,14 +191,6 @@ const leadsTo = (title: string) => {
 export function goalLeadsTo(b: Book, title: string): string[] {
   return doneBy(b).filter(leadsTo(title)).map((d) => `I’ve ${d.t}`);
 }
-/** The two-year line a goal is already tied to: the one they wrote under the five-year thing it came from. They aren't asked what they've already said. */
-export function knownLine(b: Book, i: number): string {
-  const j = fiveBefore(b) ? -1 : doneBy(b).findIndex(leadsTo(goals(b)[i]?.title ?? ""));
-  return j < 0 ? "" : current(b, `c4.twoYears.${j}.t`);
-}
-/** What a goal moves them towards, as page 25 prints it: what they chose or wrote, or else the line it's tied to. */
-export const movesTo = (b: Book, i: number): string => twoYearsNow(b, str(b, `c4.plan.${i}.to`)) || knownLine(b, i);
-
 /** What "choose three" lists: the options, their own, and any of their three made smaller since. */
 export function threeOptions(b: Book): Goal[] {
   const seen = new Set<string>();
@@ -215,16 +200,23 @@ export function threeOptions(b: Book): Goal[] {
 /** A goal as it is printed in a list. One that began as "Instead, I'll…" was written to read on from that. */
 export const capital = (t = ""): string => t.charAt(0).toUpperCase() + t.slice(1);
 
-/** How many lines page 24 has for what they could do. A book from before 25 December keeps its "Keep doing" there, so it has fewer. */
-export const couldRows = (b: Book): number => (list<string>(b, "c4.keep").length ? 7 : 9);
+/** How many lines page 23 has for what they could do. */
+export const COULD_ROWS = 16;
 
-/** What page 24 lists to ring three from. If there's more than the page holds, the ones they've ringed are never the ones left off. */
+/** What page 23 lists to ring three from. If there's more than the page holds, the ones they've ringed are never the ones left off. */
 export function couldDo(b: Book): Goal[] {
   const all = threeOptions(b);
   const chosen = new Set(goals(b).map((g) => g.title));
-  let spare = couldRows(b) - chosen.size;
-  return all.length <= couldRows(b) ? all : all.filter((g) => chosen.has(g.title) || spare-- > 0);
+  let spare = COULD_ROWS - chosen.size;
+  return all.length <= COULD_ROWS ? all : all.filter((g) => chosen.has(g.title) || spare-- > 0);
 }
+
+/** Things to think about while the list is still wide. They're kinds of thing, not parts of life: those wait for Part VI. */
+export const NUDGES = ["Something to finish", "to start", "to learn", "someone to see more of", "somewhere to go", "something to sort out", "something just for fun"];
+
+/** What a goal has reached by each season check-in, the last being December: what they wrote on page 24. */
+export const milestones = (b: Book, season: number): string[] =>
+  goals(b).map((_, i) => current(b, `c4.plan.${i}.${season < 2 ? `s${season}` : "dec"}`).trim()).filter(Boolean);
 
 /** What was written for a goal they've taken out, kept in case they choose it again. Its place in each path is "#". */
 interface Aside { title: string; answers: Record<string, unknown>; crossings: Book["crossings"]; tiles: number[] }
@@ -281,15 +273,10 @@ export function takeSmaller(b: Book, i: number, title: string): Book {
   return set(own.some((x) => x.title === title) ? next : set(next, "c4.own", [...own, g]), `c4.honest.${i}.score`, "");
 }
 
-/**
- * What was offered and not chosen: kept for later, never dropped. Nothing waits until they've chosen, or the page would
- * rule things out for them. What they'll do in place of something they're leaving is never here: they're doing it.
- */
+/** What's on the list and not ringed: it waits. Nothing waits until they've chosen, or the page would rule things out for them. */
 export function notThisYear(b: Book): Goal[] {
   const chosen = new Set(goals(b).map((g) => g.title));
-  if (!chosen.size) return [];
-  const doing = new Set(leaving(b).map((l) => (l.instead ?? "").replace(/[.]$/, "")));
-  return [...goalOptions(b), ...list<Goal>(b, "c4.own")].filter((g) => !chosen.has(g.title) && !doing.has(g.title));
+  return chosen.size ? threeOptions(b).filter((g) => !chosen.has(g.title)) : [];
 }
 
 /** Scene candidates for the board, from their 2031 writing. */

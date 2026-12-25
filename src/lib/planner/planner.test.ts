@@ -3,8 +3,8 @@ import { test } from "node:test";
 import { bookYear, canSeal, chapterOpen, CHAPTER_IDS, cross, current, dryChapter, isBook, isDry, list, newBook, normalise, rows, seal, set, timeLabel, type Book } from "./book.ts";
 import { CHAPTERS, COVER_NAMES, COVERS } from "./content.ts";
 import { coverArt, daylight } from "./covers.ts";
-import { icsFile, nextWeekday, plannerDates, seasonDates } from "./dates.ts";
-import { couldDo, couldRows, doneLines, goalLeadsTo, knownLine, movesTo, strengths, aboutMe, acrossLife, addIdea, cameBefore, chooseThree, goalOptions, goals, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, quietThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, takeSmaller, things, threeOptions, twoYearsNow, withMoment, withoutHardParts, workTiles, wroteHardParts } from "./derive.ts";
+import { icsFile, nextWeekday, plannerDates, seasonDates, seasonMonths } from "./dates.ts";
+import { COULD_ROWS, couldDo, doneLines, goalLeadsTo, milestones, strengths, aboutMe, acrossLife, addIdea, cameBefore, chooseThree, goalOptions, goals, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, quietThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, takeSmaller, things, threeOptions, withMoment, withoutHardParts, workTiles, wroteHardParts } from "./derive.ts";
 import { isHeic } from "./heic.ts";
 import { learnable } from "./learn.ts";
 import { beside, clip, dateLines, left, leftAt, spaceFor, spaceIn, take } from "./room.ts";
@@ -59,12 +59,11 @@ test("a line in a list can be crossed out too, and the book reads the new one", 
     "c1.months": [{ text: "Started the new job" }, { text: "", quiet: true }],
     "c1.remember": [{ month: 0, text: "The new job", why: "It was time" }],
     "c1.proud": [{ did: "kept going", took: "patience" }],
-    "c4.twoYears": [{ t: "I have three clients" }],
+    "c4.leave": [{ t: "late nights", instead: "read" }],
   }), "c1");
   b = cross(b, "c1.months.0.text", "Started at the studio");
   b = cross(b, "c1.remember.0.why", "I was ready");
   b = cross(b, "c1.proud.0.did", "kept running");
-  b = cross(b, "c4.twoYears.0.t", "I have two clients");
   assert.equal(months(b)[0].text, "Started at the studio");
   assert.equal(months(b)[1].quiet, true);
   assert.equal(remembered(b)[0].why, "I was ready");
@@ -72,8 +71,6 @@ test("a line in a list can be crossed out too, and the book reads the new one", 
   assert.equal(b.crossings["c1.proud.0.did"].original, "kept going");
   // What they first wrote is never changed.
   assert.deepEqual(list(b, "c1.proud"), [{ did: "kept going", took: "patience" }]);
-  // A goal chosen for the old line follows it to the new one.
-  assert.equal(twoYearsNow(b, "I have three clients"), "I have two clients");
 });
 
 test("choosing a month for a moment sticks before anything is written", () => {
@@ -117,7 +114,7 @@ test("every place to write is on a page of its own chapter, and Next goes throug
   assert.deepEqual(way.map((p) => p.page), way.map((p) => p.page).sort((x, y) => x - y));
   assert.equal(way.at(-1)!.k, "seal");
   assert.equal(way.filter((p) => p.page === 12).map((p) => p.k).join(), "more");
-  assert.equal(way.filter((p) => p.k.startsWith("plan.")).length, 1);
+  assert.equal(way.filter((p) => p.k.startsWith("goal.")).length, 1);
 });
 
 test("a later chapter's places say which part comes first; notes are always open", () => {
@@ -218,8 +215,8 @@ test("goal options come from their own words, and the rest wait for later", () =
     "c4.three": [{ title: "Leading a small team", tag: "Work" }],
   });
   const opts = goalOptions(b).map((g) => g.title);
-  assert.deepEqual(opts, ["I run three times a week", "Leading a small team", "read for twenty minutes"]);
-  // What they'll do instead of something they're leaving isn't waiting: they're doing it.
+  // What they'll do instead of something they're leaving isn't a goal to ring: they leave things after they've chosen.
+  assert.deepEqual(opts, ["I run three times a week", "Leading a small team"]);
   assert.deepEqual(notThisYear(b).map((g) => g.title), ["I run three times a week"]);
   // Until they've chosen, nothing has been put off.
   assert.deepEqual(notThisYear({ ...b, answers: { ...b.answers, "c4.three": [] } }), []);
@@ -636,14 +633,15 @@ test("apps are only offered their own lines, plans ticked and who they are not, 
   const b = book({
     "c1.hard.what": "SECRET one", "c2.self.judge": "SECRET two", "c2.self.judgeHead": "SECRET three", "c2.self.well": "SECRET four", "c2.self.notice": "SECRET five", "c2.others.who": "SECRET six", "c2.others.thank": "SECRET six", "c2.others.tease": "SECRET six", "c2.others.hidden": "SECRET six", "c2.others.said": "SECRET six",
     "c1.months": [{ text: "SECRET seven" }], "c2.known.how": "SECRET eight", "c2.room.close": "SECRET eight", "c2.room.when": "SECRET eight", "c3.rest.moving.a1": "SECRET nine", "c3.done": [{ t: "SECRET nine", does: "SECRET nine" }], "c3.later": "SECRET nine", "notes.30": "SECRET ten",
-    "c4.yearFor": "making room", "c4.three": [RUN, READ], "c4.own": [RUN, CLIENTS], "c4.keep": ["Sunday lunch"], "c4.leave": [{ t: "SECRET eleven", instead: "I'll read" }],
+    "c4.yearFor": "making room", "c4.three": [RUN, READ], "c4.own": [RUN, CLIENTS], "c4.plan.0.dec": "I ran the Hoka 10k", "c4.leave": [{ t: "SECRET eleven", instead: "I'll read" }],
     "c6.dates.extra": [{ date: "2027-03-14", label: "Mum's birthday" }], "c6.corner.name": "Joe",
     "c2.values": ["Calm"], "c1.lifted.what": "walks\nmusic", "c1.wore.what": "late work, because I can't say no", "c2.others.come": "a plan",
   });
   const groups = learnable(b);
   const at = (id: string) => groups.find((g) => g.id === id)?.lines.map((l) => l.text);
   assert.doesNotMatch(JSON.stringify(groups), /SECRET/);
-  assert.deepEqual([at("three"), at("later"), at("habits"), at("days")], [["Run a 10k", "Read twelve books"], ["Win five clients"], ["Sunday lunch", "I'll read"], ["Mum's birthday, 14 March"]]);
+  assert.deepEqual([at("three"), at("later"), at("habits"), at("days")], [["Run a 10k", "Read twelve books"], ["Win five clients"], ["I'll read"], ["Mum's birthday, 14 March"]]);
+  assert.deepEqual(at("ahead"), ["I ran the Hoka 10k"]);
   assert.deepEqual(groups.filter((g) => !g.plan).map((g) => g.id), ["values", "lifts", "wears", "come"]);
   assert.deepEqual(at("wears"), ["late work"]);
   assert.deepEqual(learnable(book()), []);
@@ -663,15 +661,6 @@ test("Part III works back from what they've done to what it takes most weeks, an
   assert.equal(offered.find((g) => g.title === "Put aside £100")?.tag, "", "asked for a part of life when it's chosen");
   assert.deepEqual(goalLeadsTo(b, "Talk to one possible client"), ["I’ve run my own studio for two years"]);
   assert.deepEqual(goalLeadsTo(b, "Something else"), []);
-  // A goal from a five-year thing is tied to the two-year line under it, so page 25 doesn't ask. What they chose themselves wins.
-  const tied = { ...b, answers: { ...b.answers, "c4.three": [{ title: "Talk to one possible client", tag: "" }, { title: "Something else", tag: "" }], "c4.twoYears": [{ t: "I have three clients" }, { t: "I can run 10k" }] } };
-  assert.equal(knownLine(tied, 0), "I have three clients");
-  assert.equal(movesTo(tied, 0), "I have three clients");
-  assert.equal(knownLine(tied, 1), "");
-  assert.equal(movesTo(tied, 1), "");
-  assert.equal(movesTo({ ...tied, answers: { ...tied.answers, "c4.plan.0.to": "I can run 10k", "c4.plan.1.to": "Knowing Dad better" } }, 0), "I can run 10k");
-  assert.equal(movesTo({ ...tied, answers: { ...tied.answers, "c4.plan.1.to": "Knowing Dad better" } }, 1), "Knowing Dad better");
-  assert.equal(spaceIn(tied, "c4.plan.0.week").n, 2);
   assert.ok(sceneOptions(b).some((x) => x.full === "I’ve run my own studio for two years"));
   assert.match(acrossLife(b).find((x) => x.id === "purpose")!.line, /own studio/);
 });
@@ -696,18 +685,36 @@ test("the hard part stays on its page: nothing quotes it, weighs it or picks fro
   assert.deepEqual(acrossLife(book({ ...rest, ...hard })), acrossLife(book(rest)));
 });
 
-test("page 24 lists what they could do, and never leaves off one they've ringed", () => {
-  const own = Array.from({ length: 12 }, (_, i) => ({ title: `Thing ${i + 1}`, tag: "Work" }));
-  const b = book({ "c4.own": own, "c4.three": [own[11]] });
-  assert.equal(couldRows(b), 9);
-  assert.deepEqual(couldDo(b).map((g) => g.title), [...own.slice(0, 8).map((g) => g.title), "Thing 12"]);
-  // A book that wrote "Keep doing" before 25 December still has it on the page, so the list is shorter.
-  assert.equal(couldRows(book({ "c4.keep": ["Sunday lunch"] })), 7);
+test("page 23 lists what they could do, and never leaves off one they've ringed", () => {
+  const own = Array.from({ length: COULD_ROWS + 3 }, (_, i) => ({ title: `Thing ${i + 1}`, tag: "" }));
+  const b = book({ "c4.own": own, "c4.three": [own.at(-1)!] });
+  assert.deepEqual(couldDo(b).map((g) => g.title), [...own.slice(0, COULD_ROWS - 1).map((g) => g.title), own.at(-1)!.title]);
+  // Whatever isn't ringed waits, and nothing waits until they've ringed something.
+  assert.equal(notThisYear(b).length, COULD_ROWS + 2);
+  assert.deepEqual(notThisYear(book({ "c4.own": own })), []);
 });
 
-test("they ring their three on page 24, after what they leave, and a two-year line under a 2031 thing is one line", () => {
-  const ks = PLACES.filter((p) => p.page === 24).map((p) => p.k);
-  assert.deepEqual(ks, ["two.0", "two.1", "two.2", "leave", "three"]);
-  assert.equal(spaceIn(book({ "c3.done": [{ t: "run my own studio" }] }), "c4.twoYears.0.t").n, 1);
-  assert.equal(spaceIn(book({}), "c4.twoYears.0.t").n, 2);
+test("Part IV goes wide, narrows, says what done looks like, makes room, then plans for the hard days", () => {
+  const b = book({ "c4.three": [RUN, READ, CLIENTS] });
+  const on = (n: number) => PLACES.filter((p) => p.page === n && !p.aside).map((p) => p.k);
+  assert.deepEqual(on(23), ["three"]);
+  assert.deepEqual(on(24), ["goal.0", "goal.1", "goal.2"]);
+  assert.deepEqual(on(25), ["leave", "week.0", "week.1", "week.2"]);
+  assert.deepEqual(on(26), ["stuck.0", "stuck.1", "stuck.2", "finish.c4"]);
+  // The line that heads the part is written last.
+  assert.ok(waits(b, "yearFor"));
+  // A goal's days are an answer too, so ringing them alone counts as started.
+  assert.ok(placeAt("week.1", [25])!.empty(b));
+  assert.ok(!placeAt("week.1", [25])!.empty(book({ "c4.three": [RUN, READ], "c4.plan.1.days": ["Tue"] })));
+  assert.equal(spaceIn(b, "c4.plan.0.week").n, 2);
+  assert.equal(spaceIn(b, "c4.plan.0.dec").n, 2);
+});
+
+test("what they'll have reached by each season check-in goes into the calendar with it", () => {
+  const b = book({ "c4.three": [RUN, READ], "c4.plan.0.s0": "run 5k without stopping", "c4.plan.0.s1": "run 8k", "c4.plan.0.dec": "I ran the Hoka 10k", "c4.plan.1.s1": "eight books read" });
+  assert.deepEqual(seasonMonths(2027), ["March", "September", "December"]);
+  assert.deepEqual([0, 1, 2].map((i) => milestones(b, i)), [["run 5k without stopping"], ["run 8k", "eight books read"], ["I ran the Hoka 10k"]]);
+  const seasons = plannerDates(b, DEC).filter((d) => d.kind === "season");
+  assert.deepEqual(seasons.map((d) => d.notes), [["run 5k without stopping"], ["run 8k", "eight books read"], ["I ran the Hoka 10k"]]);
+  assert.match(icsFile(b, DEC), /DESCRIPTION:run 8k\\neight books read/);
 });

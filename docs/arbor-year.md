@@ -34,7 +34,7 @@ what carries over.
 
 **In their hands**
 - **The book, My 2027.** 32 A5 pages, as a PDF to keep or print. It's the hero of the product.
-- **Page 23 on its own**, "This year is for…", for the fridge.
+- **A sheet for the fridge**: what the year is for, their three, and each one's week.
 - **The board**, a 3×3 grid of ordinary days, as a book page, a print (A4/A3) and a phone lock screen.
 - **Their dates in their own calendar:** first steps, the seasons, and
   the birthdays and dates they added.
@@ -320,61 +320,53 @@ like: "write before work" can start in January, and "calm" can't.
 7. **In five years, I want to be…** (page 18). One sentence, written last, with their three things under it.
 
 **What comes back in Part IV:** what they do most weeks, unless they do it already, and what they don't want to leave until
-later are offered as goals (page 25), and the plan says what each is on the way to. The sentence and the three things show when
-they write what's true two years out (page 24). What nearly got in the way shows when a goal gets hard (page 26).
+later are on the list to ring three from (page 23), and a goal's slip says what it's on the way to (page 24). What nearly got
+in the way shows when a goal gets hard (page 26).
 
 There's no mark at the end: Part III runs straight into planning, and **never ends on a high**.
 
 Gone: the page about work, with its four multiple-choice questions; the five parts of life in 2031; "I'm someone who…"; the
 people around me; and who inspires me. Books that answered any of those keep the old pages 19 to 21.
 
-### 5.5 Chapter IV · Working back to this year (about 14 min, 7 steps)
+### 5.5 Chapter IV · This year (about 14 min, 4 pages)
 
-1. **Two years out** (`Ch4-S1`). "December 2028: by then, it's true that…" on three lines, written as
-   already true: conditions, not to-dos. Each line has one of their three 2031 things from page 19 printed
-   faintly over it ("By 2031, I've…"), so it has something to be about (25 Dec, Vince), and its slip quotes
-   that one. With one printed over it, a line is one line long. Books from the old Part III have plain lines.
-2. **What I could do in 2027: ring three** (`Ch4-S2`, the foot of page 24; 25 Dec, Vince). A written list
-   to narrow down from, so the three are chosen from everything in view and "Not this year" is what they
-   passed over. It already holds what the book gathered from earlier chapters, in their own words, with
-   empty lines for their own: nine lines, as many as the page holds. They ring three at most, as they ring
-   numbers on page 19. It isn't an open "list everything": Part III did the gathering. It comes after what
-   they leave, because an "Instead, I'll…" is one of the things they can ring. **Three at most, a hard limit**
-   ("Three at most. Take one out first."). A goal's plan, sureness, first step and work tiles
-   stay with it when the three change; take one out and its writing is kept aside, and comes back
-   if they choose it again. The rest go to **Not this year**, kept for later
-   (next year's book, or a chapter they're waiting for). Nothing is listed there until they've chosen (25 Dec, Vince), or the
-   page would rule things out for them, and an "Instead, I'll…" line is never listed: they're doing it. If no Work item is chosen and work came up in Chapter III,
-   one line offers it without pushing.
-3. **Leave in 2026** (`Ch4-S2b`, before the list on the page). Chips from what wore them down in Chapter I.
-   "Keep doing" was cut on 25 Dec (Vince): nobody says they'll stop what lifted their days, so it wasn't a
-   choice, and nothing used the answer. A book that wrote it keeps it on page 24, with a shorter list.
-   Each pair is written at one size. Everything left behind gets an "Instead of '…', I'll…" line, so goals are things to do, not things to
-   stop. What they leave makes room for their three.
-4. **A plan for each** (`Ch4-S3`). Tabs for the three. Each has:
-   - **It moves me towards:** a goal that came from a 2031 thing already has the 2028 line written under that
-     thing on page 24, so the book writes it in and doesn't ask (25 Dec, Vince). Any other goal is asked, with
-     their 2028 lines as chips and room to write something else;
-   - why it matters to me. The chips only open a sentence ("I want to feel…", "It lets me…", "I don't want
-     to…"); "I value ambition" answered for them and was cut on 25 Dec;
-   - most weeks, I'll (process goals are welcome). Two lines, as on page 23, so it reads the same in both;
-   - **where the time comes from**, with what they're leaving in 2026 shown as a prompt;
-   - **each season, I'll ask:** a count, or one honest question. It was "each month, I'll look at" until
-     25 Dec (Vince): the book has no monthly dates, only the three season check-ins, so it asks for what it
-     can bring back. The answer is still handed to the area's app (section 11, row 5), which runs its own
-     check-ins. Where the question comes back on the season dates is settled with Part VI.
-5. **When it gets hard** (`Ch4-S3b`). Tabs for the three. Each has:
-   - what's most likely to stop me ("in me, not out there");
-   - "When ___, I'll ___";
-   - **a strength that'll help**, from Chapter II's "what people come to you for" (chips), and how;
-   - **"If I miss a couple of weeks, I'll…"**, the way back on.
+Rebuilt 25 Dec (Vince). It was a summary page first, then two years out, a list, plans and the hard days: the three
+goals were printed four times, nothing had a finish line, and nothing sat in the year or the week. Now each page is one
+piece of thinking, in the order you'd do it: go wide, narrow, say what done looks like, make room, plan for the hard
+days. About 38 things to fill in, where it was about 45, and more of them are rings than sentences.
 
-   The letter's "what nearly got in the way" shows as a prompt.
-6. **The honest check** (`Ch4-S4`). A sureness score out of 10 for each ("think about whether it
-   fits your real week"); under 7 opens "a smaller version you'd bet on". Then "70% of the way
-   on all three, still a good year?" Yes / Not yet ("Then shrink them until it is").
-7. **This year is for…** (`Ch4-S5`). One line, which opens Part IV, with the three listed and the
-   Not-this-year count. **Finish Chapter IV.**
+1. **What I could do in 2027** (page 23, under the part's heading). Everything, first: sixteen lines, already holding
+   what the book gathered from Parts II and III in their own words, with the rest theirs to write. One faint line of
+   nudges sits over the list: something to finish, to start, to learn, someone to see more of, somewhere to go, something
+   to sort out, something just for fun. They're kinds of thing, not the eight parts of life, which wait for Part VI
+   (principle 1); a list of things to "achieve" leans towards work, and these widen it. Writing a line asks nothing else.
+2. **Ring three** (the same list). **Three at most, a hard limit.** The lines left unringed are "Not this year": there's
+   no separate list. Only a line they ring is asked which part of life it's in. A goal's lines, sureness, first step and
+   work tiles stay with it when the three change; take one out and its writing is kept aside, and comes back if they
+   ring it again.
+3. **My three** (page 24). For each: **"By December 2027, it's true that…"**, written as already true; then the way there,
+   **"By March, I've…"** and **"By September, I've…"**, the months of the book's own season check-ins, so each check-in has
+   something to check; then **"It matters because"**. A goal that's a practice can have a count ("six dinners"). What it's
+   on the way to by 2031 shows on the slip. These go into the calendar file with the season dates.
+4. **Leave in 2026** (page 25, top). After the narrowing, because they leave things to make room for the three. Chips from
+   what wore them down in Chapter I. Each gets an "Instead, I'll…" line, written at one size with what it replaces. An
+   "Instead" is a swap, not a goal: it isn't put on the list.
+5. **My week** (page 25). For each of the three, **"Most weeks, I'll…"** (process goals are welcome) and the days, ringed.
+   The days stand in columns down the page, so two goals on one evening show. This is where "does it fit my real week"
+   is answered, by looking.
+6. **When it gets hard** (page 26). For each: what's most likely to stop me ("in me, not out there"); "When ___, I'll ___";
+   "If I miss two weeks, I'll…"; and how sure, out of 10, asked last. Under 7 opens "a smaller one you'd be surer of".
+   The reason from page 24 is printed under them as "I'm doing it because", with nothing new to write. What kept them
+   from more of their value, what they noticed on page 13 and the letter's "what nearly got in the way" show as quotes.
+7. **This year is for…** (page 23, the part's heading). One line, written last. **Finish Chapter IV.**
+
+**The fridge sheet** is no longer a page of the book: it's printed from it (`/year/book?page=fridge`), with what the
+year is for, the three, and each one's week and days.
+
+Gone on 25 Dec: the summary page; **two years out** ("By December" does its job a year closer, and a 2028 line came back
+nowhere); "It moves me towards"; "Time comes from" (the week shows it); the monthly check (the season milestones replace
+it); "What will help", a strength chip; "Keep doing"; and the "70% of the way" check, a yes-or-no with an obvious answer.
+Nobody had used the planner, so no book keeps the old pages.
 
 ### 5.6 Chapter V · The board (about 8 min, 5 steps)
 
@@ -472,10 +464,10 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 | 20 | (none yet) | Someone who's done that: what I do most weeks for each, and whether I do it now |
 | 21 | (none yet) | An ordinary Tuesday, and whether I'd be glad to live it |
 | 22 | `Page14` | A letter from me in 2031; "Part III written · read it again in 2031" |
-| 23 | `Book5-ThisYear` | **Part IV opens:** this year is for; my three, all at one size, each with "Most weeks, I'll…" from page 25 under it; Not this year. Also the stand-alone fridge page, so it says what to do this week (25 Dec, Vince). How sure they are stays on page 26: on the fridge it's a doubt beside a goal. |
-| 24 | `Page16` | Two years out, each line under the 2031 thing it's on the way to; leave in 2026 (struck through, with "Instead, I'll…"); what I could do in 2027, with three ringed |
-| 25 | `Page16a-Plans` | My three, planned: moves me towards (2028, written in where the book knows it), why, most weeks (two lines), where the time comes from, each season I'll ask |
-| 26 | `Page16b-Hard` | When it gets hard: what could stop me, the "When…, I'll…" plan, a strength, if I miss two weeks; "Part IV written" |
+| 23 | `Book5-ThisYear` | **Part IV opens:** this year is for (written last); what I could do in 2027, sixteen lines with a line of nudges, three ringed |
+| 24 | `Page16` | My three: by December it's true that, by March, by September, it matters because |
+| 25 | `Page16a-Plans` | Leave in 2026 (struck through, with "Instead, I'll…"); my week: most weeks I'll, and the days ringed in columns |
+| 26 | `Page16b-Hard` | When it gets hard: what could stop me, the "When…, I'll…" plan, if I miss two weeks, I'm doing it because, how sure; "Part IV written" |
 | 27 | `Page17` | **Part V:** my board, with photo credits |
 | 28 | `Page18` | The back of the board, mirrored left to right so each back sits behind its tile; "Part V written" |
 | 29 | `Page19` | **Part VI:** my first week (with tick boxes); in my corner |

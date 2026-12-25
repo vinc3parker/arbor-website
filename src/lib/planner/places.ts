@@ -111,13 +111,11 @@ export const PLACES: Place[] = [
   finish("c3", 22),
 
   { k: "yearFor", page: 23, label: "this year is for", empty: none("c4.yearFor"), aside: true, last: true },
-  { k: "three", page: 23, label: "my three", empty: none("c4.three"), aside: true },
-  ...upTo(3, (i) => ({ k: `two.${i}`, page: 24, label: `${nth[i]} true thing`, empty: cells("c4.twoYears", i, "t") })),
-  { k: "leave", page: 24, label: "leave behind", empty: (b) => !leaving(b).length },
-  { k: "three", page: 24, label: "choose my three", empty: none("c4.three") },
-  { k: "three", page: 25, label: "my three", empty: none("c4.three"), aside: true },
-  ...upTo(3, (i) => ({ k: `plan.${i}`, page: 25, label: `${nth[i]} plan`, exists: forGoal(i), empty: cells("c4.plan", i, "to", "why", "week", "room", "month") })),
-  ...upTo(3, (i) => ({ k: `stuck.${i}`, page: 26, label: i ? `the ${nth[i]}` : "when it gets hard", exists: forGoal(i), empty: cells("c4.plan", i, "stop", "when", "ill", "str", "strt", "miss") })),
+  { k: "three", page: 23, label: "ring my three", empty: none("c4.three") },
+  ...upTo(3, (i) => ({ k: `goal.${i}`, page: 24, label: i ? `the ${nth[i]}` : "what done looks like", exists: forGoal(i), empty: cells("c4.plan", i, "dec", "s0", "s1", "why") })),
+  { k: "leave", page: 25, label: "leave behind", empty: (b) => !leaving(b).length },
+  ...upTo(3, (i) => ({ k: `week.${i}`, page: 25, label: i ? `the ${nth[i]}` : "my week", exists: forGoal(i), empty: cells("c4.plan", i, "week", "days") })),
+  ...upTo(3, (i) => ({ k: `stuck.${i}`, page: 26, label: i ? `the ${nth[i]}` : "when it gets hard", exists: forGoal(i), empty: cells("c4.plan", i, "stop", "when", "ill", "miss") })),
   finish("c4", 26),
 
   ...upTo(8, (i): Place => ({ k: `tile.${i}`, page: 27, label: i < 6 ? `${nth[i]} piece` : `${nth[i - 6]} piece of work`, empty: (b) => !(i < 6 ? scenes(laidOut(b))[i]?.words : workTiles(b)[i - 6]?.words) })),

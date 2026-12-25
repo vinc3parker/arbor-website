@@ -1,5 +1,5 @@
 import { current, str, type Book } from "./book.ts";
-import { doneBy, listedBefore, fiveBefore, months, things } from "./derive.ts";
+import { listedBefore, fiveBefore, months, things } from "./derive.ts";
 
 // How much each space in the book holds (docs/arbor-year.md, "How much a space holds"). The pages set their writing with
 // this and the slips stop at it, so nothing can be written that the page won't show.
@@ -117,7 +117,7 @@ export const VALUE: Space = { w: 180, most: 28 };
 export const PERSON: Space = { w: 205 };
 export const LEAVE: Space = { w: 214, size: 16 };
 /** One of the things they could do this year, on page 24's list. */
-/** "Most weeks, I'll" on page 25. Page 23 prints it again, so it has the same two lines there. */
+/** "Most weeks, I'll" on page 25, under the week it sits in. */
 export const WEEK: Space = { w: 307, n: 2, size: 15.5, line: 24 };
 export const COULD: Space = { w: 403, size: 16.5, line: 24 };
 /** A month's lines are shorter with a photo beside them. */
@@ -180,10 +180,10 @@ const SPACES: [RegExp, Space][] = [
   [/^c3\.letter\.nearly$/, { w: 443, n: 2 }],
 
   [/^c4\.yearFor$/, { w: 435, n: 3, size: 25, line: 38, most: 120 }], // it's in the middle of the board too
-  [/^c4\.twoYears\./, { w: 420, n: 2 }],
   [/^c4\.honest\.\d\.smaller$/, GOAL],
   [/^c4\.leave\./, LEAVE],
   [/^c4\.plan\.\d\.week$/, WEEK],
+  [/^c4\.plan\.\d\.dec$/, { w: 420, n: 2, size: 16.5, line: 25 }],
   [/^c4\.plan\./, { w: 307, size: 15.5 }],
 
   [/^c5\.(work|scenes)\.\d\.words$/, TILE],
@@ -205,8 +205,6 @@ export function spaceIn(b: Book, path: string): Space {
   if (path.startsWith("c1.hard.") && listedBefore(b)) return { w: 214, n: 2, size: 16 };
   if (path.startsWith("c3.weekday.") && fiveBefore(b)) return { ...s, n: 2, size: 16 };
   // A two-year line has what it's on the way to printed over it, so it's one line.
-  const two = /^c4\.twoYears\.(\d)\./.exec(path);
-  if (two && !fiveBefore(b) && doneBy(b)[Number(two[1])]?.t) return { ...s, n: 1 };
   // Books from before 23 December have what each proud thing took under it.
   if (path === "c1.proudSays" && [0, 1, 2].some((i) => current(b, `c1.proud.${i}.took`))) return { ...s, n: 2 };
   const proud = /^(c1\.proud\.\d)\.did$/.exec(path);

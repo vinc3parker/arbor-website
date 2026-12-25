@@ -18,13 +18,13 @@ export function BookReader() {
 
   useEffect(() => {
     const u = new URL(window.location.href);
-    const p = Number(u.searchParams.get("page"));
+    const p = u.searchParams.get("page") === "fridge" ? 0 : Number(u.searchParams.get("page") ?? NaN);
     const id = u.searchParams.get("b");
     const f = () => setZoom(Math.min(1, (window.innerWidth - 24) / 559));
     (id ? getBook(id) : Promise.resolve(null))
       .catch(() => null)
       .then((b) => {
-        if (p >= 1 && p <= PAGE_COUNT) setOnly(p);
+        if (p >= 0 && p <= PAGE_COUNT) setOnly(p);
         f();
         setBook(b);
       });
@@ -43,21 +43,21 @@ export function BookReader() {
       </div>
     );
 
-  const pages = only ? [only] : Array.from({ length: PAGE_COUNT }, (_, i) => i + 1);
+  const pages = only !== null ? [only] : Array.from({ length: PAGE_COUNT }, (_, i) => i + 1);
   const shown = leaveOut ? withoutHardParts(book) : book;
   return (
     <div className="pl">
       <header className="pl-top pl-noprint">
         <a href={`/year/write?b=${book.id}`} className="pl-brand">Back to {book.title}</a>
-        <span className="pl-readernote">{only ? `Page ${only}` : `${PAGE_COUNT} pages · A5`}</span>
+        <span className="pl-readernote">{only === 0 ? "For the fridge" : only ? `Page ${only}` : `${PAGE_COUNT} pages · A5`}</span>
         <button type="button" className="pl-btn pl-btn--main pl-btn--small" style={{ marginLeft: "auto", whiteSpace: "nowrap", flex: "none" }} onClick={() => window.print()}>
-          {only ? "Print this page" : "Print or save PDF"}
+          {only !== null ? "Print this page" : "Print or save PDF"}
         </button>
       </header>
       <p className="pl-hint pl-noprint" style={{ textAlign: "center", margin: "14px auto 0", padding: "0 16px" }}>
         In the print window, choose A5 paper (or “Save as PDF”), no margins, and turn off headers and footers.
       </p>
-      {!only && wroteHardParts(book) && (
+      {only === null && wroteHardParts(book) && (
         <label className="pl-leaveout pl-noprint">
           <input type="checkbox" checked={leaveOut} onChange={(e) => setLeaveOut(e.target.checked)} />
           Leave out the hard parts, on pages 9 and 13
