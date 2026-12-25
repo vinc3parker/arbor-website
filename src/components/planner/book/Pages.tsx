@@ -7,7 +7,7 @@ import {
 } from "@/lib/planner/derive";
 import { laidOut, waits } from "@/lib/planner/places";
 import { plannerDates } from "@/lib/planner/dates";
-import { GOAL, KEEP, LEAVE, MONTH, PERSON, backLeft, backSized, beside, clip, cut, dateLines, linesOf, monthWide, shorten, sized, spaceIn, type Space } from "@/lib/planner/room";
+import { KEEP, LEAVE, MONTH, PERSON, backLeft, backSized, beside, clip, cut, dateLines, linesOf, monthWide, shorten, sized, spaceIn, type Space } from "@/lib/planner/room";
 import { YearRing } from "../YearRing";
 import { Band } from "./Band";
 import { PageCtx, Spot, LaterSpot } from "./Spot";
@@ -779,8 +779,13 @@ function P22({ b }: { b: Book }) {
 }
 
 function P23({ b }: { b: Book }) {
+  const { narrow } = useContext(PageCtx);
   const gs = goals(b);
   const ny = notThisYear(b);
+  // All three at the size the longest needs, so none reads as the main one.
+  const size = narrow ? GOAL_ON_23.size : Math.min(GOAL_ON_23.size, ...gs.map((g) => sized(g.title, GOAL_ON_23)[0]));
+  const weeks = [0, 1, 2].map((i) => current(b, `c4.plan.${i}.week`));
+  const week = narrow ? WEEK_ON_23.size : Math.min(...weeks.map((t) => sized(t, WEEK_ON_23)[0]));
   return (
     <Opener b={b} n={23} ch="c4" title="This year is for" big={
       <LaterSpot k="yearFor" label="This year is for" waiting={waits(b, "yearFor")} head="Leave this one for last" start="Start two years out, on the next page.">
@@ -788,19 +793,25 @@ function P23({ b }: { b: Book }) {
       </LaterSpot>
     }>
       <Spot k="three" label={`My three for ${b.year}`} style={{ marginTop: 8 }}>
-        <div style={{ fontSize: 21, marginBottom: 4 }}>My three for {b.year}</div>
+        <div style={{ fontSize: 21, marginBottom: 2 }}>My three for {b.year}</div>
         {[0, 1, 2].map((i) => (
-          <div key={i} style={{ display: "flex", gap: 10, paddingTop: 4 }}>
-            <span style={{ ...ask, lineHeight: "26px" }}>{i + 1}</span>
-            <div style={{ flex: 1, minWidth: 0 }}><Lines {...GOAL} text={gs[i]?.title} /></div>
-            <span style={{ ...ask, lineHeight: "26px" }}>Sure: {str(b, `c4.honest.${i}.score`) || "__"}/10</span>
+          <div key={i} style={{ display: "flex", gap: 10, paddingTop: 12 }}>
+            <span style={{ width: 12, flex: "none", fontSize: 18, lineHeight: "28px", color: "#8a4f1c" }}>{i + 1}</span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <Lines {...GOAL_ON_23} size={size} text={gs[i]?.title}><span style={{ fontStyle: "normal" }}>{narrow ? gs[i]?.title : clip(gs[i]?.title ?? "", { ...GOAL_ON_23, size })}</span></Lines>
+              <Row q="Most weeks, I’ll" w={98}><Lines {...WEEK_ON_23} size={week} text={weeks[i]} /></Row>
+            </div>
           </div>
         ))}
       </Spot>
-      {ny.length > 0 && <Ask q="Not this year"><p style={{ margin: "2px 0 0", fontSize: 15, lineHeight: 1.45, fontStyle: "italic", overflowWrap: "anywhere" }}>{cut(ny.map((g) => g.title).join(" · "), 435, 15, 3)}</p></Ask>}
+      {ny.length > 0 && <Ask q="Not this year" style={{ marginTop: 6 }}><p style={{ margin: "2px 0 0", fontSize: 15, lineHeight: 1.45, fontStyle: "italic", overflowWrap: "anywhere" }}>{cut(ny.map((g) => g.title).join(" · "), 435, 15, 3)}</p></Ask>}
     </Opener>
   );
 }
+/** A goal's line on page 23, where it has the width of the page. */
+const GOAL_ON_23 = { w: 413, size: 18, line: 28 };
+/** What they do most weeks has two lines there, and all three are written at one size. */
+const WEEK_ON_23 = { w: 293, n: 2, size: 15.5, line: 24 };
 
 function P24({ b }: { b: Book }) {
   const out = leaving(b);

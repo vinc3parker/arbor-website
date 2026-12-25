@@ -219,7 +219,10 @@ test("goal options come from their own words, and the rest wait for later", () =
   });
   const opts = goalOptions(b).map((g) => g.title);
   assert.deepEqual(opts, ["I run three times a week", "Leading a small team", "read for twenty minutes"]);
-  assert.deepEqual(notThisYear(b).map((g) => g.title), ["I run three times a week", "read for twenty minutes"]);
+  // What they'll do instead of something they're leaving isn't waiting: they're doing it.
+  assert.deepEqual(notThisYear(b).map((g) => g.title), ["I run three times a week"]);
+  // Until they've chosen, nothing has been put off.
+  assert.deepEqual(notThisYear({ ...b, answers: { ...b.answers, "c4.three": [] } }), []);
 });
 
 test("a goal made smaller stays in the list, chosen or not", () => {

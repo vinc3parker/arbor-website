@@ -339,7 +339,8 @@ people around me; and who inspires me. Books that answered any of those keep the
    ("Three at most. Take one out first."). A goal's plan, sureness, first step and work tiles
    stay with it when the three change; take one out and its writing is kept aside, and comes back
    if they choose it again. The rest go to **Not this year**, kept for later
-   (next year's book, or a chapter they're waiting for). If no Work item is chosen and work came up in Chapter III,
+   (next year's book, or a chapter they're waiting for). Nothing is listed there until they've chosen (25 Dec, Vince), or the
+   page would rule things out for them, and an "Instead, I'll…" line is never listed: they're doing it. If no Work item is chosen and work came up in Chapter III,
    one line offers it without pushing.
 3. **Keep doing, leave in 2026** (`Ch4-S2b`). Chips from Chapter I's little things. Everything
    left behind gets an "Instead of '…', I'll…" line, so goals are things to do, not things to
@@ -459,7 +460,7 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 | 20 | (none yet) | Someone who's done that: what I do most weeks for each, and whether I do it now |
 | 21 | (none yet) | An ordinary Tuesday, and whether I'd be glad to live it |
 | 22 | `Page14` | A letter from me in 2031; "Part III written · read it again in 2031" |
-| 23 | `Book5-ThisYear` | **Part IV opens:** this year is for; my three with "Sure: n/10"; Not this year ("for later"). Also the stand-alone fridge page. |
+| 23 | `Book5-ThisYear` | **Part IV opens:** this year is for; my three, all at one size, each with "Most weeks, I'll…" from page 25 under it; Not this year. Also the stand-alone fridge page, so it says what to do this week (25 Dec, Vince). How sure they are stays on page 26: on the fridge it's a doubt beside a goal. |
 | 24 | `Page16` | Two years out; keep doing, leave in 2026 (struck through, with "Instead, I'll…") |
 | 25 | `Page16a-Plans` | My three, planned: moves me towards (2028), why, most weeks, where the time comes from, each month |
 | 26 | `Page16b-Hard` | When it gets hard: what could stop me, the "When…, I'll…" plan, a strength, if I miss two weeks; "Part IV written" |

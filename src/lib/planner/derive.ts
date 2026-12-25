@@ -257,10 +257,15 @@ export function takeSmaller(b: Book, i: number, title: string): Book {
   return set(own.some((x) => x.title === title) ? next : set(next, "c4.own", [...own, g]), `c4.honest.${i}.score`, "");
 }
 
-/** Everything offered but not chosen: kept for later, never dropped. */
+/**
+ * What was offered and not chosen: kept for later, never dropped. Nothing waits until they've chosen, or the page would
+ * rule things out for them. What they'll do in place of something they're leaving is never here: they're doing it.
+ */
 export function notThisYear(b: Book): Goal[] {
   const chosen = new Set(goals(b).map((g) => g.title));
-  return [...goalOptions(b), ...list<Goal>(b, "c4.own")].filter((g) => !chosen.has(g.title));
+  if (!chosen.size) return [];
+  const doing = new Set(leaving(b).map((l) => (l.instead ?? "").replace(/[.]$/, "")));
+  return [...goalOptions(b), ...list<Goal>(b, "c4.own")].filter((g) => !chosen.has(g.title) && !doing.has(g.title));
 }
 
 /** Scene candidates for the board, from their 2031 writing. */

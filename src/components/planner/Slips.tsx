@@ -252,9 +252,9 @@ function SayThings({ path, label, ideas }: { path: string; label: string; ideas:
 }
 
 /** Something they wrote earlier, to think from. */
-function Said({ on, says = "you said", lines }: { on: string; says?: string; lines: string[] }) {
+function Said({ on, says = "you said", lines, whole }: { on: string; says?: string; lines: string[]; whole?: boolean }) {
   if (!lines.length) return null;
-  const short = (x: string) => (x.length > 90 ? `${x.slice(0, 90).replace(/[\s,;:.]+\S*$/, "")}…` : x.replace(/[.]$/, ""));
+  const short = (x: string) => (!whole && x.length > 90 ? `${x.slice(0, 90).replace(/[\s,;:.]+\S*$/, "")}…` : x.replace(/[.]$/, ""));
   return <Note>{on}{says && ` ${says}`} {lines.slice(0, 3).map((x) => `“${short(x)}”`).join(", ")}.</Note>;
 }
 
@@ -841,7 +841,7 @@ function Title({ ch }: { ch: ChapterId }) {
   if (ch === "c1") return <><Say path="c1.name.title" label={`If ${past} had a name, what would it be?`} ideas={["The year of…", "The year I…", "The quiet year"]} /><Say path="c1.name.sentence" label={`And ${past} in one sentence?`} lines={2} /></>;
   if (ch === "c2") return <><Say path="c2.portrait" label="Right now, I am…" lines={3} ideas={["good at…", "learning to…", "tired of…", "ready for…"]} /><Said on="You see yourself" says="like this:" lines={[...wrote(book, "c2.self.wellSays"), ...aboutMe(book)]} /><Said on="Side by side," says="you noticed" lines={wrote(book, "c2.self.notice")} /><Said on={theirName(book, "Someone close to you")} says="would thank you for" lines={wrote(book, "c2.others.thank")} /><Said on={theirName(book, "They")} says="said" lines={wrote(book, "c2.others.said")} /></>;
   if (ch === "c3") return <><Say path="c3.sentence" label="In five years, I want to be…" lines={3} ideas={["someone who…", "living…", "free to…"]} /><Said on={`By ${book.year + 4}:`} says="" lines={doneLines(book)} /></>;
-  if (ch === "c4") return <><Say path="c4.yearFor" label="This year is for…" lines={2} ideas={["making room for…", "getting back to…", "finishing…"]} /><Said on="On page 10" says={`you said ${past} taught you:`} lines={["1", "2"].map((n) => current(book, `c1.taught.${n}`).trim()).filter(Boolean)} /></>;
+  if (ch === "c4") return <><Say path="c4.yearFor" label="This year is for…" lines={2} ideas={["making room for…", "getting back to…", "finishing…"]} /><Said on="On page 10" says={`you said ${past} taught you:`} whole lines={["1", "2"].map((n) => current(book, `c1.taught.${n}`).trim()).filter(Boolean)} /></>;
   return null;
 }
 
@@ -923,7 +923,7 @@ function Body({ k, onSeal }: { k: string; onSeal: () => void }) {
     case "self": return <SelfSlip at={at} />;
     case "others": return <OthersSlip at={at} />;
     case "known":
-      if (at === "how") return <><Say path="c2.known.how" label={knownBefore(book) ? "For that to be true, what would you have to do differently?" : "What’s one thing you’d do differently?"} lines={3} ideas={["Stop…", "Start…", "Say…", "Make time for…"]} /><Note>It’ll be there when you choose your three on page 23.</Note></>;
+      if (at === "how") return <><Say path="c2.known.how" label={knownBefore(book) ? "For that to be true, what would you have to do differently?" : "What’s one thing you’d do differently?"} lines={3} ideas={["Stop…", "Start…", "Say…", "Make time for…"]} /><Note>It’ll be there when you choose your three on page 25.</Note></>;
       return <><Say path={`c2.known.${at}`} label={at === "close" ? "What do you want the people close to you to know you for?" : "And in your work?"} lines={3} ideas={["Always…", "Being…", "Never…"]} />{str(book, `c2.known.${at}Now`) && <Choose path={`c2.known.${at}Now`} label="Would they say so now?" options={NOW} />}</>;
     case "room": return <RoomSlip at={at} />;
 
