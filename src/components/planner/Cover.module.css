@@ -1,9 +1,60 @@
-/* A book cover: Arbor's own six patterns, with a paper label. Used in the planner and on the home page,
-   so it carries its own styles; the label falls back to the planner's ink and paper outside the planner. */
+/* A book cover, made like a real one: woven cloth over board, a groove where it opens, the design pressed
+   into the cloth or laid on as cut paper, and the pages showing at the edge. One soft light, from the top
+   left. Sizes are in em (a thirteenth of the width), so it's the same book at any size. Used in the planner
+   and on the home page, so it carries its own styles. */
+.book { position: relative; aspect-ratio: 1 / 1.42; border-radius: 0.12em 0.42em 0.42em 0.12em; }
+.board {
+  position: absolute; inset: 0; border-radius: 0.12em 0.42em 0.42em 0.12em;
+  background-image: url("/planner/cloth.webp"); background-size: 10em 10em;
+}
+.board:not([data-bare]), .block {
+  box-shadow:
+    /* the pages, then the back board */
+    0.05em 0.05em 0 #b9a888, 0.1em 0.1em 0 #f1e7d2, 0.14em 0.14em 0 #cfc0a2, 0.19em 0.19em 0 #f1e7d2, 0.23em 0.23em 0 #cfc0a2, 0.28em 0.28em 0 #efe4cd, 0.32em 0.32em 0 #a59372,
+    0.42em 0.42em 0 color-mix(in oklab, var(--ground) 62%, black),
+    /* where it rests, then the room */
+    0.6em 0.75em 0.5em rgba(12, 6, 3, 0.5), 1.1em 1.9em 2.2em rgba(12, 6, 3, 0.5);
+}
+.block, .inside { position: absolute; inset: 0; border-radius: 0.12em 0.42em 0.42em 0.12em; }
+.block { background: #f1e7d2; }
+.inside { background: linear-gradient(90deg, #e9dec6, #f3ead6 80%, #d9ccb0); border: 0.34em solid color-mix(in oklab, var(--ground) 88%, black); }
+/* Cloth again, faintly, over the foil: it's stamped into the weave, not printed on top. */
+.board[data-finish="pressed"]::before { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; background: url("/planner/cloth.webp") 0 0 / 10em 10em; opacity: 0.55; }
+/* The groove by the spine, the light falling across, and the board's turned edges. */
+.board::after {
+  content: ""; position: absolute; z-index: 2; inset: 0; border-radius: inherit;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.1) 0, rgba(0, 0, 0, 0.06) 3%, rgba(0, 0, 0, 0.12) 5.2%, rgba(0, 0, 0, 0.42) 6.6%, rgba(0, 0, 0, 0.2) 7.4%, rgba(255, 255, 255, 0.2) 8.4%, rgba(255, 255, 255, 0.05) 10%, rgba(255, 255, 255, 0) 13%),
+    linear-gradient(118deg, rgba(255, 244, 220, 0.2) 0, rgba(255, 244, 220, 0.13) 18%, rgba(255, 244, 220, 0.04) 38%, rgba(10, 5, 2, 0) 52%, rgba(10, 5, 2, 0.08) 74%, rgba(10, 5, 2, 0.2) 100%);
+  box-shadow: inset 0.04em 0.05em 0.03em rgba(255, 255, 255, 0.28), inset -0.05em -0.06em 0.08em rgba(0, 0, 0, 0.38);
+}
+.art { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
+.title { position: absolute; left: 11.5%; top: 5.2%; text-align: left; font-family: var(--font-newsreader), Newsreader, serif; font-weight: 400; font-size: 2.7em; line-height: 1.02; letter-spacing: -0.02em; text-shadow: 0.015em 0.019em 0 rgba(255, 255, 255, 0.16), -0.011em -0.015em 0 rgba(0, 0, 0, 0.4); }
+.arbor { position: absolute; right: 7%; top: 7.4%; font-size: 0.72em; font-weight: 500; }
+
+/* Their name, on a paper label stuck to the cloth, never quite straight. */
+.tag {
+  position: absolute; z-index: 3; left: 11%; top: 37%; display: flex; align-items: center; width: 7.6em; height: 2.3em; padding: 0 0.6em;
+  border-radius: 0.1em; transform: rotate(-1.6deg);
+  color: #1f1a14; background: linear-gradient(118deg, #faf3e4, #eadfc8); text-align: left;
+  font-family: var(--font-newsreader), Newsreader, serif; font-style: italic; line-height: 1.3;
+  box-shadow: inset 0 0 0 0.14em #f6eedd, inset 0 0 0 0.19em rgba(138, 79, 28, 0.38), 0.03em 0.05em 0.06em rgba(12, 6, 3, 0.5), 0.12em 0.2em 0.4em rgba(12, 6, 3, 0.35);
+}
+.tag > * { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* It floats down on to the book, and its shadow closes up as it lands. */
+.tag[data-landing] { animation: land 900ms cubic-bezier(0.3, 0.7, 0.2, 1) 620ms backwards; }
+@keyframes land {
+  from { opacity: 0; transform: translate(1.6em, -4.6em) rotate(9deg) scale(1.16); box-shadow: inset 0 0 0 0.14em #f6eedd, inset 0 0 0 0.19em rgba(138, 79, 28, 0.38), 0.5em 0.9em 0.5em rgba(12, 6, 3, 0.18), 1em 1.8em 1.6em rgba(12, 6, 3, 0.25); }
+  30% { opacity: 1; }
+  62% { transform: translate(-0.25em, -1em) rotate(-4.5deg) scale(1.05); }
+}
+@media (prefers-reduced-motion: reduce) { .tag[data-landing] { animation: none; } }
+
+/* The first 2027 set: patterns with a paper label. No longer offered, but books begun with one keep it. */
 .cover { position: relative; aspect-ratio: 1 / 1.42; border-radius: 3px 8px 8px 3px; box-shadow: 0 14px 26px -10px rgba(0, 0, 0, 0.6); }
 .cover::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7%; background: rgba(0, 0, 0, 0.22); border-radius: 3px 0 0 3px; }
 .label { position: absolute; left: 22%; right: 13%; top: 22%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9% 5%; color: var(--ink, #1f1a14); background: var(--paper, #efe6d3); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
-.label small { font-size: 0.55em; letter-spacing: 0.2em; text-transform: uppercase; color: #6b5a44; }
+.label small { font-size: 0.55em; color: #6b5a44; }
 .label em { font-family: var(--font-newsreader), Newsreader, serif; font-size: 1.3em; }
 .label b { font-family: var(--font-newsreader), Newsreader, serif; font-weight: 400; font-size: 2em; line-height: 1; }
 .label span { font-size: 0.6em; color: #6b5a44; }

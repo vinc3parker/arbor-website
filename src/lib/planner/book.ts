@@ -8,7 +8,9 @@ export const BOOK_VERSION = 1;
 export type ChapterId = "c1" | "c2" | "c3" | "c4" | "c5" | "c6";
 export const CHAPTER_IDS: ChapterId[] = ["c1", "c2", "c3", "c4", "c5", "c6"];
 
-export type CoverId = "contour" | "tide" | "marmalade" | "meadow" | "kiln" | "weave";
+export type CoverId = "rings" | "daylight" | "leaves" | RetiredCover;
+/** The first 2027 set. No longer offered, but a book begun with one keeps it. */
+export type RetiredCover = "contour" | "tide" | "marmalade" | "meadow" | "kiln" | "weave";
 
 /** A line changed after its chapter dried: the original stays, struck through. */
 export interface Crossing {
@@ -139,7 +141,7 @@ export function chapterOf(path: string): ChapterId | null {
 }
 
 export function isDry(book: Book, path: string): boolean {
-  const c = chapterOf(path);
+  const c = path === "c2.others.said" ? undefined : chapterOf(path); // someone else's answer can come after the part is finished
   return !!(c && book.dry[c]) || !!book.sealedAt;
 }
 
@@ -153,6 +155,16 @@ export function seal(book: Book, now: Date = new Date()): Book {
   for (const c of CHAPTER_IDS) dry[c] ??= now.toISOString();
   return { ...book, dry, sealedAt: now.toISOString(), updatedAt: now.toISOString() };
 }
+
+/** Chapters open in order, each once the one before is written. One with writing in it stays open whatever comes before. */
+export function chapterOpen(book: Book, ch: ChapterId): boolean {
+  if (book.sealedAt || book.dry[ch]) return true;
+  if (CHAPTER_IDS.slice(0, CHAPTER_IDS.indexOf(ch)).every((c) => book.dry[c])) return true;
+  return Object.keys(book.answers).some((k) => k.startsWith(`${ch}.`));
+}
+
+/** Sealing can't be undone, so it waits for every chapter. */
+export const canSeal = (book: Book): boolean => !book.sealedAt && CHAPTER_IDS.every((c) => book.dry[c]);
 
 export function chaptersWritten(book: Book): number {
   return CHAPTER_IDS.filter((c) => book.dry[c]).length;
@@ -184,8 +196,12 @@ export function isBook(v: unknown): v is Book {
 
 /** Fill in anything an older or hand-edited book file is missing. */
 export function normalise(b: Book): Book {
+  // There were three pages of notes until 23 December. They're all kept, on the one there is now.
+  const { "notes.28": one, "notes.29": two, ...answers } = b.answers ?? {};
+  const notes = [one, two, answers["notes.30"]].filter((x) => typeof x === "string" && x.trim()).join("\n\n");
   return {
     ...b,
+    answers: one || two ? { ...answers, "notes.30": notes } : answers,
     v: BOOK_VERSION,
     title: b.title || `My ${b.year}`,
     name: typeof b.name === "string" ? b.name : "",

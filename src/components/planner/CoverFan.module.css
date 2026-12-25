@@ -1,0 +1,23 @@
+/* The three books on the landing, fanned from one point below them, the left one at the bottom and the right
+   one on top. Everything is measured in --w, the width of one book, which follows the screen's width and
+   height so the page fits without scrolling. */
+.fan {
+  --w: clamp(110px, min(38vw, 25svh), 260px);
+  position: relative; isolation: isolate; width: 100%; height: calc(var(--w) * 1.95);
+}
+.book {
+  position: absolute; left: 50%; top: calc(var(--w) * 0.2); width: var(--w); margin-left: calc(var(--w) / -2);
+  --angle: calc(var(--i) * 15deg);
+  transform-origin: 50% 200%; transform: rotate(var(--angle));
+  transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.cover { width: 100%; font-size: calc(var(--w) / 13); }
+/* Each one lifts under the pointer. The strip below keeps hold of the pointer as it rises. */
+.book::after { content: ""; position: absolute; inset: 100% 0 -8%; }
+@media (hover: hover) {
+  .book:hover { transform: rotate(var(--angle)) translateY(-6%); }
+}
+
+@media (min-width: 680px) {
+  .fan { --w: clamp(130px, min(21vw, 38svh), 264px); }
+}

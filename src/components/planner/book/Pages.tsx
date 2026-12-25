@@ -1,58 +1,64 @@
-import type { CSSProperties, ReactNode } from "react";
-import { current, list, longDate, rows, str, type Book } from "@/lib/planner/book";
-import { AREAS5, CHAPTERS, WEEKDAY } from "@/lib/planner/content";
+import { Fragment, useContext, useState, type CSSProperties, type ReactNode } from "react";
+import { current, list, longDate, rows, str, type Book, type ChapterId } from "@/lib/planner/book";
+import { AREAS5, ASKS, CHAPTERS, COVER_NAMES, DAYS, DO_NOW, FELT, GLAD, LITTLE_PARTS, LIVING_Q, NOW, REST_Q, VALUE_ROWS, WEEKDAY } from "@/lib/planner/content";
 import {
-  MONTH_NAMES, MONTH_SHORT, acrossLife, goals, leaving, littleBetter, littleWorse, months, notThisYear, pastYear,
-  quietThisYear, remembered, scenes, tiles, twoYearsNow, values, workTiles, type Tile,
+  cameBefore, doneBy, fiveBefore, knownBefore, MONTH_NAMES, MONTH_SHORT, acrossLife, goals, leaving, listedBefore, livedBefore, moreOf, months, notThisYear, pastYear,
+  remembered, scenes, tiles, things, twoYearsNow, values, workTiles, type Tile,
 } from "@/lib/planner/derive";
+import { laidOut, waits } from "@/lib/planner/places";
 import { plannerDates } from "@/lib/planner/dates";
+import { GOAL, KEEP, LEAVE, MONTH, PERSON, backLeft, backSized, beside, clip, cut, dateLines, linesOf, monthWide, shorten, sized, spaceIn, type Space } from "@/lib/planner/room";
 import { YearRing } from "../YearRing";
-import { ConstellationArt } from "../ConstellationArt";
+import { Band } from "./Band";
+import { PageCtx, Spot, LaterSpot } from "./Spot";
 import { chosenConstellation } from "@/lib/planner/constellations";
+import { LAST_PAGE } from "@/lib/planner/places";
+import { NightSky } from "./Sky";
 
-// The 32 pages of "My 2027" (docs/arbor-year.md §6.1), drawn from the book
+// The 36 pages of "My 2027" (docs/arbor-year.md §6.1), drawn from the book
 // object. A page is 559 × 794: exactly A5 at 96dpi, so the same markup is the
 // screen preview, the reader and the printed PDF. Empty answers print as
 // ruled lines, so an unfinished page still looks like a notebook.
 
-export const PAGE_COUNT = 32;
+export const PAGE_COUNT = 36;
 const W = 559;
 const H = 794;
 const SERIF = "var(--font-newsreader), Newsreader, Georgia, serif";
 const SANS = "var(--font-poppins), Poppins, system-ui, sans-serif";
 
-const lbl: CSSProperties = { fontFamily: SANS, fontSize: 12, letterSpacing: ".12em", textTransform: "uppercase", fontWeight: 500, color: "#8a4f1c" };
-const sub: CSSProperties = { fontFamily: SANS, fontSize: 12, fontWeight: 500, color: "#5b4a36" };
 const tag: CSSProperties = { fontFamily: SANS, fontSize: 12, color: "#7a6850" };
-const ruledBg = "repeating-linear-gradient(180deg,transparent 0 25px,rgba(60,45,30,.24) 25px 26px)";
 
-export function Ruled({ h = 52 }: { h?: number }) {
-  return <div style={{ height: h, backgroundImage: ruledBg, flex: "none" }} />;
-}
-
-function Lbl({ children, style }: { children: ReactNode; style?: CSSProperties }) {
-  return <div style={{ ...lbl, ...style }}>{children}</div>;
-}
-
-/** A written line, or ruled space when it's empty. Crossed-out lines keep the original, struck. */
-function T({ b, path, lines = 1, size = 15, italic = true }: { b: Book; path?: string; lines?: number; size?: number; italic?: boolean }) {
-  if (!path || (!current(b, path) && !b.crossings[path])) return <Ruled h={lines * 26} />;
+/** Ruled lines that stay under the writing, as they do on paper. Longer writing gets smaller to fit (lib/planner/room.ts): `w` is how wide the lines are. */
+function Lines({ n = 1, w = 347, text = "", size = 17, line = 26, children }: { n?: number; w?: number; text?: string; size?: number; line?: number; children?: ReactNode }) {
+  const { narrow } = useContext(PageCtx);
+  const h = n * line;
+  const space = { w, n, size, line };
+  const [font, gap] = narrow ? [size, line] : sized(text, space);
   return (
-    <p style={{ margin: 0, fontSize: size, lineHeight: 1.5, fontStyle: italic ? "italic" : "normal", overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>
-      <S b={b} path={path} />
-    </p>
+    <div style={{ minHeight: h, maxHeight: narrow ? undefined : h, overflow: "hidden", backgroundImage: gap === line ? `linear-gradient(180deg,transparent ${line - 1.25}px,rgba(60,45,30,.26) ${line - 1.25}px)` : "none", backgroundSize: `100% ${line}px`, backgroundPosition: `0 ${-Math.round(line * 0.12)}px`, fontSize: font, lineHeight: `${gap}px`, fontStyle: "italic", overflowWrap: "anywhere", whiteSpace: "pre-line" }}>
+      {children ?? (narrow ? text : clip(text, space))}
+    </div>
   );
 }
 
-/** A written line inside another: the same crossing-out as T, without the paragraph. */
-function S({ b, path }: { b: Book; path: string }) {
-  const cross = b.crossings[path];
-  return <>{cross && <span style={{ textDecoration: "line-through", color: "#7a6850" }}>{cross.original} </span>}{current(b, path)}</>;
-}
-
-function Page({ b, n, part, children, gap = 14, pad = "44px 56px 40px 60px", noHead, style }: { b: Book; n: number; part?: string; children: ReactNode; gap?: number; pad?: string; noHead?: boolean; style?: CSSProperties }) {
+/** The top of a page they fill in: what it's for, and what to write, in as few words as it takes. */
+function Head({ title, children, style }: { title: string; children?: ReactNode; style?: CSSProperties }) {
   return (
-    <div className="pl-printpage" style={{ width: W, height: H, padding: pad, background: "#f6efe0", color: "#1f1a14", fontFamily: SERIF, display: "flex", flexDirection: "column", gap, overflow: "hidden", position: "relative", ...style }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 2, ...style }}>
+      <div style={{ fontSize: 25, lineHeight: 1.2 }}>{title}</div>
+      {children && <div style={{ fontSize: 15.5, lineHeight: 1.35, color: "#5b4a36" }}>{children}</div>}
+    </div>
+  );
+}
+const ask: CSSProperties = { fontSize: 14.5, lineHeight: 1.3, color: "#6b5a43" };
+
+/** `opens` is the part this page opens, and its title: a band across the top, in place of the running head. */
+function Page({ b, n, part, opens, children, gap = 14, pad = "44px 56px 40px 60px", noHead, style }: { b: Book; n: number; part?: string; opens?: [ChapterId, string]; children: ReactNode; gap?: number; pad?: string; noHead?: boolean; style?: CSSProperties }) {
+  const { narrow } = useContext(PageCtx);
+  const [, right, bottom, left] = (narrow ? "26px 20px 20px 20px" : pad).split(" ");
+  return (
+    <div className="pl-printpage" style={{ width: narrow ? "100%" : W, height: narrow ? "auto" : H, minHeight: narrow ? "100%" : undefined, padding: opens ? `0 ${right} ${bottom} ${left}` : narrow ? "26px 20px 20px" : pad, background: "#f6efe0", color: "#1f1a14", fontFamily: SERIF, display: "flex", flexDirection: "column", gap, overflow: "hidden", position: "relative", ...style }}>
+      {opens && <Band ch={opens[0]} title={opens[1]} narrow={narrow} style={{ margin: `0 -${right} ${gap < 10 ? 2 : 8}px -${left}`, padding: `0 ${right} 0 ${left}` }} />}
       {!noHead && part && (
         <div style={{ display: "flex", justifyContent: "space-between", fontFamily: SANS, fontSize: 12, color: "#5b4a36" }}>
           <span>{part}</span>
@@ -60,34 +66,30 @@ function Page({ b, n, part, children, gap = 14, pad = "44px 56px 40px 60px", noH
         </div>
       )}
       {children}
-      <div style={{ marginTop: "auto", alignSelf: "stretch", display: "flex", justifyContent: "space-between", fontFamily: SANS, fontSize: 12, color: "#5b4a36" }}>
-        <span>{b.title}</span>
-        <span>{n}</span>
-      </div>
+      {/* On the outer edge, where a thumb finds it: left pages are even. They carry the book’s title too, once for the pair, unless the page says it already. */}
+      <div style={{ marginTop: "auto", alignSelf: "stretch", padding: narrow ? "10px 26px 0" : 0, textAlign: n % 2 ? "right" : "left", fontFamily: SANS, fontSize: 12, color: "#5b4a36" }}>{n}{n % 2 === 0 && n < 32 && <span style={{ marginLeft: 14 }}>{b.title}</span>}</div>
     </div>
   );
 }
 
-function Written({ b, ch, children }: { b: Book; ch: keyof Book["dry"]; children?: ReactNode }) {
+/** The foot of a part's last page: where they finish it, and its ink dries. */
+function Written({ b, ch, line, top = "auto", children }: { b: Book; ch: ChapterId; line?: string; top?: number | "auto"; children?: ReactNode }) {
   const d = b.dry[ch];
   const c = CHAPTERS.find((x) => x.id === ch)!;
   return (
-    <div style={{ display: "flex", gap: 14, alignItems: "center", borderTop: "1px solid rgba(60,45,30,.2)", paddingTop: 10, marginTop: "auto" }}>
-      {children ?? <svg viewBox="0 0 80 80" width={40} height={40} aria-hidden="true"><circle cx="40" cy="40" r="37" fill="none" stroke="rgba(60,45,30,.3)" strokeDasharray="3 4" /></svg>}
-      <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-        <div style={{ fontFamily: SANS, fontSize: 11, letterSpacing: ".16em", textTransform: "uppercase", color: "#5b4a36" }}>Part {c.num} written</div>
-        <p style={{ margin: 0, fontSize: 13, lineHeight: 1.4, color: "#4a3f31" }}>{d ? `The ink dried on ${longDate(d)}.` : `The ink dries when you finish Chapter ${c.num}.`}</p>
+    <Spot k={`finish.${ch}`} label={d ? `Part ${c.num} is written` : `Finish Part ${c.num}`} style={{ display: "flex", gap: 14, alignItems: "center", borderTop: "1px solid rgba(60,45,30,.2)", paddingTop: 9, marginTop: top }}>
+      {children ?? <svg viewBox="0 0 24 24" width={30} height={30} aria-hidden="true" fill="none"><rect x="2.5" y="4.5" width="17" height="17" rx="1.5" stroke="rgba(60,45,30,.55)" strokeWidth="1.2" />{d && <path d="M6 12.6c1.9 1.5 3 3 4.1 5.2C12.7 11.9 16.4 6.6 22 2.6" stroke="#8a4f1c" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />}</svg>}
+      <div>
+        <div style={{ fontSize: 17, lineHeight: 1.3 }}>{d ? `Part ${c.num}, written` : `Part ${c.num} is finished`}</div>
+        <div style={ask}>{d ? line ?? `The ink dried on ${longDate(d)}.` : "Tick this, and the ink dries."}</div>
       </div>
-    </div>
+    </Spot>
   );
 }
 
-function Opener({ b, n, num, title, big, children }: { b: Book; n: number; num: string; title: string; big: ReactNode; children?: ReactNode }) {
+function Opener({ b, n, ch, title, big, children }: { b: Book; n: number; ch: ChapterId; title: string; big: ReactNode; children?: ReactNode }) {
   return (
-    <Page b={b} n={n} noHead gap={18} pad="84px 60px 40px 64px">
-      <div style={{ ...tag, letterSpacing: ".18em", textTransform: "uppercase" }}>Part {num}</div>
-      <div style={{ fontSize: 34, lineHeight: 1.1 }}>{title}</div>
-      <div style={{ width: 52, height: 1, background: "#8a4f1c", margin: "6px 0" }} />
+    <Page b={b} n={n} opens={[ch, title]} gap={16} pad="0 60px 40px 64px">
       {big}
       {children}
     </Page>
@@ -102,7 +104,7 @@ function P1({ b }: { b: Book }) {
   return (
     <Page b={b} n={1} noHead pad="40px 56px 40px 60px" style={{ alignItems: "center", justifyContent: "center", textAlign: "center" }}>
       <div style={{ margin: "auto", display: "flex", flexDirection: "column", gap: 10, alignItems: "center" }}>
-        <div style={{ ...tag, letterSpacing: ".22em", textTransform: "uppercase" }}>Arbor Planner</div>
+        <div style={{ fontSize: 17, color: "#7a6850" }}>Arbor Planner</div>
         <div style={{ fontSize: 30, fontStyle: "italic" }}>My</div>
         <div style={{ fontSize: 72, lineHeight: 1 }}>{b.year}</div>
         <div style={{ width: 52, height: 1, background: "#8a4f1c", margin: "16px 0" }} />
@@ -114,9 +116,9 @@ function P1({ b }: { b: Book }) {
 
 function P2({ b }: { b: Book }) {
   const what = [
-    "My months · what I’ll remember · who mattered · what I’m proud of · the little things · the hard part · what I learned",
-    "Right now, I am · what I value · what people come to me for",
-    "December 2031 · my work · the rest of my life · a letter from me",
+    "My months · what I’ll remember · who mattered · what I’m proud of · how I’ve been living · the hard parts · what I learned",
+    "Right now, I am · what I value · how I see myself · how others see me · what I’d want said about me",
+    `December ${b.year + 4} · what I’ve done · what it takes most weeks · an ordinary Tuesday · a letter from me`,
     "This year is for · two years out · my three, planned · when it gets hard",
     "My board, and the back of it",
     "My first week · my year at a glance · across my life · notes",
@@ -134,18 +136,9 @@ function P2({ b }: { b: Book }) {
           <span style={{ fontSize: 17 }}>{c.pages[0]}</span>
         </div>
       ))}
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 15 }}><span>Sealed</span><span>31</span></div>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 15 }}><span>Sealed</span><span>{LAST_PAGE}</span></div>
       <div style={{ ...tag, marginTop: 8 }}>Begun {longDate(b.begunAt)}{b.sealedAt ? ` · sealed ${longDate(b.sealedAt)}` : ""}</div>
     </Page>
-  );
-}
-
-function P3({ b }: { b: Book }) {
-  return (
-    <Opener b={b} n={3} num="I" title="The year behind me" big={<div style={{ fontSize: 30, lineHeight: 1.25, fontStyle: "italic" }}>{current(b, "c1.name.title") ? <S b={b} path="c1.name.title" /> : <Ruled h={78} />}</div>}>
-      <div style={sub}>{pastLabel(b)}, in one sentence</div>
-      <T b={b} path="c1.name.sentence" lines={3} size={18} />
-    </Opener>
   );
 }
 
@@ -153,19 +146,42 @@ function Photo({ url, h }: { url?: string; h: number }) {
   return <div style={{ height: h, width: h * 1.25, flex: "none", borderRadius: 2, background: url ? `#d8ccb4 url(${url}) center/cover` : "repeating-linear-gradient(45deg,rgba(60,45,30,.06) 0 6px,transparent 6px 12px)", border: "1px solid rgba(60,45,30,.15)" }} />;
 }
 
+const Dot = () => <span aria-hidden="true" style={{ display: "inline-block", width: 4, height: 4, borderRadius: "50%", background: "#a4672f", verticalAlign: "middle" }} />;
+
+/** A list, one thing to a line. When there are more than the lines will hold, they run on with a dot between. */
+function ThingLines({ all, space }: { all: string[]; space: Space }) {
+  const { narrow } = useContext(PageCtx);
+  const { w } = space;
+  const ruled = narrow ? { n: 3 } : space;
+  if (all.length < 2) return <Lines {...ruled} w={w} text={all[0]} />;
+  // The smallest that still sits on the lines.
+  const list = narrow || linesOf(all.join("\n"), w - 12, (space.line ?? 26) < 26 ? 13 : 14.5) <= (space.n ?? 1);
+  if (!list) { const shown = clip(all.join(" · "), space).split(" · "); return <Lines {...ruled} w={w} text={shown.join(" · ")}>{shown.map((x, j) => <Fragment key={j}>{j > 0 && <>{" "}<Dot />{" "}</>}{x}</Fragment>)}</Lines>; }
+  return <Lines {...ruled} w={w - 12} text={all.join("\n")}>{all.map((x, j) => <div key={j} style={{ paddingLeft: 12 }}><span style={{ display: "inline-block", width: 12, marginLeft: -12 }}><Dot /></span>{x}</div>)}</Lines>;
+}
+
+function MonthLines({ b, i, w, narrow }: { b: Book; i: number; w: number; narrow?: boolean }) {
+  const m = months(b)[i];
+  const path = `c1.months.${i}.text`;
+  if (b.crossings[path]) return <Put b={b} path={path} {...(narrow && { n: 3, size: 17, line: 26 })} w={w} />;
+  const all = [...(m.quiet ? ["A quiet month"] : []), ...things(m.text)];
+  return <ThingLines all={all} space={{ ...MONTH, w }} />;
+}
+
 function Months({ b, n, from, photos }: { b: Book; n: number; from: number; photos: Record<string, string> }) {
+  const { narrow } = useContext(PageCtx);
   const ms = months(b);
   return (
-    <Page b={b} n={n} part="Part I · The year behind me" gap={10}>
-      <Lbl>Month by month · {from === 0 ? "January to June" : "July to December"}</Lbl>
+    <Page b={b} n={n} part="Part I · The year behind me" gap={8}>
+      <Head title={from === 0 ? "My year, month by month" : "And the rest of it"}>{from === 0 ? "Can’t remember a month? Look back at its photos and calendar." : "The big days, and the ordinary ones worth keeping."}</Head>
       {ms.slice(from, from + 6).map((m, i) => (
-        <div key={i} style={{ display: "flex", gap: 12, borderTop: "1px solid rgba(60,45,30,.15)", paddingTop: 8, minHeight: 92 }}>
-          <div style={{ width: 70, flex: "none", fontSize: 15 }}>{MONTH_NAMES[from + i]}</div>
-          <div style={{ flex: 1, minWidth: 0, fontSize: 14, lineHeight: 1.45, fontStyle: "italic", overflow: "hidden", maxHeight: 84 }}>
-            {m.quiet && !m.text ? <span style={tag}>A quiet month.</span> : m.text ? <S b={b} path={`c1.months.${from + i}.text`} /> : <Ruled h={78} />}
+        <Spot key={i} k={`month.${from + i}`} label={MONTH_NAMES[from + i]} style={{ display: "flex", gap: 12, borderTop: "1px solid rgba(60,45,30,.2)", paddingTop: 7, minHeight: 90 }}>
+          <div style={{ width: 84, flex: "none", fontSize: 17, lineHeight: narrow ? "26px" : "21px" }}>{MONTH_NAMES[from + i]}{narrow && m.photo && <div style={{ padding: "4px 0 8px" }}><Photo url={photos[m.photo]} h={67} /></div>}</div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <MonthLines b={b} i={from + i} w={monthWide(m.photo)} narrow={narrow} />
           </div>
-          {m.photo && <Photo url={photos[m.photo]} h={64} />}
-        </div>
+          {!narrow && m.photo && <Photo url={photos[m.photo]} h={76} />}
+        </Spot>
       ))}
     </Page>
   );
@@ -174,87 +190,232 @@ function Months({ b, n, from, photos }: { b: Book; n: number; from: number; phot
 function P6({ b }: { b: Book }) {
   const r = remembered(b);
   return (
-    <Page b={b} n={6} part="Part I · The year behind me" gap={12}>
-      <Lbl>What I’ll remember</Lbl>
+    <Page b={b} n={6} part="Part I · The year behind me" gap={10}>
+      <Head title="What I’ll remember">Three moments I’ll still have in ten years.</Head>
       {[0, 1, 2].map((i) => (
-        <div key={i} style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-          <div style={{ display: "flex", gap: 10, alignItems: "baseline" }}>
-            <span style={{ ...tag, width: 34 }}>{r[i]?.month != null ? MONTH_SHORT[r[i].month!] : ""}</span>
-            {r[i]?.text ? <span style={{ fontSize: 16 }}><S b={b} path={`c1.remember.${i}.text`} /></span> : <div style={{ flex: 1 }}><Ruled h={26} /></div>}
+        <Spot key={i} k={`remember.${i}`} label={`${["First", "Second", "Third"][i]} moment`} style={{ display: "flex", gap: 12, borderTop: "1px solid rgba(60,45,30,.2)", paddingTop: 6 }}>
+          <span style={{ width: 34, flex: "none", fontSize: 17, lineHeight: "26px", color: "#8a4f1c" }}>{r[i]?.month != null ? MONTH_SHORT[r[i].month!] : i + 1}</span>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <Put b={b} path={`c1.remember.${i}.text`} />
+            <div style={{ ...ask, marginTop: 3 }}>It mattered because</div>
+            <Put b={b} path={`c1.remember.${i}.why`} />
           </div>
-          <div style={{ paddingLeft: 44 }}><T b={b} path={`c1.remember.${i}.why`} size={14} /></div>
-        </div>
+        </Spot>
       ))}
-      <Lbl style={{ marginTop: 8 }}>Who mattered</Lbl>
-      {[0, 1, 2, 3, 4].map((i) => (
-        <div key={i} style={{ display: "flex", gap: 10, alignItems: "baseline", borderBottom: "1px solid rgba(60,45,30,.2)", minHeight: 28 }}>
-          <span style={{ fontSize: 15, flex: "none" }}><S b={b} path={`c1.people.${i}.name`} /></span>
-          <span style={{ fontSize: 14, fontStyle: "italic" }}><S b={b} path={`c1.people.${i}.line`} /></span>
-        </div>
-      ))}
+      <Head title="Who mattered" style={{ marginTop: 8 }}>Who made the year better, and who made it harder.</Head>
+      <div>
+        <div style={{ ...ask, display: "flex", gap: 14, marginBottom: -7 }}><span style={{ flex: "0 0 30%" }}>Name</span><span>How</span></div>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <Spot key={i} k={`people.${i}`} label={`${["First", "Second", "Third", "Fourth", "Fifth"][i]} person`} style={{ display: "flex", gap: 14, alignItems: "flex-end", minHeight: 31 }}>
+            <div style={{ flex: "0 0 30%", minWidth: 0 }}><Put b={b} path={`c1.people.${i}.name`} /></div>
+            <div style={{ flex: 1, minWidth: 0 }}><Put b={b} path={`c1.people.${i}.line`} /></div>
+          </Spot>
+        ))}
+      </div>
     </Page>
   );
 }
 
 function P7({ b }: { b: Book }) {
+  // Books from before 23 December have what each one took.
   return (
     <Page b={b} n={7} part="Part I · The year behind me" gap={14}>
-      <Lbl>What I’m proud of</Lbl>
-      <div style={{ ...tag, fontStyle: "italic", fontFamily: SERIF, fontSize: 14 }}>Things I did in {pastLabel(b)}, not things that happened to me.</div>
+      <Head title="What I’m proud of">Things I did in {pastLabel(b)}, not things that happened to me. Big or small.</Head>
       {[0, 1, 2].map((i) => (
-        <div key={i} style={{ display: "flex", gap: 12 }}>
-          <span style={{ ...tag, width: 12 }}>{i + 1}</span>
-          <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 4 }}>
-            <div style={sub}>I’m proud that I</div>
-            <T b={b} path={`c1.proud.${i}.did`} lines={2} size={16} italic={false} />
-            <div style={sub}>What it took</div>
-            <T b={b} path={`c1.proud.${i}.took`} size={14} />
-          </div>
-        </div>
+        <Spot key={i} k={`proud.${i}`} label={`${["First", "Second", "Third"][i]} thing I’m proud of`} style={{ borderTop: "1px solid rgba(60,45,30,.2)", paddingTop: 7 }}>
+          <div style={ask}>I’m proud that I</div>
+          <Put b={b} path={`c1.proud.${i}.did`} />
+          {current(b, `c1.proud.${i}.took`) && <><div style={{ ...ask, marginTop: 5 }}>It took</div><Put b={b} path={`c1.proud.${i}.took`} /></>}
+        </Spot>
       ))}
-      <Lbl style={{ marginTop: 6 }}>What that says about me</Lbl>
-      <T b={b} path="c1.proudSays" lines={2} size={20} />
+      <Spot k="proudSays" label="What these show me about myself" style={{ borderTop: "1px solid rgba(60,45,30,.2)", paddingTop: 9 }}>
+        <div style={{ fontSize: 19, marginBottom: 2 }}>What these show me about myself</div>
+        <PutThings b={b} path="c1.proudSays" />
+      </Spot>
     </Page>
   );
+}
+
+/** Their writing in its space, with anything crossed out before it, struck through. */
+function Put({ b, path, ...over }: { b: Book; path: string } & Partial<Space>) {
+  const { narrow } = useContext(PageCtx);
+  const space = { ...spaceIn(b, path), ...over };
+  const was = b.crossings[path]?.original;
+  const now = current(b, path);
+  if (!was) return <Lines {...space} text={now} />;
+  const [old, line] = narrow ? [was, now] : beside(was, now, space);
+  return <Lines {...space} text={`${old} ${line}`}>{old && <span style={{ textDecoration: "line-through", color: "#7a6850" }}>{old} </span>}{line}</Lines>;
+}
+
+/** A prompt, and the lines for its answer. */
+function Ask({ q, children, style }: { q: ReactNode; children: ReactNode; style?: CSSProperties }) {
+  return <div style={{ minWidth: 0, ...style }}><div style={ask}>{q}</div>{children}</div>;
+}
+
+/** Two side by side; one above the other on a phone. */
+function Two({ children, gap = "8px 15px" }: { children: ReactNode; gap?: string }) {
+  const { narrow } = useContext(PageCtx);
+  return <div style={{ display: "grid", gridTemplateColumns: narrow ? "minmax(0,1fr)" : "minmax(0,1fr) minmax(0,1fr)", gap }}>{children}</div>;
+}
+
+/** A short prompt with its line beside it, or under it on a phone. */
+function Row({ q, children, w = 118 }: { q: ReactNode; children: ReactNode; w?: number }) {
+  const { narrow } = useContext(PageCtx);
+  return (
+    <div style={{ display: "flex", flexDirection: narrow ? "column" : "row", gap: narrow ? 0 : 8 }}>
+      <span style={{ ...ask, flex: "none", width: narrow ? undefined : w, lineHeight: narrow ? 1.3 : "26px", whiteSpace: narrow ? undefined : "nowrap" }}>{q}</span>
+      <div style={{ flex: 1, minWidth: 0 }}>{children}</div>
+    </div>
+  );
+}
+
+/** Printed choices, with a ring drawn round theirs. */
+function Ringed({ options, on, size = 14.5 }: { options: string[]; on: string | string[]; size?: number }) {
+  return (
+    <span style={{ display: "flex", flexWrap: "wrap", gap: "1px 3px", marginLeft: -8 }}>
+      {options.map((o) => {
+        const mine = Array.isArray(on) ? on.includes(o) : on === o;
+        return <span key={o} style={{ padding: "0 7px", fontSize: size, lineHeight: size > 16 ? "32px" : "21px", border: `1.5px solid ${mine ? "#8a4f1c" : "transparent"}`, borderRadius: "52% 48% 55% 45% / 60% 52% 48% 40%", color: mine ? "#1f1a14" : "#6b5a43" }}>{o}</span>;
+      })}
+    </span>
+  );
+}
+
+/** One word written large on a line of its own. It's written in as they choose it. */
+function BigWord({ word }: { word: string }) {
+  const [was] = useState(word);
+  const { narrow } = useContext(PageCtx);
+  return <Lines size={42} line={58} w={443}>{word && <span key={word} className={word !== was ? "pl-inked" : undefined} style={{ display: "inline-block", lineHeight: 1, fontSize: sized(word, { w: narrow ? 300 : 443, size: 42, line: 58 })[0] }}>{word}</span>}</Lines>;
+}
+
+/** What they value, set out to fill the page. A pen ring round each one they've chosen, numbered in the order they chose. */
+function ValueWords({ b }: { b: Book }) {
+  const { narrow } = useContext(PageCtx);
+  const v = values(b);
+  const own = v.filter((x) => !VALUE_ROWS.flat().includes(x));
+  const word = (x: string) => {
+    const n = v.indexOf(x);
+    return (
+      <span key={x} style={{ position: "relative", padding: "0 10px", fontSize: own.includes(x) ? sized(x, { w: narrow ? 290 : 160, size: narrow ? 18.5 : 20 })[0] : narrow ? 18.5 : 20, lineHeight: own.length > 2 && !narrow ? "28px" : "33px", whiteSpace: "nowrap", color: n >= 0 ? "#1f1a14" : "#6b5a43" }}>
+        {n >= 0 && (
+          <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible", transform: n % 2 ? "scaleY(-1)" : undefined }}>
+            <path d="M30 4C58-1 99 2 98 20C97 37 62 40 34 38C10 36 1 29 2 19C3 8 26 1 66 4" fill="none" stroke="#8a4f1c" strokeWidth="1.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          </svg>
+        )}
+        {x}
+        {n >= 0 && <b style={{ position: "absolute", top: -6, left: -1, width: 15, textAlign: "center", fontSize: 13, lineHeight: "15px", fontWeight: 400, fontStyle: "italic", color: "#8a4f1c", background: "var(--page)", borderRadius: "50%" }}>{n + 1}</b>}
+      </span>
+    );
+  };
+  const row: CSSProperties = { display: "flex", margin: "0 -10px" };
+  if (narrow) return <div style={{ ...row, flexWrap: "wrap", gap: "7px 2px", marginTop: 12 }}>{[...VALUE_ROWS.flat(), ...own].map(word)}</div>;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: own.length > 2 ? 6 : 8, marginTop: own.length > 2 ? 10 : 14 }}>
+      {VALUE_ROWS.map((r) => <div key={r[0]} style={{ ...row, justifyContent: "space-between" }}>{r.map(word)}</div>)}
+      {own.length > 0 && <div style={own.length > 2 ? { ...row, display: "grid", gridTemplateColumns: "1fr 1fr", justifyItems: "start", gap: "6px 0" } : { ...row, flexWrap: "wrap", gap: "6px 12px" }}>{own.map(word)}</div>}
+    </div>
+  );
+}
+
+const rule: CSSProperties = { borderTop: "1px solid rgba(60,45,30,.2)", paddingTop: 6 };
+const ORDER = ["First", "Second", "Third", "Fourth", "Fifth"];
+
+function P3({ b }: { b: Book }) {
+  return (
+    <Opener b={b} n={3} ch="c1" title="The year behind me" big={
+      <LaterSpot k="name" label={`Name ${pastLabel(b)}`} waiting={waits(b, "name")} head="Leave this page for last" start={`${pastLabel(b)} is easier to name once I’ve looked back over it. Start on the next page.`}>
+        <Ask q={`If ${pastLabel(b)} had a name, it would be`}><Put b={b} path="c1.name.title" /></Ask>
+        <div style={{ height: 16 }} />
+        <Ask q={`${pastLabel(b)}, in one sentence`}><Put b={b} path="c1.name.sentence" /></Ask>
+      </LaterSpot>
+    }>
+      {b.dry.c1 && <div className="pl-frontring" style={{ margin: "auto 0" }}><YearRing b={b} /></div>}
+    </Opener>
+  );
+}
+
+/** A list in its space, or crossed out like any other line. */
+function PutThings({ b, path }: { b: Book; path: string }) {
+  return b.crossings[path] ? <Put b={b} path={path} /> : <ThingLines all={things(current(b, path))} space={spaceIn(b, path)} />;
 }
 
 function P8({ b }: { b: Book }) {
-  const col = (items: { t: string; part: string }[], title: string) => (
-    <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
-      <div style={sub}>{title}</div>
-      {items.length ? items.slice(0, 6).map((it, i) => (
-        <div key={i} style={{ fontSize: 14, lineHeight: 1.35, fontStyle: "italic" }}>{it.t} <span style={{ ...tag, fontStyle: "normal" }}>{it.part}</span></div>
-      )) : <Ruled h={104} />}
-    </div>
-  );
+  if (listedBefore(b)) return <P8Listed b={b} />;
+  const block: CSSProperties = { ...rule, paddingTop: 8, display: "flex", flexDirection: "column", gap: 6 };
   return (
-    <Page b={b} n={8} part="Part I · The year behind me" gap={12}>
-      <Lbl>The little things</Lbl>
-      <div style={{ display: "flex", gap: 20 }}>{col(littleBetter(b), "Made a day better")}{col(littleWorse(b), "Wore me down")}</div>
-      <Lbl style={{ marginTop: 10 }}>The hard part</Lbl>
-      <div style={sub}>What happened</div><T b={b} path="c1.hard.what" lines={2} size={14} />
-      <div style={sub}>What helped</div><T b={b} path="c1.hard.helped" size={14} />
-      <div style={sub}>What I’d do differently</div><T b={b} path="c1.hard.differently" size={14} />
-      <div style={sub}>What I’d tell a friend</div><T b={b} path="c1.hard.friend" lines={2} size={14} />
+    <Page b={b} n={8} part="Part I · The year behind me" gap={18}>
+      <Spot k="living" label="How I’ve been living">
+        <Head title="How I’ve been living">Ring how each one felt.</Head>
+        <div style={{ marginTop: 5 }}>
+          {AREAS5.map((a) => (
+            <div key={a.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, minHeight: 32 }}>
+              <span style={{ fontSize: 17 }}>{a.label}</span><Ringed options={FELT} on={str(b, `c1.living.${a.id}.felt`)} />
+            </div>
+          ))}
+        </div>
+      </Spot>
+      <Spot k="lifted" label="What lifted my ordinary days" style={block}>
+        <Head title="What lifted my ordinary days">The small things, and why.</Head>
+        <PutThings b={b} path="c1.lifted.what" />
+      </Spot>
+      <Spot k="wore" label="What wore me down" style={block}>
+        <Head title="What wore me down">The small things that kept coming back, and why.</Head>
+        <PutThings b={b} path="c1.wore.what" />
+      </Spot>
     </Page>
   );
 }
 
-function FeltMark({ v }: { v: string }) {
-  return <span style={{ ...tag, flex: "none" }}>{v ? `Felt: ${v.toLowerCase()}` : "Felt: ___"}</span>;
+function P8Listed({ b }: { b: Book }) {
+  const { narrow } = useContext(PageCtx);
+  const columns: CSSProperties = { display: "grid", gridTemplateColumns: narrow ? "minmax(0,1fr) minmax(0,1fr)" : "70px minmax(0,1fr) minmax(0,1fr)", columnGap: 12 };
+  const hard = (k: string, q: string) => <Spot k={`hard.${k}`} label={q}><Ask q={q}><Put b={b} path={`c1.hard.${k}`} /></Ask></Spot>;
+  return (
+    <Page b={b} n={8} part="Part I · The year behind me" gap={9} pad="40px 56px 36px 60px">
+      <Head title="The little things" />
+      <div>
+        <div style={{ ...columns, ...ask }}>{!narrow && <span />}<span>Made a day better</span><span>Wore me down</span></div>
+        {LITTLE_PARTS.map(([part], i) => (
+          <Spot key={part} k={`little.${i}`} label={part} style={{ ...columns, paddingTop: 2 }}>
+            <span style={{ fontSize: 17, lineHeight: "26px", gridColumn: narrow ? "1 / -1" : undefined }}>{part}</span>
+            <Put b={b} path={`c1.little.${part}.better`} />
+            <Put b={b} path={`c1.little.${part}.worse`} />
+          </Spot>
+        ))}
+      </div>
+      <Head title="The hard part" style={{ marginTop: 6 }} />
+      <Two>
+        {hard("what", "What happened")}
+        {hard("helped", "What helped")}
+        {hard("differently", "What I’d do differently")}
+        {hard("friend", "What I’d tell a friend")}
+      </Two>
+    </Page>
+  );
+}
+
+/** The five parts of a life: this year's page, and the one for five years on. */
+function Areas({ b, k, base, qs, side }: { b: Book; k: string; base: string; qs: Record<string, string[]>; side: (id: string) => ReactNode }) {
+  return AREAS5.map((a, i) => (
+    <Spot key={a.id} k={`${k}.${i}`} label={a.label} style={rule}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}><span style={{ fontSize: 18, lineHeight: "22px" }}>{a.label}</span>{side(a.id)}</div>
+      {["a1", "a2"].map((x, j) => <Ask key={x} q={qs[a.id][j].replace("2031", String(b.year + 4))}><Put b={b} path={`${base}.${a.id}.${x}`} /></Ask>)}
+    </Spot>
+  ));
 }
 
 function P9({ b }: { b: Book }) {
-  return (
+  if (!listedBefore(b)) return (
     <Page b={b} n={9} part="Part I · The year behind me" gap={12}>
-      <Lbl>How I’ve been living</Lbl>
-      {AREAS5.map((a) => (
-        <div key={a.id} style={{ display: "flex", flexDirection: "column", gap: 3, borderTop: "1px solid rgba(60,45,30,.15)", paddingTop: 8 }}>
-          <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ fontFamily: SANS, fontSize: 13, fontWeight: 500 }}>{a.label}</span><FeltMark v={str(b, `c1.living.${a.id}.felt`)} /></div>
-          <T b={b} path={`c1.living.${a.id}.a1`} size={14} />
-          <T b={b} path={`c1.living.${a.id}.a2`} size={14} />
-        </div>
-      ))}
+      <Head title="The hard parts">Whatever I want to get off my chest. It doesn’t have to be tidy.</Head>
+      <Spot k="hardest.what" label="The hard parts" style={rule}><Put b={b} path="c1.hard.what" /></Spot>
+      <Spot k="hardest.friend" label="What I’d say to a friend who’d had this year" style={rule}><Ask q="What I’d say to a friend who’d had this year"><Put b={b} path="c1.hard.friend" /></Ask></Spot>
+    </Page>
+  );
+  return (
+    <Page b={b} n={9} part="Part I · The year behind me" gap={4} pad="38px 56px 32px 60px">
+      <Head title="How I’ve been living">Ring how each one felt.</Head>
+      <Areas b={b} k="living" base="c1.living" qs={LIVING_Q} side={(id) => <Ringed options={FELT} on={str(b, `c1.living.${id}.felt`)} />} />
     </Page>
   );
 }
@@ -262,294 +423,411 @@ function P9({ b }: { b: Book }) {
 function P10({ b }: { b: Book }) {
   return (
     <Page b={b} n={10} part="Part I · The year behind me" gap={14}>
-      <Lbl>What {pastLabel(b)} taught me</Lbl>
-      <div style={{ display: "flex", gap: 10 }}><span style={{ color: "#8a4f1c" }}>i.</span><div style={{ flex: 1 }}><T b={b} path="c1.taught.1" lines={3} size={18} /></div></div>
-      <div style={{ display: "flex", gap: 10 }}><span style={{ color: "#8a4f1c" }}>ii.</span><div style={{ flex: 1 }}><T b={b} path="c1.taught.2" lines={3} size={18} /></div></div>
-      <div style={{ display: "flex", justifyContent: "center", marginTop: 16 }}><YearRing b={b} size={210} ink /></div>
+      <Head title={`What ${pastLabel(b)} taught me`}>Two things worth taking into {b.year}.</Head>
+      {[1, 2].map((i) => (
+        <Spot key={i} k={`taught.${i}`} label={`${ORDER[i - 1]} thing it taught me`} style={{ display: "flex", gap: 12 }}>
+          <span style={{ width: 16, flex: "none", fontSize: 20, lineHeight: "32px", color: "#8a4f1c" }}>{i}</span>
+          <div style={{ flex: 1, minWidth: 0 }}><Put b={b} path={`c1.taught.${i}`} /></div>
+        </Spot>
+      ))}
+      <div style={{ margin: "auto 0" }}><YearRing b={b} /></div>
       <Written b={b} ch="c1" />
     </Page>
   );
 }
 
 function P11({ b }: { b: Book }) {
-  const v = values(b);
   return (
-    <Opener b={b} n={11} num="II" title="Who I am now" big={<><div style={sub}>Right now, I am</div><T b={b} path="c2.portrait" lines={5} size={22} /></>}>
-      <div style={{ ...sub, marginTop: 14 }}>What I value, most important first</div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 18px" }}>
-        {v.length ? v.map((x, i) => <span key={x} style={{ fontSize: 17 }}><span style={tag}>{i + 1} </span>{x}</span>) : <div style={{ flex: 1 }}><Ruled h={26} /></div>}
-      </div>
+    <Opener b={b} n={11} ch="c2" title="Who I am now" big={
+      <LaterSpot k="portrait" label="Right now, I am" waiting={waits(b, "portrait")} head="Leave this one for last" start={values(b).length ? "The next two pages come first." : "Start with what I value, below."}>
+        <Ask q="Right now, I am"><Put b={b} path="c2.portrait" /></Ask>
+      </LaterSpot>
+    }>
+      <Spot k="values" label="What I value" style={{ marginTop: 6 }}>
+        <div style={{ fontSize: 21, lineHeight: 1.2 }}>What I value</div>
+        <div style={{ ...ask, marginTop: 2 }}>Ring three to five that my year backs up, the most important first.</div>
+        <ValueWords b={b} />
+      </Spot>
     </Opener>
   );
 }
 
 function P12({ b }: { b: Book }) {
   const v = values(b);
+  if (!livedBefore(b)) return (
+    <Page b={b} n={12} part="Part II · Who I am now" gap={10}>
+      <Head title="The one I want more of">Write in one of the words I ringed.</Head>
+      <Spot k="more" label="The one I want more of" style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+        <BigWord word={moreOf(b)} />
+        <Ask q="I lived it most when"><Put b={b} path="c2.moreWhen" /></Ask>
+        <Ask q="What kept me from more of it"><Put b={b} path="c2.moreKept" /></Ask>
+        <Ask q={`In ${b.year}, more of it looks like`}><Put b={b} path="c2.moreLooks" /></Ask>
+      </Spot>
+    </Page>
+  );
+  const shown = v.length ? v : ["", "", ""];
+  const n = shown.length > 4 ? 2 : shown.length > 3 ? 3 : 4;
   return (
-    <Page b={b} n={12} part="Part II · Who I am now" gap={12}>
-      <Lbl>What I value: lived, and not lived</Lbl>
-      {(v.length ? v : ["", "", ""]).map((x, i) => (
-        <div key={i} style={{ display: "flex", flexDirection: "column", gap: 3, borderTop: "1px solid rgba(60,45,30,.15)", paddingTop: 8 }}>
-          <span style={{ fontSize: 17 }}>{x || " "}</span>
-          <div style={sub}>I lived it when</div><T b={b} path={x ? `c2.lived.${x}.yes` : undefined} size={14} />
-          <div style={sub}>I didn’t when</div><T b={b} path={x ? `c2.lived.${x}.no` : undefined} size={14} />
-        </div>
+    <Page b={b} n={12} part="Part II · Who I am now" gap={11}>
+      <Head title="Lived, and not lived">For each thing I value. No one lives all of theirs all year.</Head>
+      {shown.map((x, i) => (
+        <Spot key={i} k={`lived.${i}`} label={x || `${ORDER[i]} value`} style={rule}>
+          <div style={{ fontSize: 19, lineHeight: "24px", minHeight: 24 }}>{x}</div>
+          <Two>
+            <Ask q="I lived it when">{x ? <Put b={b} path={`c2.lived.${x}.yes`} n={n} /> : <Lines n={n} />}</Ask>
+            <Ask q="I didn’t when">{x ? <Put b={b} path={`c2.lived.${x}.no`} n={n} /> : <Lines n={n} />}</Ask>
+          </Two>
+        </Spot>
       ))}
     </Page>
   );
 }
 
+/** One prompt with its lines, that opens on its own. */
+function Line1({ b, k, path, q, things }: { b: Book; k: string; path: string; q: string; things?: boolean }) {
+  return <Spot k={k} label={q}><Ask q={q}>{things ? <PutThings b={b} path={path} /> : <Put b={b} path={path} />}</Ask></Spot>;
+}
+
+/** Something they judge themselves for beside something they handled well, each followed inward, and what they notice between them. */
 function P13({ b }: { b: Book }) {
-  const row = (label: string, path: string) => (<><div style={sub}>{label}</div><T b={b} path={path} size={14} /></>);
+  const line = (k: string, q: string) => <Line1 b={b} k={`self.${k}`} path={`c2.self.${k}`} q={q} />;
+  const side: CSSProperties = { display: "flex", flexDirection: "column", gap: 9, minWidth: 0 };
+  const top: CSSProperties = { fontSize: 16.5, lineHeight: 1.2 }; // the longer of the two has to stay on one line
   return (
-    <Page b={b} n={13} part="Part II · Who I am now" gap={8}>
-      <Lbl>What people come to me for</Lbl>
-      {row("People message me when", "c2.comeTo.message")}
-      {row("Friends ask me to help with", "c2.comeTo.friends")}
-      {row("At work, I’m the one for", "c2.comeTo.work")}
-      {row("Comes easily to me", "c2.comeTo.easy")}
-      <Lbl style={{ marginTop: 10 }}>What I want to be known for</Lbl>
-      <div style={{ display: "flex", justifyContent: "space-between" }}><div style={sub}>By the people close to me</div><span style={tag}>Now: {str(b, "c2.known.closeNow") || "___"}</span></div>
-      <T b={b} path="c2.known.close" lines={2} size={14} />
-      <div style={{ display: "flex", justifyContent: "space-between" }}><div style={sub}>In my work</div><span style={tag}>Now: {str(b, "c2.known.workNow") || "___"}</span></div>
-      <T b={b} path="c2.known.work" lines={2} size={14} />
-      <Written b={b} ch="c2">{b.dry.c2 ? <ConstellationArt c={chosenConstellation(b).c} size={64} ink twinkle={false} /> : undefined}</Written>
-      {b.dry.c2 && <div style={{ ...tag, marginTop: -6 }}>The year I’ve been living: the {chosenConstellation(b).c.name}</div>}
+    <Page b={b} n={13} part="Part II · Who I am now" gap={12}>
+      <Head title="How I see myself" />
+      <Two gap="22px 15px">
+        <div style={side}>
+          <div style={top}>Something I judge myself for</div>
+          {line("judge", "What I did, or kept doing")}
+          {line("judgeHead", "What was going on in my head")}
+          {line("judgeFriend", "What a friend would say about it")}
+        </div>
+        <div style={side}>
+          <div style={top}>Something I handled well</div>
+          {line("well", "What I did, or kept doing")}
+          {line("wellHead", "What was going on in my head")}
+          {line("wellSays", "What that says about me")}
+        </div>
+      </Two>
+      {line("notice", "Side by side, I notice")}
     </Page>
   );
 }
 
 function P14({ b }: { b: Book }) {
+  // Books from before 23 December asked what people come to them for in four ways.
+  if (cameBefore(b)) {
+    const come = (k: string, q: string) => <Line1 b={b} k={`come.${k}`} path={`c2.comeTo.${k}`} q={q} />;
+    return (
+      <Page b={b} n={14} part="Part II · Who I am now" gap={14}>
+        <Head title="What people come to me for" />
+        {come("message", "People message me when")}
+        {come("friends", "Friends ask me to help with")}
+        {come("work", "At work, I’m the one for")}
+        {come("easy", "It comes easily to me, and others find it hard")}
+      </Page>
+    );
+  }
+  const line = (k: string, q: string, things?: boolean) => <Line1 b={b} k={`others.${k}`} path={`c2.others.${k}`} q={q} things={things} />;
   return (
-    <Opener b={b} n={14} num="III" title="Five years from now" big={<><div style={sub}>In five years, I want to be</div><T b={b} path="c3.sentence" lines={3} size={26} /></>}>
-      <div style={{ ...tag, marginTop: 20 }}>Written December {b.year - 1}, for December {b.year + 4}.</div>
-    </Opener>
+    <Page b={b} n={14} part="Part II · Who I am now" gap={19}>
+      <Head title="How others see me" />
+      {line("come", "What people come to me for", true)}
+      <Spot k="others.who" label="Someone who knows me well">
+        <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
+          <span style={{ fontSize: 16.5, whiteSpace: "nowrap" }}>Someone who knows me well</span>
+          <div style={{ flex: 1, minWidth: 0 }}><Put b={b} path="c2.others.who" /></div>
+        </div>
+      </Spot>
+      {line("thank", "They’d thank me for")}
+      {line("tease", "They’d tease me about")}
+      {line("hidden", "They don’t know that")}
+      {line("said", "I asked them, and they said")}
+    </Page>
   );
 }
 
 function P15({ b }: { b: Book }) {
-  const people = rows<{ name: string; age: string }>(b, "c3.date.people");
-  const my = Number(str(b, "c3.date.myAge"));
+  if (!knownBefore(b)) {
+    const line = (k: string, q: string) => <Line1 b={b} k={`room.${k}`} path={`c2.room.${k}`} q={q} />;
+    return (
+      <Page b={b} n={15} part="Part II · Who I am now" gap={19}>
+        <Head title="When I’ve left the room">What I’d want to be said about me.</Head>
+        {line("close", "Someone close to me would say")}
+        {line("work", "Someone I work with would say")}
+        {line("when", "When I last gave them a reason to")}
+        <Line1 b={b} k="known.how" path="c2.known.how" q="One thing I’d do differently" />
+      </Page>
+    );
+  }
+  // Books from before 24 December asked what they want to be known for.
+  const now = (k: string) => str(b, `c2.known.${k}Now`) && <div style={{ display: "flex", flexWrap: "wrap", gap: "0 14px", marginTop: 5 }}><span style={{ ...ask, lineHeight: "22px" }}>Would they say so now?</span><Ringed options={NOW} on={str(b, `c2.known.${k}Now`)} /></div>;
   return (
-    <Page b={b} n={15} part="Part III · Five years from now" gap={10}>
-      <Lbl>December {b.year + 4}</Lbl>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 18px", fontSize: 15 }}>
-        <span>I’ll be {my ? my + 5 : "__"}</span>
-        {people.map((p, i) => p?.name ? <span key={i}><S b={b} path={`c3.date.people.${i}.name`} /> {Number(p.age) ? Number(p.age) + 5 : ""}</span> : null)}
-      </div>
-      <Lbl style={{ marginTop: 8 }}>An ordinary Tuesday</Lbl>
-      {WEEKDAY.map((w) => (
-        <div key={w.id} style={{ display: "flex", gap: 10 }}><span style={{ ...tag, width: 62, flex: "none" }}>{w.label}</span><div style={{ flex: 1 }}><T b={b} path={`c3.weekday.${w.id}.text`} lines={2} size={14} /></div></div>
-      ))}
-      <Lbl style={{ marginTop: 8 }}>Who I’ve become</Lbl>
-      <T b={b} path="c3.become.kind" size={14} />
-      {[0, 1, 2].map((i) => <div key={i} style={{ fontSize: 14, fontStyle: "italic" }}>{current(b, `c3.become.someone.${i}.t`) ? <>I’m someone who <S b={b} path={`c3.become.someone.${i}.t`} /></> : <Ruled h={26} />}</div>)}
+    <Page b={b} n={15} part="Part II · Who I am now" gap={24}>
+      <Head title="What I want to be known for" />
+      <div><Line1 b={b} k="known.close" path="c2.known.close" q="By the people close to me" />{now("close")}</div>
+      <div><Line1 b={b} k="known.work" path="c2.known.work" q="In my work" />{now("work")}</div>
+      <Line1 b={b} k="known.how" path="c2.known.how" q="For that to be true, what I’d have to do differently" />
     </Page>
   );
 }
 
-function P16({ b }: { b: Book }) {
-  const facts = [str(b, "c3.work.heading"), str(b, "c3.work.where"), list<string>(b, "c3.work.changed").join(", "), list<string>(b, "c3.work.matters").join(", ")];
+/** The one thing to do on the page opposite the stars. */
+function ToDo({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <Page b={b} n={16} part="Part III · Five years from now" gap={9}>
-      <Lbl>My work, {b.year + 4}</Lbl>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px 16px" }}>
-        {["Where it’s heading", "Where I am", "What’s changed", "What matters most"].map((l, i) => (
-          <div key={l}><div style={sub}>{l}</div><div style={{ fontSize: 14, fontStyle: "italic" }}>{facts[i] || <Ruled h={26} />}</div></div>
-        ))}
-      </div>
-      <div style={sub}>What I spend my days doing</div><T b={b} path="c3.work.w1" size={14} />
-      <div style={sub}>Why that, and what I get out of it</div><T b={b} path="c3.work.w2" size={14} />
-      <div style={sub}>What it gives other people</div><T b={b} path="c3.work.w3" size={14} />
-      <Lbl style={{ marginTop: 6 }}>The people around me</Lbl>
-      <div style={tag}>What they’re like, and what I bring</div>
-      <T b={b} path="c3.become.people" lines={2} size={14} />
-      <Lbl style={{ marginTop: 6 }}>Who inspires me</Lbl>
-      <T b={b} path="c3.become.inspires" lines={2} size={14} />
-    </Page>
+    <div style={{ flex: 1, display: "grid", alignContent: "center", minHeight: 260 }}>
+      <Spot k="finish.c2" label={label} pen={false} style={{ justifySelf: "center" }}>
+        <div className="pl-notice pl-tofinish">{children}<span>{label}</span></div>
+      </Spot>
+    </div>
   );
 }
 
+/** Who they've been this year: the figure they chose, and what they said about themselves in this part. */
 function P17({ b }: { b: Book }) {
+  const { live } = useContext(PageCtx);
+  const c = chosenConstellation(b);
+  const more = moreOf(b);
+  const first = (...paths: string[]) => paths.map((p) => current(b, p).trim()).find(Boolean);
+  const said = ([
+    ["Right now, I am", first("c2.portrait")],
+    ["Something I handled well", first("c2.self.well")],
+    ["What that says about me", first("c2.self.wellSays")],
+    ["What people come to me for", first("c2.others.come", "c2.comeTo.message", "c2.comeTo.friends")],
+    ["What I’d want said when I’ve left the room", first("c2.room.close", "c2.known.close")],
+  ] as [string, string | undefined][]).filter(([, t]) => t);
   return (
-    <Page b={b} n={17} part="Part III · Five years from now" gap={10}>
-      <Lbl>The rest of my life, {b.year + 4}</Lbl>
-      {AREAS5.map((a) => (
-        <div key={a.id} style={{ display: "flex", flexDirection: "column", gap: 3, borderTop: "1px solid rgba(60,45,30,.15)", paddingTop: 7 }}>
-          <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ fontFamily: SANS, fontSize: 13, fontWeight: 500 }}>{a.label}</span><span style={tag}>This year: {str(b, `c1.living.${a.id}.felt`).toLowerCase() || "___"}</span></div>
-          <T b={b} path={`c3.rest.${a.id}.a1`} size={14} />
-          <T b={b} path={`c3.rest.${a.id}.a2`} size={14} />
-        </div>
-      ))}
-      <div style={{ ...tag, fontStyle: "italic" }}>Put it beside page 9.</div>
+    <Page b={b} n={17} part="Part II · Who I am now" gap={17}>
+      <Head title="Who I’ve been this year">{b.dry.c2 || live ? undefined : "When this part is finished, what I value comes out as stars."}</Head>
+      {live && !b.dry.c2 ? (
+        <ToDo label="Finish Part II, and your stars come out"><svg viewBox="0 0 24 24" width={34} height={34} aria-hidden="true" fill="none"><rect x="2.5" y="2.5" width="19" height="19" rx="1.5" stroke="#8a4f1c" strokeWidth="1.5" /></svg></ToDo>
+      ) : live && !c ? (
+        <ToDo label="Join up my stars"><svg viewBox="0 0 40 24" width={52} height={31} aria-hidden="true" fill="#8a4f1c"><path d="M5 18L17 7L34 14" fill="none" stroke="#8a4f1c" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="0.1 3.4" /><circle cx="5" cy="18" r="3" /><circle cx="17" cy="7" r="4" /><circle cx="34" cy="14" r="3" /></svg></ToDo>
+      ) : b.dry.c2 && (
+        <>
+          {c && <div style={{ fontSize: 23, lineHeight: 1.4, textWrap: "balance" }}>This year you {c.line}.</div>}
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {said.map(([q, t]) => (
+              <div key={q}>
+                <div style={ask}>{q}</div>
+                <div style={{ fontSize: 17, lineHeight: "24px", fontStyle: "italic", overflowWrap: "anywhere" }}>{cut(t!, 443, 17, 2)}</div>
+              </div>
+            ))}
+            {more && <div><div style={ask}>The star I want to see brighter</div><div style={{ fontSize: 17, lineHeight: "24px", fontStyle: "italic" }}>{more}</div></div>}
+          </div>
+          <Written b={b} ch="c2" line={live ? "Not quite you? Choose another, or share it." : undefined} />
+        </>
+      )}
+      {!live && !b.dry.c2 && <Written b={b} ch="c2" top={0} />}
     </Page>
   );
 }
 
 function P18({ b }: { b: Book }) {
   return (
-    <Page b={b} n={18} part="Part III · Five years from now" gap={12}>
-      <Lbl>A letter from me in {b.year + 4}</Lbl>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, color: "#5b4a36" }}><span>December {b.year + 4}</span><span style={{ fontStyle: "italic" }}>{str(b, "c3.letter.place")}</span></div>
-      <div style={{ fontSize: 18 }}>Dear {b.name || "me"},</div>
-      <div style={{ maxHeight: 330, overflow: "hidden" }}><T b={b} path="c3.letter.body" lines={10} size={15} /></div>
-      <div style={{ borderLeft: "2px solid rgba(138,79,28,.4)", paddingLeft: 12 }}><div style={sub}>What nearly got in the way</div><T b={b} path="c3.letter.nearly" lines={2} size={14} /></div>
-      <div style={{ alignSelf: "flex-end", fontSize: 17, fontStyle: "italic" }}>Love, me</div>
-      <Written b={b} ch="c3" />
-    </Page>
-  );
-}
-
-function P19({ b }: { b: Book }) {
-  const gs = goals(b);
-  const ny = notThisYear(b);
-  return (
-    <Opener b={b} n={19} num="IV" title="This year is for" big={<T b={b} path="c4.yearFor" lines={3} size={24} />}>
-      <div style={{ ...sub, marginTop: 10 }}>My three for {b.year}</div>
-      {[0, 1, 2].map((i) => (
-        <div key={i} style={{ display: "flex", gap: 10, alignItems: "baseline", borderBottom: "1px solid rgba(60,45,30,.15)", paddingBottom: 5 }}>
-          <span style={tag}>{i + 1}</span>
-          <span style={{ flex: 1, fontSize: 17 }}>{gs[i]?.title || " "}</span>
-          {gs[i] && <span style={tag}>Sure: {str(b, `c4.honest.${i}.score`) || "_"}/10</span>}
-        </div>
-      ))}
-      <div style={{ ...sub, marginTop: 10 }}>Not this year (for later)</div>
-      <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6 }}>{ny.map((g) => g.title).join(" · ") || "Nothing waiting."}</p>
+    <Opener b={b} n={18} ch="c3" title="Five years from now" big={
+      <LaterSpot k="sentence" label="In five years, I want to be" waiting={waits(b, "sentence")} head="Leave this page for last" start={`Start with December ${b.year + 4}, on the next page.`}><Ask q="In five years, I want to be"><Put b={b} path="c3.sentence" /></Ask></LaterSpot>
+    }>
+      <div style={{ ...ask, marginTop: 14 }}>Written December {b.year - 1}, for December {b.year + 4}.</div>
     </Opener>
   );
 }
 
-function P20({ b }: { b: Book }) {
-  const keep = list<string>(b, "c4.keep");
+/** How old they and the people closest to them will be. The page adds the five years. */
+function Ages({ b }: { b: Book }) {
+  const people = rows<{ name: string; age: string }>(b, "c3.date.people");
+  const my = Number(str(b, "c3.date.myAge"));
+  const cell = (q: ReactNode, text: string, w: number) => <div style={{ display: "flex", gap: 6, minWidth: 0 }}><span style={{ ...ask, lineHeight: "28px", flex: "none" }}>{q}</span><div style={{ flex: 1, minWidth: 0, paddingTop: 2 }}><Lines w={w} text={text} /></div></div>;
   return (
-    <Page b={b} n={20} part="Part IV · This year" gap={10}>
-      <Lbl>Two years out · December {b.year + 1}</Lbl>
-      <div style={tag}>By then, it’s true that…</div>
-      {[0, 1, 2].map((i) => <T key={i} b={b} path={`c4.twoYears.${i}.t`} size={15} />)}
-      <Lbl style={{ marginTop: 10 }}>Keep doing</Lbl>
-      <p style={{ margin: 0, fontSize: 15, fontStyle: "italic" }}>{keep.join(" · ") || <Ruled h={26} />}</p>
-      <Lbl style={{ marginTop: 10 }}>Leave in {b.year - 1}</Lbl>
-      {leaving(b).length ? leaving(b).map((l, i) => (
-        <div key={i} style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-          <span style={{ fontSize: 15, textDecoration: "line-through", color: "#7a6850" }}>{l.t}</span>
-          <span style={{ fontSize: 14, fontStyle: "italic" }}>Instead, I’ll {l.instead}</span>
-        </div>
-      )) : <Ruled h={78} />}
+    <Spot k="date" label="How old we’ll all be">
+      {cell("I’ll be", my ? String(my + 5) : "", 380)}
+      <div style={{ ...ask, marginTop: 3 }}>The people closest to me, and how old they’ll be</div>
+      <Two gap="0 20px">{[0, 1, 2, 3].map((i) => { const p = people[i]; return <div key={i} style={{ paddingTop: 2 }}><Lines {...PERSON} text={p?.name ? `${p.name}${Number(p.age) ? `, ${Number(p.age) + 5}` : ""}` : ""} /></div>; })}</Two>
+    </Spot>
+  );
+}
+
+/** What they've done by then. A pen ring goes round the number of each one they'd want even if nobody knew. */
+function P19({ b }: { b: Book }) {
+  if (fiveBefore(b)) return <P19Before b={b} />;
+  const still = list<string>(b, "c3.still");
+  return (
+    <Page b={b} n={19} part="Part III · Five years from now" gap={13}>
+      <Head title={`December ${b.year + 4}`} />
+      <Ages b={b} />
+      <Line1 b={b} k="later" path="c3.later" q="What I don’t want to leave until later with them" />
+      <Head title="By then, I’ve…" style={{ marginTop: 12 }}>Three things I’ll have done, the first in my work.</Head>
+      {[0, 1, 2].map((i) => (
+        <Spot key={i} k={`done.${i}`} label={`${ORDER[i]} thing I’ve done`} style={{ display: "flex", gap: 6 }}>
+          <span style={{ width: 26, height: 26, marginLeft: -8, flex: "none", textAlign: "center", fontSize: 17, lineHeight: "23px", color: "#8a4f1c", border: `1.5px solid ${still.includes(String(i + 1)) ? "#8a4f1c" : "transparent"}`, borderRadius: "52% 48% 55% 45% / 60% 52% 48% 40%" }}>{i + 1}</span>
+          <div style={{ flex: 1, minWidth: 0 }}><Put b={b} path={`c3.done.${i}.t`} /></div>
+        </Spot>
+      ))}
+      <Spot k="still" label="Which I’d still want if nobody ever knew"><div style={{ fontSize: 16.5, lineHeight: 1.35 }}>Ring the number of any I’d still want if nobody ever knew.</div></Spot>
     </Page>
   );
 }
 
-const twoYearsLine = (b: Book, i: number) => twoYearsNow(b, str(b, `c4.plan.${i}.to`));
+/** Working back from each: what someone who's done that does, most weeks. It's what they do, never what they're like. */
+function P20({ b }: { b: Book }) {
+  if (fiveBefore(b)) return <P20Before b={b} />;
+  const done = doneBy(b);
+  return (
+    <Page b={b} n={20} part="Part III · Five years from now" gap={13}>
+      <Head title="Someone who’s done that">What they do most weeks, not what they’re like.</Head>
+      {done.map((d, i) => (
+        <Spot key={i} k={`does.${i}`} label={d.t ? `What it takes to have ${d.t}` : `What the ${ORDER[i].toLowerCase()} takes`} style={{ ...rule, paddingTop: 9 }}>
+          <div style={{ display: "flex", gap: 10, marginBottom: 5 }}>
+            <span style={{ width: 12, flex: "none", fontSize: 19, lineHeight: "28px", color: "#8a4f1c" }}>{i + 1}</span>
+            <div style={{ flex: 1, minWidth: 0 }}><Lines w={420} size={19} line={28} text={d.t && `I’ve ${d.t}`}><span style={{ fontStyle: "normal" }}>{clip(d.t && `I’ve ${d.t}`, { w: 420, size: 19, line: 28 })}</span></Lines></div>
+          </div>
+          <Ask q="So most weeks, I"><Put b={b} path={`c3.done.${i}.does`} /></Ask>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0 14px", marginTop: 6 }}><span style={{ ...ask, lineHeight: "24px" }}>Do I do it now?</span><Ringed options={DO_NOW} on={d.now} size={15.5} /></div>
+        </Spot>
+      ))}
+    </Page>
+  );
+}
 
 function P21({ b }: { b: Book }) {
-  const gs = goals(b);
-  const r = (l: string, path: string) => (
-    <div style={{ display: "flex", gap: 10 }}><span style={{ ...tag, width: 104, flex: "none" }}>{l}</span><div style={{ flex: 1, minWidth: 0 }}><T b={b} path={path} size={13.5} /></div></div>
-  );
+  if (fiveBefore(b)) return <P21Before b={b} />;
   return (
-    <Page b={b} n={21} part="Part IV · This year" gap={10} pad="40px 52px 34px 56px">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}><Lbl>My three, planned</Lbl><span style={{ ...tag, fontStyle: "italic", fontFamily: SERIF }}>Each moves something on page 20.</span></div>
-      {[0, 1, 2].map((i) => (
-        <div key={i} style={{ display: "flex", flexDirection: "column", gap: 3, borderTop: "1px solid rgba(60,45,30,.2)", paddingTop: 7 }}>
-          <div style={{ fontSize: 17 }}><span style={tag}>{i + 1} </span>{gs[i]?.title || " "}</div>
-          <div style={{ display: "flex", gap: 10 }}><span style={{ ...tag, width: 104, flex: "none" }}>Moves me towards</span><span style={{ fontSize: 13.5, fontStyle: "italic" }}>{twoYearsLine(b, i)}</span></div>
-          {r("Why it matters", `c4.plan.${i}.why`)}
-          {r("Most weeks", `c4.plan.${i}.week`)}
-          {r("Time comes from", `c4.plan.${i}.room`)}
-          {r("Each month", `c4.plan.${i}.month`)}
-        </div>
+    <Page b={b} n={21} part="Part III · Five years from now" gap={14}>
+      <Head title="An ordinary Tuesday">In {b.year + 4}, with those things in it. Not a holiday.</Head>
+      {WEEKDAY.map((w) => (
+        <Spot key={w.id} k={`weekday.${w.id}`} label={w.label} style={{ display: "flex", gap: 10 }}>
+          <span style={{ width: 66, flex: "none", fontSize: 16.5, lineHeight: "26px" }}>{w.label}</span>
+          <div style={{ flex: 1, minWidth: 0 }}><Put b={b} path={`c3.weekday.${w.id}.text`} /></div>
+        </Spot>
       ))}
+      <Spot k="glad" label="Would I be glad to live this day?" style={{ ...rule, paddingTop: 12, marginTop: 6 }}>
+        <div style={{ fontSize: 18, lineHeight: 1.3 }}>Would I be glad to live this day?</div>
+        <div style={{ marginTop: 5 }}><Ringed options={GLAD} on={str(b, "c3.glad")} size={17} /></div>
+      </Spot>
+    </Page>
+  );
+}
+
+// Books from before 24 December asked about work and each part of life in five years.
+function P19Before({ b }: { b: Book }) {
+  return (
+    <Page b={b} n={19} part="Part III · Five years from now" gap={8} pad="40px 56px 36px 60px">
+      <Head title={`December ${b.year + 4}`} />
+      <Ages b={b} />
+      <Head title="An ordinary Tuesday" style={{ marginTop: 6 }}>One I’d be glad to wake up to. Not a holiday.</Head>
+      {WEEKDAY.map((w) => (
+        <Spot key={w.id} k={`was.${w.id}`} label={w.label} style={{ display: "flex", gap: 10 }}>
+          <span style={{ width: 66, flex: "none", fontSize: 16, lineHeight: "26px" }}>{w.label}</span>
+          <div style={{ flex: 1, minWidth: 0 }}><Put b={b} path={`c3.weekday.${w.id}.text`} /></div>
+        </Spot>
+      ))}
+      <Head title="Who I’ve become" style={{ marginTop: 6 }} />
+      <Spot k="kind" label="Who lives this life"><Ask q="The kind of person who lives that life"><Put b={b} path="c3.become.kind" /></Ask></Spot>
+      <div>{[0, 1, 2].map((i) => <Spot key={i} k={`someone.${i}`} label="I’m someone who"><Row q="I’m someone who"><Put b={b} path={`c3.become.someone.${i}.t`} /></Row></Spot>)}</div>
+    </Page>
+  );
+}
+
+function P20Before({ b }: { b: Book }) {
+  const fact = (q: string, text: string, n: number) => <Ask q={q}><Lines n={n} w={214} size={16} text={text} /></Ask>;
+  const say = (k: string, path: string, q: string) => <Spot k={k} label={q}><Ask q={q}><Put b={b} path={path} /></Ask></Spot>;
+  return (
+    <Page b={b} n={20} part="Part III · Five years from now" gap={8} pad="40px 56px 36px 60px">
+      <Head title={`My work in ${b.year + 4}`}>Paid or not: whatever fills my weekdays.</Head>
+      <Spot k="work.facts" label="My work">
+        <Two gap="4px 15px">
+          {fact("Where it’s heading now", str(b, "c3.work.heading"), 1)}
+          {fact("Where I am by then", str(b, "c3.work.where"), 1)}
+          {fact("What’s changed", list<string>(b, "c3.work.changed").join(", "), 2)}
+          {fact("What matters most", list<string>(b, "c3.work.matters").join(", "), 2)}
+        </Two>
+      </Spot>
+      {say("work.w1", "c3.work.w1", "What I spend my days doing")}
+      {say("work.w2", "c3.work.w2", "Why that, and what I get out of it")}
+      {say("work.w3", "c3.work.w3", "What it gives other people")}
+      <Head title="The people around me" style={{ marginTop: 6 }} />
+      {say("around", "c3.become.people", "What they’re like, and what I bring to them")}
+      {say("inspires", "c3.become.inspires", "Who inspires me, and why")}
+    </Page>
+  );
+}
+
+function P21Before({ b }: { b: Book }) {
+  return (
+    <Page b={b} n={21} part="Part III · Five years from now" gap={4} pad="38px 56px 32px 60px">
+      <Head title={`The rest of my life in ${b.year + 4}`}>Beside page 9, to see how far apart they are.</Head>
+      <Areas b={b} k="rest" base="c3.rest" qs={REST_Q} side={(id) => { const f = str(b, `c1.living.${id}.felt`); return f ? <span style={ask}>This year: {f.toLowerCase()}</span> : null; }} />
     </Page>
   );
 }
 
 function P22({ b }: { b: Book }) {
+  return (
+    <Page b={b} n={22} part="Part III · Five years from now" gap={9}>
+      <Spot k="letter" label={`A letter from me in ${b.year + 4}`} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <Head title={`A letter from me in ${b.year + 4}`}>What would I most want to hear?</Head>
+        <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}><div style={{ width: 170 }}><Put b={b} path="c3.letter.place" /></div><span style={{ ...ask, lineHeight: "26px" }}>December {b.year + 4}</span></div>
+        <div style={{ fontSize: 19 }}>Dear {b.name || "me"},</div>
+        <Put b={b} path="c3.letter.body" />
+      </Spot>
+      <Spot k="nearly" label="What nearly got in the way"><Ask q="What nearly got in the way, and how I got past it"><Put b={b} path="c3.letter.nearly" /></Ask></Spot>
+      <div style={{ alignSelf: "flex-end", fontSize: 18, fontStyle: "italic" }}>Love, me</div>
+      <Written b={b} ch="c3" />
+    </Page>
+  );
+}
+
+function P23({ b }: { b: Book }) {
   const gs = goals(b);
+  const ny = notThisYear(b);
   return (
-    <Page b={b} n={22} part="Part IV · This year" gap={10} pad="40px 52px 34px 56px">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}><Lbl>When it gets hard</Lbl><span style={{ ...tag, fontStyle: "italic", fontFamily: SERIF }}>Missing a week doesn’t undo it.</span></div>
-      {[0, 1, 2].map((i) => (
-        <div key={i} style={{ display: "flex", flexDirection: "column", gap: 3, borderTop: "1px solid rgba(60,45,30,.2)", paddingTop: 7 }}>
-          <div style={{ fontSize: 16 }}><span style={tag}>{i + 1} </span>{gs[i]?.title || " "}</div>
-          <div style={sub}>What could stop me</div><T b={b} path={`c4.plan.${i}.stop`} size={13.5} />
-          <p style={{ margin: 0, fontSize: 13.5, fontStyle: "italic" }}>When {current(b, `c4.plan.${i}.when`) || "______"}, I’ll {current(b, `c4.plan.${i}.ill`) || "______"}</p>
-          <div style={{ display: "flex", gap: 10 }}><span style={{ ...tag, flex: "none" }}>A strength:</span><span style={{ fontSize: 13.5, fontStyle: "italic" }}>{str(b, `c4.plan.${i}.str`)}{current(b, `c4.plan.${i}.strt`) ? `: ${current(b, `c4.plan.${i}.strt`)}` : ""}</span></div>
-          <div style={{ display: "flex", gap: 10 }}><span style={{ ...tag, flex: "none" }}>If I miss two weeks:</span><span style={{ fontSize: 13.5, fontStyle: "italic" }}>{current(b, `c4.plan.${i}.miss`)}</span></div>
-        </div>
-      ))}
-      <Written b={b} ch="c4" />
-    </Page>
-  );
-}
-
-export function TileFace({ tile, words, photoUrl, size }: { tile?: Tile; words: string; photoUrl?: string; size: number }) {
-  const colours: Record<string, [string, string]> = { sage: ["#74876a", "#f6efe0"], paper: ["#efe6d3", "#1f1a14"], amber: ["#c98a4b", "#241a15"], dark: ["#3b2a22", "#f3e7d3"] };
-  const photo = tile?.kind === "own" && photoUrl;
-  const [bg, fg] = colours[tile?.colour ?? "paper"] ?? colours.paper;
-  return (
-    <div style={{ width: size, height: size, position: "relative", overflow: "hidden", borderRadius: 3, background: photo ? `#5a4632 url(${photoUrl}) center/cover` : bg, color: photo ? "#fbf4e6" : fg }}>
-      <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: photo ? "flex-end" : "center", justifyContent: photo ? "flex-start" : "center", textAlign: photo ? "left" : "center", padding: size * 0.09, fontFamily: SERIF, fontStyle: "italic", fontSize: Math.max(11, size * 0.12), lineHeight: 1.15, background: photo ? "linear-gradient(180deg,transparent 45%,rgba(20,12,8,.6))" : "none" }}>{words}</div>
-    </div>
-  );
-}
-
-/** The nine tiles in board order: six scenes and two work tiles around the year. */
-export function boardCells(b: Book): ({ words: string; tile?: Tile; full: string; goal?: number } | null)[] {
-  const sc = scenes(b);
-  const wk = workTiles(b);
-  const t = tiles(b);
-  type Cell = { words: string; full: string; tile?: Tile; goal?: number };
-  // Tiles are stored in the same order: the scenes, then the work tiles.
-  const all: Cell[] = [...sc.map((s, i) => ({ words: s.words, full: s.full, tile: t[i] })), ...wk.map((w, i) => ({ words: w.words, full: w.words, tile: t[sc.length + i], goal: w.goal }))];
-  while (all.length < 8) all.push({ words: "", full: "" });
-  const order = [all[0], all[1], all[2], all[3], null, all[4], all[5], all[6], all[7]];
-  return order;
-}
-
-function P23({ b, photos }: { b: Book; photos: Record<string, string> }) {
-  const cells = boardCells(b);
-  return (
-    <Page b={b} n={23} part="Part V · My board" gap={14}>
-      <Lbl>My board</Lbl>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3,140px)", gap: 8, alignSelf: "center", marginTop: 20 }}>
-        {cells.map((c, i) =>
-          c === null ? (
-            <div key={i} style={{ width: 140, height: 140, borderRadius: 3, border: "1px solid #8a4f1c", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4 }}>
-              <span style={{ fontSize: 34 }}>{b.year}</span>
-              <span style={{ fontSize: 11, fontStyle: "italic", textAlign: "center", padding: "0 8px" }}>This year is for…</span>
-            </div>
-          ) : c.words ? (
-            <TileFace key={i} tile={c.tile} words={c.words} photoUrl={c.tile?.photo ? photos[c.tile.photo] : undefined} size={140} />
-          ) : (
-            <div key={i} style={{ width: 140, height: 140, border: "1px dashed rgba(60,45,30,.3)", borderRadius: 3 }} />
-          ),
-        )}
-      </div>
-      <div style={{ ...tag, textAlign: "center", marginTop: 16 }}>Photos are my own.</div>
-    </Page>
+    <Opener b={b} n={23} ch="c4" title="This year is for" big={
+      <LaterSpot k="yearFor" label="This year is for" waiting={waits(b, "yearFor")} head="Leave this one for last" start="Start two years out, on the next page.">
+        <Put b={b} path="c4.yearFor" />
+      </LaterSpot>
+    }>
+      <Spot k="three" label={`My three for ${b.year}`} style={{ marginTop: 8 }}>
+        <div style={{ fontSize: 21, marginBottom: 4 }}>My three for {b.year}</div>
+        {[0, 1, 2].map((i) => (
+          <div key={i} style={{ display: "flex", gap: 10, paddingTop: 4 }}>
+            <span style={{ ...ask, lineHeight: "26px" }}>{i + 1}</span>
+            <div style={{ flex: 1, minWidth: 0 }}><Lines {...GOAL} text={gs[i]?.title} /></div>
+            <span style={{ ...ask, lineHeight: "26px" }}>Sure: {str(b, `c4.honest.${i}.score`) || "__"}/10</span>
+          </div>
+        ))}
+      </Spot>
+      {ny.length > 0 && <Ask q="Not this year"><p style={{ margin: "2px 0 0", fontSize: 15, lineHeight: 1.45, fontStyle: "italic", overflowWrap: "anywhere" }}>{cut(ny.map((g) => g.title).join(" · "), 435, 15, 3)}</p></Ask>}
+    </Opener>
   );
 }
 
 function P24({ b }: { b: Book }) {
-  const cells = boardCells(b);
-  // Mirrored left to right, so each back sits behind its tile when the page is turned.
-  const mirrored = [cells[2], cells[1], cells[0], cells[5], cells[4], cells[3], cells[8], cells[7], cells[6]];
+  const out = leaving(b);
   return (
-    <Page b={b} n={24} part="Part V · My board" gap={10}>
-      <Lbl>The back of the board</Lbl>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3,140px)", gap: 8, alignSelf: "center" }}>
-        {mirrored.map((c, i) => (
-          <div key={i} style={{ width: 140, height: 140, border: "1px solid rgba(60,45,30,.18)", borderRadius: 3, padding: 8, fontSize: 11, lineHeight: 1.35, fontStyle: "italic", overflow: "hidden", display: "flex", flexDirection: "column", gap: 4 }}>
-            {c === null ? <span style={{ margin: "auto", fontStyle: "normal" }}>{current(b, "c4.yearFor").slice(0, 120)}</span> : (
-              <>
-                <span>{c.full}</span>
-                {c.goal != null && current(b, `c4.plan.${c.goal}.when`) && <span style={{ fontStyle: "normal", color: "#5b4a36" }}>When {current(b, `c4.plan.${c.goal}.when`)}, I’ll {current(b, `c4.plan.${c.goal}.ill`)}</span>}
-              </>
-            )}
-          </div>
-        ))}
-      </div>
-      <Written b={b} ch="c5" />
+    <Page b={b} n={24} part="Part IV · This year" gap={9}>
+      <Head title="Two years out">December {b.year + 1}. By then, it’s true that…</Head>
+      {[0, 1, 2].map((i) => (
+        <Spot key={i} k={`two.${i}`} label={`${ORDER[i]} thing that’s true`} style={{ display: "flex", gap: 10 }}>
+          <span style={{ width: 12, flex: "none", fontSize: 17, lineHeight: "26px", color: "#8a4f1c" }}>{i + 1}</span>
+          <div style={{ flex: 1, minWidth: 0 }}><Put b={b} path={`c4.twoYears.${i}.t`} /></div>
+        </Spot>
+      ))}
+      <Spot k="keep" label="Keep doing" style={{ marginTop: 10 }}>
+        <Head title="Keep doing">The little things that come with me.</Head>
+        <div style={{ paddingTop: 4 }}><Lines {...KEEP} text={list<string>(b, "c4.keep").join(" · ")} /></div>
+      </Spot>
+      <Spot k="leave" label={`Leave in ${b.year - 1}`} style={{ marginTop: 10 }}>
+        <Head title={`Leave in ${b.year - 1}`}>And what I’ll do in its place.</Head>
+        <div style={{ paddingTop: 4, display: "flex", flexDirection: "column", gap: 4 }}>
+          {[0, 1, 2].map((i) => (
+            <div key={i} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 15 }}>
+              <Lines {...LEAVE} text={out[i]?.t}><span style={{ textDecoration: "line-through", color: "#7a6850" }}>{clip(out[i]?.t ?? "", LEAVE)}</span></Lines>
+              <Lines {...LEAVE} text={out[i]?.instead} />
+            </div>
+          ))}
+        </div>
+      </Spot>
     </Page>
   );
 }
@@ -557,40 +835,102 @@ function P24({ b }: { b: Book }) {
 function P25({ b }: { b: Book }) {
   const gs = goals(b);
   return (
-    <Page b={b} n={25} part="Part VI · Into the year" gap={12}>
-      <div style={{ ...tag, letterSpacing: ".18em", textTransform: "uppercase" }}>Part VI</div>
-      <Lbl>My first week</Lbl>
-      {[0, 1, 2].map((i) => (
-        <div key={i} style={{ display: "flex", gap: 12, alignItems: "flex-start", borderBottom: "1px solid rgba(60,45,30,.15)", paddingBottom: 8 }}>
-          <span style={{ width: 16, height: 16, border: "1px solid #5b4a36", borderRadius: 3, flex: "none", marginTop: 4 }} />
-          <div style={{ flex: 1 }}>
-            <div style={tag}>{gs[i]?.title}</div>
-            <T b={b} path={`c6.first.${i}.step`} size={15} />
-            <div style={tag}>{str(b, `c6.first.${i}.day`) ? `${str(b, `c6.first.${i}.day`)}, right after ${current(b, `c6.first.${i}.after`)}` : ""}</div>
+    <Page b={b} n={25} part="Part IV · This year" gap={9} pad="40px 56px 36px 60px">
+      <Head title="My three, planned">Three at most. Each moves something on page 24.</Head>
+      {[0, 1, 2].map((i) => {
+        const to = twoYearsNow(b, str(b, `c4.plan.${i}.to`));
+        const r = (q: string, k: string) => <Row q={q} w={128}><Put b={b} path={`c4.plan.${i}.${k}`} /></Row>;
+        return (
+          <div key={i} style={rule}>
+            <Spot k="three" pen={!i} label={gs[i]?.title ?? `Choose goal ${i + 1}`} style={{ display: "flex", gap: 10, paddingBottom: 2 }}>
+              <span style={{ width: 12, flex: "none", fontSize: 19, lineHeight: "28px", color: "#8a4f1c" }}>{i + 1}</span>
+              <div style={{ flex: 1, minWidth: 0 }}><Lines w={420} size={19} line={28} text={gs[i]?.title}><span style={{ fontStyle: "normal" }}>{clip(gs[i]?.title ?? "", { w: 420, line: 28 })}</span></Lines></div>
+            </Spot>
+            <Spot k={`plan.${i}`} label={`The plan for ${gs[i]?.title ?? `goal ${i + 1}`}`}>
+              <Row q="It moves me towards" w={128}><Lines w={307} size={15.5} text={to} /></Row>
+              {r("It matters because", "why")}
+              {r("Most weeks, I’ll", "week")}
+              {r("Time comes from", "room")}
+              {r("Monthly check", "month")}
+            </Spot>
           </div>
-        </div>
-      ))}
-      <Lbl style={{ marginTop: 10 }}>In my corner</Lbl>
-      <div style={{ fontSize: 18 }}>{str(b, "c6.corner.name") || (str(b, "c6.corner.findBy") ? `I’ll find someone by ${str(b, "c6.corner.findBy")}` : <Ruled h={26} />)}</div>
-      <div style={tag}>{list<string>(b, "c6.corner.asks").join(" · ")}</div>
+        );
+      })}
     </Page>
   );
 }
 
 function P26({ b }: { b: Book }) {
-  const ds = plannerDates(b);
+  const gs = goals(b);
   return (
-    <Page b={b} n={26} part="Part VI · Into the year" gap={8} pad="40px 48px 34px 52px">
-      <Lbl>My year at a glance</Lbl>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "8px 14px", flex: 1 }}>
-        {MONTH_NAMES.map((m, i) => {
-          const mine = ds.filter((d) => Number(d.date.slice(5, 7)) === i + 1 && d.date.startsWith(String(b.year)));
-          return (
-            <div key={m} style={{ display: "flex", flexDirection: "column", gap: 2, borderTop: "2px solid rgba(60,45,30,.35)", paddingTop: 4 }}>
-              <span style={{ fontSize: 14, fontWeight: 500 }}>{m}</span>
-              {mine.slice(0, 4).map((d) => <span key={d.key} style={{ fontSize: 11.5, lineHeight: 1.3 }}><span style={{ ...tag, fontSize: 10 }}>{Number(d.date.slice(8))} </span>{d.title}</span>)}
-              <div style={{ flex: 1, minHeight: 20, backgroundImage: "repeating-linear-gradient(180deg,transparent 0 19px,rgba(60,45,30,.16) 19px 20px)" }} />
+    <Page b={b} n={26} part="Part IV · This year" gap={9} pad="40px 56px 36px 60px">
+      <Head title="When it gets hard">Missing a week doesn’t undo it.</Head>
+      {[0, 1, 2].map((i) => {
+        const p = (k: string) => `c4.plan.${i}.${k}`;
+        const help = [str(b, p("str")), current(b, p("strt"))].filter(Boolean).join(": ");
+        const r = (q: string, k: string) => <Row q={q} w={128}><Put b={b} path={p(k)} /></Row>;
+        return (
+          <Spot key={i} k={`stuck.${i}`} label={`When ${gs[i]?.title ?? `goal ${i + 1}`} gets hard`} style={rule}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
+              <span style={{ minWidth: 0, fontSize: 18, lineHeight: "26px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}><span style={{ color: "#8a4f1c", marginRight: 10 }}>{i + 1}</span>{gs[i]?.title}</span>
+              <span style={{ ...ask, lineHeight: "26px", flex: "none" }}>I’m {str(b, `c4.honest.${i}.score`) || "__"}/10 sure</span>
             </div>
+            {r("What could stop me", "stop")}
+            {r("When", "when")}
+            {r("I’ll", "ill")}
+            <Row q="What will help" w={128}><Lines w={307} size={15.5} text={help} /></Row>
+            {r("If I miss two weeks", "miss")}
+          </Spot>
+        );
+      })}
+      <Written b={b} ch="c4" />
+    </Page>
+  );
+}
+
+/** One tile of the board, as big as the space it's in. */
+function TileFace({ tile, words, photoUrl }: { tile?: Tile; words: string; photoUrl?: string }) {
+  const colours: Record<string, [string, string]> = { sage: ["#74876a", "#f6efe0"], paper: ["#e9dcc0", "#1f1a14"], amber: ["#c98a4b", "#241a15"], dark: ["#3b2a22", "#f3e7d3"] };
+  const photo = tile?.kind === "own" && photoUrl;
+  const [bg, fg] = colours[tile?.colour ?? "paper"] ?? colours.paper;
+  return (
+    <div style={{ position: "absolute", inset: 0, overflow: "hidden", borderRadius: 3, background: photo ? `#5a4632 url(${photoUrl}) center/cover` : bg, color: photo ? "#fbf4e6" : fg }}>
+      <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: photo ? "flex-end" : "center", justifyContent: photo ? "flex-start" : "center", textAlign: photo ? "left" : "center", padding: "9%", fontFamily: SERIF, fontStyle: "italic", fontSize: "max(11px, 12cqw)", lineHeight: 1.15, overflowWrap: "anywhere", background: photo && words ? "linear-gradient(180deg,transparent 45%,rgba(20,12,8,.6))" : "none" }}>{words}</div>
+    </div>
+  );
+}
+
+/** The nine tiles in board order: six scenes and two work tiles around the year. */
+export function boardCells(was: Book): ({ i: number; words: string; tile?: Tile; full: string; goal?: number } | null)[] {
+  const b = laidOut(was);
+  const looks = tiles(b);
+  const wk = workTiles(b);
+  const all = Array.from({ length: 8 }, (_, i) => {
+    const w = i < 6 ? undefined : wk[i - 6];
+    const s = i < 6 ? scenes(b)[i] : undefined;
+    return { i, words: s?.words ?? w?.words ?? "", full: s?.full || (s?.words ?? w?.words ?? ""), tile: looks[i] ?? undefined, goal: w && w.goal >= 0 ? w.goal : undefined };
+  });
+  return [...all.slice(0, 4), null, ...all.slice(4)];
+}
+
+function P27({ b, photos }: { b: Book; photos: Record<string, string> }) {
+  const square: CSSProperties = { aspectRatio: "1", containerType: "inline-size" };
+  return (
+    <Page b={b} n={27} opens={["c5", "My board"]} gap={14}>
+      <div style={{ fontSize: 15.5, lineHeight: 1.35, color: "#5b4a36" }}>Six pieces of {b.year + 4}, two of the work, and the year in the middle.</div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", gap: 9, margin: "auto 0" }}>
+        {boardCells(b).map((c, at) => {
+          if (!c) return (
+            <div key={at} style={{ ...square, borderRadius: 3, border: "1px solid #8a4f1c", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, padding: "6%", textAlign: "center", overflow: "hidden" }}>
+              <span style={{ fontSize: "24cqw", lineHeight: 1 }}>{b.year}</span>
+              <span style={{ fontSize: "max(9.5px, 8.5cqw)", lineHeight: 1.2, fontStyle: "italic" }}>{cut(current(b, "c4.yearFor"), 122, 12, 6)}</span>
+            </div>
+          );
+          const url = c.tile?.photo ? photos[c.tile.photo] : undefined;
+          return (
+            <Spot key={at} k={`tile.${c.i}`} label={c.words || (c.i < 6 ? `Piece ${c.i + 1}` : `Doing the work, ${c.i - 5}`)} style={{ ...square, position: "relative" }}>
+              {c.words || url ? <TileFace tile={c.tile} words={c.words} photoUrl={url} /> : <div style={{ position: "absolute", inset: 0, border: "1px dashed rgba(60,45,30,.4)", borderRadius: 3, display: "flex", alignItems: "flex-end", padding: "7%", ...ask, fontSize: "max(10px, 9.5cqw)" }}>{c.i < 6 ? "" : "Me, doing the work"}</div>}
+            </Spot>
           );
         })}
       </div>
@@ -598,51 +938,124 @@ function P26({ b }: { b: Book }) {
   );
 }
 
-function P27({ b }: { b: Book }) {
-  const rows = acrossLife(b);
+function P28({ b }: { b: Book }) {
+  const { narrow } = useContext(PageCtx);
+  const c = boardCells(b);
+  // Mirrored left to right, so each back sits behind its tile when the page is turned.
+  const mirrored = [c[2], c[1], c[0], c[5], c[4], c[3], c[8], c[7], c[6]];
   return (
-    <Page b={b} n={27} part="Part VI · Into the year" gap={8}>
-      <Lbl>Across my life</Lbl>
-      {rows.map((r) => (
-        <div key={r.id} style={{ display: "flex", gap: 12, borderTop: "1px solid rgba(60,45,30,.15)", paddingTop: 5 }}>
-          <div style={{ width: 96, flex: "none", fontFamily: SANS, fontSize: 12 }}>{r.name}{r.star ? " ★" : ""}<div style={{ color: "#8a4f1c", letterSpacing: 2 }}>{"●".repeat(r.weight)}{"○".repeat(4 - r.weight)}</div></div>
-          <p style={{ margin: 0, fontSize: 13.5, fontStyle: "italic", lineHeight: 1.4 }}>{r.line}</p>
-        </div>
-      ))}
-      <div style={{ display: "flex", gap: 16, marginTop: 4 }}>
-        <div style={{ flex: 1 }}><Lbl style={{ fontSize: 10 }}>Quiet this year</Lbl><p style={{ margin: 0, fontSize: 13, lineHeight: 1.4 }}>{quietThisYear(rows) || "Nothing’s left out."}</p></div>
-        <div style={{ flex: 1 }}><Lbl style={{ fontSize: 10 }}>Pulling against each other</Lbl><T b={b} path="c6.pull" lines={3} size={13} /></div>
+    <Page b={b} n={28} part="Part V · My board" gap={14}>
+      <Head title="The back of the board">Each piece in full, behind its picture.</Head>
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(${narrow ? 2 : 3},minmax(0,1fr))`, gap: 9, margin: "auto 0" }}>
+        {mirrored.map((x, i) => {
+          const when = x?.goal != null ? current(b, `c4.plan.${x.goal}.when`) : "";
+          const words = !x ? current(b, "c4.yearFor") || String(b.year) : [x.full, when && `When ${when}, I’ll ${current(b, `c4.plan.${x.goal}.ill`)}`].filter(Boolean).join("\n");
+          const [first, then] = (narrow ? words : shorten(words, (t) => backLeft(t) >= 0)).split("\n");
+          const [font, gap] = narrow ? [13, 17.5] : backSized(words);
+          return (
+            <div key={i} style={{ height: narrow ? "auto" : 142, minHeight: narrow ? 110 : undefined, border: "1px solid rgba(60,45,30,.22)", borderRadius: 3, padding: 9, fontSize: font, lineHeight: `${gap}px`, fontStyle: "italic", overflow: "hidden", overflowWrap: "anywhere", display: "flex", flexDirection: "column" }}>
+              {!x ? <span style={{ margin: "auto", fontStyle: "normal", textAlign: "center" }}>{first}</span> : <><span>{first}</span>{then && <span style={{ fontStyle: "normal", color: "#5b4a36" }}>{then}</span>}</>}
+            </div>
+          );
+        })}
       </div>
-      <Written b={b} ch="c6" />
+      <Written b={b} ch="c5" />
     </Page>
   );
 }
 
-function Notes({ b, n }: { b: Book; n: number }) {
+function P29({ b }: { b: Book }) {
+  const gs = goals(b);
   return (
-    <Page b={b} n={n} part={b.title} gap={10}>
-      <Lbl>Notes</Lbl>
-      <div style={{ flex: 1, backgroundImage: ruledBg }} />
+    <Page b={b} n={29} opens={["c6", "Into the year"]} gap={8} pad="40px 56px 36px 60px">
+      <Head title="My first week">One small step for each of my three. Under an hour.</Head>
+      {[0, 1, 2].map((i) => (
+        <Spot key={i} k={`first.${i}`} label={`First step: ${gs[i]?.title ?? `goal ${i + 1}`}`} style={{ ...rule, display: "flex", gap: 12 }}>
+          <span style={{ width: 17, height: 17, border: "1.3px solid rgba(60,45,30,.6)", borderRadius: 2, flex: "none", marginTop: 3 }} />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ ...ask, minHeight: 19, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{gs[i]?.title}</div>
+            <Put b={b} path={`c6.first.${i}.step`} />
+            <div style={{ marginTop: 5 }}><Ringed options={DAYS} on={str(b, `c6.first.${i}.day`)} /></div>
+            <Row q="right after" w={64}><Put b={b} path={`c6.first.${i}.after`} /></Row>
+          </div>
+        </Spot>
+      ))}
+      <Spot k="corner" label="In my corner" style={{ marginTop: 4, display: "flex", flexDirection: "column", gap: 4 }}>
+        <Head title="In my corner">One person who’ll ask how it’s going, and mean it.</Head>
+        <Row q="Who" w={90}>{current(b, "c6.corner.name") || !current(b, "c6.corner.findBy") ? <Put b={b} path="c6.corner.name" /> : <Lines w={345} text={`I’ll find someone by ${current(b, "c6.corner.findBy")}`} />}</Row>
+        <Row q="I’ll tell them" w={90}><Put b={b} path="c6.corner.when" /></Row>
+        <Ringed options={ASKS} size={13} on={list<string>(b, "c6.corner.asks")} />
+      </Spot>
+    </Page>
+  );
+}
+
+function P30({ b }: { b: Book }) {
+  const { narrow } = useContext(PageCtx);
+  const ds = plannerDates(b);
+  return (
+    <Page b={b} n={30} part="Part VI · Into the year" gap={10} pad="40px 48px 36px 52px">
+      <Head title={`${b.year} at a glance`}>The days I don’t want to miss.</Head>
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(${narrow ? 2 : 3},minmax(0,1fr))`, gridAutoRows: "1fr", gap: "8px 14px", flex: 1 }}>
+        {MONTH_NAMES.map((m, i) => (
+          <Spot key={m} k={`dates.${i}`} label={m} style={{ display: "flex", flexDirection: "column", ...rule, borderTopColor: "rgba(60,45,30,.4)", paddingTop: 3, minHeight: narrow ? 104 : 0 }}>
+            <span style={{ fontSize: 16, lineHeight: "22px" }}>{m}</span>
+            <div style={{ flex: 1, backgroundImage: "linear-gradient(180deg,transparent 18.75px,rgba(60,45,30,.22) 18.75px)", backgroundSize: "100% 20px", overflow: "hidden" }}>
+              {dateLines(ds.filter((d) => d.date.startsWith(`${b.year}-${String(i + 1).padStart(2, "0")}`)).map((d) => ({ day: Number(d.date.slice(8)), title: d.kind === "season" ? "Open this book" : d.title, own: d.kind === "date" }))).map((d, j) => <div key={j} style={{ fontSize: 13, lineHeight: "20px", fontStyle: "italic", overflowWrap: "anywhere" }}><span style={{ fontStyle: "normal", color: "#8a4f1c" }}>{d.day}</span> {d.title}</div>)}
+            </div>
+          </Spot>
+        ))}
+      </div>
+      <Spot k="calendar" label="Put these in my calendar" style={{ ...rule, display: "flex", gap: 10, alignItems: "center" }}>
+        <svg viewBox="0 0 24 24" width={24} height={24} fill="none" stroke="#8a4f1c" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6.5h16V20H4zM4 10.5h16M8.5 4v4M15.5 4v4M9 15l2.2 2.2L15.4 13" /></svg>
+        <span style={{ fontSize: 16 }}>Put these in my calendar</span>
+      </Spot>
     </Page>
   );
 }
 
 function P31({ b }: { b: Book }) {
+  const across = acrossLife(b);
   return (
-    <Page b={b} n={31} noHead gap={16} pad="64px 60px 40px" style={{ alignItems: "center", textAlign: "center" }}>
-      <div style={{ ...tag, letterSpacing: ".16em", textTransform: "uppercase" }}>{b.sealedAt ? "This book is finished" : `The last page of ${b.title}`}</div>
-      <div style={{ width: 200, height: 200, marginTop: 50, borderRadius: "50%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", ...(b.sealedAt ? { background: "radial-gradient(circle at 35% 30%,#4f6e55,#2f4a35 55%,#1d3024)", color: "#efe2c4", boxShadow: "inset 0 0 0 5px rgba(239,226,196,.25)" } : { border: "1px dashed rgba(60,45,30,.3)" }) }}>
-        {b.sealedAt && <><div style={{ fontFamily: SANS, fontSize: 10, letterSpacing: ".18em", textTransform: "uppercase" }}>Sealed</div><div style={{ fontSize: 30 }}>{b.year}</div><div style={{ fontSize: 13, fontStyle: "italic" }}>{longDate(b.sealedAt)}</div></>}
-      </div>
-      <div style={{ fontSize: 18, lineHeight: 1.5, marginTop: 30, maxWidth: 360 }}>Six parts · thirty-two pages.<br />Open it again at each season check-in.</div>
+    <Page b={b} n={31} part="Part VI · Into the year" gap={7}>
+      <Head title="Across my life">Everything in this book, in eight parts. My three have a star.</Head>
+      {across.map((r) => (
+        <div key={r.id} style={{ display: "flex", gap: 12, ...rule, paddingTop: 4 }}>
+          <div style={{ width: 104, flex: "none", fontSize: 16, lineHeight: "21px" }}>{r.name}{r.star ? " ★" : ""}<div style={{ fontSize: 11, lineHeight: "14px", color: "#8a4f1c", letterSpacing: 2 }}>{"●".repeat(r.weight)}{"○".repeat(4 - r.weight)}</div></div>
+          <p style={{ margin: 0, flex: 1, minWidth: 0, fontSize: 14.5, fontStyle: "italic", lineHeight: "19px", overflowWrap: "anywhere" }}>{cut(r.line, 327, 14.5, 2)}</p>
+        </div>
+      ))}
+      <Spot k="pull" label="Is anything pulling against something else?" style={{ marginTop: 8 }}><Ask q="Is anything pulling against something else? What will I do about it?"><Put b={b} path="c6.pull" /></Ask></Spot>
+      <Written b={b} ch="c6" />
     </Page>
   );
 }
 
-function P32({ b }: { b: Book }) {
-  const cover = { contour: "Contour", tide: "Tide", marmalade: "Marmalade", meadow: "Meadow", kiln: "Kiln", weave: "Weave" }[b.cover];
+function Notes({ b, n, k }: { b: Book; n: number; k: string }) {
   return (
-    <Page b={b} n={32} noHead gap={14} pad="40px 56px 40px 60px" style={{ justifyContent: "flex-end", textAlign: "center", alignItems: "center" }}>
+    <Page b={b} n={n} part={b.title} gap={10}>
+      <Head title="Notes" />
+      <Spot k={`note.${k}`} label="Notes"><Put b={b} path={`notes.${k}`} /></Spot>
+    </Page>
+  );
+}
+
+function P35({ b }: { b: Book }) {
+  return (
+    <Page b={b} n={35} noHead gap={16} pad="96px 60px 40px" style={{ alignItems: "center", textAlign: "center" }}>
+      <div style={{ fontSize: 30, lineHeight: 1.2 }}>{b.sealedAt ? "This book is finished" : `The last page of ${b.title}`}</div>
+      <Spot k="seal" label={b.sealedAt ? "The seal" : `Seal ${b.title}`} style={{ marginTop: 44, width: 210, height: 210, borderRadius: "50%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", ...(b.sealedAt ? { background: "radial-gradient(circle at 35% 30%,#4f6e55,#2f4a35 55%,#1d3024)", color: "#efe2c4", boxShadow: "inset 0 0 0 5px rgba(239,226,196,.25)" } : { border: "1px dashed rgba(60,45,30,.4)" }) }}>
+        {b.sealedAt ? <><div style={{ fontSize: 15 }}>Sealed</div><div style={{ fontSize: 34, lineHeight: 1.15 }}>{b.year}</div><div style={{ fontSize: 14, fontStyle: "italic" }}>{longDate(b.sealedAt)}</div></> : <span style={{ ...ask, fontSize: 17 }}>Seal here</span>}
+      </Spot>
+      <div style={{ fontSize: 18, lineHeight: 1.5, marginTop: 34, maxWidth: 360, textWrap: "balance" }}>Open it again in March, September and December.</div>
+    </Page>
+  );
+}
+
+function P36({ b }: { b: Book }) {
+  const cover = COVER_NAMES[b.cover];
+  return (
+    <Page b={b} n={36} noHead gap={14} pad="40px 56px 40px 60px" style={{ justifyContent: "flex-end", textAlign: "center", alignItems: "center" }}>
       <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 10, alignItems: "center" }}>
         <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 18 }}>Arbor</div>
         <p style={{ margin: 0, fontSize: 16, fontStyle: "italic" }}>An hour with your year, written in your own words.</p>
@@ -672,33 +1085,26 @@ export function BookPage({ b, n, photos = {} }: { b: Book; n: number; photos?: R
     case 13: return <P13 b={b} />;
     case 14: return <P14 b={b} />;
     case 15: return <P15 b={b} />;
-    case 16: return <P16 b={b} />;
+    case 16: return <NightSky b={b} n={16} />;
     case 17: return <P17 b={b} />;
     case 18: return <P18 b={b} />;
     case 19: return <P19 b={b} />;
     case 20: return <P20 b={b} />;
     case 21: return <P21 b={b} />;
     case 22: return <P22 b={b} />;
-    case 23: return <P23 b={b} photos={photos} />;
+    case 23: return <P23 b={b} />;
     case 24: return <P24 b={b} />;
     case 25: return <P25 b={b} />;
     case 26: return <P26 b={b} />;
-    case 27: return <P27 b={b} />;
-    case 28: return <Notes b={b} n={28} />;
-    case 29: return <Notes b={b} n={29} />;
-    case 30: return <Notes b={b} n={30} />;
+    case 27: return <P27 b={b} photos={photos} />;
+    case 28: return <P28 b={b} />;
+    case 29: return <P29 b={b} />;
+    case 30: return <P30 b={b} />;
     case 31: return <P31 b={b} />;
-    default: return <P32 b={b} />;
+    case 32: return <Notes b={b} n={32} k="30" />;
+    case 33: return <Notes b={b} n={33} k="2" />;
+    case 34: return <Notes b={b} n={34} k="3" />;
+    case 35: return <P35 b={b} />;
+    default: return <P36 b={b} />;
   }
-}
-
-/** A page at a smaller size, for the laptop's book column, the reader and thumbnails. */
-export function ScaledPage({ b, n, scale, photos }: { b: Book; n: number; scale: number; photos?: Record<string, string> }) {
-  return (
-    <div className="pl-pageframe" style={{ width: Math.round(W * scale), height: Math.round(H * scale) }}>
-      <div style={{ width: W, height: H, transform: `scale(${scale})` }}>
-        <BookPage b={b} n={n} photos={photos} />
-      </div>
-    </div>
-  );
 }

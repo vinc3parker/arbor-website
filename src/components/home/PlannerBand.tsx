@@ -20,16 +20,14 @@ function daysToGo(now: Date): number | null {
   return days <= 60 ? days : null;
 }
 
-// The six books you can choose from, fanned out. Positions are percentages of the fan (wide on a laptop,
+// The three books you can choose from, fanned out as on the planner's own first page: the left one at the bottom, the right
+// one on top. Positions are percentages of the fan (wide on a laptop,
 // tighter on a phone); --w is the cover's width as a percentage, which also sets its label's size.
 type Spot = readonly [x: number, y: number, width: number, turn: number];
 const COVERS: { id: CoverId; wide: Spot; narrow: Spot; z: number }[] = [
-  { id: "tide", wide: [4.03, 23.08, 27.42, -24], narrow: [1.71, 23.33, 33.71, -24], z: 1 },
-  { id: "marmalade", wide: [19.35, 13.46, 29.03, -12], narrow: [14.57, 12, 35.43, -12], z: 2 },
-  { id: "meadow", wide: [51.61, 13.46, 29.03, 12], narrow: [50, 12, 35.43, 12], z: 2 },
-  { id: "kiln", wide: [68.55, 23.08, 27.42, 24], narrow: [64.57, 23.33, 33.71, 24], z: 1 },
-  { id: "weave", wide: [34.68, 7.69, 30.65, 0], narrow: [31.43, 4.67, 37.14, 0], z: 3 },
-  { id: "contour", wide: [30.65, 28.85, 38.71, -3], narrow: [25.71, 18.67, 48.57, -3], z: 4 },
+  { id: "rings", wide: [8, 21, 36, -15], narrow: [6, 20, 38, -15], z: 1 },
+  { id: "daylight", wide: [32, 13, 36, 0], narrow: [31, 11, 38, 0], z: 2 },
+  { id: "leaves", wide: [56, 21, 36, 15], narrow: [56, 20, 38, 15], z: 3 },
 ];
 
 function coverStyle({ wide, narrow, z }: (typeof COVERS)[number]): CSSProperties {
@@ -61,7 +59,7 @@ export function PlannerBand({ now }: { now: Date }) {
                 <span>{days === 1 ? "1 day to go" : `${days} days to go`}</span>
               </>}
             </p>
-            <h2 id="planner-heading" className={styles.title}>Sit down for an hour<br /> with your year.</h2>
+            <h2 id="planner-heading" className={styles.title}>{year} is yours<br /> to write.</h2>
             <p className={styles.lede}>Pick your book. Write it a chapter at a time. Leave with a plan in your own words.</p>
           </div>
 
