@@ -4,7 +4,10 @@
     {
       "name": "website",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3000
     },
     {
@@ -13,9 +16,29 @@
       "runtimeArgs": [
         "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54399",
         "NEXT_PUBLIC_SUPABASE_ANON_KEY=placeholder",
-        "npm", "run", "dev", "--", "--port", "3005"
+        "npm",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "3005"
       ],
       "port": 3005
+    },
+    {
+      "name": "planner-review",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "NEXT_PUBLIC_SUPABASE_URL=http://review.localhost:54399",
+        "NEXT_PUBLIC_SUPABASE_ANON_KEY=placeholder",
+        "npm",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "3006"
+      ],
+      "port": 3006
     }
   ]
 }

@@ -11,7 +11,6 @@
 .fan .book {
   position: absolute; left: var(--x); top: var(--y); width: calc(var(--w) * 1%);
   transform: rotate(var(--r)); font-size: calc(var(--w) * 1cqw / 13);
-  box-shadow: 0 20px 32px -16px rgb(60 44 24 / 0.45);
 }
 
 /* Tablet and phone: words, then the books, then the button, all in one column. */

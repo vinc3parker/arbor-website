@@ -1,6 +1,7 @@
 "use client";
 
 import { isBook, normalise, type Book } from "./book";
+import { openHeic } from "./heic";
 
 // The book stays on this device (docs/arbor-year.md §9.1): IndexedDB, with
 // photos stored separately as blobs. Nothing here talks to a server.
@@ -86,19 +87,40 @@ export function photoIds(book: Book): string[] {
   return out;
 }
 
-/** Shrink a photo before it's stored: phones make huge files, and the page is A5. */
-export async function shrink(file: File, max = 1600): Promise<Blob> {
+/** The browser's own way first, then as a picture (Safari can show HEIC), then the HEIC converter. */
+async function decode(file: File): Promise<ImageBitmap | HTMLImageElement> {
   try {
-    const bmp = await createImageBitmap(file);
-    const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bmp.width * scale);
-    canvas.height = Math.round(bmp.height * scale);
-    canvas.getContext("2d")?.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-    return await new Promise<Blob>((res) => canvas.toBlob((b) => res(b ?? file), "image/jpeg", 0.85));
+    return await createImageBitmap(file);
   } catch {
-    return file;
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      return img;
+    } catch {
+      return await openHeic(file);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
   }
+}
+
+/** Shrink a photo before it's stored: phones make huge files, and the page is A5. Fails if this browser can't open it. */
+export async function shrink(file: File, max = 1600): Promise<Blob> {
+  const pic = await decode(file);
+  const [w, h] = pic instanceof HTMLImageElement ? [pic.naturalWidth, pic.naturalHeight] : [pic.width, pic.height];
+  if (!w || !h) throw new Error("not a picture");
+  const scale = Math.min(1, max / Math.max(w, h));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(w * scale));
+  canvas.height = Math.max(1, Math.round(h * scale));
+  const g = canvas.getContext("2d");
+  if (!g) throw new Error("no canvas");
+  g.fillStyle = "#fff"; // a see-through picture would come out black
+  g.fillRect(0, 0, canvas.width, canvas.height);
+  g.drawImage(pic, 0, 0, canvas.width, canvas.height);
+  return new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("no picture"))), "image/jpeg", 0.85));
 }
 
 // ---------- the book file: a way to keep it without an account

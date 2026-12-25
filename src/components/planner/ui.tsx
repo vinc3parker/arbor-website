@@ -1,9 +1,10 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { cross, current, isDry, set, type Book } from "@/lib/planner/book";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { cross, current, type Book } from "@/lib/planner/book";
+import { leftAt, take } from "@/lib/planner/room";
 
-// Shared pieces of the planner's screens, and the book context every step
+// Shared pieces of the planner's screens, and the book context every slip
 // reads from and writes to.
 
 export const LOGO = "/brand/arbor_mark_reverse.png";
@@ -23,32 +24,36 @@ export function useBook(): BookCtx {
   return c;
 }
 
-export function Arbor({ children }: { children: ReactNode }) {
+/** Keep a field to its room as they type or paste. What won't fit isn't taken, and the count says so. */
+export function keepTo(el: HTMLTextAreaElement | HTMLInputElement, was: string, room?: (t: string) => number): string {
+  if (!room) return el.value;
+  const { text, caret } = take(was, el.value, room);
+  if (caret == null) return text;
+  el.value = text;
+  el.setSelectionRange(caret, caret);
+  const count = el.closest(".pl-line")?.querySelector(".pl-left");
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) count?.animate({ transform: ["none", "translateX(-4px)", "translateX(4px)", "translateX(-2px)", "none"] }, { duration: 300, easing: "ease-in-out" });
+  return text;
+}
+
+/** How much more a line will take, once it's nearly full. */
+export function Left({ n }: { n: number }) {
+  const k = Math.floor(n);
+  if (k > 20) return null;
+  const full = "That’s all there’s room for";
   return (
-    <div className="pl-arbor">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={LOGO} alt="" />
-      <p style={{ margin: 0 }}>{children}</p>
-    </div>
+    <>
+      <span className="pl-left" data-full={k <= 0 || undefined} aria-hidden="true">{k < 0 ? `About ${-k} letters too long for the page` : k === 0 ? full : k === 1 ? "Room for 1 more letter" : `Room for ${k} more letters`}</span>
+      <span className="pl-sr" role="status">{k <= 0 ? full : "Nearly full"}</span>
+    </>
   );
 }
 
-export function Why({ children }: { children: ReactNode }) {
-  return (
-    <div className="pl-why">
-      <b>Why</b>
-      <span>{children}</span>
-    </div>
-  );
-}
-
-export function Paper({ children, style }: { children: ReactNode; style?: React.CSSProperties }) {
-  return <div className="pl-paper" style={style}>{children}</div>;
-}
-
-/** A textarea that grows with its text, on ruled lines. */
-export function Ink({ value, onChange, lines = 1, placeholder, label, readOnly, id }: { value: string; onChange?: (v: string) => void; lines?: number; placeholder?: string; label: string; readOnly?: boolean; id?: string }) {
+/** A textarea that grows with its text, on ruled lines. `room` says how many letters would be left if it said that. */
+export function Ink({ value, onChange, lines = 1, placeholder, label, readOnly, id, room, next }: { room?: (t: string) => number; next?: boolean; value: string; onChange?: (v: string) => void; lines?: number; placeholder?: string; label: string; readOnly?: boolean; id?: string }) {
   const ref = useRef<HTMLTextAreaElement>(null);
+  // A phone's keyboard holds a word until it's finished, and mustn't have it changed under it.
+  const held = useRef<string | null>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -65,8 +70,10 @@ export function Ink({ value, onChange, lines = 1, placeholder, label, readOnly, 
       value={value}
       placeholder={placeholder}
       readOnly={readOnly}
-      maxLength={2000}
-      onChange={(e) => onChange?.(e.target.value)}
+      enterKeyHint={next ? "next" : undefined}
+      onCompositionStart={() => { held.current = value; }}
+      onCompositionEnd={(e) => { const was = held.current ?? value; held.current = null; onChange?.(keepTo(e.currentTarget, was, room)); }}
+      onChange={(e) => onChange?.(held.current === null ? keepTo(e.target, value, room) : e.target.value)}
     />
   );
 }
@@ -78,10 +85,12 @@ export function DryLine({ path, label, lines = 1 }: { path: string; label: strin
   const [draft, setDraft] = useState("");
   const c = book.crossings[path];
   const value = current(book, path);
+  const room = (t: string) => leftAt(book, path, t, true);
   return crossing ? (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <div className="pl-dry pl-struck">{value}</div>
-      <Ink label={`Write beside: ${label}`} value={draft} lines={lines} onChange={setDraft} placeholder="Write it again" />
+      <Ink label={`Write beside: ${label}`} value={draft} lines={lines} onChange={setDraft} placeholder="Write it again" room={room} />
+      <Left n={room(draft)} />
       <div style={{ display: "flex", gap: 14 }}>
         <button type="button" className="pl-link" onClick={() => { if (draft.trim()) update((b) => cross(b, path, draft.trim())); setCrossing(false); }}>Keep the new line</button>
         <button type="button" className="pl-link" style={{ color: "var(--ink-3)" }} onClick={() => setCrossing(false)}>Cancel</button>
@@ -102,21 +111,7 @@ export function DryLine({ path, label, lines = 1 }: { path: string; label: strin
   );
 }
 
-/** A field bound to an answer path. Wet ink edits freely; dry ink (a finished chapter) is a DryLine. */
-export function Field({ path, label, lines = 1, ph, sub }: { path: string; label: string; lines?: number; ph?: string; sub?: string }) {
-  const { book, update } = useBook();
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-      <span className="pl-flabel">{label}</span>
-      {sub && <span className="pl-sub">{sub}</span>}
-      {isDry(book, path) ? <DryLine path={path} label={label} lines={lines} /> : (
-        <Ink label={label} value={typeof book.answers[path] === "string" ? (book.answers[path] as string) : ""} lines={lines} placeholder={ph} onChange={(v) => update((b) => set(b, path, v))} />
-      )}
-    </div>
-  );
-}
-
-export function Chips({ options, value, onChange, multi, max, label }: { options: string[]; value: string | string[]; onChange: (v: string | string[]) => void; multi?: boolean; max?: number; label: string }) {
+export function Chips({ options, value, onChange, multi, max, label, fits }: { /** Whether the page has room for these together. */ fits?: (v: string[]) => boolean; options: string[]; value: string | string[]; onChange: (v: string | string[]) => void; multi?: boolean; max?: number; label: string }) {
   const sel = Array.isArray(value) ? value : value ? [value] : [];
   return (
     <div className="pl-chips" role="group" aria-label={label}>
@@ -128,6 +123,7 @@ export function Chips({ options, value, onChange, multi, max, label }: { options
             type="button"
             className="pl-chip"
             aria-pressed={on}
+            disabled={!on && !!fits && !fits([...sel, o])}
             onClick={() => {
               if (!multi) return onChange(on ? "" : o);
               if (on) return onChange(sel.filter((x) => x !== o));
@@ -139,18 +135,6 @@ export function Chips({ options, value, onChange, multi, max, label }: { options
           </button>
         );
       })}
-    </div>
-  );
-}
-
-export function Tabs({ tabs, at, onPick, done }: { tabs: { id: string; label: string }[]; at: number; onPick: (i: number) => void; done?: (i: number) => boolean }) {
-  return (
-    <div className="pl-tabs" role="tablist">
-      {tabs.map((t, i) => (
-        <button key={t.id} type="button" role="tab" className="pl-tab" aria-selected={i === at} data-done={done?.(i) && i !== at ? "true" : undefined} onClick={() => onPick(i)}>
-          {t.label}
-        </button>
-      ))}
     </div>
   );
 }

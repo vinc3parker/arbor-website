@@ -1,9 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bookYear, cross, current, dryChapter, isBook, isDry, list, newBook, normalise, rows, seal, set, timeLabel, type Book } from "./book.ts";
-import { CHAPTERS, STEPS, STEP_BY_ID, stepNumber, stepsOf } from "./content.ts";
+import { bookYear, canSeal, chapterOpen, CHAPTER_IDS, cross, current, dryChapter, isBook, isDry, list, newBook, normalise, rows, seal, set, timeLabel, type Book } from "./book.ts";
+import { CHAPTERS, COVER_NAMES, COVERS } from "./content.ts";
+import { coverArt, daylight } from "./covers.ts";
 import { icsFile, nextWeekday, plannerDates, seasonDates } from "./dates.ts";
-import { acrossLife, chooseThree, goalOptions, goals, littleBetter, months, notThisYear, quietThisYear, remembered, sceneOptions, shortLabel, takeSmaller, threeOptions, twoYearsNow, withMoment, workTiles } from "./derive.ts";
+import { doneLines, goalLeadsTo, strengths, aboutMe, acrossLife, addIdea, cameBefore, chooseThree, goalOptions, goals, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, quietThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, takeSmaller, things, threeOptions, twoYearsNow, withMoment, withoutHardParts, workTiles, wroteHardParts } from "./derive.ts";
+import { isHeic } from "./heic.ts";
+import { learnable } from "./learn.ts";
+import { beside, clip, dateLines, left, leftAt, spaceFor, take } from "./room.ts";
+import { lastToWrite, LENGTHS, PLACES, carryOn, chapterOfPage, emptyOn, laidOut, locked, markPage, pageFrom, finishes, headLeft, placeAfter, placeAt, waits, withMark, written } from "./places.ts";
 
 const DEC = new Date(2026, 11, 19, 10);
 
@@ -11,6 +16,18 @@ function book(answers: Record<string, unknown> = {}): Book {
   const b = newBook("contour", "Sam", DEC);
   return { ...b, id: "test-book", answers };
 }
+
+test("the covers are pictures of a year, and an old cover still has its name", () => {
+  assert.equal(coverArt("rings")!.shapes.length, 12);
+  assert.equal(coverArt("daylight")!.shapes.length, 53); // a ray for each week and the sun
+  assert.equal(coverArt("leaves")!.shapes.length, 13); // twelve leaves and the stem
+  assert.deepEqual(COVERS.map((c) => c.id).filter((id) => !coverArt(id)), []);
+  assert.equal(coverArt("tide"), null);
+  assert.equal(COVER_NAMES.tide, "Tide");
+  // London: about 16h 38m on 21 June and 7h 50m on 21 December.
+  assert.ok(Math.abs(daylight(172) - 16.63) < 0.1);
+  assert.ok(Math.abs(daylight(355) - 7.83) < 0.1);
+});
 
 test("a book written in December is for next year; in January, this one", () => {
   assert.equal(bookYear(DEC), 2027);
@@ -89,17 +106,103 @@ test("time reads plainly", () => {
   assert.equal(timeLabel(64 * 60000), "1 hr 4 min");
 });
 
-test("every chapter has a start, steps with unique ids, and a book page in range", () => {
-  assert.equal(CHAPTERS.length, 6);
-  assert.equal(new Set(STEPS.map((s) => s.id)).size, STEPS.length);
-  for (const c of CHAPTERS) {
-    const s = stepsOf(c.id);
-    assert.ok(s[0].intro, `${c.id} starts with an intro`);
-    for (const x of s) assert.ok(x.page >= 1 && x.page <= 32, x.id);
-  }
-  assert.deepEqual(stepNumber(STEP_BY_ID["c1.months"]), { n: 1, of: 9 });
-  // "Why they mattered" shares a number with "What you'll remember".
-  assert.equal(stepNumber(STEP_BY_ID["c1.whys"]).n, stepNumber(STEP_BY_ID["c1.remember"]).n);
+test("every place to write is on a page of its own chapter, and Next goes through them in page order", () => {
+  for (const p of PLACES) assert.ok(p.page >= 3 && p.page <= 35, p.k);
+  // A place can be on two pages (their three are), but only once on each.
+  assert.equal(new Set(PLACES.map((p) => `${p.k}@${p.page}`)).size, PLACES.length);
+  for (const c of CHAPTERS) assert.equal(chapterOfPage(placeAt(`finish.${c.id}`, [c.pages[1], 28, 31])!.page), c.id);
+  const full = book({ "c1.name.title": "The quiet year", "c2.portrait": "calm", "c3.sentence": "home", "c4.yearFor": "rest", "c2.values": ["Family", "Calm", "Craft"], "c4.three": [{ title: "Run a 10k", tag: "Moving" }] });
+  const way = [placeAt("month.0", [4])!];
+  for (let p = placeAfter(full, way[0]); p; p = placeAfter(full, p)) way.push(p);
+  assert.deepEqual(way.map((p) => p.page), way.map((p) => p.page).sort((x, y) => x - y));
+  assert.equal(way.at(-1)!.k, "seal");
+  assert.equal(way.filter((p) => p.page === 12).map((p) => p.k).join(), "more");
+  assert.equal(way.filter((p) => p.k.startsWith("plan.")).length, 1);
+});
+
+test("a later chapter's places say which part comes first; notes are always open", () => {
+  const b = book();
+  assert.equal(locked(b, placeAt("month.0", [4])!), undefined);
+  assert.equal(locked(b, placeAt("values", [11])!), "c1");
+  assert.equal(locked(b, placeAt("first.0", [29])!), "c5");
+  assert.equal(locked(b, placeAt("note.30", [32])!), undefined);
+  // The pencil waits on the first empty place, never on one that isn't open.
+  assert.equal(emptyOn(b, [4, 5])!.k, "month.0");
+  assert.equal(emptyOn(b, [12, 13]), undefined);
+});
+
+test("the bookmark follows their writing, never the pages they only look at", () => {
+  let b = book();
+  assert.equal(markPage(b), 3);
+  b = withMark(b, 6);
+  assert.equal(markPage(b), 6);
+  assert.equal(markPage(withMark(b, 4)), 6); // going back to add to January
+  assert.equal(markPage(withMark(b, 15)), 6); // a part that isn't theirs to write yet
+  b = dryChapter(b, "c1", DEC);
+  assert.equal(markPage(b), 6); // finishing a part leaves it in the last page they filled in
+  assert.equal(carryOn(b), undefined);
+  assert.equal(emptyOn(b, [10, 11])!.k, "values"); // the pencil leaves a finished part alone
+  b = withMark(b, 11);
+  assert.equal(markPage(b), 11);
+  assert.equal(carryOn(b), 11);
+  // Books begun with the old steps, and links to them.
+  assert.equal(markPage({ ...b, at: "c2.lived" }), 10);
+  assert.equal(pageFrom("c5.start"), 27);
+  assert.equal(pageFrom("p2"), undefined);
+  assert.equal(pageFrom("contents"), undefined);
+  assert.equal(markPage(seal(b, DEC)), 35);
+});
+
+test("the line that heads a part waits until its last page is reached", () => {
+  let b = book();
+  assert.equal(waits(b, "name"), true);
+  assert.equal(emptyOn(b, [2, 3]), undefined); // no pencil beside it yet
+  b = withMark(b, 7);
+  assert.equal(waits(b, "name"), true);
+  b = withMark(b, 10);
+  assert.equal(waits(b, "name"), false);
+  assert.equal(emptyOn(b, [2, 3])!.k, "name");
+  assert.equal(waits(b, "yearFor"), true);
+  assert.equal(waits(b, "month.0"), false);
+  // One already written, or in a part that's finished, never shuts.
+  assert.equal(waits(book({ "c3.sentence": "calm" }), "sentence"), false);
+  assert.equal(waits(dryChapter(book(), "c1", DEC), "name"), false);
+});
+
+test("a suggestion adds to what's written, as its own sentence", () => {
+  const ideas = ["Went to…", "Met…", "Time", "learning to…", "good at…"];
+  assert.equal(addIdea("", "Went to…", ideas), "Went to ");
+  assert.equal(addIdea("Went to Spain", "Met…", ideas), "Went to Spain. Met ");
+  assert.equal(addIdea("Went to Spain! ", "Met…", ideas), "Went to Spain! Met ");
+  // One with nothing after it gives way, but never their own words.
+  assert.equal(addIdea("Went to ", "Met…", ideas), "Met ");
+  assert.equal(addIdea("Went to Spain. Met ", "Went to…", ideas), "Went to Spain. Went to ");
+  assert.equal(addIdea("Someone I Met", "Time", ideas), "Someone I Met. Time");
+  assert.equal(addIdea("Time", "Time", ideas), "Time");
+  assert.equal(addIdea("good at maps", "learning to…", ideas), "good at maps, learning to ");
+});
+
+test("a month is a list, one thing to a line, and each can be picked as a moment", () => {
+  const jan = "Went to Cape Town\nFinished working at Aerocuity\n\n Ran Hoka Half ";
+  assert.deepEqual(things(jan), ["Went to Cape Town", "Finished working at Aerocuity", "Ran Hoka Half"]);
+  assert.deepEqual(sentences(jan), things(jan));
+  assert.deepEqual(things(), []);
+});
+
+test("a HEIC photo is known by its first bytes, not its name", () => {
+  const first = (s: string) => new TextEncoder().encode("\0\0\0\x18" + s);
+  assert.equal(isHeic(first("ftypheic")), true);
+  assert.equal(isHeic(first("ftypmif1")), true);
+  assert.equal(isHeic(first("ftypavif")), false);
+  assert.equal(isHeic(new Uint8Array()), false);
+});
+
+test("a board begun with fewer scenes keeps every tile's look when it's given all its spaces", () => {
+  const sc = (w: string) => ({ words: w, full: w, group: "" });
+  const b = laidOut(book({ "c5.scenes": [sc("Coffee"), sc("River")], "c5.work": [{ words: "Run days", goal: 0 }], "c5.tiles": [{ kind: "words", colour: "sage" }, { kind: "words", colour: "amber" }, { kind: "words", colour: "dark" }] }));
+  assert.deepEqual(list<{ words: string }>(b, "c5.scenes").map((s) => s.words), ["Coffee", "River", "", "", "", ""]);
+  assert.deepEqual(list<{ colour: string }>(b, "c5.tiles").map((t) => t.colour), ["sage", "amber", "paper", "paper", "paper", "paper", "dark"]);
+  assert.equal(laidOut(b), b);
 });
 
 test("the little things come from each part, a line each", () => {
@@ -243,26 +346,333 @@ test("there are 22 constellations in five kinds, each drawn inside its box", asy
   }
 });
 
-test("the constellation leans on Chapter I, quotes them back, and never cheers a hard year", async () => {
-  const { suggestConstellation, chosenConstellation } = await import("./constellations.ts");
-  const loss = book({ "c1.remember": [{ month: 2, text: "Grandad died in March. I still miss him." }], "c1.name.title": "The quiet year" });
-  const s = suggestConstellation(loss);
-  assert.equal(s.id, "candle");
-  assert.equal(s.why, "You wrote “Grandad died in March”, and called it “The quiet year”.");
-  assert.doesNotMatch(s.why, /!/);
+test("the constellation is who they've been: it goes by Part II, and never by Part I or what they judge themselves for", async () => {
+  const { rankConstellations, nearestThree, chosenConstellation, CONSTELLATIONS } = await import("./constellations.ts");
+  const three = (a: Record<string, unknown>) => nearestThree(book(a)).map((c) => c.id);
+  assert.deepEqual(three({ "c2.values": ["Adventure", "Ambition", "Growth", "Health", "Being there"] }), ["open-road", "ladder", "open-book"]);
+  assert.equal(three({ "c2.values": ["Calm"], "c2.others.come": "Advice, and someone who listens", "c2.others.thank": "Always being there for them" })[0], "lantern");
+  assert.equal(three({ "c2.self.wellSays": "I finish what I start" })[0], "ladder");
+  // With nothing to go on there are still three to choose from.
+  assert.deepEqual(three({}), ["compass", "lantern", "sapling"]);
 
-  const work = book({ "c1.remember": [{ month: 4, text: "Got promoted to team lead." }], "c2.values": ["Ambition"] });
-  assert.equal(suggestConstellation(work).id, "ladder");
+  const none = rankConstellations(book());
+  const partOne = { "c1.name.title": "The quiet year", "c1.name.sentence": "I travelled", "c1.remember": [{ month: 2, text: "Grandad died" }], "c1.proud": [{ did: "Got promoted" }], "c1.taught.1": "I need rest" };
+  assert.deepEqual(rankConstellations(book(partOne)), none);
+  assert.deepEqual(rankConstellations(book({ "c2.self.judge": "I walked away", "c2.self.judgeHead": "I was lost", "c2.self.judgeFriend": "You were grieving", "c2.others.hidden": "I feel alone" })), none);
 
-  // "break" is a whole word: breakfast doesn't count as a rest year.
-  const breakfast = book({ "c1.little.Mornings.better": "breakfast outside" });
-  assert.notEqual(suggestConstellation(breakfast).id, "harbour");
+  // Arbor never chooses for them.
+  assert.equal(chosenConstellation(book({ "c2.values": ["Adventure"] })), undefined);
+  assert.equal(chosenConstellation(book({ "mark.c2": "kite" }))?.id, "kite");
+  // Each says what a person did, so it follows "This year you".
+  for (const c of CONSTELLATIONS) assert.match(c.line, /^[a-z][^.!]+$/, c.id);
+});
 
-  const quiet = book({ "c1.months": Array.from({ length: 12 }, (_, i) => (i < 5 ? { quiet: true } : { text: "" })) });
-  assert.equal(suggestConstellation(quiet).id, "mist");
+test("the stars are what they value: every name on the page, and clear of the others", async () => {
+  const { CONSTELLATIONS } = await import("./constellations.ts");
+  const { SKY_W, nameWidth, skyFor } = await import("./sky.ts");
+  const mine = [["Adventure", "Ambition", "Growth", "Health", "Being there"], ["Making a difference", "Independence", "Creativity", "Friendship", "Community"], ["Calm", "Home", "Fun"], ["Being someone they can count", "Making a difference", "Independence", "Creativity", "Being there"]];
+  for (const size of [19, 26]) for (const values of mine) for (const id of [undefined, ...CONSTELLATIONS.map((c) => c.id)]) {
+    const s = skyFor(book({ "c2.values": values, "c2.more": values[1], "mark.c2": id }), size);
+    const at = `${id} ${size} ${values[0]}`;
+    assert.deepEqual(s.stars.map((x) => x.name), values, at);
+    assert.deepEqual(s.stars.filter((x) => x.faint).map((x) => x.name), [values[1]], at);
+    assert.ok(s.stars.every((x, i) => !i || x.r < s.stars[i - 1].r), at);
+    if (id) assert.equal(s.stars.length + s.others.length, s.shape!.stars.length, at);
+    const box = s.stars.map((x) => [x.tx - nameWidth(x.name, size) / 2, x.ty - size / 2, x.tx + nameWidth(x.name, size) / 2, x.ty + size / 2]);
+    box.forEach((p, i) => {
+      assert.ok(p[0] >= 8 && p[2] <= SKY_W - 8, `${at}: ${values[i]} runs off the page`);
+      box.slice(0, i).forEach((q, k) => assert.ok(p[0] >= q[2] || p[2] <= q[0] || p[1] >= q[3] || p[3] <= q[1], `${at}: ${values[i]} over ${values[k]}`));
+    });
+  }
+});
 
-  assert.equal(suggestConstellation(book()).id, "compass");
-  assert.equal(chosenConstellation({ ...work, answers: { ...work.answers, "mark.c2": "kite" } }).c.id, "kite");
+test("Part II can be finished from its last page of writing, with the night sky still to come", () => {
+  assert.equal(lastToWrite("c2"), 15);
+  assert.deepEqual(CHAPTERS.map((c) => c.pages[0]), [3, 11, 18, 23, 27, 29]);
+  CHAPTERS.slice(1).forEach((c, i) => assert.equal(c.pages[0], CHAPTERS[i].pages[1] + 1));
+  let b = dryChapter(book({ "c1.name.title": "The quiet year" }), "c1", DEC);
+  b = withMark(b, 14);
+  assert.equal(finishes(b, placeAt("portrait", [11])!), undefined);
+  b = withMark(b, 15);
+  assert.equal(waits(b, "portrait"), false);
+  assert.equal(finishes(b, placeAt("portrait", [11])!), "c2");
+  assert.equal(finishes(set(b, "c2.portrait", "calm"), placeAt("finish.c2", [17])!), "c2");
+});
+
+test("chapters open in order, but never shut someone out of their own writing", () => {
+  const open = (b: Book) => CHAPTER_IDS.filter((c) => chapterOpen(b, c)).join(" ");
+  let b = book();
+  assert.equal(open(b), "c1");
+  b = dryChapter(b, "c1", DEC);
+  assert.equal(open(b), "c1 c2");
+  assert.equal(open({ ...b, answers: { "c4.yearFor": "slowing down" } }), "c1 c2 c4");
+  assert.equal(canSeal(b), false);
+  for (const c of CHAPTER_IDS) b = dryChapter(b, c, DEC);
+  assert.equal(canSeal(b), true);
+  assert.equal(canSeal(seal(b, DEC)), false);
+  assert.equal(open(seal(book(), DEC)), CHAPTER_IDS.join(" "));
+});
+
+test("a line takes what its space holds and no more, however it arrives", () => {
+  const b = book();
+  const room = (t: string) => leftAt(b, "c1.people.0.name", t);
+  let typed = "";
+  for (const c of "Everyone at the allotment who turned up in the rain that one Sunday in March, and the dog") typed = take(typed, typed + c, room).text;
+  const pasted = take("", "Everyone at the allotment who turned up in the rain that one Sunday in March, and the dog", room);
+  assert.ok(typed.length > 30 && typed.length < 80, typed);
+  assert.ok(room(typed) >= 0 && room(typed) < 4);
+  assert.ok(room(pasted.text) >= 0 && pasted.text.length > 30);
+  assert.equal(pasted.caret, pasted.text.length);
+  // In the middle, what's after it stays, and the pen stays with what they added.
+  const mid = take(typed, `Everyone else ${typed.slice(9)}`, room);
+  assert.ok(mid.text.endsWith(typed.slice(9)));
+  assert.ok(mid.caret! < 16);
+  // Capitals take more room than small letters.
+  assert.ok(room("MMMMMMMMMM") < room("nnnnnnnnnn"));
+});
+
+test("a line already too long can be cut down, but not added to", () => {
+  const b = book();
+  const room = (t: string) => leftAt(b, "c1.little.mornings.better", t);
+  const long = "the first coffee before anyone else is up ".repeat(12);
+  assert.ok(room(long) < 0);
+  assert.equal(take(long, `${long}x`, room).text, long);
+  assert.equal(take(long, long.slice(0, -5), room).text, long.slice(0, -5));
+  const shown = clip(long, spaceFor("c1.little.mornings.better"));
+  assert.ok(shown.endsWith("…") && left(shown, spaceFor("c1.little.mornings.better")) >= 0);
+});
+
+test("a month leaves room for being called quiet, and counts its list as it runs on", () => {
+  const path = "c1.months.0.text";
+  assert.ok(leftAt(book(), path, "Went to Cape Town\nRan Hoka Half") > 100);
+  assert.ok(leftAt(book(), path, "Ran Hoka Half\n".repeat(30)) < 0);
+  // A photo takes some of the width.
+  const photo = book({ "c1.months": [{ text: "", photo: "p" }] });
+  assert.ok(leftAt(photo, path, "Ran Hoka Half") < leftAt(book(), path, "Ran Hoka Half") - 80);
+});
+
+test("writing beside a crossed-out line always shows whole, and some of the old one with it", () => {
+  const s = spaceFor("c1.hard.what");
+  const b = book();
+  const fill = (from: string, crossing: boolean) => { let t = ""; for (const c of from.repeat(20)) t = take(t, t + c, (x) => leftAt(b, "c1.hard.what", x, crossing)).text; return t; };
+  const was = fill("waiting for news from the hospital ", false);
+  const now = fill("the weeks it took to hear anything ", true);
+  const [old, line] = beside(was, now, s);
+  assert.equal(line, now);
+  assert.ok(old.length > 3 && left(`${old} ${line}`, s) >= 0, old);
+});
+
+test("a month's dates share its five lines", () => {
+  const long = "Sarah and Tom’s wedding in Leeds";
+  const two = dateLines([{ day: 3, title: long }, { day: 21, title: "Mum’s birthday" }]);
+  assert.equal(two[0].title, long);
+  const full = dateLines(Array.from({ length: 7 }, (_, i) => ({ day: i + 1, title: long })));
+  assert.equal(full.length, 5);
+  assert.ok(full.every((d) => d.title.endsWith("…")));
+});
+
+test("what their proud things show them is a list, and older books keep what they wrote", () => {
+  const b = book({ "c1.proudSays": "I keep going\nI can do hard things", "c1.proud": [{ did: "Did the marathon. I don’t give myself enough credit" }] });
+  assert.deepEqual(aboutMe(b), ["I keep going", "I can do hard things"]);
+  const old = book({ "c1.proud": [{ did: "kept going", took: "patience" }], "c1.proudSays": "brave" });
+  const place = PLACES.find((p) => p.k === "proudSays")!;
+  assert.deepEqual(aboutMe(old), ["brave"]);
+  assert.equal(place.empty(old), false);
+  assert.equal(place.empty(book()), true);
+  assert.ok(leftAt(old, "c1.proud.0.did", "kept going") < leftAt(b, "c1.proud.0.did", "kept going"));
+});
+
+test("the one value they want more of becomes a goal they could choose", () => {
+  const b = book({ "c2.values": ["Family", "Courage"], "c2.more": "Family", "c2.moreLooks": "seeing Dad once a month. Even for an hour." });
+  assert.deepEqual(goalOptions(b)[0], { title: "Seeing Dad once a month", tag: "People" });
+  assert.equal(moreOf(set(b, "c2.values", ["Courage"])), ""); // no longer ringed
+  assert.equal(goalOptions(set(b, "c2.values", ["Courage"])).length, 0);
+  const at = (x: Book, k: string) => PLACES.filter((p) => p.page === 12 && (p.exists?.(x) ?? true) && p.k.startsWith(k)).length;
+  assert.deepEqual([at(b, "more"), at(b, "lived")], [1, 0]);
+  const old = book({ "c2.values": ["Family", "Courage"], "c2.lived.Family.yes": "Sundays" });
+  assert.equal(livedBefore(old), true);
+  assert.deepEqual([at(old, "more"), at(old, "lived")], [0, 2]);
+});
+
+test("the harder things are asked about in fewer, deeper questions, and older books keep theirs", () => {
+  const at = (x: Book) => PLACES.filter((p) => (p.page === 8 || p.page === 9) && (p.exists?.(x) ?? true)).map((p) => p.k);
+  assert.deepEqual(at(book()), ["living", "lifted", "wore", "hardest.what", "hardest.friend"]);
+  const b = book({ "c1.lifted.what": "coffee on the step\nwalks with Joe", "c1.wore.what": "work after hours, because I can’t say no\nBecause of the trains\nnot enough sleep", "c1.living.money.felt": "Hard", "c1.hard.what": "the move" });
+  assert.equal(listedBefore(b), false); // the rings and what happened are on both
+  assert.deepEqual(littleBetter(b).map((l) => l.t), ["coffee on the step", "walks with Joe"]);
+  // Page 20 has room for the thing, not the reason.
+  assert.deepEqual(littleWorse(b).map((l) => l.t), ["work after hours", "Because of the trains", "not enough sleep"]);
+  for (const k of ["c1.little.Work.better", "c1.living.money.a1", "c1.hard.helped"]) {
+    const old = book({ [k]: "yes", "c1.hard.what": "the move" });
+    assert.equal(at(old).length, 15);
+    assert.ok(leftAt(old, "c1.hard.what", "the move") < leftAt(b, "c1.hard.what", "the move"));
+  }
+});
+
+test("the hard parts stay on their page: nothing quotes, weighs or picks from them, and they can be left out of print", async () => {
+  const { rankConstellations } = await import("./constellations.ts");
+  const rest = { "c1.name.title": "The quiet year", "c2.values": ["Family"], "c1.wore.what": "work after hours" };
+  const words = "I lost someone, was in hospital, moved house and changed job. I grew.";
+  const b = book({ ...rest, "c1.hard.what": words, "c1.hard.friend": words });
+  assert.deepEqual(rankConstellations(b), rankConstellations(book(rest)));
+  assert.deepEqual(acrossLife(b), acrossLife(book(rest)));
+  assert.deepEqual([goalOptions(b), sceneOptions(b)], [goalOptions(book(rest)), sceneOptions(book(rest))]);
+
+  const out = withoutHardParts(b);
+  assert.equal(wroteHardParts(b), true);
+  assert.equal(wroteHardParts(out), false);
+  assert.equal(out.answers["c1.wore.what"], "work after hours");
+  assert.equal(b.answers["c1.hard.what"], words); // only the printed copy
+  // An older book keeps its older page, with those lines blank.
+  assert.equal(listedBefore(withoutHardParts(book({ "c1.hard.helped": "talking to Mum" }))), true);
+});
+
+test("a part is finished in one place: the line that heads it, or its box if that's already written", () => {
+  const box = placeAt("finish.c1", [10])!, name = placeAt("name", [3])!, last = placeAt("taught.2", [10])!;
+  let b = withMark(book(), 10);
+  // The last answer and the box both lead to the name, and only the name can finish the part.
+  assert.deepEqual([placeAfter(b, last)!.k, placeAfter(b, box)!.k], ["name", "name"]);
+  assert.deepEqual([finishes(b, last), finishes(b, box), finishes(b, name)], [undefined, undefined, "c1"]);
+  // Not before they've reached the part's last page.
+  assert.equal(finishes(book({ "c1.name.title": "Early" }), name), undefined);
+  b = set(b, "c1.name.title", "The quiet year");
+  assert.equal(headLeft(b, "c1"), undefined);
+  assert.deepEqual([placeAfter(b, last)!.k, finishes(b, box)], ["finish.c1", "c1"]);
+  b = dryChapter(b, "c1", DEC);
+  assert.deepEqual([finishes(b, box), finishes(b, name)], [undefined, undefined]);
+  // Parts five and six have no line at the front.
+  assert.equal(finishes(book(), placeAt("finish.c5", [28])!), "c5");
+});
+
+test("the moments beside the ring stay on their side, on the page, and apart", () => {
+  const at = (...ms: (number | null)[]) => ringMoments(book({ "c1.remember": ms.map((month, i) => ({ month, text: `moment ${i}` })) }));
+  assert.equal(at(null).length, 0);
+  assert.deepEqual(at(0, 7, 10).map((m) => [m.month, m.right]), [[0, true], [10, false], [7, false]]);
+  for (let x = 0; x < 12; x++) for (let y = 0; y < 12; y++) for (let z = 0; z < 12; z++) {
+    const ms = at(x, y, z);
+    for (const right of [true, false]) {
+      const side = ms.filter((m) => m.right === right).map((m) => m.y).sort((p, q) => p - q);
+      side.forEach((v, i) => assert.ok(v >= 15 && v <= 85 && (!i || v - side[i - 1] >= 30.9), `${x} ${y} ${z}: ${side}`));
+    }
+  }
+});
+
+test("each part's pill fills with the questions they've answered, and only finishing fills it", () => {
+  let b = book();
+  assert.equal(written(b, "c1"), 0);
+  let was = 0;
+  for (const [k, v] of [["c1.months", [{ text: "a" }, { text: "b" }]], ["c1.taught.1", "x"], ["c1.name.title", "y"]] as const) {
+    b = set(b, k, v);
+    assert.ok(written(b, "c1") > was && written(b, "c1") < 1);
+    was = written(b, "c1");
+  }
+  assert.equal(written(b, "c2"), 0);
+  assert.equal(written(dryChapter(b, "c1", DEC), "c1"), 1);
+
+  // The pills are in order of size by questions, but the longest is never twice the shortest.
+  const three = book({ "c4.three": [{ title: "a" }, { title: "b" }, { title: "c" }] });
+  const n = (c: (typeof CHAPTERS)[number]) => PLACES.filter((p) => chapterOfPage(p.page) === c.id && (!p.aside || p.last) && !p.k.startsWith("finish.") && p.k !== "calendar" && (!p.exists || p.exists(three))).length;
+  const by = (f: (c: (typeof CHAPTERS)[number]) => number) => [...CHAPTERS].sort((x, y) => f(y) - f(x)).map((c) => c.id);
+  assert.deepEqual(by((c) => LENGTHS[c.id]), by(n));
+  assert.ok(Math.max(...Object.values(LENGTHS)) < 2 * Math.min(...Object.values(LENGTHS)));
+});
+
+test("what kept them from more of it comes back when a goal gets hard, as much as there's room for", () => {
+  const b = book({ "c2.values": ["Adventure"], "c2.more": "Adventure", "c2.moreKept": "I kept putting work first because it felt safer. Then the year had gone." });
+  const room = (n: number) => (t: string) => t.length <= n;
+  assert.equal(keptFrom(b, room(100)), "I kept putting work first because it felt safer. Then the year had gone");
+  assert.equal(keptFrom(b, room(50)), "I kept putting work first because it felt safer");
+  assert.equal(keptFrom(b, room(30)), "I kept putting work first");
+  assert.equal(keptFrom(b, room(5)), "");
+  assert.equal(keptFrom(book(), room(100)), "");
+});
+
+test("Part II looks inward, then from outside, then at who they want to be, and older answers keep their questions", () => {
+  const on = (b: Book, n: number) => PLACES.filter((p) => p.page === n && (!p.exists || p.exists(b))).map((p) => p.k);
+  assert.deepEqual(on(book(), 13), ["self.judge", "self.judgeHead", "self.judgeFriend", "self.well", "self.wellHead", "self.wellSays", "self.notice"]);
+  assert.deepEqual(on(book(), 14), ["others.come", "others.who", "others.thank", "others.tease", "others.hidden", "others.said"]);
+  assert.deepEqual(on(book(), 15), ["room.close", "room.work", "room.when", "known.how"]);
+  assert.deepEqual(on(book({ "c2.known.work": "Being fair" }), 15), ["known.close", "known.work", "known.how"]);
+  assert.deepEqual(on(book({ "c2.known.how": "Ring people back" }), 15)[0], "room.close");
+  const old = book({ "c2.comeTo.friends": "big decisions" });
+  assert.deepEqual(on(old, 14), ["come.message", "come.friends", "come.work", "come.easy"]);
+  assert.deepEqual([cameBefore(old), strengths(old)], [true, ["Big decisions"]]);
+
+  const b = book({ "c2.others.come": "They come to me for a plan\nAlways late", "c2.known.close": "Turning up", "c2.known.how": "say no to more work. Then ring people back." });
+  assert.deepEqual(strengths(b), ["They come to me for a plan", "Always late"]);
+  assert.deepEqual(saidOfMe(b), ["Turning up"]);
+  assert.deepEqual(saidOfMe(book({ "c2.room.close": "They ring back", "c2.room.work": "They’re fair" })), ["They ring back", "They’re fair"]);
+  assert.equal(goalOptions(b)[0].title, "Say no to more work");
+});
+
+test("what someone says when they ask can be written in until the book is sealed, and nothing waits for it", () => {
+  const b = book({ "c2.others.come": "a plan", "c2.others.who": "Joe", "c2.others.thank": "listening", "c2.others.tease": "being late", "c2.others.hidden": "I worry" });
+  const place = (k: string) => PLACES.find((p) => p.k === k)!;
+  assert.equal(placeAfter(b, place("others.hidden"))?.k, "others.said");
+  assert.equal(placeAfter(b, place("others.said"))?.k, "room.close");
+  assert.equal(emptyOn({ ...b, dry: { c1: "2026-12-24" } }, [14, 15])?.k, "room.close");
+  const done = dryChapter(b, "c2");
+  assert.deepEqual([isDry(done, "c2.others.hidden"), isDry(done, "c2.others.said"), isDry(seal(done), "c2.others.said")], [true, false, true]);
+});
+
+test("what they judge themselves for is left out of print with the hard parts", () => {
+  const b = book({ "c2.self.judge": "I snapped", "c2.self.judgeHead": "tired", "c2.self.judgeFriend": "you were tired", "c2.self.well": "I kept going", "c2.self.notice": "I need sleep" });
+  assert.equal(wroteHardParts(b), true);
+  const out = withoutHardParts(b);
+  assert.deepEqual(["judge", "judgeHead", "judgeFriend", "well", "notice"].map((k) => current(out, `c2.self.${k}`)), ["", "", "", "I kept going", "I need sleep"]);
+});
+
+test("notes from when there were three pages of them are all kept on the one", () => {
+  const b = normalise(book({ "notes.28": "one", "notes.30": "three" }));
+  assert.equal(current(b, "notes.30"), "one\n\nthree");
+  assert.deepEqual([b.answers["notes.28"], current(normalise(b), "notes.30")], [undefined, "one\n\nthree"]);
+  assert.equal(normalise(book()).answers["notes.30"], undefined);
+});
+
+test("apps are only offered their own lines, plans ticked and who they are not, and never the hard parts", () => {
+  const b = book({
+    "c1.hard.what": "SECRET one", "c2.self.judge": "SECRET two", "c2.self.judgeHead": "SECRET three", "c2.self.well": "SECRET four", "c2.self.notice": "SECRET five", "c2.others.who": "SECRET six", "c2.others.thank": "SECRET six", "c2.others.tease": "SECRET six", "c2.others.hidden": "SECRET six", "c2.others.said": "SECRET six",
+    "c1.months": [{ text: "SECRET seven" }], "c2.known.how": "SECRET eight", "c2.room.close": "SECRET eight", "c2.room.when": "SECRET eight", "c3.rest.moving.a1": "SECRET nine", "c3.done": [{ t: "SECRET nine", does: "SECRET nine" }], "c3.later": "SECRET nine", "notes.30": "SECRET ten",
+    "c4.yearFor": "making room", "c4.three": [RUN, READ], "c4.own": [RUN, CLIENTS], "c4.keep": ["Sunday lunch"], "c4.leave": [{ t: "SECRET eleven", instead: "I'll read" }],
+    "c6.dates.extra": [{ date: "2027-03-14", label: "Mum's birthday" }], "c6.corner.name": "Joe",
+    "c2.values": ["Calm"], "c1.lifted.what": "walks\nmusic", "c1.wore.what": "late work, because I can't say no", "c2.others.come": "a plan",
+  });
+  const groups = learnable(b);
+  const at = (id: string) => groups.find((g) => g.id === id)?.lines.map((l) => l.text);
+  assert.doesNotMatch(JSON.stringify(groups), /SECRET/);
+  assert.deepEqual([at("three"), at("later"), at("habits"), at("days")], [["Run a 10k", "Read twelve books"], ["Win five clients"], ["Sunday lunch", "I'll read"], ["Mum's birthday, 14 March"]]);
+  assert.deepEqual(groups.filter((g) => !g.plan).map((g) => g.id), ["values", "lifts", "wears", "come"]);
+  assert.deepEqual(at("wears"), ["late work"]);
+  assert.deepEqual(learnable(book()), []);
+});
+
+test("Part III works back from what they've done to what it takes most weeks, and on into this year", () => {
+  const b = book({
+    "c3.done": [{ t: "I've run my own studio for two years", does: "I talk to one possible client. Fridays work best." }, { t: "Learned to swim", does: "swim on Tuesdays" }, { t: "paid off the car", does: "put aside £100" }],
+    "c3.now.0": "Not yet", "c3.now.1": "Already", "c3.later": "Take Mum to Lisbon. Soon.",
+    "c3.weekday.morning.text": "I open the studio at nine.",
+  });
+  assert.deepEqual(doneLines(b), ["I’ve run my own studio for two years", "I’ve learned to swim", "I’ve paid off the car"]);
+  const offered = goalOptions(b);
+  assert.deepEqual(offered.find((g) => g.title === "Talk to one possible client"), { title: "Talk to one possible client", tag: "Work" });
+  assert.deepEqual(offered.find((g) => g.title === "Take Mum to Lisbon"), { title: "Take Mum to Lisbon", tag: "People" });
+  assert.ok(!offered.some((g) => /swim/i.test(g.title)), "they already do that one");
+  assert.equal(offered.find((g) => g.title === "Put aside £100")?.tag, "", "asked for a part of life when it's chosen");
+  assert.deepEqual(goalLeadsTo(b, "Talk to one possible client"), ["I’ve run my own studio for two years"]);
+  assert.deepEqual(goalLeadsTo(b, "Something else"), []);
+  assert.ok(sceneOptions(b).some((x) => x.full === "I’ve run my own studio for two years"));
+  assert.match(acrossLife(b).find((x) => x.id === "purpose")!.line, /own studio/);
+});
+
+test("books that answered the old Part III keep its pages, and new ones never see them", () => {
+  const old = book({ "c3.rest.moving.a1": "I run", "c3.weekday.morning.text": "Coffee" });
+  const asks = (b: Book) => PLACES.filter((p) => [19, 20, 21].includes(p.page) && (!p.exists || p.exists(b))).map((p) => p.k);
+  assert.ok(asks(old).includes("rest.0") && asks(old).includes("was.morning") && !asks(old).includes("done.0") && !asks(old).includes("weekday.morning"));
+  for (const b of [book({}), book({ "c3.weekday.morning.text": "Coffee" }), book({ "c3.done": [{ t: "run a marathon" }], "c3.work.w1": "x" })])
+    assert.ok(asks(b).includes("done.0") && asks(b).includes("weekday.morning") && !asks(b).includes("rest.0") && !asks(b).includes("was.morning"));
+  // What it takes is only asked for things they've written, and the first says where to start.
+  assert.deepEqual(asks(book({})).filter((k) => /^(does|still)/.test(k)), ["does.0"]);
+  assert.deepEqual(asks(book({ "c3.done": [{ t: "a" }, {}, { t: "b" }] })).filter((k) => /^(does|still)/.test(k)), ["still", "does.0", "does.2"]);
 });
 
 test("the hard part stays on its page: nothing quotes it, weighs it or picks from it", async () => {

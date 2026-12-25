@@ -1,42 +1,42 @@
+import type { CSSProperties } from "react";
 import type { Book } from "@/lib/planner/book";
-import { MONTH_SHORT, littleBetter, littleWorse, months, remembered } from "@/lib/planner/derive";
+import { MONTH_SHORT, months, pastYear, ringMoments } from "@/lib/planner/derive";
+import { cut } from "@/lib/planner/room";
 
-// Chapter I's mark (docs/arbor-year.md §7): their year as a ring. Each
-// segment is a month they wrote; amber for the three they'll remember; a dot
-// for a month with a photo. Inside, the little things: solid made a day
-// better, dashed wore them down. No words of theirs, so it's safe to share.
+// Part I's mark (docs/arbor-year.md §7): their year as a ring. A segment for each month, darker once it's written, with a
+// dot for a month with a photo. It draws itself on page 3 when Part I is finished (data-ring, planner.css). The three moments they'll remember are amber, each with its words beside it.
 
-export function YearRing({ b, size = 240, ink = false }: { b: Book; size?: number; ink?: boolean }) {
-  const ms = months(b);
-  const rem = new Set(remembered(b).map((r) => r.month).filter((m) => m != null));
-  const line = ink ? "#1f1a14" : "#f3e7d3";
-  const faint = ink ? "rgba(60,45,30,.18)" : "rgba(240,226,200,.16)";
-  const c = 120;
-  const R = 100;
-  const r = 78;
-  const seg = (i: number) => {
-    const a0 = ((i * 30 - 90 + 1.5) * Math.PI) / 180;
-    const a1 = (((i + 1) * 30 - 90 - 1.5) * Math.PI) / 180;
-    const p = (rad: number, a: number) => `${c + rad * Math.cos(a)} ${c + rad * Math.sin(a)}`;
-    return `M ${p(R, a0)} A ${R} ${R} 0 0 1 ${p(R, a1)} L ${p(r, a1)} A ${r} ${r} 0 0 0 ${p(r, a0)} Z`;
-  };
-  const better = littleBetter(b).length;
-  const worse = littleWorse(b).length;
+const C = 120;
+const at = (r: number, deg: number) => [C + r * Math.cos((deg * Math.PI) / 180), C + r * Math.sin((deg * Math.PI) / 180)].map((v) => Math.round(v * 100) / 100);
+const segment = (i: number) => {
+  const [a, z] = [i * 30 - 88.5, i * 30 - 61.5];
+  return `M ${at(100, a).join(" ")} A 100 100 0 0 1 ${at(100, z).join(" ")} L ${at(78, z).join(" ")} A 78 78 0 0 0 ${at(78, a).join(" ")} Z`;
+};
+const middle = (i: number) => i * 30 - 75;
+
+export function YearRing({ b }: { b: Book }) {
+  const told = ringMoments(b);
+  const amber = new Set(told.map((m) => m.month));
   return (
-    <svg viewBox="0 0 240 240" width={size} height={size} role="img" aria-label="Your year as a ring: one segment for each month you wrote">
-      {ms.map((m, i) => {
-        const written = !!(m.text || m.quiet);
-        const mid = ((i * 30 + 15 - 90) * Math.PI) / 180;
-        return (
-          <g key={i}>
-            <path d={seg(i)} fill={rem.has(i) ? "#e0a866" : written ? (ink ? "rgba(60,45,30,.45)" : "rgba(240,226,200,.55)") : faint} />
-            {m.photo && <circle cx={c + 111 * Math.cos(mid)} cy={c + 111 * Math.sin(mid)} r={3.2} fill={line} />}
-            <text x={c + 64 * Math.cos(mid)} y={c + 64 * Math.sin(mid) + 3.5} textAnchor="middle" fontSize="10" fill={line} opacity=".7" fontFamily="var(--font-poppins), Poppins, sans-serif">{MONTH_SHORT[i][0]}</text>
-          </g>
-        );
-      })}
-      {Array.from({ length: Math.min(better, 6) }, (_, i) => <circle key={"b" + i} cx={c} cy={c} r={14 + i * 6} fill="none" stroke="#e0a866" strokeWidth="1.4" />)}
-      {Array.from({ length: Math.min(worse, 6) }, (_, i) => <circle key={"w" + i} cx={c} cy={c} r={17 + i * 6} fill="none" stroke={line} strokeOpacity=".5" strokeWidth="1" strokeDasharray="2 3" />)}
-    </svg>
+    <div style={{ position: "relative", width: "100%" }}>
+      <svg viewBox="0 0 240 240" width="52%" style={{ display: "block", margin: "0 auto", overflow: "visible" }} role="img" aria-label={`${pastYear(b)} as a ring, with a segment for each month`}>
+        {months(b).map((m, i) => {
+          const [x, y] = at(64, middle(i));
+          const [px, py] = at(89, middle(i));
+          return (
+            <g key={i}>
+              <path className="pl-seg" style={{ "--i": i } as CSSProperties} d={segment(i)} fill={amber.has(i) ? "#e0a866" : m.text || m.quiet ? "rgba(60,45,30,.4)" : "rgba(60,45,30,.16)"} />
+              {m.photo && m.photo !== "none" && <circle className="pl-told" cx={px} cy={py} r={2.8} fill="#fbf6ea" />}
+              <text x={x} y={y + 3.5} textAnchor="middle" fontSize="10" fill="#1f1a14" opacity=".7" fontFamily="var(--font-poppins), Poppins, sans-serif">{MONTH_SHORT[i][0]}</text>
+            </g>
+          );
+        })}
+        {told.map((m, j) => <polyline key={j} className="pl-told" points={`${at(103, middle(m.month)).join(",")} ${m.right ? 243 : -3},${m.y * 2.4}`} fill="none" stroke="#b9813f" strokeWidth="1" />)}
+        <text x={C} y={C + 10} textAnchor="middle" fontSize="30" fill="#1f1a14">{pastYear(b)}</text>
+      </svg>
+      {told.map((m, j) => (
+        <div key={j} className="pl-ringwords pl-told" style={{ top: `${m.y}%`, ...(m.right ? { right: 0, textAlign: "left" } : { left: 0, textAlign: "right" }) }}>{cut(m.text, 90, 14, 3)}</div>
+      ))}
+    </div>
   );
 }

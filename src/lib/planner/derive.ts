@@ -18,6 +18,8 @@ export const months = (b: Book): Month[] => {
   const m = rows<Month>(b, "c1.months");
   return Array.from({ length: 12 }, (_, i) => m[i] ?? { text: "" });
 };
+/** A month is a short list: one thing to a line. */
+export const things = (text = ""): string[] => text.split("\n").map((x) => x.trim()).filter(Boolean);
 export const remembered = (b: Book) => rows<Remembered>(b, "c1.remember");
 /** Change one of the three moments. A month on its own counts, so choosing one can offer its sentences. */
 export function withMoment(rem: Remembered[], i: number, r: Partial<Remembered>): Remembered[] {
@@ -26,28 +28,133 @@ export function withMoment(rem: Remembered[], i: number, r: Partial<Remembered>)
   while (next.length && !next[next.length - 1].text && !next[next.length - 1].why && next[next.length - 1].month == null) next.pop();
   return next;
 }
+/**
+ * The moments they'll remember, for beside the ring: which side of it, and how far down (0 to 100). Moments close
+ * together move apart, so their words never touch.
+ */
+export function ringMoments(b: Book): { month: number; text: string; right: boolean; y: number }[] {
+  const all = remembered(b).flatMap((r, i) => {
+    const text = current(b, `c1.remember.${i}.text`).trim();
+    const month = r?.month;
+    if (month == null || !text) return [];
+    return [{ month, text, right: month < 6, y: 50 + 43 * Math.sin(((month * 30 - 75) * Math.PI) / 180) }];
+  });
+  const GAP = 31;
+  return [true, false].flatMap((right) => {
+    const side = all.filter((m) => m.right === right).sort((p, q) => p.y - q.y);
+    side.forEach((m, i) => { m.y = Math.max(m.y, i ? side[i - 1].y + GAP : 16); });
+    for (let i = side.length - 1; i >= 0; i--) side[i].y = Math.min(side[i].y, i === side.length - 1 ? 84 : side[i + 1].y - GAP);
+    return side;
+  });
+}
+/** What the things they're proud of show them about themselves. It comes back in "Right now, I am", and when a goal gets hard. */
+export const aboutMe = (b: Book): string[] => things(current(b, "c1.proudSays"));
 export const goals = (b: Book) => list<Goal>(b, "c4.three").filter((g) => g && g.title);
 export const values = (b: Book) => list<string>(b, "c2.values");
+/** The one value they want more of, if they still ring it. */
+export const moreOf = (b: Book): string => values(b).find((v) => v === str(b, "c2.more")) ?? "";
+/** What kept them from more of it, as much as `fits`: all they wrote, or the start of it. It's offered when a goal gets hard. */
+export function keptFrom(b: Book, fits: (t: string) => boolean): string {
+  const all = current(b, "c2.moreKept").trim();
+  const first = sentences(all)[0] ?? "";
+  return [all, first, beforeWhy(first)].map((x) => x.replace(/[.\s]+$/, "")).find((x) => x && fits(x)) ?? "";
+}
+/** Books from before 23 December asked about every value, lived and not lived. Ones with answers keep that page. */
+export const livedBefore = (b: Book): boolean => !b.answers["c2.more"] && Object.keys(b.answers).some((k) => k.startsWith("c2.lived."));
+/** Those books also asked what people come to them for in four ways. Ones with answers keep that page. */
+export const cameBefore = (b: Book): boolean =>
+  !Object.keys(b.answers).some((k) => k.startsWith("c2.others.")) && Object.keys(b.answers).some((k) => k.startsWith("c2.comeTo."));
+/** Books from before 24 December asked what they want to be known for. Ones with answers keep that page. */
+export const knownBefore = (b: Book): boolean => {
+  const has = (at: RegExp) => Object.keys(b.answers).some((k) => at.test(k) && !!current(b, k));
+  return !has(/^c2\.room\./) && has(/^c2\.known\.(close|work)/);
+};
+/** Books from before 24 December asked about work and each part of life in five years. Ones with answers keep those pages. */
+export const fiveBefore = (b: Book): boolean => {
+  const has = (at: RegExp) => Object.keys(b.answers).some((k) => at.test(k));
+  return !has(/^c3\.(done|later|now|still|glad)/) && has(/^c3\.(work|become|rest)\./);
+};
+
+/** Something they've done by five years from now, and what they do most weeks to get there. The first is from their work; the others only need a part of life if they become goals. */
+export interface Done { t: string; does: string; part: string; now: string }
+const lower = (t: string) => (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+/** All three, with blanks for the ones they haven't written. They read on from "I've" and "Most weeks, I". */
+export const doneBy = (b: Book): Done[] => [0, 1, 2].map((i) => ({
+  t: lower(current(b, `c3.done.${i}.t`).trim().replace(/^(i[’']ve|i have)\s+/i, "")),
+  does: lower(current(b, `c3.done.${i}.does`).trim().replace(/^i\s+/i, "")),
+  part: i ? "" : "Work",
+  now: str(b, `c3.now.${i}`),
+}));
+/** What they've done by then, to quote: "I've run my own studio". */
+export const doneLines = (b: Book): string[] => doneBy(b).filter((d) => d.t).map((d) => `I’ve ${d.t}`);
+/** What they do most weeks by then, as they'd say it: "I write before work". */
+export const doesLines = (b: Book): string[] => doneBy(b).filter((d) => d.does).map((d) => `I ${d.does}`);
+
+/** What they'd want said about them at work. */
+export const saidAtWork = (b: Book): string => (current(b, "c2.room.work") || current(b, "c2.known.work")).trim();
+/** What they'd want said about them, by someone close to them and at work. */
+export const saidOfMe = (b: Book): string[] => [(current(b, "c2.room.close") || current(b, "c2.known.close")).trim(), saidAtWork(b)].filter(Boolean);
+/** Which part of life a value mostly belongs to, for a goal that comes from it. */
+const VALUE_TAG: Record<string, string> = {
+  Family: "People", Friendship: "People", "Being there": "People", Kindness: "People", Community: "People", Honesty: "People", Fairness: "People",
+  Health: "Moving", Home: "Home", Security: "Money", Growth: "Learning", Learning: "Learning", Craft: "Learning", Creativity: "Learning",
+  Ambition: "Work", "Making a difference": "Work", Freedom: "Spare time", Adventure: "Spare time", Fun: "Spare time", Independence: "Spare time", Nature: "Spare time",
+};
 export const twoYears = (b: Book) => rows<{ t: string }>(b, "c4.twoYears").map((r) => r?.t ?? "").filter(Boolean);
 /** The 2028 line a goal moves towards, as it reads now: the goal keeps the line as it was when chosen. */
 export function twoYearsNow(b: Book, chosen: string): string {
   const i = list<{ t: string }>(b, "c4.twoYears").findIndex((r) => r?.t === chosen);
   return i < 0 ? chosen : current(b, `c4.twoYears.${i}.t`);
 }
-export const scenes = (b: Book) => list<Scene>(b, "c5.scenes");
-export const workTiles = (b: Book) => list<{ words: string; goal: number }>(b, "c5.work");
+export const scenes = (b: Book) => rows<Scene>(b, "c5.scenes");
+export const workTiles = (b: Book) => rows<{ words: string; goal: number }>(b, "c5.work");
 export const tiles = (b: Book) => list<Tile>(b, "c5.tiles");
 const little = (b: Book, which: "better" | "worse"): Little[] =>
   LITTLE_PARTS.flatMap(([part]) => current(b, `c1.little.${part}.${which}`).split(/\n+/).map((t) => t.trim()).filter(Boolean).map((t) => ({ t, part })));
-export const littleBetter = (b: Book) => little(b, "better");
-export const littleWorse = (b: Book) => little(b, "worse");
-export const leaving = (b: Book) => list<{ t: string; instead: string }>(b, "c4.leave");
+const plain = (b: Book, path: string): Little[] => things(current(b, path)).map((t) => ({ t, part: "" }));
+/** "Late work messages, because I can't say no" is left behind on page 24 as "Late work messages". */
+const beforeWhy = (t: string): string => t.split(/[\s,;:–—-]+because\b/i)[0].trim() || t;
+/** What made ordinary days better, and what wore them down. They come back as things to keep doing or leave behind. */
+export const littleBetter = (b: Book) => [...little(b, "better"), ...plain(b, "c1.lifted.what")];
+export const littleWorse = (b: Book) => [...little(b, "worse"), ...plain(b, "c1.wore.what").map((l) => ({ ...l, t: beforeWhy(l.t) }))];
+/** Books from before 23 December had a grid of little things and two questions on each part of life. Ones with answers keep those pages. */
+export const listedBefore = (b: Book): boolean =>
+  Object.keys(b.answers).some((k) => /^c1\.(little\.|living\.\w+\.a\d$|hard\.(helped|differently)$)/.test(k));
+/**
+ * The hard parts are for getting things off their chest, and we say they stay on that page. So nothing here or anywhere
+ * else reads "c1.hard.": it's never quoted, suggested, weighed or used to pick something. (A test holds us to it.) The same
+ * goes for what they judge themselves for, on page 13: only the steps of that page repeat it.
+ */
+export const HARD_PARTS = /^(c1\.hard|c2\.self\.judge)/;
+export const wroteHardParts = (b: Book): boolean => Object.keys(b.answers).some((k) => HARD_PARTS.test(k) && !!current(b, k).trim());
+/** The book with those lines blank, for printing. */
+export function withoutHardParts(b: Book): Book {
+  const answers = Object.fromEntries(Object.entries(b.answers).map(([k, v]) => [k, HARD_PARTS.test(k) ? "" : v]));
+  const crossings = Object.fromEntries(Object.entries(b.crossings).filter(([k]) => !HARD_PARTS.test(k)));
+  return { ...b, answers, crossings };
+}
+export const leaving = (b: Book) => rows<{ t: string; instead: string }>(b, "c4.leave");
 
 /** The last word of the year the book is for: the year behind it. */
 export const pastYear = (b: Book) => b.year - 1;
 
 export function sentences(text: string): string[] {
-  return text.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter((s) => s.length > 3);
+  return text.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter((s) => s.length > 3);
+}
+
+/**
+ * Put a way to begin after what's already written, as its own sentence (or after a comma, where the ideas carry on a
+ * sentence). One they pressed and haven't written from yet gives way to the new one.
+ */
+export function addIdea(text: string, idea: string, ideas: string[]): string {
+  const start = (x: string) => (x.endsWith("…") ? `${x.slice(0, -1)} ` : x);
+  let t = text.trimEnd();
+  const fresh = (x: string) => { const s = start(x).trimEnd(); return t.endsWith(s) && /(^|[.,!?;]\s+|\n)$/.test(t.slice(0, t.length - s.length)); };
+  if (!idea.endsWith("…") && fresh(idea)) return text;
+  const unused = ideas.find((x) => x.endsWith("…") && fresh(x));
+  if (unused) t = t.slice(0, t.length - start(unused).trimEnd().length).trimEnd();
+  if (!t) return start(idea);
+  return t + (/[.,!?;:…]$/.test(t) ? " " : /^[a-z]/.test(idea) ? ", " : ". ") + start(idea);
 }
 
 /** A short label from a sentence, for a board tile: up to six words, no full stop. */
@@ -61,15 +168,32 @@ export function shortLabel(s: string): string {
 export function goalOptions(b: Book): Goal[] {
   const out: Goal[] = [];
   const tags: Record<string, string> = { spare: "Spare time", moving: "Moving", learning: "Learning", money: "Money", home: "Home" };
+  const more = moreOf(b) && sentences(current(b, "c2.moreLooks"))[0];
+  if (more) out.push({ title: more.charAt(0).toUpperCase() + more.slice(1).replace(/[.]$/, ""), tag: VALUE_TAG[moreOf(b)] ?? "Little things" });
+  const how = sentences(current(b, "c2.known.how"))[0];
+  if (how) out.push({ title: how.charAt(0).toUpperCase() + how.slice(1).replace(/[.]$/, ""), tag: "Little things" });
   for (const a of AREAS5) {
     const s = sentences(str(b, `c3.rest.${a.id}.a1`))[0];
     if (s) out.push({ title: s.replace(/[.]$/, ""), tag: tags[a.id] });
   }
   const w = sentences(str(b, "c3.work.w1"))[0];
   if (w) out.push({ title: w.replace(/[.]$/, ""), tag: "Work" });
+  // What it takes, most weeks, unless they already do it. One without a part of life is asked for one when it's chosen.
+  for (const d of doneBy(b)) {
+    const s = d.now !== "Already" && sentences(d.does)[0];
+    if (s) out.push({ title: s.charAt(0).toUpperCase() + s.slice(1).replace(/[.]$/, ""), tag: d.part });
+  }
+  const later = sentences(current(b, "c3.later"))[0];
+  if (later) out.push({ title: later.charAt(0).toUpperCase() + later.slice(1).replace(/[.]$/, ""), tag: "People" });
   for (const l of leaving(b)) if (l.instead) out.push({ title: l.instead.replace(/[.]$/, ""), tag: "Little things" });
   const seen = new Set<string>();
   return out.filter((g) => !seen.has(g.title) && seen.add(g.title));
+}
+
+/** What a goal is on the way to, if it's something they said they'd have to do most weeks. */
+export function goalLeadsTo(b: Book, title: string): string[] {
+  const same = (x: string) => x.toLowerCase().replace(/[.]$/, "");
+  return doneBy(b).filter((d) => d.t && d.does && same(sentences(d.does)[0] ?? "") === same(title)).map((d) => `I’ve ${d.t}`);
 }
 
 /** What "choose three" lists: the options, their own, and any of their three made smaller since. */
@@ -142,6 +266,7 @@ export function notThisYear(b: Book): Goal[] {
 /** Scene candidates for the board, from their 2031 writing. */
 export function sceneOptions(b: Book): Scene[] {
   const out: Scene[] = [];
+  for (const d of doneBy(b)) if (d.t) out.push({ words: shortLabel(d.t), full: `I’ve ${d.t}`, group: "What you’ve done" });
   for (const id of ["morning", "daytime", "evening", "night"])
     for (const s of sentences(str(b, `c3.weekday.${id}.text`))) out.push({ words: shortLabel(s), full: s, group: "Your ordinary weekday" });
   for (const a of AREAS5)
@@ -149,22 +274,15 @@ export function sceneOptions(b: Book): Scene[] {
   return out;
 }
 
-/** "What people come to you for", as chips for Chapter IV. */
+/** How other people see them, as chips for Chapter IV. */
 export function strengths(b: Book): string[] {
-  return ["c2.comeTo.message", "c2.comeTo.friends", "c2.comeTo.work", "c2.comeTo.easy"]
-    .map((k) => shortLabel(current(b, k)))
+  return [...things(current(b, "c2.others.come")), ...["message", "friends", "work", "easy"].map((k) => current(b, `c2.comeTo.${k}`))]
+    .map((x) => x.trim().replace(/[.]$/, "")).map((x) => x.charAt(0).toUpperCase() + x.slice(1))
     .filter(Boolean);
 }
 
 export function valueOptions(b: Book): string[] {
   return [...VALUES, ...list<string>(b, "c2.ownValues")];
-}
-
-/** Moments from their year, to jog Chapter II. */
-export function yearMoments(b: Book): string[] {
-  const r = remembered(b).map((m) => shortLabel(m.text));
-  const p = rows<{ did: string }>(b, "c1.proud").map((x) => shortLabel(x?.did ?? ""));
-  return [...r, ...p].filter(Boolean).slice(0, 6);
 }
 
 // ---------- Across your life (§11.4)
@@ -199,7 +317,9 @@ export function acrossLife(b: Book): LifeRow[] {
   }
   // Never the hard part ("c1.hard."): nothing repeats it outside its own page.
   text.wellbeing.push(...leaving(b).map((l) => l.instead), ...littleBetter(b).map((l) => l.t), ...littleWorse(b).map((l) => l.t));
-  text.purpose.push(str(b, "c3.work.w1"), str(b, "c3.work.w2"), str(b, "c2.known.work"));
+  for (const d of doneBy(b)) if (d.part) text[TAG_TO_LIFE[d.part]].push(d.t && `I’ve ${d.t}`, d.does && `I ${d.does}`);
+  text.connections.push(current(b, "c3.later"));
+  text.purpose.push(str(b, "c3.work.w1"), str(b, "c3.work.w2"), saidAtWork(b));
   text.connections.push(...rows<{ name: string; line: string }>(b, "c1.people").map((p) => (p ? `${p.name} ${p.line}` : "")), str(b, "c3.become.people"), str(b, "c6.corner.name"));
 
   return LIFE.map((l) => {

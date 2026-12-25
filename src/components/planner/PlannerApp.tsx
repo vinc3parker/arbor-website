@@ -1,25 +1,24 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
-  bookYear, CHAPTER_IDS, chaptersWritten, dryChapter, longDate, newBook, seal, timeLabel, type Book, type ChapterId, type CoverId,
+  bookYear, chaptersWritten, dryChapter, longDate, newBook, seal, type Book, type ChapterId, type CoverId,
 } from "@/lib/planner/book";
-import { CHAPTERS, CHAPTER_BY_ID, COVERS, STEPS, STEP_BY_ID, stepIndex, stepsOf } from "@/lib/planner/content";
+import { CHAPTER_BY_ID, COVERS } from "@/lib/planner/content";
+import { carryOn, pageFrom, withMark } from "@/lib/planner/places";
 import { track } from "@/lib/planner/analytics";
-import { deleteBook, exportBook, getPhoto, importBook, listBooks, photoIds, putBook, putPhoto, shrink } from "@/lib/planner/store";
-import { Cover } from "./Cover";
-import { BookColumn, StepFrame, TopBar } from "./Shell";
-import { YearRing } from "./YearRing";
-import { ConstellationMark } from "./ConstellationMark";
-import { BlocksStep, TabsStep } from "./steps/Blocks";
-import { Board, CustomStep } from "./steps/Custom";
-import { shareCard } from "./shareCard";
-import { Arbor, Ctx, Ink, download, useObjectUrls, Why } from "./ui";
+import { deleteBook, getPhoto, importBook, listBooks, photoIds, putBook, putPhoto, shrink } from "@/lib/planner/store";
+import { Cover, tagSize } from "./Cover";
+import { BookMove, placeOf, type Move } from "./BookMove";
+import { Ending } from "./Ending";
+import { OpenBook, isSpread, spreadAt } from "./OpenBook";
+import { TopBar } from "./Shell";
+import { backTo, calm, getFan, setFan, spotOf, type Spot } from "./handoff";
+import { Ctx, useObjectUrls } from "./ui";
 
-// Arbor Planner (docs/arbor-year.md): the screens around the steps, and the
-// book kept on this device. Screens: shelf, pick, contents, a step, a
-// chapter's end (done:cN), seal, ready. `?b=<id>&at=<screen>` lets a reload
-// carry on where they were.
+// Arbor Planner (docs/arbor-year.md): the book kept on this device, and the
+// screens around it. Screens: shelf, pick, contents, a page of the book
+// ("p6") and ready. `?b=<id>&at=<screen>` lets a reload carry on where they were.
 
 type Screen = string;
 
@@ -37,21 +36,42 @@ function writeUrl(b: string | null, at: string | null, push: boolean) {
   if (push) window.history.pushState(null, "", s); else window.history.replaceState(null, "", s);
 }
 
-/** Where to carry on in a book. */
-function resumeAt(b: Book): Screen {
-  if (b.sealedAt) return "ready";
-  if (b.at && (STEP_BY_ID[b.at] || b.at === "contents" || b.at === "seal" || b.at.startsWith("done:"))) return b.at;
-  return "contents";
+/** The screen a link means. Any page can be looked at; an old link to a step opens its part of the book. */
+function screenFor(b: Book, at: string | null): Screen {
+  if (at === "ready") return b.sealedAt ? at : "contents";
+  const n = pageFrom(at);
+  return n ? `p${n}` : "contents";
 }
 
-function nextChapter(b: Book): ChapterId | null {
-  return CHAPTER_IDS.find((c) => !b.dry[c]) ?? null;
+/** Room for both pages of the open book. */
+const WIDE = "(min-width: 760px)";
+const onWide = (f: () => void) => { const m = window.matchMedia(WIDE); m.addEventListener("change", f); return () => m.removeEventListener("change", f); };
+
+/** Where to carry on in a book: at the page they were on, or at the contents if the next part isn't begun. */
+function resumeAt(b: Book): Screen {
+  if (b.sealedAt) return "ready";
+  const n = carryOn(b);
+  return n ? `p${n}` : "contents";
 }
+
+/** The parts that end with something drawing itself, and where. */
+type Drawn = "c1" | "c2";
+const DRAWN_ON: Record<Drawn, Screen> = { c1: "p3", c2: "p16" };
 
 export function PlannerApp() {
   const [book, setBook] = useState<Book | null>(null);
-  const [screen, setScreen] = useState<Screen>("loading");
+  // Coming from the landing's fan, the choice is there from the first frame.
+  const [screen, setScreen] = useState<Screen>(() => (getFan() ? "pick" : "loading"));
   const [shelf, setShelf] = useState<Book[]>([]);
+  const [move, setMove] = useState<Move | null>(null);
+  // The part they've just finished: its box is ticked in front of them when they're next at the contents.
+  const [fresh, setFresh] = useState<ChapterId>();
+  const finished = useRef<ChapterId>(undefined);
+  // Part I ends with their year drawing itself on page 3, and Part II with its constellation coming out on page 16.
+  const [drawing, setDrawing] = useState<Drawn>();
+  const wide = useSyncExternalStore(onWide, () => window.matchMedia(WIDE).matches, () => true);
+  const at = useRef<Screen>("loading");
+  useEffect(() => { at.current = screen; }, [screen]);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef<Book | null>(null);
   const [saved, setSaved] = useState<"saved" | "saving" | "error">("saved");
@@ -68,7 +88,7 @@ export function PlannerApp() {
         const opened = stale ? { ...found, sittings: found.sittings + 1 } : found;
         setBook(opened);
         latest.current = opened;
-        const s = at && (STEP_BY_ID[at] || ["contents", "seal", "ready"].includes(at) || at.startsWith("done:")) ? at : resumeAt(opened);
+        const s = at ? screenFor(opened, at) : resumeAt(opened);
         setScreen(s);
         writeUrl(opened.id, s, false);
         track({ name: "planner_start", params: { resumed: true } });
@@ -100,7 +120,7 @@ export function PlannerApp() {
     const f = async () => {
       const { b, at } = readUrl();
       if (!b) { const books = await listBooks().catch(() => []); setBook(null); setShelf(books); setScreen(at === "pick" && !thisYears(books) ? "pick" : "shelf"); return; }
-      if (latest.current?.id === b && at) setScreen(at);
+      if (latest.current?.id === b && at) setScreen(screenFor(latest.current, at));
     };
     window.addEventListener("popstate", f);
     return () => window.removeEventListener("popstate", f);
@@ -148,18 +168,29 @@ export function PlannerApp() {
   const addPhoto = useCallback(async (file: File) => putPhoto(await shrink(file)), []);
 
   // ---------- moving about
-  const go = useCallback((s: Screen, push = true) => {
-    setScreen(s);
+  const go = useCallback((to: Screen, push = true) => {
     const b = latest.current;
-    if (b) {
-      update((x) => ({ ...x, at: s }));
-      writeUrl(b.id, s, push);
-    } else writeUrl(null, s === "pick" ? "pick" : null, push);
-    if (STEP_BY_ID[s]) track({ name: "planner_step", params: { step: s } });
+    const s = b ? screenFor(b, to) : to;
+    const was = at.current;
+    if (b && s !== was) {
+      if (s === "contents") { setFresh(finished.current); finished.current = undefined; }
+      const turns = isSpread(was) && isSpread(s) && spreadAt(s, wide) !== spreadAt(was, wide);
+      const back = turns && spreadAt(s, wide) < spreadAt(was, wide);
+      const [held, closed] = [s === "ready" && isSpread(was) && placeOf(".pl-held"), was === "ready" && s === "contents" && placeOf(".pl-finished")];
+      setMove(calm() ? null
+        : turns ? { id: Date.now(), kind: "turn", first: back ? s : was, then: back ? was : s, back }
+        : held ? { id: Date.now(), kind: "close", at: was, from: held }
+        : closed ? { id: Date.now(), kind: "open", from: closed }
+        : null);
+    }
+    setDrawing((d) => (d && s === DRAWN_ON[d] ? d : undefined));
+    setScreen(s);
+    if (b) writeUrl(b.id, s, push); else writeUrl(null, s === "pick" ? "pick" : null, push);
+    if (pageFrom(s)) track({ name: "planner_step", params: { step: s } });
     window.scrollTo({ top: 0 });
-  }, [update]);
+  }, [wide]);
 
-  const start = (cover: CoverId, name: string) => {
+  const start = (cover: CoverId, name: string, from: Spot) => {
     // One book a year, made once: never a second, even from an old tab.
     const had = thisYears(shelf);
     if (had) { openBook(had); return; }
@@ -168,15 +199,24 @@ export function PlannerApp() {
     setBook(b);
     putBook(b).catch(() => setSaved("error"));
     track({ name: "planner_start", params: { resumed: false } });
+    if (!calm()) setMove({ id: 0, kind: "open", from: { ...from, height: from.width * 1.42 } });
     setScreen("contents");
     writeUrl(b.id, "contents", true);
+    window.scrollTo({ top: 0 });
   };
 
-  const finishChapter = (ch: ChapterId) => {
-    update((b) => dryChapter(b, ch));
+  const finish = (ch: ChapterId) => {
+    update((b) => dryChapter(withMark(b, CHAPTER_BY_ID[ch].pages[1]), ch));
     track({ name: "planner_chapter", params: { chapter: ch } });
     setTimeout(flush, 0);
-    go(`done:${ch}`);
+    finished.current = ch;
+    if (ch === "c1" || ch === "c2") { setDrawing(ch); go(DRAWN_ON[ch]); }
+    else go("contents");
+  };
+  const sealIt = () => {
+    update((b) => seal(b));
+    track({ name: "planner_sealed" });
+    setTimeout(flush, 0);
   };
 
   const openBook = (b: Book) => {
@@ -197,269 +237,128 @@ export function PlannerApp() {
     return <Pick onStart={start} onBack={shelf.length ? () => go("shelf") : undefined} />;
   }
 
-  const savedNote = saved === "error" ? "Couldn’t save on this device" : saved === "saving" ? "Saving…" : "Saved on this device";
+  const savedNote = saved === "error" ? "Couldn’t save" : saved === "saving" ? "Saving…" : "Saved";
   const home = () => go(book.sealedAt ? "ready" : "contents");
 
-  let body: React.ReactNode;
-  let ch: ChapterId | undefined;
-  if (screen === "contents") body = <Contents book={book} go={go} toShelf={() => { flush(); setBook(null); latest.current = null; listBooks().then(setShelf); setScreen("shelf"); writeUrl(null, null, true); }} />;
-  else if (screen.startsWith("done:")) { ch = screen.slice(5) as ChapterId; body = <ChapterDone book={book} ch={ch} go={go} photos={photos} />; }
-  else if (screen === "seal") body = <Seal book={book} photos={photos} onSeal={() => { update((b) => seal(b)); track({ name: "planner_sealed" }); setTimeout(flush, 0); go("ready"); }} go={go} />;
-  else if (screen === "ready") body = <Ready book={book} photos={photos} go={go} />;
-  else {
-    const step = STEP_BY_ID[screen] ?? STEPS[0];
-    ch = step.ch;
-    const i = stepIndex(step.id);
-    const last = stepsOf(step.ch).at(-1)!.id === step.id;
-    const next = () => (last ? finishChapter(step.ch) : go(STEPS[i + 1].id));
-    const back = () => (step.intro ? go("contents") : go(STEPS[i - 1].id));
-    body = (
-      <StepFrame step={step} book={book} photos={photos} go={go} nav={<Nav label={book.dry[step.ch] && last ? "Back to contents" : step.next} onNext={book.dry[step.ch] && last ? () => go("contents") : next} onBack={back} />}>
-        {step.intro ? <Intro step={step} /> : (
-          // Keyed by step, so a tab or a half-made crossing-out never carries over to the next one.
-          <Fragment key={step.id}>
-            {step.arbor && <Arbor>{step.arbor}</Arbor>}
-            {step.tabs ? <TabsStep step={step} /> : step.custom ? <CustomStep kind={step.custom} /> : <BlocksStep step={step} />}
-            {step.hint && <p className="pl-hint">{step.hint}</p>}
-            {step.why && <Why>{step.why}</Why>}
-          </Fragment>
-        )}
-      </StepFrame>
+  const moving = move && <BookMove key={move.id} book={book} move={move} photos={photos} wide={wide} onDone={() => setMove(null)} />;
+  const toShelf = () => { flush(); setBook(null); latest.current = null; listBooks().then(setShelf); setScreen("shelf"); writeUrl(null, null, true); };
+  // Nothing may save it again once it's gone.
+  const clear = async () => { if (saveTimer.current) clearTimeout(saveTimer.current); latest.current = null; await deleteBook(book); window.location.replace("/year"); };
+  if (isSpread(screen)) {
+    return (
+      <div className="pl" data-ring={drawing === "c1" ? (move ? "wait" : "draw") : undefined} data-sky={drawing === "c2" ? (move ? "wait" : "draw") : undefined}>
+        <a href="#main" className="pl-sr">Skip to your book</a>
+        <TopBar book={book} note={savedNote} onHome={home} />
+        <Ctx.Provider value={ctx}><OpenBook screen={screen} book={book} photos={photos} wide={wide} go={go} toShelf={toShelf} moving={move?.kind === "close" ? undefined : move?.kind} fresh={fresh} drawn={move ? undefined : drawing} onDrawn={() => setDrawing(undefined)} onFinish={finish} onSeal={sealIt} /></Ctx.Provider>
+        {moving}
+      </div>
     );
   }
 
   return (
-    <Ctx.Provider value={ctx}>
-      <div className="pl">
-        <a href="#main" className="pl-sr">Skip to the writing</a>
-        <TopBar book={book} ch={ch} note={savedNote} onHome={home} />
-        {body}
-      </div>
-    </Ctx.Provider>
+    <div className="pl">
+      <a href="#main" className="pl-sr">Skip to your book</a>
+      <TopBar book={book} note={savedNote} onHome={home} />
+      <Ending book={book} landing={!!move} onOpen={() => go("contents")} onShelf={toShelf} onClear={clear} />
+      {moving}
+    </div>
   );
 }
 
 // ---------------------------------------------------------------- screens
 
-function Nav({ label, onNext, onBack }: { label: string; onNext: () => void; onBack?: () => void }) {
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); onNext(); } };
-    window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
-  }, [onNext]);
-  return (
-    <div className="pl-nav pl-noprint">
-      {onBack && <button type="button" className="pl-btn pl-btn--ghost" onClick={onBack} aria-label="Back">←</button>}
-      <button type="button" className="pl-btn pl-btn--main" onClick={onNext}>{label}</button>
-      <span className="pl-kbd"><span>⌘</span><span>↵</span> to carry on</span>
-    </div>
-  );
-}
-
-function Intro({ step }: { step: (typeof STEPS)[number] }) {
-  const c = CHAPTER_BY_ID[step.ch];
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 18, paddingTop: 12 }}>
-      <span style={{ fontSize: 12, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--amber)" }}>Chapter {c.num} · about {c.mins} minutes</span>
-      <h1 className="serif" style={{ margin: 0, fontWeight: 400, fontSize: "clamp(34px, 6vw, 48px)", lineHeight: 1.1 }}>{c.title}</h1>
-      {step.intro?.lead && <p className="serif" style={{ margin: 0, fontStyle: "italic", fontSize: 19, color: "var(--text-2)" }}>{step.intro.lead}</p>}
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <span style={{ fontSize: 12, color: "var(--text-3)" }}>You’ll leave with</span>
-        {step.intro?.leave.map((l) => <span key={l} style={{ display: "flex", gap: 10, fontSize: 15 }}><span style={{ color: "var(--amber)" }}>·</span>{l}</span>)}
-      </div>
-      <span style={{ fontSize: 13, color: "var(--text-2)" }}>Writes pages {c.pages[0]} to {c.pages[1]} of your book.</span>
-      {step.why && <Why>{step.why}</Why>}
-    </div>
-  );
-}
-
-function Pick({ onStart, onBack }: { onStart: (c: CoverId, name: string) => void; onBack?: () => void }) {
-  const [cover, setCover] = useState<CoverId>("contour");
+/**
+ * Pick your book, then sign it. The three stand side by side and none is picked for them. Pick one and the others
+ * drop away, it comes to the middle, and a label floats down on to it for their name.
+ */
+function Pick({ onStart, onBack }: { onStart: (c: CoverId, name: string, from: Spot) => void; onBack?: () => void }) {
+  const [cover, setCover] = useState<CoverId | null>(null);
   const [name, setName] = useState("");
-  const year = new Date().getMonth() === 0 ? new Date().getFullYear() : new Date().getFullYear() + 1;
+  const [spreading] = useState(() => !!getFan());
+  const row = useRef<HTMLDivElement>(null);
+  const mine = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const begin = useRef<HTMLButtonElement>(null);
+  // Where each book was a moment ago: in the landing's fan, in the row, or in the middle.
+  const was = useRef<Partial<Record<CoverId, Spot>> | null>(null);
+  const year = bookYear();
+
+  const choose = (id: CoverId) => {
+    was.current = Object.fromEntries(COVERS.map((c, i) => [c.id, spotOf(row.current!.children[i].firstElementChild as HTMLElement)]));
+    setCover(id);
+  };
+  const change = () => {
+    was.current = { [cover!]: spotOf(mine.current!.firstElementChild as HTMLElement) };
+    setCover(null);
+  };
+
+  useLayoutEffect(() => {
+    const fan = getFan();
+    const from = was.current ?? (fan && Object.fromEntries(COVERS.map((c, i) => [c.id, fan[i]])));
+    if (!from || calm()) { setFan(null); return; }
+    const below = window.innerHeight;
+    const settle = "cubic-bezier(0.3, 0.9, 0.25, 1)";
+    const moves = [...document.querySelectorAll<HTMLElement>("[data-book]")].map((el, i) => {
+      const spot = from[el.dataset.book as CoverId];
+      const lean = (COVERS.findIndex((c) => c.id === el.dataset.book) - 1) || (i ? 1 : -1);
+      if (el.dataset.falling) {
+        const start = backTo(spot!, el);
+        return el.animate([{ transform: start }, { transform: `translate(${lean * 40}px, ${below}px) ${start} rotate(${lean * 32}deg)` }], { duration: 760, delay: i * 90, easing: "cubic-bezier(0.5, 0, 0.85, 0.5)", fill: "both" });
+      }
+      // The ones that had dropped away come back up from below.
+      const start = spot ? backTo(spot, el) : `translateY(${below}px) rotate(${lean * 24}deg)`;
+      return el.animate([{ transform: start }, { transform: "none" }], { duration: 800, delay: cover ? 100 : 70 * (2 - i), easing: settle, fill: "backwards" });
+    });
+    Promise.all(moves.map((m) => m.finished)).then(() => setFan(null)).catch(() => {});
+    return () => moves.forEach((m) => m.cancel());
+  }, [cover]);
+
+  // Ready to write as the label lands. On a phone that would throw the keyboard over it, so they tap it themselves.
+  useEffect(() => {
+    if (!cover) return;
+    const t = setTimeout(() => (window.matchMedia("(hover: hover)").matches ? field : begin).current?.focus({ preventScroll: true }), calm() ? 0 : 1300);
+    return () => clearTimeout(t);
+  }, [cover]);
+
+  const picked = COVERS.find((c) => c.id === cover);
   return (
     <div className="pl">
       <TopBar onHome={onBack} />
-      <main className="pl-main" style={{ maxWidth: 880, margin: "0 auto" }} id="main">
-        <Arbor>Pick your book. It’s yours for the year: the cover locks when you begin.</Arbor>
-        <div role="radiogroup" aria-label="Cover" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(118px, 1fr))", gap: 18 }}>
-          {COVERS.map((c) => (
-            <button key={c.id} type="button" role="radio" aria-checked={cover === c.id} onClick={() => setCover(c.id)} style={{ all: "unset", cursor: "pointer", display: "flex", flexDirection: "column", gap: 8, alignItems: "center", padding: 8, borderRadius: 10, outline: cover === c.id ? "2px solid var(--amber)" : "none" }}>
-              <Cover cover={c.id} year={year} width={104} />
-              <span style={{ fontSize: 13, fontWeight: 500 }}>{c.name}</span>
-              <span style={{ fontSize: 11.5, color: "var(--text-3)" }}>{c.desc}</span>
-            </button>
-          ))}
-        </div>
-        <div className="pl-paper" style={{ maxWidth: 420 }}>
-          <span className="pl-flabel">Your name, for the cover and title page</span>
-          <Ink label="Your name" value={name} onChange={(v) => setName(v.replace(/\n/g, "").slice(0, 40))} placeholder="A first name is enough" />
-        </div>
-        <div className="pl-nav">
-          {onBack && <button type="button" className="pl-btn pl-btn--ghost" onClick={onBack}>Your shelf</button>}
-          <button type="button" className="pl-btn pl-btn--main" onClick={() => onStart(cover, name)}>Begin My {year}</button>
-        </div>
-        <p className="pl-hint">Everything you write stays on this device.</p>
-      </main>
-    </div>
-  );
-}
-
-function Contents({ book, go, toShelf }: { book: Book; go: (s: Screen) => void; toShelf: () => void }) {
-  const nc = nextChapter(book);
-  return (
-    <div className="pl-body">
-      <aside className="pl-rail pl-noprint" />
-      <main className="pl-main" id="main">
-        <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
-          <Cover cover={book.cover} year={book.year} name={book.name} width={92} />
-          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            <h1 className="serif" style={{ margin: 0, fontWeight: 400, fontSize: 34 }}>{book.title}</h1>
-            <span style={{ fontSize: 13, color: "var(--text-2)" }}>Begun {longDate(book.begunAt)} · {chaptersWritten(book)} of 6 chapters · {timeLabel(book.timeMs)}</span>
-          </div>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-          {CHAPTERS.map((c) => {
-            const dry = !!book.dry[c.id];
-            const here = c.id === nc;
-            return (
-              <button key={c.id} type="button" onClick={() => go(`${c.id}.start`)} style={{ all: "unset", cursor: "pointer", display: "flex", gap: 16, alignItems: "baseline", padding: "14px 12px", borderRadius: 10, background: here ? "rgba(240,226,200,.07)" : undefined, borderBottom: "1px solid var(--line)" }}>
-                <span className="serif" style={{ width: 30, color: "var(--amber)", fontSize: 18 }}>{c.num}</span>
-                <span style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2 }}>
-                  <span className="serif" style={{ fontSize: 20 }}>{c.title}</span>
-                  <span style={{ fontSize: 12, color: "var(--text-3)" }}>{dry ? `Written · ink dried ${longDate(book.dry[c.id]!)}` : `About ${c.mins} minutes · pages ${c.pages[0]}–${c.pages[1]}`}</span>
-                </span>
-                <span style={{ fontSize: 13, color: dry ? "var(--amber)" : here ? "var(--text)" : "var(--text-3)" }}>{dry ? "✓" : here ? "Begin →" : ""}</span>
+      <main className="pl-choose" data-spreading={spreading || undefined} id="main">
+        <h1 key={cover ? "sign" : "pick"} className="serif">{cover ? "Make it yours" : "Pick your book"}</h1>
+        {!picked ? (
+          <div ref={row} className="pl-picks">
+            {COVERS.map((c) => (
+              <button key={c.id} type="button" className="pl-pick" data-book={c.id} aria-label={`${c.name}. ${c.desc}`} onClick={() => choose(c.id)}>
+                <Cover cover={c.id} year={year} width="fluid" className="pl-pickcover" />
               </button>
-            );
-          })}
-        </div>
-        <div className="pl-nav">
-          {nc ? <button type="button" className="pl-btn pl-btn--main" onClick={() => go(book.at && STEP_BY_ID[book.at]?.ch === nc ? book.at : `${nc}.start`)}>{book.at && STEP_BY_ID[book.at]?.ch === nc ? "Carry on where you left off" : `Begin Chapter ${CHAPTER_BY_ID[nc].num}`}</button>
-            : <button type="button" className="pl-btn pl-btn--main" onClick={() => go("seal")}>Seal your book</button>}
-          <button type="button" className="pl-btn pl-btn--ghost" onClick={toShelf}>Your shelf</button>
-        </div>
-        <p className="pl-hint">Do it in one sitting, or a chapter at a time. Your book is saved on this device as you write: come back to this page to carry on.</p>
-      </main>
-      <BookColumn book={book} page={2} photos={{}} />
-    </div>
-  );
-}
-
-function ChapterDone({ book, ch, go, photos }: { book: Book; ch: ChapterId; go: (s: Screen) => void; photos: Record<string, string> }) {
-  const c = CHAPTER_BY_ID[ch];
-  const nc = nextChapter(book);
-  return (
-    <div className="pl-body">
-      <aside className="pl-rail pl-noprint" />
-      <main className="pl-main" id="main" style={{ alignItems: "flex-start" }}>
-        <span style={{ fontSize: 12, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--amber)" }}>Chapter {c.num} written</span>
-        <h1 className="serif" style={{ margin: 0, fontWeight: 400, fontSize: 40, lineHeight: 1.1 }}>{ch === "c2" ? "The year you’ve been living" : c.title}</h1>
-        {ch === "c1" && <YearRing b={book} size={220} />}
-        {ch === "c2" && <ConstellationMark />}
-        {ch === "c5" && <Board size="small" />}
-        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: "var(--text-2)", maxWidth: 520 }}>
-          The ink on pages {c.pages[0]} to {c.pages[1]} is dry. You can still cross a line out and write beside it, the way you would on paper.
-        </p>
-        <div className="pl-nav">
-          {nc ? <button type="button" className="pl-btn pl-btn--main" onClick={() => go(`${nc}.start`)}>Next: Chapter {CHAPTER_BY_ID[nc].num}</button>
-            : <button type="button" className="pl-btn pl-btn--main" onClick={() => go("seal")}>Seal your book</button>}
-          <button type="button" className="pl-btn pl-btn--ghost" onClick={() => go("contents")}>Stop here for now</button>
-        </div>
-      </main>
-      <BookColumn book={book} page={c.pages[1]} photos={photos} />
-    </div>
-  );
-}
-
-function Seal({ book, onSeal, go, photos }: { book: Book; onSeal: () => void; go: (s: Screen) => void; photos: Record<string, string> }) {
-  const [p, setP] = useState(0);
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
-  const done = useRef(false);
-  const stop = () => { if (timer.current) clearInterval(timer.current); timer.current = null; if (!done.current) setP(0); };
-  const hold = () => {
-    if (timer.current) return;
-    const t0 = Date.now();
-    timer.current = setInterval(() => {
-      const v = Math.min(1, (Date.now() - t0) / 1200);
-      setP(v);
-      if (v >= 1 && !done.current) { done.current = true; stop(); onSeal(); }
-    }, 30);
-  };
-  const missing = CHAPTERS.filter((c) => !book.dry[c.id]);
-  return (
-    <div className="pl-body">
-      <aside className="pl-rail pl-noprint" />
-      <main className="pl-main" id="main" style={{ alignItems: "center", textAlign: "center" }}>
-        <h1 className="serif" style={{ margin: 0, fontWeight: 400, fontSize: 40 }}>Seal {book.title}</h1>
-        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: "var(--text-2)", maxWidth: 460 }}>
-          Sealing finishes the book. Every page dries, the wax goes on page 31, and your outputs are ready. You can still read it and cross lines out.
-        </p>
-        {missing.length > 0 && <p className="pl-hint">Chapter {missing.map((c) => c.num).join(", ")} {missing.length === 1 ? "isn’t" : "aren’t"} finished. You can seal anyway: the empty lines stay ruled.</p>}
-        <button
-          type="button"
-          aria-label="Press and hold to seal your book, or press Enter"
-          onPointerDown={hold}
-          onPointerUp={stop}
-          onPointerLeave={stop}
-          onClick={(e) => { if (e.detail === 0 && !done.current) { done.current = true; onSeal(); } }}
-          style={{ all: "unset", cursor: "pointer", width: 180, height: 180, borderRadius: "50%", display: "grid", placeItems: "center", touchAction: "none", userSelect: "none", background: `conic-gradient(#4f6e55 ${p * 360}deg, rgba(240,226,200,.1) 0)`, boxShadow: "inset 0 0 0 10px #231915" }}
-        >
-          <span className="serif" style={{ fontSize: 18, lineHeight: 1.3 }}>Press<br />and hold</span>
-        </button>
-        <span style={{ fontSize: 12, color: "var(--text-3)" }}>or press Enter</span>
-        <button type="button" className="pl-btn pl-btn--ghost pl-btn--small" onClick={() => go("contents")}>Not yet</button>
-      </main>
-      <BookColumn book={book} page={31} photos={photos} />
-    </div>
-  );
-}
-
-function Ready({ book, go, photos }: { book: Book; go: (s: Screen) => void; photos: Record<string, string> }) {
-  const [msg, setMsg] = useState("");
-  const share = async () => {
-    try {
-      const blob = await shareCard(book);
-      const file = new File([blob], `arbor-${book.year}.png`, { type: "image/png" });
-      track({ name: "planner_output", params: { output: "share" } });
-      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: book.title });
-      else download(blob, file.name);
-    } catch { /* they closed the share sheet */ }
-  };
-  const outputs: { label: string; sub: string; act: () => void }[] = [
-    { label: "Read and print your book", sub: "32 pages at A5, or save as a PDF", act: () => { track({ name: "planner_output", params: { output: "pdf" } }); window.open(`/year/book?b=${book.id}`, "_blank"); } },
-    { label: "Print page 19 for the fridge", sub: "This year is for, and your three", act: () => { track({ name: "planner_output", params: { output: "page19" } }); window.open(`/year/book?b=${book.id}&page=19`, "_blank"); } },
-    { label: "Share a card", sub: "The cover and how long it took. None of your words", act: share },
-    { label: "Download your book file", sub: "Keep a copy, or open it on another device", act: async () => { download(await exportBook(book), `arbor-${book.year}-${book.id.slice(0, 8)}.arbor.json`); track({ name: "planner_output", params: { output: "book_file" } }); setMsg("Book file downloaded. Open it from your shelf on any device."); } },
-  ];
-  return (
-    <div className="pl-body">
-      <aside className="pl-rail pl-noprint" />
-      <main className="pl-main" id="main">
-        <div style={{ display: "flex", gap: 22, alignItems: "center", flexWrap: "wrap" }}>
-          <Cover cover={book.cover} year={book.year} name={book.name} width={120} />
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            <span style={{ fontSize: 12, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--amber)" }}>{book.sealedAt ? "Your book is ready" : "Not sealed yet"}</span>
-            <h1 className="serif" style={{ margin: 0, fontWeight: 400, fontSize: 40 }}>{book.title}</h1>
-            <span style={{ fontSize: 13, color: "var(--text-2)" }}>{timeLabel(book.timeMs)} · {book.sittings} {book.sittings === 1 ? "sitting" : "sittings"} · {chaptersWritten(book)} chapters · 32 pages{book.sealedAt ? ` · sealed ${longDate(book.sealedAt)}` : ""}</span>
+            ))}
           </div>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {outputs.map((o) => (
-            <button key={o.label} type="button" onClick={o.act} style={{ all: "unset", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, padding: "14px 16px", borderRadius: 12, border: "1px solid var(--line)", background: "rgba(240,226,200,.04)" }}>
-              <span style={{ display: "flex", flexDirection: "column", gap: 2 }}><span style={{ fontSize: 15, fontWeight: 500 }}>{o.label}</span><span style={{ fontSize: 12.5, color: "var(--text-3)" }}>{o.sub}</span></span>
-              <span style={{ color: "var(--amber)" }}>→</span>
-            </button>
-          ))}
-        </div>
-        {msg && <p className="pl-hint" role="status">{msg}</p>}
-        <Why>Open it again at each season check-in. Your calendar has the dates.</Why>
-        <div className="pl-nav">
-          <button type="button" className="pl-btn pl-btn--ghost" onClick={() => go("contents")}>Contents</button>
-          <a className="pl-btn pl-btn--ghost" href="/year/write" onClick={(e) => { e.preventDefault(); window.location.href = "/year/write"; }}>Your shelf</a>
-        </div>
+        ) : (
+          <>
+            <div className="pl-stage">
+              {COVERS.filter((c) => c.id !== cover).map((c) => (
+                <div key={c.id} className="pl-fallen" data-book={c.id} data-falling="true"><Cover cover={c.id} year={year} width="fluid" className="pl-pickcover" /></div>
+              ))}
+              <div ref={mine} className="pl-mine" data-book={picked.id}>
+                <Cover cover={picked.id} year={year} width="fluid" className="pl-pickcover" sign={
+                  <input
+                    ref={field} className="pl-signature" style={{ fontSize: tagSize(name || "Your name") }} value={name} maxLength={40}
+                    aria-label="Your name, for the cover" placeholder="Your name" autoComplete="given-name" autoCapitalize="words" spellCheck={false} enterKeyHint="done"
+                    onChange={(e) => setName(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); begin.current?.focus(); } }}
+                  />
+                } />
+              </div>
+            </div>
+            <div className="pl-sign">
+              <button ref={begin} type="button" className="pl-btn pl-btn--main" onClick={() => onStart(picked.id, name, spotOf(mine.current!))}>Begin My {year}</button>
+              <button type="button" className="pl-btn pl-btn--ghost" onClick={change}>Change book</button>
+              <p className="pl-hint">The cover is yours for the year once you begin.</p>
+            </div>
+          </>
+        )}
       </main>
-      <BookColumn book={book} page={1} photos={photos} />
     </div>
   );
 }
@@ -480,7 +379,6 @@ function Shelf({ books, onOpen, onNew, onChange }: { books: Book[]; onOpen: (b: 
       <TopBar />
       <main className="pl-main" style={{ maxWidth: 880, margin: "0 auto" }} id="main">
         <h1 className="serif" style={{ margin: 0, fontWeight: 400, fontSize: 38 }}>Your shelf</h1>
-        <p className="pl-hint">Books kept on this device.</p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 28 }}>
           {books.map((b) => (
             <div key={b.id} style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-start" }}>
