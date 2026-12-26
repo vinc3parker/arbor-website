@@ -101,6 +101,9 @@ export function set(book: Book, path: string, value: unknown): Book {
 export function written(book: Book, path: string): string {
   const own = str(book, path);
   if (own) return own;
+  // One line of a part of the map (map.ts): "c3.life.health.1".
+  const line = /^(c3\.life\.\w+)\.(\d+)$/.exec(path);
+  if (line) return str(book, line[1]).split("\n").filter((x) => x.trim())[Number(line[2])]?.trim() ?? "";
   const m = /^(.+)\.(\d+)\.(\w+)$/.exec(path);
   const v = m ? list<Record<string, unknown> | null>(book, m[1])[Number(m[2])]?.[m[3]] : undefined;
   return typeof v === "string" ? v : "";

@@ -301,13 +301,34 @@ After the chapter:
 
 ### 5.4 Chapter III · Five years from now (about 12 min, plus 5 for the letter)
 
-> **26 December, evening: seven parts.** The book now narrows step by step: III My life (everything they hope for, on the
+> **26 December, evening: seven parts.** The book now narrows step by step: III What I want from life (everything they hope for, on the
 > eight parts of life), IV Five years from now (my life in 2031, one
 > ordinary day in it, a letter back), V My board (their own few words, and
 > pictures for each), VI This year (the calendar, three from the map, Leave in 2026), VII Working back (to a week). Parts
 > III, IV and V are built in that shape, and so is VI. VII still holds the old pages (working back, my week, the
 > hard days, into the year) until each is reviewed. Answers live under their part: `c3.life.<area>`, `c4.date`, `c4.scene`, `c5.words`,
 > `c5.board`, `c6.three`, `c6.plan`, `c6.leave`, `c7.plan`, `c7.first`.
+>
+> **Part III, what I want from life (rebuilt 26 Dec, Vince).** Pages 18 and 19, one map across both. It was called My life, with
+> four ruled lines under each part, and read as a form. Now it's only bubbles: "My life" on the fold, the eight parts of life
+> round it, and nothing else until they press one.
+>
+> - **Pressing a part grows a branch**, and they write on the end of it, on the page. There's no slip: the part's question is
+>   under the line they're writing on.
+> - **A branch can branch**, once ("Running", then "Sub-18 5k"). The first is a direction and the second something they could go
+>   after. It's offered under the line ("Branch off this") and by a small plus beside the branches of the part they're in. Its
+>   only question is "Anything in particular?" There's no third level: how to do it belongs to Parts VI and VII.
+> - **Three to a part, and two off each of those.** At three the part's plus goes, and pressing it says so. The limit is to a part,
+>   not the whole map, so work can't use up everyone else's room.
+> - **It always fits.** A hope takes 32 letters and what's off it 24, and the writing gets smaller as the map fills (17 down to
+>   12), so every place on it can be full (`lib/planner/map.ts`, held by a test). An empty part stays on the page and looks finished.
+> - Clearing a line takes it off. One with something still branching off it stays until that's gone, so nothing is lost with it.
+> - Once Part III is finished, each line can be crossed out and written beside on its own (`c3.life.health.1` is its second line).
+> - On a phone the whole map is on page 18, down a line, as the paths are on page 30.
+> - Part VI's slip offers both levels. One that branches off another is named for both: "Running: Sub-18 5k".
+>
+> A part is kept as lines, `c3.life.<area>`, and what branches off a hope is on the lines after it, each begun with a tab. A book
+> from before this reads the same.
 >
 > **Part IV, five years from now (rebuilt 26 Dec, Vince).** Pages 20 to 22. There was a page here that narrowed the map to five
 > hopes and asked what's real by then. It's gone: the map says what they hope for and Part VI picks three of them, so it was a
@@ -396,7 +417,6 @@ Gone on 26 Dec: the list of "what I could do in 2027" (the map is the wide look)
 because" (the path starts from the 2031 line, which is the reason); "How sure am I, out of 10" and the smaller version;
 "If I miss two weeks". The fridge sheet is now the year's line, the three and the week grid.
 
-Still to build: on a phone the map and the paths stack as a list; pressing a branch should zoom the page in to it.
 
 The 25 Dec notes, kept for the reasoning:
 
@@ -611,7 +631,7 @@ A multiple of 4, so it folds into a booklet. A test holds it to that.
 | 15 | `Page10` | When I've left the room: what I'd want said, when I last gave them a reason to, and one thing I'd do differently |
 | 16 | (none yet) | A page of night sky, the same in every book until Part II is finished. Then what they value comes out as stars, and moves into the figure they choose |
 | 17 | (none yet) | Who I've been this year: what the figure means, and their own words from Part II; "Part II written" |
-| 18–19 | (none yet) | **Part III, My life.** The map across both pages: a branch for each of the eight parts of life, four lines to a branch, no dates. "Part III is finished" |
+| 18–19 | (none yet) | **Part III, What I want from life.** The map across both pages: a bubble for each of the eight parts of life, up to three branches on each and two off each of those, no dates. "Part III is finished" |
 | 20 | `Page11` | **Part IV opens:** December 2031: how old everyone is, in a row; what I don't want to leave until later; my life in 2031 if the years go the way I hope, and what makes that a good life to me |
 | 21 | (none yet) | An ordinary Tuesday in that life, and whether I'd be glad to live it |
 | 22 | `Page14` | A letter from me in 2031; "So in five years, I want to be…", written last; "Part IV written" |

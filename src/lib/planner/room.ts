@@ -32,10 +32,11 @@ const wide = (word: string): number => {
   return sum;
 };
 
-/** How writing falls on lines `em` wide: how many it takes, and how far along the last one it gets. */
-export function lay(text: string, em: number): { rows: number; end: number } {
+/** How writing falls on lines `em` wide: how many it takes, how far along the last one it gets, and the furthest any does. */
+export function lay(text: string, em: number): { rows: number; end: number; most: number } {
   let rows = 0;
   let end = 0;
+  let most = 0;
   for (const p of text.split("\n")) {
     rows++;
     end = 0;
@@ -44,11 +45,12 @@ export function lay(text: string, em: number): { rows: number; end: number } {
       if (end > 0 && end + w > em) { rows++; end = 0; }
       if (w <= em) end += w;
       else for (const c of word) { const x = wide(c); if (end + x > em) { rows++; end = 0; } end += x; } // too long for any line
+      most = Math.max(most, end);
       end += WIDE[" "];
     }
     end -= WIDE[" "];
   }
-  return { rows, end };
+  return { rows, end, most };
 }
 
 // ---------- fitting it
@@ -115,8 +117,6 @@ export const GOAL: Space = { w: 310, size: 18 };
 export const VALUE: Space = { w: 180, most: 28 };
 /** Someone close to them. Five ages share a row, so it's a name and not a sentence: two short lines of it. */
 export const PERSON: Space = { w: 205, most: 18 };
-/** A branch of the map of their life. */
-export const BRANCH: Space = { w: 400, n: 4, size: 16.5, line: 25 };
 /** Something they're leaving in the year behind them, on page 29. */
 export const LEAVE: Space = { w: 435, size: 20 };
 /** A stop on the way back from one of their three: December, September, March, then the first step. Two to a page. */
@@ -174,7 +174,6 @@ const SPACES: [RegExp, Space][] = [
   [/^c4\.sentence$/, { w: 443, n: 2, size: 24, line: 36, most: 240 }],
   [/^c4\.weekday\./, { w: 367, n: 4 }],
   [/^c4\.later$/, { w: 435, most: 160 }], // it can become a goal
-  [/^c3\.life\.\w+$/, BRANCH],
   [/^c4\.become\.kind$/, { w: 443, size: 16 }],
   [/^c4\.become\.someone\./, { w: 317, size: 16 }],
   [/^c3\.(work|become)\./, { w: 443, n: 2, size: 16 }],

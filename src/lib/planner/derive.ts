@@ -75,8 +75,6 @@ export const fiveBefore = (b: Book): boolean => {
   return !has(/^c3\.(done|later|now|still|glad)/) && has(/^c3\.(work|become|rest)\./);
 };
 
-/** What they hope for in each part of life, a line each: the map on pages 18 and 19, in the map's order. */
-export const hopes = (b: Book): string[][] => MAP.map((m) => things(current(b, `c3.life.${m.id}`)));
 /** The part of life a goal is from, as the map names it. */
 export const areaOf = (g?: Goal): string => MAP.find((m) => m.tag === g?.tag)?.name ?? "";
 

@@ -17,7 +17,7 @@ export interface Chapter {
 export const CHAPTERS: Chapter[] = [
   { id: "c1", num: "I", title: "The year behind you", short: "Your year", mins: 12, pages: [3, 10], part: "Part I · The year behind me" },
   { id: "c2", num: "II", title: "Who you are now", short: "Who you are", mins: 17, pages: [11, 17], part: "Part II · Who I am now" },
-  { id: "c3", num: "III", title: "My life", short: "My life", mins: 8, pages: [18, 19], part: "Part III · My life" },
+  { id: "c3", num: "III", title: "What you want from life", short: "What you want", mins: 8, pages: [18, 19], part: "Part III · What I want from life" },
   { id: "c4", num: "IV", title: "Five years from now", short: "Five years on", mins: 14, pages: [20, 22], part: "Part IV · Five years from now" },
   { id: "c5", num: "V", title: "My board", short: "My board", mins: 12, pages: [23, 25], part: "Part V · My board" },
   { id: "c6", num: "VI", title: "This year", short: "This year", mins: 15, pages: [26, 29], part: "Part VI · This year" },
@@ -34,18 +34,18 @@ export const DO_NOW = ["Already", "Sometimes", "Not yet"];
 /** Whether they'd be glad to live the Tuesday it all adds up to. */
 export const GLAD = ["Yes", "Mostly", "No"];
 
-/** The eight parts of life, as the map of their life on pages 18 and 19 sets them out: four to a page, read down each. Nothing on it has a date. */
+/** The eight parts of life, as the map on pages 18 and 19 sets them out: four to a page, read down each. Nothing on it has a date. */
 export const MAP = [
-  { id: "purpose", name: "Purpose", tag: "Work", page: 19, q: "In your work, paid or not: what do you hope for?", ideas: ["Build…", "Be known for…", "Work with…", "Teach…"] },
-  { id: "health", name: "Health", tag: "Moving", page: 18, q: "For your body and your health: what do you hope for?", ideas: ["Run…", "Still be able to…", "Feel…", "Sleep…"] },
-  { id: "connections", name: "People", tag: "People", page: 18, q: "With the people in your life: what do you hope for?", ideas: ["Be someone who…", "A family…", "Stay close to…", "Know…"] },
-  { id: "wellbeing", name: "Mind", tag: "Little things", page: 18, q: "For your own head: what do you hope for?", ideas: ["A quiet…", "Time for…", "Be at peace with…", "Stop…"] },
-  { id: "growth", name: "Growth", tag: "Learning", page: 18, q: "In what you learn and make: what do you hope for?", ideas: ["Speak…", "Write…", "Learn to…", "Get good at…"] },
-  { id: "finance", name: "Money", tag: "Money", page: 19, q: "With money: what do you hope for?", ideas: ["Own…", "Never worry about…", "Be able to give…", "Pay off…"] },
-  { id: "adventure", name: "Experiences", tag: "Spare time", page: 19, q: "Things to see and do: what do you hope for?", ideas: ["See…", "A month in…", "Walk…", "Take someone to…"] },
-  { id: "organisation", name: "Organisation", tag: "Home", page: 19, q: "For your home and how your days run: what do you hope for?", ideas: ["A home where…", "Mornings that…", "Nothing waiting…", "Room for…"] },
+  { id: "purpose", name: "Purpose", tag: "Work", page: 19, q: "In your work, paid or not, what do you hope for?", ph: "Build…" },
+  { id: "health", name: "Health", tag: "Moving", page: 18, q: "For your body and your health, what do you hope for?", ph: "Running…" },
+  { id: "connections", name: "People", tag: "People", page: 18, q: "With the people in your life, what do you hope for?", ph: "Stay close to…" },
+  { id: "wellbeing", name: "Mind", tag: "Little things", page: 18, q: "For your own head, what do you hope for?", ph: "Time for…" },
+  { id: "growth", name: "Growth", tag: "Learning", page: 18, q: "In what you learn and make, what do you hope for?", ph: "Learn to…" },
+  { id: "finance", name: "Money", tag: "Money", page: 19, q: "With money, what do you hope for?", ph: "Never worry about…" },
+  { id: "adventure", name: "Experiences", tag: "Spare time", page: 19, q: "Things to see and do: what do you hope for?", ph: "See…" },
+  { id: "organisation", name: "Organisation", tag: "Home", page: 19, q: "For your home and how your days run, what do you hope for?", ph: "A home where…" },
 ] as const;
-/** Which branches are on each page of the map, top to bottom. */
+/** Which parts of life are on each page of the map, top to bottom. */
 export const mapRows = (page: number): number[] => (page === 18 ? [1, 3, 2, 4] : [0, 5, 6, 7]);
 
 export const AREAS5 = [

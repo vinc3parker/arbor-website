@@ -14,8 +14,8 @@ import { useBook } from "./ui";
 
 const PAGE_W = 559;
 
-/** Something on the board is being moved or worked on, so its keys and drags aren't for turning the page. */
-const onBoard = (at: EventTarget | null) => !!(at as Element | null)?.closest?.("[data-piece],[data-boardtool]");
+/** Something on the board or the map is being moved or worked on, so its keys and drags aren't for turning the page. */
+const onBoard = (at: EventTarget | null) => !!(at as Element | null)?.closest?.("[data-piece],[data-boardtool],[data-mapwrite]");
 
 /** A page of the book, scaled to whatever it's put in. */
 function FitPage({ children }: { children: ReactNode }) {
@@ -98,14 +98,15 @@ export const InsideCover = ({ book }: { book: Book }) => (
 /** The open book: at its contents, or at a page ("p6"). */
 export const isSpread = (screen: string) => screen === "contents" || !!pageFrom(screen);
 
-/** The paths run across pages 30 and 31, back and forth. On a phone they'd turn the page at every step, so page 30 holds both. */
-const PATHS = [30, 31];
-const onPhone = (n: number) => (PATHS.includes(n) ? PATHS[0] : n);
+/** The map runs across pages 18 and 19, and the paths across 30 and 31, back and forth. On a phone the first page of each holds both. */
+const PAIRS = [[18, 19], [30, 31]];
+const pairOf = (n: number) => PAIRS.find((p) => p.includes(n));
+const onPhone = (n: number) => pairOf(n)?.[0] ?? n;
 
 /** An even page is on the left, as in any book. A phone has room for the one they're on. */
 const pagesShown = (n: number, wide: boolean): number[] => (wide ? [n - (n % 2), n - (n % 2) + 1] : [onPhone(n)]);
 /** The pages whose places are showing. */
-const placesShown = (n: number, wide: boolean): number[] => (!wide && PATHS.includes(n) ? PATHS : pagesShown(n, wide));
+const placesShown = (n: number, wide: boolean): number[] => ((!wide && pairOf(n)) || pagesShown(n, wide));
 
 /** How far through the book a screen is, so its pages turn the right way. The same number is the same two pages. */
 export const spreadAt = (screen: string, wide: boolean) => { const n = pageFrom(screen); return n ? pagesShown(n, wide)[0] : 1; };

@@ -8,10 +8,11 @@ import { AREAS5, ASKS, CHAPTER_BY_ID, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, 
 import { icsFile, plannerDates, seasonMonths, shortDay } from "@/lib/planner/dates";
 import { COUNTRIES, countryOf, holidays } from "@/lib/planner/holidays";
 import {
-  MONTH_NAMES, MONTH_SHORT, aboutMe, addIdea, chooseThree, goals, held, heldDays, heldIn, hopes, knownBefore, leaving, littleWorse, months, moreOf, pastYear, remembered, roomy, saidAtWork, saidOfMe, sentences,
+  MONTH_NAMES, MONTH_SHORT, aboutMe, addIdea, chooseThree, goals, held, heldDays, heldIn, knownBefore, leaving, littleWorse, months, moreOf, pastYear, remembered, roomy, saidAtWork, saidOfMe, sentences,
   shortLabel, startsIn, stopPath, stops, things, valueOptions, values, withMoment, type Goal, type Held, type Leaving, type Month, type Remembered, type Stop,
 } from "@/lib/planner/derive";
 import { MOST_WORDS, wordsLeft } from "@/lib/planner/board";
+import { choices, type Choice } from "@/lib/planner/map";
 import { PLACES, chapterOfPage, finishes, headLeft } from "@/lib/planner/places";
 import { HELD, LEAVE, PERSON, VALUE, clip, heldLeft, left, leftAt, spaceFor, type Space } from "@/lib/planner/room";
 import { LETTERS, NameRing, daysIn, lead } from "./book/Calendar";
@@ -474,30 +475,13 @@ function LaterSlip() {
   );
 }
 
-/** One branch of the map of their life: whatever they hope for there, a line each. */
-function LifeSlip({ i }: { i: number }) {
-  const { book, update } = useBook();
-  const m = MAP[i];
-  if (!m) return null;
-  const path = `c3.life.${m.id}`;
-  const text = str(book, path);
-  const put = (v: string) => update((b) => set(b, path, v));
-  return (
-    <>
-      <div className="pl-slipfor">{m.name}</div>
-      {isDry(book, path) ? <Line path={path} label={m.q} value={text} lines={4} onChange={put} /> : <Things label={m.q} text={text} lines={4} room={(t) => leftAt(book, path, t)} ideas={[...m.ideas]} onChange={put} />}
-      <Note>Big or small, likely or not. Nothing here needs a date, and a part can stay empty.</Note>
-    </>
-  );
-}
-
 /** The life they're picturing, a question at a time, so there's somewhere for the Tuesday to be. */
 function SceneSlip({ at }: { at: string }) {
   const { book } = useBook();
   const path = `c4.scene.${at}`;
   switch (at) {
     case "see": return <Say path={path} label={`Imagine it’s December ${book.year + 4}, and the last five years went the way you hoped. Where are you, and who’s with you?`} told={<Note>Not perfect. Just a life you wouldn’t swap.</Note>} lines={3} ideas={["I’m in…", "I’m with…", "Outside…"]} />;
-    case "days": return <Say path={path} label="What do you spend your days on?" told={<Told on="On your map" lines={hopes(book)[0]} />} lines={2} />;
+    case "days": return <Say path={path} label="What do you spend your days on?" told={<Told on="On your map" lines={choices(book, 0).map((h) => [h.title, h.off.map((o) => o.label).join(", ")].filter(Boolean).join(": "))} />} lines={2} />;
     case "time": return <Say path={path} label="What do you finally have time for?" lines={2} ideas={["Long…", "Seeing…", "Doing nothing…"]} />;
     case "worry": return <Say path={path} label="What have you stopped worrying about?" told={<Told on="On page 8 you said this wore you down" lines={things(current(book, "c1.wore.what"))} />} lines={2} />;
     default: return <Say path={path} label="So what makes that a good life, to you?" told={<Note>Would you still say so if nobody ever knew?</Note>} lines={2} />;
@@ -561,20 +545,24 @@ function ThreeSlip() {
   const three = goals(book);
   const [was] = useState(() => new Set(three.map((g) => g.title)));
   if (isDry(book, "c6.three")) return <div className="pl-line"><span className="pl-flabel">Your three</span>{three.map((g) => <div key={g.title} className="pl-dry">{g.title}</div>)}</div>;
-  const all = hopes(book);
   // In the order the map has them. One that isn't on it any more is still among their three, so it can be put back.
-  const areas = [...mapRows(18), ...mapRows(19)].map((i) => ({ name: MAP[i].name as string, from: all[i].map((title): Goal => ({ title, tag: MAP[i].tag })) })).filter((a) => a.from.length);
-  const gone = three.filter((g) => !all.flat().includes(g.title));
-  if (gone.length) areas.push({ name: "Also", from: gone });
+  const areas = [...mapRows(18), ...mapRows(19)].map((i) => ({ name: MAP[i].name as string, tag: MAP[i].tag as string, from: choices(book, i) })).filter((a) => a.from.length);
+  const every = areas.flatMap((a) => a.from.flatMap((h) => [h, ...h.off]));
+  const gone = three.filter((g) => !every.some((h) => h.title === g.title));
+  if (gone.length) areas.push({ name: "Also", tag: "", from: gone.map((g) => ({ title: g.title, label: g.title, off: [] })) });
   if (!areas.length) return <Note>These come from your map. Write a hope or two on pages 18 and 19 first.</Note>;
   const at = (title: string) => three.findIndex((g) => g.title === title);
   const rooms = roomy(book).length;
   const win = wrote(book, "c4.scene.win");
-  const rest = new Set(areas.flatMap((a) => a.from.map((g) => g.title))).size - three.length;
+  const rest = new Set([...every, ...gone].map((h) => h.title)).size - three.length;
   const full = three.length >= 3 || (!rest && three.length > 0);
   const ask = full ? `That’s your ${COUNT[three.length]}.${rest ? " The rest stay on your map." : ""}`
     : [`If only one of these moved in ${book.year}, which would you want it to be?`, "And after that, which would you pick next?", `A third, if there’s room.${rooms ? ` You ringed ${COUNT[rooms]} ${rooms > 1 ? "months that have" : "month that has"} some.` : ""}`][three.length];
   const press = (g: Goal) => update((b) => { const now = goals(b); return chooseThree(b, now.some((x) => x.title === g.title) ? now.filter((x) => x.title !== g.title) : [...now, g]); });
+  const one = (h: Choice, tag: string) => {
+    const n = at(h.title);
+    return <button key={h.title} type="button" className="pl-hope" aria-label={h.title === h.label ? undefined : h.title} aria-pressed={n >= 0} disabled={n < 0 && three.length >= 3} onClick={() => press(three[n] ?? { title: h.title, tag })}><i>{h.label}{n >= 0 && <NameRing fresh={!was.has(h.title)} style={{ height: "calc(100% + 5px)" }} />}</i>{n >= 0 && <b>{n + 1}</b>}</button>;
+  };
   return (
     <>
       <div className="pl-slipfor pl-asking" aria-live="polite">{ask}</div>
@@ -585,10 +573,7 @@ function ThreeSlip() {
           <div key={a.name} className="pl-area">
             <span>{a.name}</span>
             <div role="group" aria-label={a.name}>
-              {a.from.map((g) => {
-                const n = at(g.title);
-                return <button key={g.title} type="button" className="pl-hope" aria-pressed={n >= 0} disabled={n < 0 && three.length >= 3} onClick={() => press(g)}><i>{g.title}{n >= 0 && <NameRing fresh={!was.has(g.title)} style={{ height: "calc(100% + 5px)" }} />}</i>{n >= 0 && <b>{n + 1}</b>}</button>;
-              })}
+              {a.from.map((h) => (h.off.length ? <div key={h.title} className="pl-offs">{one(h, a.tag)}<div>{h.off.map((x) => one(x, a.tag))}</div></div> : one(h, a.tag)))}
             </div>
           </div>
         ))}
@@ -1029,7 +1014,6 @@ function Body({ k }: { k: string }) {
     case "sentence": return <Head ch="c4" />;
     case "date": return <DateSlip />;
     case "later": return <LaterSlip />;
-    case "life": return <LifeSlip i={i} />;
     case "scene": return <SceneSlip at={at} />;
     case "weekday": return <TuesdaySlip at={at} />;
     case "glad": return <GladSlip />;

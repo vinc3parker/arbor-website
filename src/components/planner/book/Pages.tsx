@@ -1,8 +1,8 @@
 import { Fragment, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { canSeal, current, list, longDate, rows, str, type Book, type ChapterId } from "@/lib/planner/book";
-import { AREAS5, ASKS, CHAPTERS, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, MAP, NOW, VALUE_ROWS, SCENE, WEEKDAY, mapRows } from "@/lib/planner/content";
+import { AREAS5, ASKS, CHAPTERS, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, NOW, VALUE_ROWS, SCENE, WEEKDAY } from "@/lib/planner/content";
 import {
-  aboutMe, areaOf, cameBefore, hopes, knownBefore, MONTH_NAMES, MONTH_SHORT, capital, goals, heldDays, heldIn, leaving, listedBefore, livedBefore, moreOf, months, pastYear, roomy,
+  aboutMe, areaOf, cameBefore, knownBefore, MONTH_NAMES, MONTH_SHORT, capital, goals, heldDays, heldIn, leaving, listedBefore, livedBefore, moreOf, months, pastYear, roomy,
   remembered, startsAt, startsIn, stopPath, stops, things, values, type Stop,
 } from "@/lib/planner/derive";
 import { waits } from "@/lib/planner/places";
@@ -10,7 +10,7 @@ import { MOST_WORDS, boardWords } from "@/lib/planner/board";
 import { BoardCanvas } from "./Board";
 import { seasonMonths } from "@/lib/planner/dates";
 import { countryOf, holidays } from "@/lib/planner/holidays";
-import { BRANCH, HELD, LEAVE, STOP, MONTH, beside, clip, cut, heldLine, linesOf, monthWide, sized, spaceIn, type Space } from "@/lib/planner/room";
+import { HELD, LEAVE, STOP, MONTH, beside, clip, cut, heldLine, linesOf, monthWide, sized, spaceIn, type Space } from "@/lib/planner/room";
 import { YearRing } from "../YearRing";
 import { Band } from "./Band";
 import { GRID_W, LETTERS, MonthGrid, NameRing } from "./Calendar";
@@ -18,6 +18,8 @@ import { PageCtx, Spot, LaterSpot } from "./Spot";
 import { chosenConstellation } from "@/lib/planner/constellations";
 import { LAST_PAGE } from "@/lib/planner/places";
 import { NightSky } from "./Sky";
+import { LifeMap } from "./LifeMap";
+import { wet } from "@/lib/planner/map";
 
 // The 36 pages of "My 2027" (docs/arbor-year.md §6.1), drawn from the book
 // object. A page is 559 × 794: exactly A5 at 96dpi, so the same markup is the
@@ -629,20 +631,6 @@ function P17({ b }: { b: Book }) {
   );
 }
 
-/** The middle of a map, on the fold: each page draws its half. */
-function Fold({ left, y, a, under }: { left: boolean; y: number; a: ReactNode; under?: ReactNode }) {
-  const x = left ? W : 0;
-  const at = left ? W - 7 : 7;
-  return (
-    <>
-      <ellipse cx={x} cy={y} rx={88} ry={46} fill="#f1e6cf" transform={`rotate(-2 ${x} ${y})`} />
-      <g fill="#1f1a14" stroke="none" textAnchor={left ? "end" : "start"}>
-        <text x={at} y={under ? y - 3 : y + 6} fontSize={under ? 15.5 : 19}>{a}</text>
-        {under && <text x={at} y={y + 17} fontSize={15.5} fontStyle="italic">{under}</text>}
-      </g>
-    </>
-  );
-}
 const drawn: CSSProperties = { position: "absolute", left: 0, top: 0, pointerEvents: "none" };
 
 /** Part IV opens on the life they're picturing: how old they'll all be, then what it's like if the years go the way they hope. The Tuesday on the page opposite is a day in it. */
@@ -697,47 +685,15 @@ function Ages({ b }: { b: Book }) {
   );
 }
 
-// The map of their life, across pages 18 and 19, which is all of Part III. They're in the middle, on the fold, and each
-// part of life is a branch with room for four hopes. Nothing on it has a date.
-const MAP_TOP = [176, 298, 450, 572];
-const MAP_MID = 422;
-/** Where each branch leaves the middle, measured in from the fold and down the page. */
-const MAP_FROM: [number, number][] = [[34, MAP_MID - 43], [80, MAP_MID - 18], [80, MAP_MID + 18], [34, MAP_MID + 43]];
-
+/** Part III is the map of their life, across pages 18 and 19 (LifeMap.tsx). A phone has it all on page 18. Nothing on it has a date. */
 function MapPage({ b, n }: { b: Book; n: 18 | 19 }) {
-  const { narrow } = useContext(PageCtx);
-  const all = hopes(b);
+  const { narrow, live } = useContext(PageCtx);
   const left = n === 18;
-  /** A place across the page, given as how far it is from the fold. */
-  const x = (fromFold: number) => (left ? W - fromFold : fromFold);
-  const end = left ? 60 + BRANCH.w : W - 56 - BRANCH.w;
   return (
-    <Page b={b} n={n} opens={left || !narrow ? ["c3", "My life"] : undefined} only={left ? "title" : "picture"} part={narrow && !left ? "Part III · My life" : undefined} gap={14} pad="0 56px 40px 60px">
-      {left || narrow
-        ? <Head title={left ? "Everything I hope for" : "…and the rest of it"}>{left && "A branch for each part of my life. As many as come, and no dates."}</Head>
-        : <div style={{ fontSize: 15.5, lineHeight: 1.35, color: "#5b4a36", textAlign: "right", paddingTop: 32 }}>Leave a part empty if nothing comes.</div>}
-      {!narrow && (
-        <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true" fill="none" stroke="#8a4f1c" strokeWidth={1.5} strokeLinecap="round" style={drawn}>
-          {MAP_TOP.map((top, i) => {
-            const [fx, fy] = MAP_FROM[i];
-            const y = top + 43;
-            const lean = Math.min(30, Math.abs(x(fx) - end) * 0.7) * (left ? 1 : -1);
-            return <path key={i} d={`M${x(fx)} ${fy}C${x(fx + 4)} ${fy * 0.45 + y * 0.55} ${end + lean} ${y} ${end} ${y}`} />;
-          })}
-          <Fold left={left} y={MAP_MID} a={left ? "My" : "life"} />
-        </svg>
-      )}
-      {mapRows(n).map((i, row) => {
-        const m = MAP[i];
-        const path = `c3.life.${m.id}`;
-        return (
-          <Spot key={i} k={`life.${i}`} label={`${m.name}: what I hope for`} style={narrow ? undefined : { position: "absolute", top: MAP_TOP[row], left: left ? 60 : W - 56 - BRANCH.w, width: BRANCH.w }}>
-            <div style={{ height: 19, fontFamily: SANS, fontSize: 12.5, lineHeight: "16px", color: "#8a4f1c" }}>{m.name}</div>
-            {b.crossings[path] ? <Put b={b} path={path} /> : <ThingLines all={all[i]} space={BRANCH} />}
-          </Spot>
-        );
-      })}
-      {!left && <div style={narrow ? undefined : { position: "absolute", left: 60, right: 56, top: 700 }}><Written b={b} ch="c3" /></div>}
+    <Page b={b} n={n} opens={["c3", "What I want from life"]} only={left ? "title" : "picture"} gap={narrow ? 14 : 0} pad="0 56px 40px 60px">
+      {left && <div style={{ width: narrow ? undefined : 330, marginTop: narrow ? 0 : 8, fontSize: 17, lineHeight: 1.35, color: "#5b4a36", textWrap: "balance" }}>{live && wet(b) ? "Press one to add something I hope for, then branch off that if I want to." : "What I hope for, in each part of my life."}</div>}
+      <LifeMap b={b} n={n} />
+      {(!left || narrow) && <div style={narrow ? undefined : { position: "absolute", left: 60, right: 56, top: 700 }}><Written b={b} ch="c3" /></div>}
     </Page>
   );
 }

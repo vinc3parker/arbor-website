@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bookYear, canSeal, chapterOpen, CHAPTER_IDS, cross, current, dryChapter, isBook, isDry, list, newBook, normalise, rows, seal, set, timeLabel, type Book } from "./book.ts";
 import { CHAPTERS, COVER_NAMES, COVERS, MAP } from "./content.ts";
+import { LETTERS, MOST_HOPES, MOST_OFF, branches, choices, kept, layMap, linePath, putBranches, roomFor, type Hope } from "./map.ts";
 import { bookletSides } from "./booklet.ts";
 import { coverArt, daylight } from "./covers.ts";
 import { icsFile, nextWeekday, shortDay, plannerDates, seasonDates, seasonMonths } from "./dates.ts";
 import { BOARD, addBy, addTo, boardWords, frameFor, movePiece, pieces, removePiece, wordsHidden, wordsLeft } from "./board.ts";
-import { leaving, areaOf, hopes, milestones, strengths, aboutMe, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, roomy, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, startsAt, stopPath, stops, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts } from "./derive.ts";
+import { leaving, areaOf, milestones, strengths, aboutMe, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, roomy, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, startsAt, stopPath, stops, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts } from "./derive.ts";
 import { isHeic } from "./heic.ts";
 import { learnable } from "./learn.ts";
 import { beside, clip, heldLeft, heldLine, left, leftAt, spaceFor, spaceIn, take } from "./room.ts";
@@ -701,22 +702,73 @@ const LIFE5 = {
   "c3.life.connections": "Know Dad’s stories\nA family of my own",
 };
 const WORK = { title: "Arbor as my living", tag: "Work" }, MARATHON = { title: "Run a marathon", tag: "Moving" }, DAD = { title: "Know Dad’s stories", tag: "People" };
-test("Part III is the map of their life: a branch for each part of it across two pages, four hopes to a branch, no dates", () => {
+test("Part III is the map of their life: a bubble for each part of it across two pages, three to a part and two off each, no dates", () => {
   const on = (b: Book, n: number) => PLACES.filter((p) => p.page === n && (!p.exists || p.exists(b))).map((p) => p.k);
-  assert.deepEqual(CHAPTERS.find((c) => c.id === "c3")!.pages, [18, 19]);
+  const c3 = CHAPTERS.find((c) => c.id === "c3")!;
+  assert.deepEqual(c3.pages, [18, 19]);
+  assert.equal(c3.part, "Part III · What I want from life");
   // Health, Mind, People and Growth down the left page; Purpose, Money, Experiences and Organisation down the right.
   assert.deepEqual(on(book({}), 18).map((k) => MAP[Number(k.slice(5))].name), ["Health", "Mind", "People", "Growth"]);
   assert.deepEqual(on(book({}), 19).map((k) => MAP[Number(k.slice(5))]?.name ?? k), ["Purpose", "Money", "Experiences", "Organisation", "finish.c3"]);
   assert.equal(18 % 2, 0); // the spread opens on a left page, so both show at once
+  // A book written before branches could branch reads as it did.
   const b = book(LIFE5);
-  assert.deepEqual(hopes(b)[0], ["Arbor as my living", "Work with people I like"]);
-  assert.deepEqual(hopes(b)[3], []);
-  assert.equal(spaceIn(b, "c3.life.purpose").n, 4);
-  // Any branch can stay empty: the part can be finished with nothing on the map.
+  assert.deepEqual(branches(b, 0).map((h) => [h.t, h.off.length]), [["Arbor as my living", 0], ["Work with people I like", 0]]);
+  assert.deepEqual(branches(b, 3), []);
+  assert.deepEqual([MOST_HOPES, MOST_OFF], [3, 2]);
+  // Any part can stay empty: Part III can be finished with nothing on the map.
   assert.equal(finishes(book(), placeAt("finish.c3", [19])!), "c3");
   // Finishing the map dries it, and leaves the next part open.
   const dry = dryChapter(b, "c3", DEC);
   assert.ok(isDry(dry, "c3.life.purpose") && !isDry(dry, "c4.scene.see"));
+});
+test("a branch of the map can branch, and clearing one never takes another with it", () => {
+  const health = 1;
+  let b = putBranches(book(), health, kept([], { i: health, h: 0 }, "Running"));
+  b = putBranches(b, health, kept(branches(b, health), { i: health, h: 0, o: 0 }, "Sub-18 5k"));
+  b = putBranches(b, health, kept(branches(b, health), { i: health, h: 1 }, " Still be\tsurfing  at sixty "));
+  assert.equal(b.answers["c3.life.health"], "Running\n\tSub-18 5k\nStill be surfing at sixty");
+  const all = branches(b, health);
+  assert.deepEqual(all.map((h) => [h.t, h.off.map((o) => o.t)]), [["Running", ["Sub-18 5k"]], ["Still be surfing at sixty", []]]);
+  // Clearing "Running" would leave the 5k with nothing to hang from, so it stays until that's gone.
+  assert.equal(kept(all, { i: health, h: 0 }, "")[0].t, "Running");
+  assert.equal(kept(all, { i: health, h: 1 }, " ").length, 1);
+  const bare = kept(all, { i: health, h: 0, o: 0 }, "");
+  assert.deepEqual(kept(bare, { i: health, h: 0 }, "").map((h) => h.t), ["Still be surfing at sixty"]);
+  assert.equal(all[0].off.length, 1); // what was there is never changed underneath them
+  // Once it's dry, one line is crossed out and the rest stay as they were.
+  const dry = cross(dryChapter(b, "c3", DEC), linePath(health, 1), "Sub-17 5k");
+  assert.deepEqual(branches(dry, health)[0].off[0], { t: "Sub-17 5k", line: 1, was: "Sub-18 5k" });
+  assert.deepEqual(branches(dry, health).map((h) => h.t), ["Running", "Still be surfing at sixty"]);
+  // Part VI offers both, and one that branches off another says what it's part of.
+  assert.deepEqual(choices(b, health).map((c) => [c.title, c.off.map((o) => o.title)]), [["Running", ["Running: Sub-18 5k"]], ["Still be surfing at sixty", []]]);
+});
+test("the whole map fits its page however much is on it, with nothing over anything else", () => {
+  const fill = (hope: string, off: string): Hope[] => [0, 1, 2].map(() => ({ t: hope, line: 0, off: [0, 1].map(() => ({ t: off, line: 0 })) }));
+  const four = (all: Hope[]) => [1, 3, 2, 4].map((i) => ({ i, all }));
+  const clear = (parts: { i: number; all: Hope[] }[]) => {
+    const l = layMap(parts);
+    const boxes = l.parts.flatMap((p) => p.items);
+    for (const [n, a] of boxes.entries()) {
+      assert.ok(a.x + a.w <= 522 && a.y - a.tall / 2 >= 145 && a.y + a.tall / 2 <= 700, `${a.t} is on the paper`);
+      for (const c of boxes.slice(n + 1)) assert.ok(a.x >= c.x + c.w || c.x >= a.x + a.w || Math.abs(a.y - c.y) >= (a.tall + c.tall) / 2 - 0.01, `${a.t} is clear of ${c.t}`);
+    }
+    return l;
+  };
+  assert.equal(clear(four([])).font, 17);
+  assert.equal(clear(four([{ t: "Running", line: 0, off: [{ t: "Sub-18 5k", line: 1 }] }])).font, 17);
+  assert.ok(clear(four(fill("Get to know Japan", "Speak it well"))).fits);
+  // Every place on it, with a line as long as it takes. No part is ever left with no room because of the others.
+  const HOPES = ["Be someone my friends ring first", "Something I want for many years", "Still be surfing when I am sixty"], OFF = ["Get to where it is easy", "A month there next April"];
+  for (const h of HOPES) for (const o of OFF) {
+    assert.ok(h.length <= LETTERS.hope && h.length > LETTERS.hope - 3 && o.length <= LETTERS.off && o.length > LETTERS.off - 3);
+    assert.ok(clear(four(fill(h, o))).fits, `${h}, ${o}`);
+    assert.ok(roomFor(four(fill(h, o)), { i: 4, h: 2, o: 1 }, o) >= 0);
+  }
+  // One of all wide letters is held back by the page, not cut off.
+  const all = four(fill(HOPES[0], OFF[0]));
+  assert.equal(roomFor(all, { i: 4, h: 2 }, "W".repeat(LETTERS.hope)), -1);
+  assert.ok(roomFor(four([]), { i: 1, h: 0 }, "x".repeat(LETTERS.hope + 1)) < 0);
 });
 test("Part IV pictures their life in five years, a day in it, and a letter back that ends on one line", () => {
   const on = (n: number) => PLACES.filter((p) => p.page === n).map((p) => p.k);

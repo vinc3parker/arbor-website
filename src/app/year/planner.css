@@ -283,6 +283,37 @@ button.pl-mark:hover i { filter: brightness(1.12); }
 .pl-spot > button:focus-visible { outline: 2px solid var(--rust); outline-offset: 0; }
 .pl-pen { position: absolute; top: 4px; right: -19px; width: 18px; height: 18px; fill: none; stroke: var(--rust); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 @media (min-width: 760px) { .pl-pen { right: -20px; width: 18px; height: 18px; } }
+/* The map on pages 18 and 19 (book/LifeMap.tsx), written on where it is. */
+.pl-part { position: absolute; }
+.pl-part > * { all: unset; box-sizing: border-box; position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--rust); background: var(--page); font-size: 18px; color: var(--ink); }
+.pl-part[data-has] > * { background: #f0dfbf; }
+.pl-part > button { cursor: pointer; transition: background-color 160ms, scale 160ms; }
+.pl-part > button:active { scale: 0.96; }
+.pl .pl-part > button:focus-visible { outline: 2px solid var(--rust); outline-offset: 4px; border-radius: 50%; }
+.pl-part i { position: absolute; bottom: -9px; left: 50%; margin-left: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--rust); }
+.pl-part i::before, .pl-part i::after { content: ""; position: absolute; left: 5px; right: 5px; top: 8.25px; height: 1.5px; background: var(--page); }
+.pl-part i::after { transform: rotate(90deg); }
+.pl-branch { all: unset; box-sizing: border-box; position: absolute; padding: 2px 0; font-family: var(--font-newsreader), Newsreader, Georgia, serif; font-style: italic; line-height: 1.18; overflow-wrap: anywhere; }
+button.pl-branch { cursor: text; border-radius: 2px; }
+.pl-branch s { opacity: 0.6; }
+.pl .pl-branch:focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; border-radius: 2px; }
+.pl-branchoff { all: unset; position: absolute; width: 30px; height: 30px; cursor: pointer; }
+.pl-branchoff::before { content: ""; position: absolute; inset: 7px; box-sizing: border-box; border: 1.2px solid var(--rust); border-radius: 50%; background: linear-gradient(var(--rust) 0 0) center / 7px 1.2px no-repeat, linear-gradient(var(--rust) 0 0) center / 1.2px 7px no-repeat, var(--page); }
+.pl .pl-branchoff:focus-visible { outline: 2px solid var(--rust); outline-offset: -4px; border-radius: 50%; }
+@media (hover: hover) { .pl-part > button:hover { background: #ecd6ae; } button.pl-branch:hover { background: rgba(138, 79, 28, 0.09); } .pl-branchoff:hover::before { background-color: #ecd6ae; } }
+.pl-mapwrite { position: absolute; z-index: 3; box-shadow: 0 14px 24px -10px rgba(50, 30, 10, 0.45); }
+.pl-mapwrite input { all: unset; box-sizing: border-box; display: block; width: 100%; height: 40px; padding: 0 10px; border-bottom: 1.5px solid var(--rust); border-radius: 3px 3px 0 0; background: #fffaf0; font-style: italic; font-size: 17px; color: var(--ink); }
+/* The pen on its ruled line shows where they are, as it does on a slip. */
+.pl .pl-mapwrite input:focus-visible { outline: none; }
+.pl-mapwrite input::placeholder { color: #7a6850; }
+.pl-mapask, .pl-mapnote { font-family: var(--font-poppins), Poppins, system-ui, sans-serif; font-size: 13px; line-height: 1.45; color: #4a3f31; background: #fffaf0; }
+.pl-mapask { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 9px 10px 11px; border-radius: 0 0 3px 3px; }
+.pl-mapask .pl-link { padding: 5px 0; }
+.pl-mapask .pl-left { align-self: flex-start; margin: 0; }
+.pl-mapnote { position: absolute; z-index: 3; padding: 10px 12px; border-radius: 3px; box-shadow: 0 14px 24px -10px rgba(50, 30, 10, 0.45); }
+.pl-newbranch { stroke-dasharray: 1; animation: pl-newbranch 450ms ease-out backwards; }
+@keyframes pl-newbranch { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
 .pl-longpage { width: 100%; min-height: 100%; background: var(--page); }
 .pl-slip { position: absolute; z-index: 3; display: flex; flex-direction: column; gap: 16px; padding: 18px 18px 14px; background: #fffaf0; color: var(--ink); border-radius: 3px; box-shadow: 0 0 0 1px rgba(60, 35, 15, 0.08), 0 2px 4px rgba(60, 35, 15, 0.14), 0 18px 36px -10px rgba(60, 35, 15, 0.42); animation: pl-slip 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 .pl .pl-slip:focus-visible { outline: none; }
@@ -340,6 +371,14 @@ button.pl-mark:hover i { filter: brightness(1.12); }
 .pl-hope b { position: absolute; left: -13px; top: -4px; font-family: var(--font-poppins), Poppins, system-ui, sans-serif; font-weight: 400; font-size: 11px; line-height: 14px; color: var(--rust); }
 .pl-hope:hover:not([disabled]) { color: var(--rust); }
 .pl-hope[disabled] { cursor: default; color: var(--ink-3); }
+/* What branches off a hope, beside it and at the end of a line, as on the map. */
+.pl-offs { flex-basis: 100%; display: flex; align-items: flex-start; }
+.pl-offs > .pl-hope { flex: none; max-width: 60%; }
+.pl-offs > div { position: relative; flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 0 22px; padding-left: 40px; }
+.pl-offs > div::before { content: ""; position: absolute; left: 8px; top: 13px; width: 16px; border-top: 1.5px solid var(--rust); }
+.pl-offs > div .pl-hope { font-size: 16px; }
+.pl-offs > div .pl-hope:not([disabled]):not(:hover) { color: var(--ink-2); }
+.pl-slip[data-side="foot"] .pl-offs > div::before { top: 21px; }
 .pl-slip .pl-hope:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; border-radius: 2px; }
 .pl-slip[data-side="foot"] .pl-hope { padding: 9px 0; }
 .pl-slip[data-side="foot"] .pl-area > span { line-height: 42px; }
