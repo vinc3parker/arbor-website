@@ -673,11 +673,11 @@ function FivePage({ b }: { b: Book }) {
       <Spot k="five" label="Choose five from my map"><Head title="What’s real by then">Five at most, from my map. Something I could photograph.</Head></Spot>
       {!narrow && (
         <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true" fill="none" stroke="#8a4f1c" strokeWidth={1.5} strokeLinecap="round" style={drawn}>
-          {all.map((_, j) => {
-            const [fx, dy] = FIVE_FROM[j];
+          {/* All five branches are there from the start, fainter until one is chosen, so the page shows what it's for. */}
+          {FIVE_FROM.map(([fx, dy], j) => {
             const fy = FIVE_MID + dy;
             const y = FIVE_TOP[j] + 44;
-            return <path key={j} d={`M${fx} ${fy}C${fx + 4} ${fy * 0.45 + y * 0.55} 84 ${y} 106 ${y}`} />;
+            return <path key={j} d={`M${fx} ${fy}C${fx + 4} ${fy * 0.45 + y * 0.55} 84 ${y} 106 ${y}`} opacity={all[j] ? 1 : 0.4} />;
           })}
           <Fold left={false} y={FIVE_MID} a={b.year + 4} under={age ? `aged ${age + 5}` : "by then"} />
         </svg>
@@ -686,6 +686,12 @@ function FivePage({ b }: { b: Book }) {
         <Spot key={j} k={`real.${j}`} label={`${r.hope}: what’s real by ${b.year + 4}`} style={narrow ? undefined : { position: "absolute", top: FIVE_TOP[j], left: 112, width: TWIG.w }}>
           <div style={{ height: 19, fontFamily: SANS, fontSize: 12.5, lineHeight: "16px", color: "#8a4f1c", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{MAP[r.i]?.name} · {r.hope}</div>
           <Put b={b} path={`c4.five.${j}.t`} />
+        </Spot>
+      ))}
+      {FIVE_TOP.map((top, j) => all[j] ? null : (
+        <Spot key={j} k="five" pen={false} label="Choose five from my map" style={narrow ? undefined : { position: "absolute", top, left: 112, width: TWIG.w }}>
+          <div style={{ height: 19, fontFamily: SANS, fontSize: 12.5, lineHeight: "16px", color: "#7a6850" }}>{j === all.length ? "One from my map" : ""}</div>
+          <Lines n={TWIG.n} w={TWIG.w} size={TWIG.size} line={TWIG.line} />
         </Spot>
       ))}
     </Page>
