@@ -302,7 +302,9 @@ After the chapter:
 ### 5.4 Chapter III · Five years from now (about 12 min, plus 5 for the letter)
 
 **Changed 26 Dec (Vince): Part III is now the picture alone**, four pages: the opener (18), the date and who's there
-(19), an ordinary Tuesday (20) and the letter (21). Nothing in it is a goal. "What I've done by then" and "what that
+(19), an ordinary Tuesday (20) and the letter (21). Nothing in it is a goal. Later the same day the date moved onto
+the opening page (18), the Tuesday to 19 and the letter to 20, and "In five years, I want to be" moved from the opener to
+a page of its own at the end (21): it sums the part up, so it sits where they write it, as "this year is for" does in Part IV. "What I've done by then" and "what that
 takes most weeks" moved to the map that opens Part IV, so the Tuesday is written before any goals and describes a day
 they'd want, not a tour of what they've achieved. The notes below from 24 Dec describe the questions as they were.
 
@@ -492,10 +494,10 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 | 15 | `Page10` | When I've left the room: what I'd want said, when I last gave them a reason to, and one thing I'd do differently |
 | 16 | (none yet) | A page of night sky, the same in every book until Part II is finished. Then what they value comes out as stars, and moves into the figure they choose |
 | 17 | (none yet) | Who I've been this year: what the figure means, and their own words from Part II; "Part II written" |
-| 18 | `Page11` | **Part III opens:** "In five years, I want to be…", written December 2026 for December 2031 |
-| 19 | `Book4-FiveYears` | December 2031: how old everyone is, and what I don't want to leave until later |
-| 20 | (none yet) | An ordinary Tuesday, and whether I'd be glad to live it |
-| 21 | `Page14` | A letter from me in 2031; "Part III written" |
+| 18 | `Page11` | **Part III opens:** December 2031: how old everyone is, and what I don't want to leave until later |
+| 19 | (none yet) | An ordinary Tuesday, and whether I'd be glad to live it |
+| 20 | `Page14` | A letter from me in 2031 |
+| 21 | (none yet) | "So in five years, I want to be…", written last; "Part III written" |
 | 22–23 | (none yet) | **Part IV opens:** the five-year map across both pages, eight parts of life branching from "me, December 2031" |
 | 24–25 | (none yet) | Working back: three paths across both pages, from the map's line back through December, September and March to most weeks |
 | 26 | `Page16a-Plans` | Leave in 2026 (struck through, with what goes in its place); my week as a grid, days ringed |

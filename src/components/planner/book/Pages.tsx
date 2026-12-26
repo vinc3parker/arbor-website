@@ -624,11 +624,12 @@ function P17({ b }: { b: Book }) {
   );
 }
 
+/** Part III opens on the date they're writing from, and who's there. */
 function P18({ b }: { b: Book }) {
   return (
-    <Opener b={b} n={18} ch="c3" title="Five years from now" big={
-      <LaterSpot k="sentence" label="In five years, I want to be" waiting={waits(b, "sentence")} head="Leave this page for last" start={`Start with December ${b.year + 4}, on the next page.`}><Ask q="In five years, I want to be"><Put b={b} path="c3.sentence" /></Ask></LaterSpot>
-    }>
+    <Opener b={b} n={18} ch="c3" title="Five years from now" big={<Head title={`December ${b.year + 4}`}>Before anything else: how old everyone is by then.</Head>}>
+      <Ages b={b} />
+      <Line1 b={b} k="later" path="c3.later" q="What I don’t want to leave until later with them" />
       <div style={{ ...ask, marginTop: 14 }}>Written December {b.year - 1}, for December {b.year + 4}.</div>
     </Opener>
   );
@@ -648,13 +649,16 @@ function Ages({ b }: { b: Book }) {
   );
 }
 
-/** The date they're writing from, and who's there. The map on the next two pages starts from here. */
-function P19({ b }: { b: Book }) {
+/** Part III ends on the one line that sums it up. It's written last, once the day and the letter are down. */
+function P21Last({ b }: { b: Book }) {
   return (
-    <Page b={b} n={19} part="Part III · Five years from now" gap={20}>
-      <Head title={`December ${b.year + 4}`}>Before anything else: how old everyone is by then.</Head>
-      <Ages b={b} />
-      <Line1 b={b} k="later" path="c3.later" q="What I don’t want to leave until later with them" />
+    <Page b={b} n={21} part="Part III · Five years from now" gap={16}>
+      <div style={{ marginTop: 150 }}>
+        <LaterSpot k="sentence" label="In five years, I want to be" waiting={waits(b, "sentence")} head="Leave this one for last" start="It’s easier once the letter is written.">
+          <Ask q="So in five years, I want to be"><Put b={b} path="c3.sentence" /></Ask>
+        </LaterSpot>
+      </div>
+      <Written b={b} ch="c3" />
     </Page>
   );
 }
@@ -720,7 +724,7 @@ function MapPage({ b, n }: { b: Book; n: 22 | 23 }) {
 
 function P21({ b }: { b: Book }) {
   return (
-    <Page b={b} n={20} part="Part III · Five years from now" gap={14}>
+    <Page b={b} n={19} part="Part III · Five years from now" gap={14}>
       <Head title="An ordinary Tuesday">In {b.year + 4}. One I’d be glad to wake up to, not a holiday.</Head>
       {WEEKDAY.map((w) => (
         <Spot key={w.id} k={`weekday.${w.id}`} label={w.label} style={{ display: "flex", gap: 10 }}>
@@ -738,7 +742,7 @@ function P21({ b }: { b: Book }) {
 
 function P22({ b }: { b: Book }) {
   return (
-    <Page b={b} n={21} part="Part III · Five years from now" gap={9}>
+    <Page b={b} n={20} part="Part III · Five years from now" gap={9}>
       <Spot k="letter" label={`A letter from me in ${b.year + 4}`} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         <Head title={`A letter from me in ${b.year + 4}`}>What would I most want to hear?</Head>
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}><div style={{ width: 170 }}><Put b={b} path="c3.letter.place" /></div><span style={{ ...ask, lineHeight: "26px" }}>December {b.year + 4}</span></div>
@@ -747,7 +751,6 @@ function P22({ b }: { b: Book }) {
       </Spot>
       <Spot k="nearly" label="What nearly got in the way"><Ask q="What nearly got in the way, and how I got past it"><Put b={b} path="c3.letter.nearly" /></Ask></Spot>
       <div style={{ alignSelf: "flex-end", fontSize: 18, fontStyle: "italic" }}>Love, me</div>
-      <Written b={b} ch="c3" />
     </Page>
   );
 }
@@ -1107,9 +1110,9 @@ export function BookPage({ b, n, photos = {} }: { b: Book; n: number; photos?: R
     case 16: return <NightSky b={b} n={16} />;
     case 17: return <P17 b={b} />;
     case 18: return <P18 b={b} />;
-    case 19: return <P19 b={b} />;
-    case 20: return <P21 b={b} />;
-    case 21: return <P22 b={b} />;
+    case 19: return <P21 b={b} />;
+    case 20: return <P22 b={b} />;
+    case 21: return <P21Last b={b} />;
     case 22: return <MapPage b={b} n={22} />;
     case 23: return <MapPage b={b} n={23} />;
     case 24: return <Back b={b} n={24} />;

@@ -86,13 +86,14 @@ export const PLACES: Place[] = [
   { k: "known.how", page: 15, label: "one thing I’d change", empty: none("c2.known.how") },
   finish("c2", 17),
 
-  { k: "sentence", page: 18, label: "in five years", empty: none("c3.sentence"), aside: true, last: true },
-  { k: "date", page: 19, label: "set the date", empty: none("c3.date.myAge", "c3.date.people") },
-  { k: "later", page: 19, label: "what not to leave", empty: none("c3.later") },
-  ...WEEKDAY.map((w): Place => ({ k: `weekday.${w.id}`, page: 20, label: w.label.toLowerCase(), empty: none(`c3.weekday.${w.id}.text`) })),
-  { k: "glad", page: 20, label: "would I be glad?", empty: none("c3.glad") },
-  { k: "letter", page: 21, label: "the letter", empty: none("c3.letter.body", "c3.letter.place") },
-  { k: "nearly", page: 21, label: "what got in the way", empty: none("c3.letter.nearly") },
+  { k: "date", page: 18, label: "set the date", empty: none("c3.date.myAge", "c3.date.people") },
+  { k: "later", page: 18, label: "what not to leave", empty: none("c3.later") },
+  ...WEEKDAY.map((w): Place => ({ k: `weekday.${w.id}`, page: 19, label: w.label.toLowerCase(), empty: none(`c3.weekday.${w.id}.text`) })),
+  { k: "glad", page: 19, label: "would I be glad?", empty: none("c3.glad") },
+  { k: "letter", page: 20, label: "the letter", empty: none("c3.letter.body", "c3.letter.place") },
+  { k: "nearly", page: 20, label: "what got in the way", empty: none("c3.letter.nearly") },
+  // The line that sums the part up is the last thing in it, on a page of its own.
+  { k: "sentence", page: 21, label: "in five years", empty: none("c3.sentence"), aside: true, last: true },
   finish("c3", 21),
 
   // Part IV opens on the map: a branch for each part of life, down the left page and then the right. Any of them can stay empty.
