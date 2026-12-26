@@ -202,7 +202,8 @@
 .pl-heldright, .pl-heldleft { position: relative; display: flex; min-height: calc(var(--w) * 1.42); }
 .pl-heldleft { position: absolute; top: 0; right: 100%; width: 100%; height: 100%; }
 /* clip, not hidden: a hidden box still scrolls to whatever takes the focus, which slid the page sideways */
-.pl-fit { width: 100%; aspect-ratio: 559 / 794; overflow: hidden; overflow: clip; background: var(--page); }
+/* min-height 0: a clipped box is otherwise at least as tall as the unscaled page inside it */
+.pl-fit { width: 100%; aspect-ratio: 559 / 794; min-height: 0; overflow: hidden; overflow: clip; background: var(--page); }
 .pl-fit > div { width: 559px; height: 794px; transform: scale(var(--s)); transform-origin: 0 0; }
 .pl-index h1 { margin: 0; padding: 7cqw 8cqw 2cqw; font-weight: 400; font-size: clamp(24px, 6.6cqw, 33px); line-height: 1.15; }
 .pl-index ol { flex: 1; display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
