@@ -1,12 +1,12 @@
 import { Fragment, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { canSeal, current, list, longDate, rows, str, type Book, type ChapterId } from "@/lib/planner/book";
+import { canSeal, current, isDry, list, longDate, rows, str, type Book, type ChapterId } from "@/lib/planner/book";
 import { AREAS5, ASKS, CHAPTERS, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, NOW, VALUE_ROWS, SCENE, THEN, WEEKDAY, type SceneId, type ThenId } from "@/lib/planner/content";
 import {
   aboutMe, areaOf, cameBefore, knownBefore, MONTH_NAMES, MONTH_SHORT, capital, goals, heldDays, heldIn, leaving, listedBefore, livedBefore, moreOf, months, pastYear, roomy,
   remembered, startsAt, startsIn, stopPath, stops, things, values, type Stop,
 } from "@/lib/planner/derive";
 import { waits } from "@/lib/planner/places";
-import { four } from "@/lib/planner/board";
+import { four, fourLike } from "@/lib/planner/board";
 import { BoardCanvas } from "./Board";
 import { seasonMonths } from "@/lib/planner/dates";
 import { countryOf, holidays } from "@/lib/planner/holidays";
@@ -1105,12 +1105,14 @@ function Fridge({ b }: { b: Book }) {
 
 /** Part V opens on one question. Each of the four has a quarter of the board, over the page. */
 function FourPage({ b }: { b: Book }) {
+  const { pick, narrow } = useContext(PageCtx);
+  const like = pick && !isDry(b, "c5.four") ? fourLike(b) : [];
   return (
     <Opener b={b} n={23} ch="c5" title="My board" big={null}>
       <Spot k="four" label="What are the four things I value most in a good life?" style={{ marginTop: 8, paddingTop: 6 }}>
         <div style={{ fontSize: 29, lineHeight: "36px", maxWidth: 400, textWrap: "balance" }}>What are the four things I value most in a good life?</div>
         <div style={{ marginTop: 6 }}>
-          {four(b).map((t, i) => <div key={i} style={{ height: 104, display: "flex", alignItems: "flex-end", borderBottom: "1px solid rgba(60,45,30,.3)", fontStyle: "italic", fontSize: 33, lineHeight: "46px", whiteSpace: "nowrap" }}>{t}</div>)}
+          {four(b).map((t, i) => <div key={i} style={{ height: 104, display: "flex", alignItems: "flex-end", borderBottom: "1px solid rgba(60,45,30,.3)", fontStyle: "italic", fontSize: 33, lineHeight: narrow ? "38px" : "46px", whiteSpace: narrow ? undefined : "nowrap" }}>{t || (like[i] && <span className="pl-noprint" style={{ fontStyle: "normal", fontSize: 18, lineHeight: narrow ? "25px" : undefined, paddingBottom: narrow ? 6 : undefined, textWrap: "balance", color: "var(--ink-3)" }}>{like[i]}</span>)}</div>)}
         </div>
       </Spot>
     </Opener>

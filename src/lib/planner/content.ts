@@ -116,6 +116,17 @@ export type SceneId = (typeof SCENE)[number]["id"];
 
 /** Offered for the four things they value most in a good life (page 23), after what they ringed in Part II: things you could take a photo of. */
 export const GOOD_LIFE = ["Family", "Friends", "Love", "Health", "Home", "Work I care about", "Freedom", "Adventure", "Being outdoors", "Making things", "Calm"];
+/** On page 23's empty lines, so they see what's meant: something they might value, and what it could look like. The last two stand in for any they've chosen. */
+export const FOUR_LIKE = [
+  ["Family", "everyone round one table"],
+  ["Work I care about", "making something people use"],
+  ["Health", "a run before the day starts"],
+  ["Adventure", "somewhere new every year"],
+  ["Home", "a door friends knock on"],
+  ["Calm", "a slow coffee, phone in a drawer"],
+  ["Friends", "the same people, twenty years on"],
+  ["Being outdoors", "mud on my boots most weekends"],
+] as const;
 
 export const WEEKDAY = [
   { id: "morning", label: "Morning", q: "You wake up. Where are you, and what happens first?" },

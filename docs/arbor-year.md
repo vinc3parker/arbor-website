@@ -381,7 +381,8 @@ After the chapter:
 >
 > **Part V, the board (rebuilt 26 Dec, Vince: "a lot more than just 8 photos").** Page 23 is one question: "What are the four
 > things I value most in a good life?" (`c5.four`, in four fixed places, so a changed answer keeps its photos). The slip offers
-> what they ringed in Part II, things you could take a photo of, and their own. Each of the four has a quarter of the board
+> what they ringed in Part II, things you could take a photo of, and their own. Each empty line shows an example ("Like family:
+> everyone round one table"), gone once it's filled and never printed (Vince, 26 Dec). Each of the four has a quarter of the board
 > (pages 24–25, one collage across both: `lib/planner/board.ts`, `book/Board.tsx`) in a colour of its own, and fills it to begin
 > with. Press one to fill it (`Find.tsx`, places `find.0` to `find.3`): the slip opens already searching for what they called it,
 > with what they've written in Parts III and IV that goes with it to try next. Press a photo to put it on, and again to take it

@@ -6,7 +6,7 @@ import { LETTERS, MOST_HOPES, MOST_OFF, branches, choices, kept, layMap, linePat
 import { bookletSides } from "./booklet.ts";
 import { coverArt, daylight } from "./covers.ts";
 import { icsFile, nextWeekday, shortDay, plannerDates, seasonDates, seasonMonths } from "./dates.ts";
-import { BOARD, addPieces, barest, changePiece, four, fourLeft, frameFor, goesWith, goodLife, layOut, movePiece, name, pieces, putBack, removePiece, tileSize, unname, type Piece } from "./board.ts";
+import { BOARD, addPieces, barest, changePiece, four, fourLeft, fourLike, frameFor, goesWith, goodLife, layOut, movePiece, name, pieces, putBack, removePiece, tileSize, unname, type Piece } from "./board.ts";
 import { foundIn, isTheirs, searchUrl, searches } from "./find.ts";
 import { couldStart, waiting, held, leaving, areaOf, milestones, strengths, aboutMe, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, roomy, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, startsAt, stopPath, stops, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts } from "./derive.ts";
 import { isHeic } from "./heic.ts";
@@ -921,6 +921,13 @@ test("Part V opens on four things they value, and each has a place of its own", 
   assert.deepEqual([on(23), on(24), on(25)], [["four"], ["find.0", "find.1"], ["find.2", "find.3", "finish.c5"]]);
   const find = PLACES.find((p) => p.k === "find.0")!;
   assert.deepEqual([find.exists!(book({})), find.exists!(b), find.name!(b), find.empty(b), find.empty(addPieces(b, 0, photos(1)))], [false, true, "Family", true, false]);
+});
+
+test("each empty line on page 23 has an example, and never one they've chosen", () => {
+  assert.deepEqual(fourLike(book({})).map((t) => t.split(":")[0]), ["Like family", "Like work I care about", "Like health", "Like adventure"]);
+  const b = ["Adventure", "Family"].reduce(name, book({}));
+  assert.deepEqual(fourLike(b).map((t) => t.split(":")[0]), ["", "", "Like health", "Like home"]);
+  assert.deepEqual(fourLike(book(FOUR)), ["", "", "", ""]);
 });
 
 test("what they've written is offered to the one of the four it goes with", () => {

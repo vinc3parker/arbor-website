@@ -860,7 +860,7 @@ function FourSlip() {
     <>
       <div className="pl-line">
         <div className="pl-slipfor" style={{ textWrap: "balance" }}>{q}</div>
-        <Note>People, places, feelings, anything you could picture. Each one gets a part of your board.</Note>
+        <Note>The things that would make it good, whatever else happened. Each one gets a part of your board.</Note>
       </div>
       <div className="pl-area"><div role="group" aria-label={q}>
         {[...new Set([...goodLife(book), ...mine])].map((t) => {

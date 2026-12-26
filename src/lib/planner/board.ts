@@ -1,5 +1,5 @@
 import { current, list, set, type Book } from "./book.ts";
-import { GOOD_LIFE, MAP } from "./content.ts";
+import { FOUR_LIKE, GOOD_LIFE, MAP } from "./content.ts";
 import { capital, sentences, values } from "./derive.ts";
 import { choices, pictured } from "./map.ts";
 import { lay } from "./room.ts";
@@ -69,6 +69,15 @@ export function name(b: Book, text: string): Book {
 export const unname = (b: Book, text: string): Book => putFour(b, four(b).map((x) => (x === text ? "" : x)));
 /** What's offered: what they ringed in Part II, then things you could take a photo of. */
 export const goodLife = (b: Book): string[] => [...new Set([...values(b), ...GOOD_LIFE])].filter((t) => fourLeft(t) >= 0);
+
+/** An example for each of the four that's still empty, never one they've chosen. */
+export function fourLike(b: Book): string[] {
+  const f = four(b);
+  const spare = FOUR_LIKE.filter(([t]) => !f.includes(t));
+  const own = f.map((t, g) => (t ? undefined : spare.find((x) => x === FOUR_LIKE[g])));
+  const rest = spare.filter((x) => !own.includes(x) && FOUR_LIKE.indexOf(x) > 3);
+  return f.map((t, g) => { const x = t ? undefined : own[g] ?? rest.shift(); return x ? `Like ${x[0][0].toLowerCase()}${x[0].slice(1)}: ${x[1]}` : ""; });
+}
 
 // ---------- what they might look for
 
