@@ -25,7 +25,7 @@ export function learnable(b: Book): LearnGroup[] {
     ["three", "My three, and their plans", true, goals(b).map((g) => g.title)],
     ["habits", "My habits", true, leaving(b).map((l) => l?.instead ?? "")],
     ["days", "Days that matter", true, dates.map((d) => `${d.label.trim()}, ${d.to ? `${Number(d.date.slice(8))} to ${day(d.to)}` : day(d.date)}`)],
-    ["corner", "Who’s in my corner", true, [current(b, "c7.corner.name")]],
+    ["corner", "Someone who’ll ask how it’s going", true, [current(b, "c7.corner.name")]],
     ["ahead", `By December ${b.year}`, true, goals(b).map((_, i) => current(b, `c7.plan.${i}.dec`))],
     ["later", "Not this year", true, later],
     ["values", "What I value", false, values(b)],

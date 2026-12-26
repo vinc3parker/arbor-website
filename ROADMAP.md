@@ -9,7 +9,7 @@ What's open in arbor-website. Finished work lives in git history and pull reques
 
 ## Next
 - **Arbor Planner: crossing out on the lines still without it.** "Instead, I'll…" in `Ch4-S2b`, and the words on the board's tiles. Changing an "instead" also has to keep page 23's "Not this year" right. `added: 2026-12-22`
-- **Arbor Planner: small wording and layout fixes.** First steps say "in the next seven" days but land in the first week of January when written in December; some buttons wrap onto two lines at phone width. `added: 2026-12-22`
+- **Arbor Planner: small wording and layout fixes.** Some buttons wrap onto two lines at phone width. `added: 2026-12-22`
 - **Arbor Planner: Across your life dots.** The person sets "How much does each part matter to you?"; the book shows Arbor's suggestion only. `added: 2026-12-20`
 - **Arbor Planner: saving to an Arbor account.** Decided 23 Dec (spec §9.2, §5.8, §11.3): a draft in the browser until the end, then add the book to their Arbor account or save it as a PDF, then choose which lines their apps learn. The ending can be designed first. Needs Vince's approval for the Core migration; the long view's field shapes wait for the Aevo work. Update the privacy policy's Planner section before it ships. `added: 2026-12-20`
 - **Arbor Planner: open questions 14 and 15.** Whether the account screen's switches all start on, and where the check-in wish is asked. `added: 2026-12-20`

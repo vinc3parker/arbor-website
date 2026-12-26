@@ -3,8 +3,8 @@
 // both render from it. Answers live under stable dotted keys, so a step can
 // change its layout without losing anyone's writing.
 
-/** 2: two pages came out of Part IV on 26 December, so a page number kept by an older book has moved. */
-export const BOOK_VERSION = 2;
+/** It goes up when pages come out of the book, so a page number kept by an older one has moved (`renumbered`). */
+export const BOOK_VERSION = 3;
 
 export type ChapterId = "c1" | "c2" | "c3" | "c4" | "c5" | "c6" | "c7";
 export const CHAPTER_IDS: ChapterId[] = ["c1", "c2", "c3", "c4", "c5", "c6", "c7"];
@@ -195,29 +195,33 @@ export function isBook(v: unknown): v is Book {
   return typeof b.id === "string" && typeof b.year === "number" && typeof b.answers === "object" && b.answers !== null && typeof b.cover === "string";
 }
 
-/** Where the pages from 21 on went when "what's real by then" and the page for one line came out. */
-const renumbered = (at: string) => at.replace(/^p(2[1-9]|3\d|40)$/, (_, n) => `p${Math.max(21, Number(n) - (Number(n) < 24 ? 1 : 2))}`);
+/** Where each page went, both times pages came out. 2: "what's real by then" and the page for one line. 3: the first week and across my life became one page of hard days, and two pages of notes became one. */
+const MOVED: [v: number, to: (n: number) => number][] = [
+  [2, (n) => (n < 21 ? n : Math.max(21, n - (n < 24 ? 1 : 2)))],
+  [3, (n) => (n < 34 ? n : n === 34 ? 33 : n < 37 ? 34 : n - 2)],
+];
+const renumbered = (at: string, v: number) => at.replace(/^p(\d+)$/, (_, n) => `p${MOVED.reduce((x, [since, to]) => (v < since ? to(x) : x), Number(n))}`);
 
 /** Fill in anything an older or hand-edited book file is missing. */
 export function normalise(b: Book): Book {
-  // There were three pages of notes until 23 December. They're all kept, on the one there is now.
-  const { "notes.28": one, "notes.29": two, ...answers } = b.answers ?? {};
+  // There were three pages of notes until 23 December, and two until the 26th. They're all kept, on the one there is now.
+  const { "notes.28": one, "notes.29": two, "notes.2": last, ...answers } = b.answers ?? {};
   // Their dates were in the last part until 26 December. They're on the calendar that opens Part VI now.
   if ("c7.dates.extra" in answers) { answers["c6.dates"] ??= answers["c7.dates.extra"]; delete answers["c7.dates.extra"]; }
   // So were the paths, the week and the hard days, but the other way: they were in Part VI, and are in Part VII now.
   const moved = <V>(from: Record<string, V>): Record<string, V> => Object.fromEntries(Object.entries(from).map(([k, v]) => [k.replace(/^c6\.plan\.(\d+|#)\.(dec|s0|s1|week|days|stop|ill)$/, "c7.plan.$1.$2"), v]));
   if (Array.isArray(answers["c6.aside"])) answers["c6.aside"] = answers["c6.aside"].map((a) => ({ ...a, answers: moved(a?.answers ?? {}), crossings: moved(a?.crossings ?? {}) }));
-  const notes = [one, two, answers["notes.30"]].filter((x) => typeof x === "string" && x.trim()).join("\n\n");
+  const notes = [one, two, answers["notes.30"], last].filter((x) => typeof x === "string" && x.trim()).join("\n\n");
   return {
     ...b,
-    answers: moved(one || two ? { ...answers, "notes.30": notes } : answers),
+    answers: moved(one || two || last ? { ...answers, "notes.30": notes } : answers),
     v: BOOK_VERSION,
     title: b.title || `My ${b.year}`,
     name: typeof b.name === "string" ? b.name : "",
     sealedAt: b.sealedAt ?? null,
     dry: b.dry ?? {},
     crossings: moved(b.crossings ?? {}),
-    at: b.at && !(b.v >= 2) ? renumbered(b.at) : b.at ?? null,
+    at: b.at ? renumbered(b.at, Number(b.v) || 1) : null,
     timeMs: Number(b.timeMs) || 0,
     sittings: Number(b.sittings) || 1,
     updatedAt: b.updatedAt || new Date().toISOString(),

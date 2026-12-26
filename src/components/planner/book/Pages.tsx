@@ -2,8 +2,8 @@ import { Fragment, useContext, useState, type CSSProperties, type ReactNode } fr
 import { current, list, longDate, rows, str, type Book, type ChapterId } from "@/lib/planner/book";
 import { AREAS5, ASKS, CHAPTERS, COVER_NAMES, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, MAP, NOW, VALUE_ROWS, SCENE, WEEKDAY, mapRows } from "@/lib/planner/content";
 import {
-  areaOf, cameBefore, hopes, knownBefore, MONTH_NAMES, MONTH_SHORT, acrossLife, capital, goals, heldDays, heldIn, leaving, listedBefore, livedBefore, moreOf, months, pastYear, roomy,
-  remembered, things, values,
+  aboutMe, areaOf, cameBefore, hopes, knownBefore, MONTH_NAMES, MONTH_SHORT, capital, goals, heldDays, heldIn, leaving, listedBefore, livedBefore, moreOf, months, pastYear, roomy,
+  remembered, startsAt, startsIn, stopPath, stops, things, values, type Stop,
 } from "@/lib/planner/derive";
 import { waits } from "@/lib/planner/places";
 import { MOST_WORDS, boardWords } from "@/lib/planner/board";
@@ -19,7 +19,7 @@ import { chosenConstellation } from "@/lib/planner/constellations";
 import { LAST_PAGE } from "@/lib/planner/places";
 import { NightSky } from "./Sky";
 
-// The 38 pages of "My 2027" (docs/arbor-year.md §6.1), drawn from the book
+// The 36 pages of "My 2027" (docs/arbor-year.md §6.1), drawn from the book
 // object. A page is 559 × 794: exactly A5 at 96dpi, so the same markup is the
 // screen preview, the reader and the printed PDF. Empty answers print as
 // ruled lines, so an unfinished page still looks like a notebook.
@@ -71,7 +71,7 @@ function Page({ b, n, part, opens, only, children, gap = 14, pad = "44px 56px 40
       )}
       {children}
       {/* On the outer edge, where a thumb finds it: left pages are even. They carry the book’s title too, once for the pair, unless the page says it already. */}
-      <div style={{ marginTop: "auto", alignSelf: "stretch", padding: narrow ? "10px 26px 0" : 0, textAlign: n % 2 ? "right" : "left", fontFamily: SANS, fontSize: 12, color: "#5b4a36" }}>{n || ""}{n > 0 && n % 2 === 0 && n < 36 && <span style={{ marginLeft: 14 }}>{b.title}</span>}</div>
+      <div style={{ marginTop: "auto", alignSelf: "stretch", padding: narrow ? "10px 26px 0" : 0, textAlign: n % 2 ? "right" : "left", fontFamily: SANS, fontSize: 12, color: "#5b4a36" }}>{n || ""}{n > 0 && n % 2 === 0 && n < 34 && <span style={{ marginLeft: 14 }}>{b.title}</span>}</div>
     </div>
   );
 }
@@ -126,7 +126,7 @@ function P2({ b }: { b: Book }) {
     `A life that’s gone well · an ordinary Tuesday · a letter from me in ${b.year + 4}`,
     "A few words that matter · my board",
     `What it already holds · my three · what I’m leaving in ${b.year - 1} · what ${b.year} is for`,
-    "Back from December · my week · when it gets hard · my first week",
+    "Back from December · an ordinary week · when it gets hard",
   ];
   return (
     <Page b={b} n={2} noHead gap={9} pad="56px 56px 40px 60px">
@@ -778,7 +778,7 @@ function P22({ b }: { b: Book }) {
   );
 }
 
-/** One of their three, as it heads its lines on page 32 and the fridge sheet. A long one is written smaller, never cut off. */
+/** One of their three, as it heads its line on the fridge sheet. A long one is written smaller, never cut off. */
 function GoalLine({ b, i, w = 420, size = 19 }: { b: Book; i: number; w?: number; size?: number }) {
   const { narrow } = useContext(PageCtx);
   const title = capital(goals(b)[i]?.title);
@@ -791,11 +791,13 @@ function GoalLine({ b, i, w = 420, size = 19 }: { b: Book; i: number; w?: number
   );
 }
 
-// Working back, across pages 30 and 31. Each of their three is a path that starts at the right, with its name from
-// the map, and is filled in going left: the end of this year, the two season check-ins before it, then an ordinary week.
-const BACK_TOP = [186, 366, 546];
+// Working back, across pages 30 and 31. Each of their three is a path to the end of the year, filled in from that end: what's
+// true by December, the season check-ins before it, then the first step, in the month it starts. Before that it's only dots.
+const PATH_TOP = [190, 374, 558];
 /** Where a stop starts across its page. Two to a page. */
 const STOP_X = [60, 298];
+/** Which of the four places a stop is at: two on the left page, two on the right. */
+const stopAt = (b: Book, i: number, s: Stop): number => (s === "dec" ? 3 : s === "s1" ? 2 : s === "s0" ? 1 : startsAt(b, i));
 
 /** What a month already holds, and whether there's room in it. */
 function HeldMonth({ b, i, off }: { b: Book; i: number; off: number[] }) {
@@ -885,54 +887,74 @@ function ThreePage({ b }: { b: Book }) {
   );
 }
 
-function Back({ b, n }: { b: Book; n: 30 | 31 }) {
+/** One stop on a path: when it is, and what they'll have got to by then. */
+function PathStop({ b, i, s, style }: { b: Book; i: number; s: Stop; style?: CSSProperties }) {
+  const [spring, autumn] = seasonMonths(b.year);
+  const m = startsIn(b, i);
+  const when = { dec: `By December ${b.year}`, s1: `By ${autumn}`, s0: `By ${spring}`, first: m < 0 ? "The first step" : `First, in ${MONTH_NAMES[m]}` }[s];
+  return (
+    <Spot k={`${s}.${i}`} label={`${goals(b)[i]?.title ?? `My ${ORDER[i].toLowerCase()}`}: ${when}`} style={style}>
+      <div style={{ ...ask, lineHeight: "20px" }}>{when}</div>
+      <Put b={b} path={stopPath(i, s)} />
+    </Spot>
+  );
+}
+
+/** Part VII opens on the paths. A phone has them one after another on page 30, each with December at the top. */
+function PathsPage({ b, n }: { b: Book; n: 30 | 31 }) {
   const { narrow } = useContext(PageCtx);
   const left = n === 30;
-  const [first, second] = seasonMonths(b.year);
-  const stops: [string, string][] = left ? [["week", "Most weeks, I’ll"], ["s0", `By ${first}, I’ve`]] : [["s1", `By ${second}, I’ve`], ["dec", `By December ${b.year}`]];
   const three = goals(b);
+  const from = left ? 0 : W;
+  /** How far across the two pages a place is. */
+  const across = (at: number) => (at > 1 ? W : 0) + STOP_X[at % 2] + 8;
+  const name = (i: number) => <><span style={{ color: "#8a4f1c", marginRight: 10 }}>{i + 1}</span>{capital(three[i]?.title)}</>;
+  const pen: CSSProperties = { stroke: "#8a4f1c", strokeWidth: 1.5 };
   return (
-    <Page b={b} n={n} opens={left || !narrow ? ["c7", "Working back"] : undefined} only={left ? "title" : "picture"} part={narrow && !left ? "Part VII · Working back" : undefined} gap={narrow ? 14 : 0}>
-      {left
-        ? <Head title="Back from December" style={{ marginTop: 12 }}>Start at the right, with the end of the year.</Head>
-        : narrow && <Head title="…from the end of the year" />}
-      {!narrow && (
-        <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true" fill="none" stroke="#8a4f1c" strokeWidth={1.5} strokeLinecap="round" style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}>
-          {BACK_TOP.map((top, i) => {
-            const y = top + 33;
-            const bend = i % 2 ? 5 : -5;
-            return (
-              <g key={i}>
-                <path d={left ? `M62 ${y}C200 ${y + bend} 400 ${y - bend} ${W} ${y}` : `M0 ${y}C160 ${y + bend} 340 ${y - bend} 497 ${y}`} />
-                {STOP_X.map((sx) => <circle key={sx} cx={sx + 8} cy={y} r={5} fill="#f6efe0" />)}
-                {!left && <circle cx={497} cy={y} r={7} fill="#8a4f1c" stroke="none" />}
-              </g>
-            );
-          })}
-        </svg>
-      )}
-      {[0, 1, 2].map((i) => {
-        const said = [areaOf(three[i]), capital(three[i]?.title)].filter(Boolean).join(" · ");
-        return (
-          <Spot key={i} k={`goal.${i}`} pen={!left} label={`Work back from ${three[i]?.title ?? `my ${ORDER[i].toLowerCase()}`}`} style={narrow ? undefined : { position: "absolute", top: BACK_TOP[i], left: 60, width: 443 }}>
-            <div style={{ height: 20, fontFamily: SANS, fontSize: 12.5, lineHeight: "17px", color: "#8a4f1c", textAlign: left ? "left" : "right", paddingRight: left ? 0 : 14, whiteSpace: narrow ? undefined : "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{left ? i + 1 : said}</div>
-            <div style={{ display: "flex", flexWrap: narrow ? "wrap" : undefined, gap: 33, paddingTop: 24 }}>
-              {stops.map(([k, q]) => (
-                <div key={k} style={{ width: STOP.w, flex: "none" }}>
-                  <div style={{ ...ask, lineHeight: "20px" }}>{q}</div>
-                  <Put b={b} path={`c7.plan.${i}.${k}`} />
-                </div>
-              ))}
+    <Page b={b} n={n} opens={["c7", "Working back"]} only={left ? "title" : "picture"} gap={0}>
+      {left && <Head title="Back from December" style={{ marginTop: 12 }}>The end of the year first, then what has to come before it.</Head>}
+      {narrow ? [0, 1, 2].map((i) => (
+        <div key={i} style={{ marginTop: 24 }}>
+          <div style={{ fontSize: 21, lineHeight: "28px", marginBottom: 6, overflowWrap: "anywhere" }}>{name(i)}</div>
+          {stops(b, i).map((s, j, all) => (
+            <div key={s} style={{ position: "relative", paddingLeft: 24, paddingBottom: 10 }}>
+              {j < all.length - 1 && <span aria-hidden="true" style={{ position: "absolute", left: 5.25, top: 10, bottom: -10, borderLeft: "1.5px solid #8a4f1c" }} />}
+              <span aria-hidden="true" style={{ position: "absolute", left: 0, top: 4, width: 12, height: 12, borderRadius: "50%", border: "1.5px solid #8a4f1c", background: s === "dec" ? "#8a4f1c" : "#f6efe0" }} />
+              <PathStop b={b} i={i} s={s} />
             </div>
-          </Spot>
-        );
-      })}
+          ))}
+        </div>
+      )) : (
+        <>
+          <svg viewBox={`${from} 0 ${W} ${H}`} width={W} height={H} aria-hidden="true" fill="none" strokeLinecap="round" style={{ ...drawn, ...pen }}>
+            {PATH_TOP.map((top, i) => {
+              const y = top + 44;
+              const bend = i % 2 ? 5 : -5;
+              const [x, end] = [across(startsAt(b, i)), W + 497];
+              return (
+                <g key={i}>
+                  {startsAt(b, i) > 0 && <path d={`M68 ${y}H${x - 14}`} strokeDasharray="0.1 7" opacity={0.5} />}
+                  <path d={`M${x} ${y}C${x + (end - x) * 0.3} ${y + bend} ${x + (end - x) * 0.7} ${y - bend} ${end} ${y}`} />
+                  {stops(b, i).map((s) => <circle key={s} cx={across(stopAt(b, i, s))} cy={y + (s === "dec" ? -bend * 0.4 : 0)} r={s === "dec" ? 6.5 : 5} fill={s === "dec" ? "#8a4f1c" : "#f6efe0"} />)}
+                </g>
+              );
+            })}
+          </svg>
+          {[0, 1, 2].map((i) => (
+            <Fragment key={i}>
+              {left && <div style={{ position: "absolute", left: 60, top: PATH_TOP[i], width: 443, fontSize: 21, lineHeight: "26px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{name(i)}</div>}
+              {stops(b, i).filter((s) => stopAt(b, i, s) > 1 !== left).map((s) => <PathStop key={s} b={b} i={i} s={s} style={{ position: "absolute", left: STOP_X[stopAt(b, i, s) % 2], top: PATH_TOP[i] + 58, width: STOP.w }} />)}
+            </Fragment>
+          ))}
+        </>
+      )}
     </Page>
   );
 }
 
 /** One week, with a row for each of their three and the days it sits on ringed, so two on one evening show. */
-function Week({ b, h = 58 }: { b: Book; h?: number }) {
+function Week({ b, h = 44 }: { b: Book; h?: number }) {
+  const { narrow } = useContext(PageCtx);
   const three = goals(b);
   const edge = "1px solid rgba(60,45,30,.26)";
   const cols = { display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))" } as const;
@@ -941,19 +963,31 @@ function Week({ b, h = 58 }: { b: Book; h?: number }) {
       <div style={cols}>{DAYS.map((d, j) => <span key={d} style={{ ...ask, textAlign: "center", lineHeight: "24px", borderLeft: j ? edge : undefined }}>{d}</span>)}</div>
       {[0, 1, 2].map((i) => {
         const on = list<string>(b, `c7.plan.${i}.days`);
-        const does = current(b, `c7.plan.${i}.week`) || three[i]?.title || "";
+        const m = startsIn(b, i);
         return (
-          <Spot key={i} k={`week.${i}`} label={`The days for ${three[i]?.title ?? `my ${ORDER[i].toLowerCase()}`}`} style={{ borderTop: edge }}>
-            <div style={{ display: "flex", gap: 7, padding: "3px 8px 0", height: 22, overflow: "hidden" }}>
-              <span style={{ fontFamily: SANS, fontSize: 12.5, lineHeight: "19px", color: "#8a4f1c" }}>{i + 1}</span>
-              <span style={{ fontSize: 14.5, lineHeight: "19px", fontStyle: "italic", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{does}</span>
+          <Spot key={i} k={`week.${i}`} label={`${three[i]?.title ?? `My ${ORDER[i].toLowerCase()}`} in the week`} style={{ borderTop: edge }}>
+            <div style={{ display: "flex", gap: 8, padding: "4px 10px 2px" }}>
+              <span style={{ flex: "none", width: 9, fontSize: 16, lineHeight: "22px", color: "#8a4f1c" }}>{three[i] ? i + 1 : ""}</span>
+              <div style={{ flex: 1, minWidth: 0 }}><WeekLine b={b} i={i} /></div>
+              {three[i] && m >= 0 && <span style={{ flex: "none", fontFamily: SANS, fontSize: 12, lineHeight: "22px", color: "#8a4f1c" }}>from {narrow ? MONTH_SHORT[m] : MONTH_NAMES[m]}</span>}
             </div>
-            <div style={cols}>{DAYS.map((d, j) => <span key={d} style={{ height: h, borderLeft: j ? edge : undefined, display: "grid", placeItems: "center" }}>{on.includes(d) && <span style={{ width: 40, height: 28, border: "1.5px solid #8a4f1c", borderRadius: "52% 48% 55% 45% / 60% 52% 48% 40%" }} />}</span>)}</div>
+            <div style={cols}>{DAYS.map((d, j) => <span key={d} style={{ height: h, borderLeft: j ? edge : undefined, display: "grid", placeItems: "center" }}>{on.includes(d) && <span style={{ width: narrow ? 34 : 42, height: 27, border: "1.5px solid #8a4f1c", borderRadius: "52% 48% 55% 45% / 60% 52% 48% 40%" }} />}</span>)}</div>
           </Spot>
         );
       })}
     </div>
   );
+}
+
+/** What a goal takes most weeks. The days under it are its lines, so it isn't ruled. */
+function WeekLine({ b, i }: { b: Book; i: number }) {
+  const { narrow } = useContext(PageCtx);
+  const path = `c7.plan.${i}.week`;
+  const space = spaceIn(b, path);
+  const was = b.crossings[path]?.original;
+  const [old, now] = was && !narrow ? beside(was, current(b, path), space) : [was ?? "", current(b, path)];
+  const [size] = narrow ? [16] : sized(`${old} ${now}`.trim(), space);
+  return <div style={{ minHeight: 22, fontSize: size, lineHeight: "22px", fontStyle: "italic", overflowWrap: "anywhere" }}>{old && <span style={{ textDecoration: "line-through", color: "#7a6850" }}>{old} </span>}{narrow ? now : clip(now, space)}</div>;
 }
 
 /** One thing to leave behind, crossed out as they choose it: what it gave them, and what will do that instead. */
@@ -992,22 +1026,55 @@ function LeavePage({ b }: { b: Book }) {
   );
 }
 
-/** The week the paths come down to, and what they'll do when it doesn't go like that. */
-function HardDays({ b }: { b: Book }) {
+/** The week the paths come down to, and whether they could keep it up. */
+function WeekPage({ b }: { b: Book }) {
   const { narrow } = useContext(PageCtx);
+  const instead = leaving(b).filter((l) => l.t && l.instead?.trim());
   return (
-    <Page b={b} n={32} part="Part VII · Working back" gap={5}>
-      <Head title="My week">Where the three go, most weeks. Ring the days.</Head>
-      <Week b={b} h={29} />
-      <Head title="When it gets hard" style={{ marginTop: 8 }}>Missing a week doesn’t undo it.</Head>
-      {[0, 1, 2].map((i) => (
-        <Spot key={i} k={`stuck.${i}`} label={`When ${goals(b)[i]?.title ?? `my ${ORDER[i].toLowerCase()}`} gets hard`} style={rule}>
-          <div style={{ display: "flex" }}><GoalLine b={b} i={i} size={18} /></div>
-          {current(b, `c6.plan.${i}.why`) && <Row q="Why this year" w={128}><div style={{ ...ask, fontStyle: "italic", lineHeight: narrow ? 1.3 : "24px" }}>{narrow ? current(b, `c6.plan.${i}.why`) : cut(current(b, `c6.plan.${i}.why`), 300, 14.5, 1)}</div></Row>}
-          <Row q="What could stop me" w={128}><Put b={b} path={`c7.plan.${i}.stop`} /></Row>
-          <Row q="When it does, I’ll" w={128}><Put b={b} path={`c7.plan.${i}.ill`} /></Row>
-        </Spot>
-      ))}
+    <Page b={b} n={32} part="Part VII · Working back" gap={0}>
+      <Head title={`An ordinary week in ${b.year}`} style={{ margin: "8px 0 14px" }}>Where the three go, once each has started.</Head>
+      <Week b={b} />
+      {instead.length > 0 && (
+        <div style={{ marginTop: 14, fontSize: 15.5, lineHeight: "23px", color: "#5b4a36" }}>
+          {instead.map((l, i) => {
+            const [t, so] = narrow ? [l.t, l.instead!] : [cut(l.t, 330, 15.5, 1), cut(l.instead!, 330, 15.5, 1)];
+            return <div key={i} style={{ marginTop: i ? 4 : 0, overflowWrap: "anywhere" }}>Instead of <i style={{ color: "#1f1a14" }}>{t.replace(/[.]$/, "")}</i>, <i style={{ color: "#1f1a14" }}>{so}</i></div>;
+          })}
+        </div>
+      )}
+      <Spot k="keep" label="Could I keep this up on a tired week?" style={{ marginTop: 24 }}>
+        <div style={{ fontSize: 18, lineHeight: 1.3 }}>Could I keep this up on a tired week?</div>
+        <div style={{ marginTop: 4 }}><Ringed options={GLAD} on={str(b, "c7.keep")} size={17} /></div>
+      </Spot>
+      <Spot k="tues" label={`What’s already in it from that Tuesday in ${b.year + 4}`} style={{ marginTop: 22 }}><Ask q={`What’s already in it from that Tuesday in ${b.year + 4}`}><Put b={b} path="c7.tues" /></Ask></Spot>
+    </Page>
+  );
+}
+
+/** What they'll do when the week doesn't go like that, and the end of the part. */
+function HardDays({ b }: { b: Book }) {
+  const proud = aboutMe(b)[0];
+  return (
+    <Page b={b} n={33} part="Part VII · Working back" gap={0}>
+      <Head title="When it gets hard" style={{ margin: "8px 0 14px" }}>It will. Missing a week doesn’t undo it.</Head>
+      <Spot k="stop" label="What usually stops me"><Ask q="What usually stops me"><Put b={b} path="c7.stop" /></Ask></Spot>
+      <Spot k="sign" label="The first sign of it" style={{ marginTop: 14 }}><Ask q="The first sign of it"><Put b={b} path="c7.sign" /></Ask></Spot>
+      <Spot k="least" label="On a bad week, the least I’ll do" style={{ marginTop: 24 }}>
+        <div style={{ fontSize: 18, lineHeight: 1.3, marginBottom: 2 }}>On a bad week, the least I’ll do</div>
+        {[0, 1, 2].map((i) => (
+          <div key={i} style={{ display: "flex", gap: 10 }}>
+            <span style={{ flex: "none", width: 13, fontSize: 16.5, lineHeight: "26px", color: "#8a4f1c" }}>{i + 1}</span>
+            <div style={{ flex: 1, minWidth: 0 }}><Put b={b} path={`c7.plan.${i}.least`} /></div>
+          </div>
+        ))}
+      </Spot>
+      <Spot k="who" label="Someone who’ll ask how it’s going" style={{ marginTop: 24 }}>
+        <div style={{ fontSize: 18, lineHeight: 1.3 }}>Someone who’ll ask how it’s going</div>
+        <Put b={b} path="c7.corner.name" />
+        <div style={{ marginTop: 7 }}><Ringed options={ASKS} on={list<string>(b, "c7.corner.asks")} size={15.5} /></div>
+      </Spot>
+      {proud && <div style={{ marginTop: 22 }}><div style={ask}>On page 7, I said this about myself</div><div style={{ fontSize: 17, lineHeight: "24px", fontStyle: "italic", overflowWrap: "anywhere" }}>{cut(proud, 443, 17, 2)}</div></div>}
+      <Written b={b} ch="c7" />
     </Page>
   );
 }
@@ -1023,7 +1090,7 @@ function Fridge({ b }: { b: Book }) {
           <div style={{ display: "flex" }}><GoalLine b={b} i={i} size={21} /></div>
         </div>
       ))}
-      <div style={{ marginTop: 10 }}><Week b={b} /></div>
+      <div style={{ marginTop: 10 }}><Week b={b} h={58} /></div>
     </Page>
   );
 }
@@ -1061,53 +1128,6 @@ function BoardPage({ b, n, photos }: { b: Book; n: 24 | 25; photos: Record<strin
   );
 }
 
-function P29({ b }: { b: Book }) {
-  const gs = goals(b);
-  return (
-    <Page b={b} n={33} part="Part VII · Working back" gap={8}>
-      <Head title="My first week">One small step for each of my three. Under an hour.</Head>
-      {[0, 1, 2].map((i) => (
-        <Spot key={i} k={`first.${i}`} label={`First step: ${gs[i]?.title ?? `goal ${i + 1}`}`} style={{ ...rule, display: "flex", gap: 12 }}>
-          <span style={{ width: 17, height: 17, border: "1.3px solid rgba(60,45,30,.6)", borderRadius: 2, flex: "none", marginTop: 3 }} />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ ...ask, minHeight: 19, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{gs[i]?.title}</div>
-            <Put b={b} path={`c7.first.${i}.step`} />
-            <div style={{ marginTop: 5 }}><Ringed options={DAYS} on={str(b, `c7.first.${i}.day`)} /></div>
-            <Row q="right after" w={64}><Put b={b} path={`c7.first.${i}.after`} /></Row>
-          </div>
-        </Spot>
-      ))}
-      <Spot k="corner" label="In my corner" style={{ marginTop: 4, display: "flex", flexDirection: "column", gap: 4 }}>
-        <Head title="In my corner">One person who’ll ask how it’s going, and mean it.</Head>
-        <Row q="Who" w={90}>{current(b, "c7.corner.name") || !current(b, "c7.corner.findBy") ? <Put b={b} path="c7.corner.name" /> : <Lines w={345} text={`I’ll find someone by ${current(b, "c7.corner.findBy")}`} />}</Row>
-        <Row q="I’ll tell them" w={90}><Put b={b} path="c7.corner.when" /></Row>
-        <Ringed options={ASKS} size={13} on={list<string>(b, "c7.corner.asks")} />
-      </Spot>
-    </Page>
-  );
-}
-
-function P31({ b }: { b: Book }) {
-  const across = acrossLife(b);
-  return (
-    <Page b={b} n={34} part="Part VII · Working back" gap={7}>
-      <Head title="Across my life">Everything in this book, in eight parts. My three have a star.</Head>
-      {across.map((r) => (
-        <div key={r.id} style={{ display: "flex", gap: 12, ...rule, paddingTop: 4 }}>
-          <div style={{ width: 104, flex: "none", fontSize: 16, lineHeight: "21px" }}>{r.name}{r.star ? " ★" : ""}<div style={{ fontSize: 11, lineHeight: "14px", color: "#8a4f1c", letterSpacing: 2 }}>{"●".repeat(r.weight)}{"○".repeat(4 - r.weight)}</div></div>
-          <p style={{ margin: 0, flex: 1, minWidth: 0, fontSize: 14.5, fontStyle: "italic", lineHeight: "19px", overflowWrap: "anywhere" }}>{cut(r.line, 327, 14.5, 2)}</p>
-        </div>
-      ))}
-      <Spot k="pull" label="Is anything pulling against something else?" style={{ marginTop: 8 }}><Ask q="Is anything pulling against something else? What will I do about it?"><Put b={b} path="c7.pull" /></Ask></Spot>
-      <Spot k="calendar" label="Put my dates in my calendar" style={{ marginTop: 4, display: "flex", gap: 10, alignItems: "center" }}>
-        <svg viewBox="0 0 24 24" width={24} height={24} fill="none" stroke="#8a4f1c" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6.5h16V20H4zM4 10.5h16M8.5 4v4M15.5 4v4M9 15l2.2 2.2L15.4 13" /></svg>
-        <span style={{ fontSize: 16 }}>Put my dates in my calendar</span>
-      </Spot>
-      <Written b={b} ch="c7" />
-    </Page>
-  );
-}
-
 function Notes({ b, n, k }: { b: Book; n: number; k: string }) {
   return (
     <Page b={b} n={n} part={b.title} gap={10}>
@@ -1119,7 +1139,7 @@ function Notes({ b, n, k }: { b: Book; n: number; k: string }) {
 
 function P35({ b }: { b: Book }) {
   return (
-    <Page b={b} n={37} noHead gap={16} pad="96px 60px 40px" style={{ alignItems: "center", textAlign: "center" }}>
+    <Page b={b} n={35} noHead gap={16} pad="96px 60px 40px" style={{ alignItems: "center", textAlign: "center" }}>
       <div style={{ fontSize: 30, lineHeight: 1.2 }}>{b.sealedAt ? "This book is finished" : `The last page of ${b.title}`}</div>
       <Spot k="seal" label={b.sealedAt ? "The seal" : `Seal ${b.title}`} style={{ marginTop: 44, width: 210, height: 210, borderRadius: "50%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", ...(b.sealedAt ? { background: "radial-gradient(circle at 35% 30%,#4f6e55,#2f4a35 55%,#1d3024)", color: "#efe2c4", boxShadow: "inset 0 0 0 5px rgba(239,226,196,.25)" } : { border: "1px dashed rgba(60,45,30,.4)" }) }}>
         {b.sealedAt ? <><div style={{ fontSize: 15 }}>Sealed</div><div style={{ fontSize: 34, lineHeight: 1.15 }}>{b.year}</div><div style={{ fontSize: 14, fontStyle: "italic" }}>{longDate(b.sealedAt)}</div></> : <span style={{ ...ask, fontSize: 17 }}>Seal here</span>}
@@ -1132,7 +1152,7 @@ function P35({ b }: { b: Book }) {
 function P36({ b }: { b: Book }) {
   const cover = COVER_NAMES[b.cover];
   return (
-    <Page b={b} n={38} noHead gap={14} pad="40px 56px 40px 60px" style={{ justifyContent: "flex-end", textAlign: "center", alignItems: "center" }}>
+    <Page b={b} n={36} noHead gap={14} pad="40px 56px 40px 60px" style={{ justifyContent: "flex-end", textAlign: "center", alignItems: "center" }}>
       <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 10, alignItems: "center" }}>
         <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 18 }}>Arbor</div>
         <p style={{ margin: 0, fontSize: 16, fontStyle: "italic" }}>An hour with your year, written in your own words.</p>
@@ -1177,14 +1197,12 @@ export function BookPage({ b, n, photos = {} }: { b: Book; n: number; photos?: R
     case 27: return <CalendarPage b={b} n={27} />;
     case 28: return <ThreePage b={b} />;
     case 29: return <LeavePage b={b} />;
-    case 30: return <Back b={b} n={30} />;
-    case 31: return <Back b={b} n={31} />;
-    case 32: return <HardDays b={b} />;
-    case 33: return <P29 b={b} />;
-    case 34: return <P31 b={b} />;
-    case 35: return <Notes b={b} n={35} k="30" />;
-    case 36: return <Notes b={b} n={36} k="2" />;
-    case 37: return <P35 b={b} />;
+    case 30: return <PathsPage b={b} n={30} />;
+    case 31: return <PathsPage b={b} n={31} />;
+    case 32: return <WeekPage b={b} />;
+    case 33: return <HardDays b={b} />;
+    case 34: return <Notes b={b} n={34} k="30" />;
+    case 35: return <P35 b={b} />;
     default: return <P36 b={b} />;
   }
 }

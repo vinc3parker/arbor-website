@@ -1,12 +1,12 @@
 import { CHAPTER_IDS, canSeal, chapterOpen, current, type Book, type ChapterId } from "./book.ts";
 import { AREAS5, CHAPTERS, LITTLE_PARTS, MAP, SCENE, WEEKDAY, mapRows } from "./content.ts";
-import { cameBefore, MONTH_NAMES, goals, heldIn, knownBefore, leaving, listedBefore, livedBefore, months, roomy, values } from "./derive.ts";
+import { cameBefore, MONTH_NAMES, goals, heldIn, knownBefore, leaving, listedBefore, livedBefore, months, roomy, startsAt, stopPath, stops, values, type Stop } from "./derive.ts";
 
 // Every place to write in the book, in the order they come (docs/arbor-year.md §3). The pages draw them (book/Pages.tsx),
 // and tapping one brings a slip with what it needs (Fill.tsx).
 
 export const FIRST_PAGE = 3;
-export const LAST_PAGE = 37;
+export const LAST_PAGE = 35;
 
 export interface Place {
   /** What it's called: "month.3". */
@@ -31,6 +31,10 @@ const upTo = (n: number, make: (i: number) => Place): Place[] => Array.from({ le
 const finish = (ch: ChapterId, page: number): Place => ({ k: `finish.${ch}`, page, label: `finish Part ${CHAPTERS.find((c) => c.id === ch)!.num}`, empty: (b) => !b.dry[ch] });
 /** A plan needs one of their three to be for. The first is always there, so it can say so. */
 const forGoal = (i: number) => (b: Book) => i === 0 || i < goals(b).length;
+
+/** A stop on one of the paths across pages 30 and 31. */
+const onPath = (i: number, s: Stop, page: number, label: string, here: (b: Book) => boolean = () => true): Place =>
+  ({ k: `${s}.${i}`, page, label, exists: (b) => forGoal(i)(b) && stops(b, i).includes(s) && here(b), empty: none(stopPath(i, s)) });
 
 const now = (b: Book) => !listedBefore(b);
 const since = (b: Book) => !cameBefore(b);
@@ -117,22 +121,32 @@ export const PLACES: Place[] = [
   { k: "yearFor", page: 29, label: "what the year is for", empty: none("c6.yearFor"), aside: true, last: true },
   finish("c6", 29),
 
-  // Part VII works back from the end of the year to an ordinary week. Its pages are as they were until they're reviewed.
-  // Each of the three is worked back across pages 30 and 31 in one go. It's asked for once, and can be reached from either page.
-  ...upTo(3, (i) => ({ k: `goal.${i}`, page: 30, label: i ? `the ${nth[i]}` : "work back the first", exists: forGoal(i), empty: cells("c7.plan", i, "dec", "s1", "s0", "week") })),
-  ...upTo(3, (i): Place => ({ k: `goal.${i}`, page: 31, label: `the ${nth[i]}`, aside: true, exists: forGoal(i), empty: cells("c7.plan", i, "dec", "s1", "s0", "week") })),
-  ...upTo(3, (i) => ({ k: `week.${i}`, page: 32, label: i ? `the ${nth[i]}` : "my week", exists: forGoal(i), empty: cells("c7.plan", i, "days") })),
-  ...upTo(3, (i) => ({ k: `stuck.${i}`, page: 32, label: i ? `the ${nth[i]}` : "when it gets hard", exists: forGoal(i), empty: cells("c7.plan", i, "stop", "ill") })),
-  ...upTo(3, (i) => ({ k: `first.${i}`, page: 33, label: `${nth[i]} step`, exists: forGoal(i), empty: cells("c7.first", i, "step", "day", "after") })),
-  { k: "corner", page: 33, label: "in my corner", empty: none("c7.corner.name", "c7.corner.findBy") },
-  { k: "pull", page: 34, label: "pulling apart", empty: none("c7.pull") },
-  { k: "calendar", page: 34, label: "my calendar", empty: () => false },
-  finish("c7", 34),
-  ...["30", "2"].map((x, i): Place => ({ k: `note.${x}`, page: 35 + i, label: "notes", aside: true, empty: none(`notes.${x}`) })),
-  { k: "seal", page: 37, label: "seal the book", empty: (b) => canSeal(b) },
+  // Part VII works back: each of the three from December to its first step, then the week they come down to, then the hard days.
+  ...[0, 1, 2].flatMap((i) => [
+    onPath(i, "dec", 31, i ? `the ${nth[i]}` : "back from December"),
+    onPath(i, "s1", 31, "September"),
+    onPath(i, "s0", 30, "March"),
+    // It's under the month it starts in, so it can be on either page.
+    onPath(i, "first", 30, "the first step", (b) => startsAt(b, i) < 2),
+    onPath(i, "first", 31, "the first step", (b) => startsAt(b, i) === 2),
+  ]),
+  ...upTo(3, (i) => ({ k: `week.${i}`, page: 32, label: i ? `the ${nth[i]}` : "my week", exists: forGoal(i), empty: cells("c7.plan", i, "week", "days") })),
+  { k: "keep", page: 32, label: "a tired week", empty: none("c7.keep") },
+  { k: "tues", page: 32, label: "that Tuesday", empty: none("c7.tues") },
+  { k: "stop", page: 33, label: "what stops me", empty: none("c7.stop") },
+  { k: "sign", page: 33, label: "the first sign", empty: none("c7.sign") },
+  { k: "least", page: 33, label: "a bad week", empty: none(...[0, 1, 2].map((i) => `c7.plan.${i}.least`)) },
+  { k: "who", page: 33, label: "someone who’ll ask", empty: none("c7.corner.name", "c7.corner.asks") },
+  finish("c7", 33),
+  { k: "note.30", page: 34, label: "notes", aside: true, empty: none("notes.30") },
+  { k: "seal", page: 35, label: "seal the book", empty: (b) => canSeal(b) },
 ];
 
-export const placeAt = (k: string | undefined, pages: number[]): Place | undefined => PLACES.find((p) => p.k === k && pages.includes(p.page));
+/** A place that can be on either of two pages is on the one it's on in this book. */
+export function placeAt(k: string | undefined, pages: number[], b?: Book): Place | undefined {
+  const all = PLACES.filter((p) => p.k === k && pages.includes(p.page));
+  return (b && all.find((p) => !p.exists || p.exists(b))) ?? all[0];
+}
 
 /** The line that heads this part, if it's the one thing left to write before finishing. */
 export function headLeft(b: Book, ch: ChapterId): Place | undefined {
@@ -216,7 +230,7 @@ export function withMark(b: Book, page: number): Book {
 // ---------- how far they've come
 
 const questions = (b: Book, ch: ChapterId) =>
-  PLACES.filter((p) => chapterOfPage(p.page) === ch && (!p.aside || p.last) && !ends(p) && !p.later && p.k !== "calendar" && (!p.exists || p.exists(b)));
+  PLACES.filter((p) => chapterOfPage(p.page) === ch && (!p.aside || p.last) && !ends(p) && !p.later && (!p.exists || p.exists(b)));
 
 /** How much of a part is written, 0 to 1. Only finishing it fills it, and then in full, whatever they left blank. */
 export function written(b: Book, ch: ChapterId): number {
@@ -226,4 +240,4 @@ export function written(b: Book, ch: ChapterId): number {
 }
 
 /** How long each part's pill is, beside the others. Nearly the same, and a bit longer for a part with more questions. */
-export const LENGTHS: Record<ChapterId, number> = { c1: 19, c2: 14.5, c3: 12, c4: 14.1, c5: 11, c6: 14.25, c7: 14 };
+export const LENGTHS: Record<ChapterId, number> = { c1: 19, c2: 14.5, c3: 12, c4: 14.1, c5: 11, c6: 14.25, c7: 15 };

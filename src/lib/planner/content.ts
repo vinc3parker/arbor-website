@@ -21,7 +21,7 @@ export const CHAPTERS: Chapter[] = [
   { id: "c4", num: "IV", title: "Five years from now", short: "Five years on", mins: 14, pages: [20, 22], part: "Part IV · Five years from now" },
   { id: "c5", num: "V", title: "My board", short: "My board", mins: 12, pages: [23, 25], part: "Part V · My board" },
   { id: "c6", num: "VI", title: "This year", short: "This year", mins: 15, pages: [26, 29], part: "Part VI · This year" },
-  { id: "c7", num: "VII", title: "Working back", short: "Working back", mins: 17, pages: [30, 36], part: "Part VII · Working back" },
+  { id: "c7", num: "VII", title: "Working back", short: "Working back", mins: 15, pages: [30, 33], part: "Part VII · Working back" },
 ];
 
 export const CHAPTER_BY_ID = Object.fromEntries(CHAPTERS.map((c) => [c.id, c])) as Record<ChapterId, Chapter>;
@@ -134,5 +134,5 @@ export const COVER_NAMES: Record<CoverId, string> = {
   contour: "Contour", tide: "Tide", marmalade: "Marmalade", meadow: "Meadow", kiln: "Kiln", weave: "Weave",
 };
 
-export const ASKS = ["Check in with me", "Come with me", "Tell me honestly", "Just know about it"];
+export const ASKS = ["Check in with me", "Come with me", "Tell me honestly"];
 export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];

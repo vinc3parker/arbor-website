@@ -98,13 +98,19 @@ export const InsideCover = ({ book }: { book: Book }) => (
 /** The open book: at its contents, or at a page ("p6"). */
 export const isSpread = (screen: string) => screen === "contents" || !!pageFrom(screen);
 
+/** The paths run across pages 30 and 31, back and forth. On a phone they'd turn the page at every step, so page 30 holds both. */
+const PATHS = [30, 31];
+const onPhone = (n: number) => (PATHS.includes(n) ? PATHS[0] : n);
+
 /** An even page is on the left, as in any book. A phone has room for the one they're on. */
-const pagesShown = (n: number, wide: boolean): number[] => (wide ? [n - (n % 2), n - (n % 2) + 1] : [n]);
+const pagesShown = (n: number, wide: boolean): number[] => (wide ? [n - (n % 2), n - (n % 2) + 1] : [onPhone(n)]);
+/** The pages whose places are showing. */
+const placesShown = (n: number, wide: boolean): number[] => (!wide && PATHS.includes(n) ? PATHS : pagesShown(n, wide));
 
 /** How far through the book a screen is, so its pages turn the right way. The same number is the same two pages. */
 export const spreadAt = (screen: string, wide: boolean) => { const n = pageFrom(screen); return n ? pagesShown(n, wide)[0] : 1; };
 
-const after = (screen: string, wide: boolean) => { const n = pageFrom(screen); const x = n ? pagesShown(n, wide).at(-1)! + 1 : FIRST_PAGE; return x > LAST_PAGE ? undefined : `p${x}`; };
+const after = (screen: string, wide: boolean) => { const n = pageFrom(screen); const x = n ? placesShown(n, wide).at(-1)! + 1 : FIRST_PAGE; return x > LAST_PAGE ? undefined : `p${x}`; };
 const before = (screen: string, wide: boolean) => { const n = pageFrom(screen); if (!n) return undefined; const x = pagesShown(n, wide)[0] - 1; return x < FIRST_PAGE ? "contents" : `p${x}`; };
 
 // ---------- what sticks out of the book
@@ -127,7 +133,7 @@ const Corner = ({ side, onClick }: { side: "back" | "on"; onClick: () => void })
  */
 export function spreadOf(screen: string, { book, photos, wide, go, fresh, view, moving, top }: { book: Book; photos: Record<string, string>; wide: boolean; go?: (id: string) => void; fresh?: ChapterId; view?: PageView; moving?: boolean; top?: { left?: boolean; right?: boolean } }): { left?: ReactNode; right: ReactNode } {
   const n = pageFrom(screen);
-  const mark = markPage(book);
+  const mark = wide ? markPage(book) : onPhone(markPage(book));
   const leaf = (x: number, side: "left" | "right", inside: ReactNode) => {
     const here = mark === x;
     const shows = here || (top?.[side] !== false && (!wide || (side === "left" ? mark < x : mark > x)));
@@ -183,9 +189,9 @@ export function OpenBook({ screen, book, photos, wide, go, toShelf, moving, fres
   const [on, setOn] = useState<string>();
   // The seal comes down on the page as they let go.
   const [stamped, setStamped] = useState(false);
-  const shown = n ? pagesShown(n, wide) : [];
+  const shown = n ? placesShown(n, wide) : [];
   // The night sky can be tapped to finish Part II, which on a phone is on the page after it.
-  const place = placeAt(on, shown.includes(16) ? [16, 17] : shown);
+  const place = placeAt(on, shown.includes(16) ? [16, 17] : shown, book);
   const next = place && placeAfter(book, place);
   // Part II is finished: their stars come out, and then it asks which figure they were.
   const joined = !!chosenConstellation(book);
@@ -244,7 +250,7 @@ export function OpenBook({ screen, book, photos, wide, go, toShelf, moving, fres
         {place && !moving && (
           <Slip place={place} wide={wide} acts={{
             // The board has no slip: it's made on the page. So their words lead to it, not past it to the finish box.
-            next: place?.k === "words" ? { label: "On to my board", go: () => { setOn(undefined); go("p26"); } } : next && { label: next.k.startsWith("finish.") || next.k === "seal" || next.k === "calendar" ? next.label.charAt(0).toUpperCase() + next.label.slice(1) : `Next: ${next.label}`, go: () => { if (next.last) update((b) => withMark(b, lastToWrite(chapterOfPage(next.page)!))); setOn(next.k); if (!shown.includes(next.page)) go(`p${next.page}`); } },
+            next: place?.k === "words" ? { label: "On to my board", go: () => { setOn(undefined); go("p24"); } } : next && { label: next.k.startsWith("finish.") || next.k === "seal" ? next.label.charAt(0).toUpperCase() + next.label.slice(1) : `Next: ${next.label}`, go: () => { if (next.last) update((b) => withMark(b, lastToWrite(chapterOfPage(next.page)!))); setOn(next.k); if (!shown.includes(next.page)) go(`p${next.page}`); } },
             finish: (ch) => { onFinish(ch); if (ch === "c1" || ch === "c2") setOn(undefined); }, seal: () => { setStamped(true); onSeal(); }, close,
             toWriting: () => turn(`p${carryOn(book) ?? CHAPTERS.find((c) => !book.dry[c.id])?.pages[0] ?? LAST_PAGE}`), toContents: () => turn("contents"), toReady: () => turn("ready"),
           }} />

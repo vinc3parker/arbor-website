@@ -5,11 +5,11 @@ import { flushSync } from "react-dom";
 import { canSeal, current, isDry, list, longDate, set, str, type Book, type ChapterId } from "@/lib/planner/book";
 import { track } from "@/lib/planner/analytics";
 import { AREAS5, ASKS, CHAPTER_BY_ID, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, MAP, NOW, REST_Q, WEEKDAY, WORK_Q, mapRows } from "@/lib/planner/content";
-import { icsFile, plannerDates, seasonMonths } from "@/lib/planner/dates";
+import { icsFile, plannerDates, seasonMonths, shortDay } from "@/lib/planner/dates";
 import { COUNTRIES, countryOf, holidays } from "@/lib/planner/holidays";
 import {
-  LIFE, MONTH_NAMES, MONTH_SHORT, aboutMe, acrossLife, addIdea, chooseThree, goals, held, heldDays, heldIn, hopes, knownBefore, leaving, littleWorse, months, moreOf, pastYear, remembered, roomy, saidAtWork, saidOfMe, sentences,
-  shortLabel, things, valueOptions, values, withMoment, type Goal, type Held, type Leaving, type Month, type Remembered,
+  MONTH_NAMES, MONTH_SHORT, aboutMe, addIdea, chooseThree, goals, held, heldDays, heldIn, hopes, knownBefore, leaving, littleWorse, months, moreOf, pastYear, remembered, roomy, saidAtWork, saidOfMe, sentences,
+  shortLabel, startsIn, stopPath, stops, things, valueOptions, values, withMoment, type Goal, type Held, type Leaving, type Month, type Remembered, type Stop,
 } from "@/lib/planner/derive";
 import { MOST_WORDS, wordsLeft } from "@/lib/planner/board";
 import { PLACES, chapterOfPage, finishes, headLeft } from "@/lib/planner/places";
@@ -697,48 +697,77 @@ function NeedsGoal({ i, children }: { i: number; children: ReactNode }) {
   return <><div className="pl-slipfor">{g.title}</div>{children}</>;
 }
 
-/** One of their three, worked back from the map: the end of this year first, then each stop before it, then an ordinary week. */
-function GoalSlip({ i }: { i: number }) {
+/** One stop on the way back from December. Each question leans on the answer to the one before it. */
+function StopSlip({ i, s }: { i: number; s: Stop }) {
   const { book } = useBook();
-  const p = (k: string) => `c7.plan.${i}.${k}`;
-  const [first, second] = seasonMonths(book.year);
-  return (
-    <NeedsGoal i={i}>
-      {str(book, `c6.plan.${i}.start`) && <Note>It starts in {str(book, `c6.plan.${i}.start`)}.</Note>}
-      <Say path={p("dec")} label={`So by December ${book.year}, what’s true?`} lines={2} ideas={["I’ve…", "I can…", "It’s normal that…"]} />
-      <Say path={p("s1")} label={`For that, by ${second} you’ve…`} lines={2} />
-      <Say path={p("s0")} label={`And for that, by ${first} you’ve…`} lines={2} ph="A first version, or a count" />
-      <Say path={p("week")} label="Which means, most weeks, you’ll…" lines={2} ideas={["One evening, I’ll…", "Every morning…", "Twice a week…"]} />
-      <Note>The book opens again in {first}, {second} and December, so you’ll see how it’s going.</Note>
-    </NeedsGoal>
-  );
+  const [spring, autumn] = seasonMonths(book.year);
+  const all = stops(book, i);
+  const from = all[all.indexOf(s) - 1];
+  const by: Record<Stop, string> = { dec: "By December", s1: `By ${autumn}`, s0: `By ${spring}`, first: "" };
+  const told = s === "dec" ? <Told on="You said it’s this year because" lines={wrote(book, `c6.plan.${i}.why`)} /> : from && <Told on={by[from]} lines={wrote(book, stopPath(i, from))} />;
+  const m = startsIn(book, i);
+  const say = {
+    dec: { label: `It’s December ${book.year}. What’s true of this now?`, ideas: ["I’ve…", "I can…", "It’s normal that…"] },
+    s1: { label: `For that to be true, where are you by ${autumn}?` },
+    s0: { label: `And for that, where are you by ${spring}?` },
+    first: { label: `So what’s the very first thing you do${m < 0 ? "" : `, in ${MONTH_NAMES[m]}`}?`, ideas: ["Ask…", "Book…", "Write down…"] },
+  }[s];
+  return <NeedsGoal i={i}><Say key={s} path={stopPath(i, s)} {...say} lines={2} told={<>{s === "first" && !isDry(book, stopPath(i, s)) && <Note>Something that takes less than an hour.</Note>}{told}</>} /></NeedsGoal>;
 }
 
-/** Where one of their three goes in an ordinary week. */
+const LONG_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+/** What one of their three takes in an ordinary week, and the days it's on. */
 function WeekSlip({ i }: { i: number }) {
   const { book } = useBook();
-  const p = (k: string) => `c7.plan.${i}.${k}`;
+  const p = (k: string, j = i) => `c7.plan.${j}.${k}`;
+  const mine = list<string>(book, p("days"));
+  const also = goals(book).flatMap((g, j) => (j === i ? [] : list<string>(book, p("days", j)).filter((d) => mine.includes(d)).map((d) => `${LONG_DAYS[DAYS.indexOf(d)]} has “${g.title}” on it too.`)));
   return (
     <NeedsGoal i={i}>
-      <Said on="Most weeks, you’ll" says="" lines={wrote(book, p("week"))} />
+      <Say path={p("week")} label="What does that take, most weeks?" told={<>{!isDry(book, p("week")) && <Note>Start with something you already do, and put it right after.</Note>}<Told on="By December" lines={wrote(book, p("dec"))} /></>} ideas={["Before work…", "After dinner…", "On the way home…"]} />
       <Choose path={p("days")} label="On which days?" options={DAYS} multi />
-      <Said on="To make room, you’re leaving" says="" lines={leaving(book).map((l) => l.t).filter(Boolean)} />
+      {!isDry(book, p("days")) && <p className="pl-slipnote" aria-live="polite" style={{ minHeight: "1.5em" }}>{also[0]}</p>}
     </NeedsGoal>
   );
 }
 
-function StuckSlip({ i }: { i: number }) {
+function KeepSlip() {
   const { book } = useBook();
-  const p = (k: string) => `c7.plan.${i}.${k}`;
+  const keep = str(book, "c7.keep");
   return (
-    <NeedsGoal i={i}>
-      <Say path={p("stop")} label="What in you is most likely to stop you?" ideas={["Being tired", "Putting it off", "Wanting it perfect"]} />
-      <Said on="On page 12," says="you said this kept you from more of what you value:" lines={wrote(book, "c2.moreKept")} />
-      <Said on="On page 13" says="you noticed" lines={wrote(book, "c2.self.notice")} />
-      <Said on="In your letter," says="you said this nearly got in the way:" lines={wrote(book, "c4.letter.nearly")} />
-      <Say path={p("ill")} label="When it does, you’ll…" ideas={["do ten minutes", "put my shoes on", "message…"]} />
-      <Said on="On page 7" says="you said this about yourself:" lines={aboutMe(book).slice(0, 1)} />
-    </NeedsGoal>
+    <>
+      <Choose path="c7.keep" label="Could you keep this up on a tired week?" options={GLAD} />
+      {(keep === "Mostly" || keep === "No") && !isDry(book, "c7.keep") && <Note>{keep === "No" ? "Then make it smaller, until it’s a yes." : "Which day would go first? You can still take it out."}</Note>}
+    </>
+  );
+}
+
+/** The week is this year's; the Tuesday was five years on. What's in both is where they've already begun. */
+function TuesSlip() {
+  const { book } = useBook();
+  // The start of each part of the day, as many as go in whole.
+  const day = WEEKDAY.map((w) => sentences(current(book, `c4.weekday.${w.id}.text`))[0]).filter(Boolean).map((x) => x.replace(/([^.!?])$/, "$1."))
+    .reduce((all, x) => (all && all.length + x.length > 138 ? all : `${all} ${x}`.trim()), "");
+  return <Say path="c7.tues" label={`What’s already in this week from that Tuesday in ${book.year + 4}?`} told={<Told on="You wrote" lines={[day]} />} lines={2} />;
+}
+
+function StopsMeSlip() {
+  const { book } = useBook();
+  const nearly = wrote(book, "c4.letter.nearly");
+  return <Say path="c7.stop" label="What usually stops you?" lines={2} told={<>{!isDry(book, "c7.stop") && <Note>In you, not out there.</Note>}{nearly.length ? <Told on="In your letter, this nearly got in the way" lines={nearly} /> : <Told on="On page 12, this kept you from more of what you value" lines={wrote(book, "c2.moreKept")} />}</>} />;
+}
+
+/** The smallest version of each, decided on a good day. */
+function LeastSlip() {
+  const { book } = useBook();
+  const three = goals(book);
+  if (!three.length) return <NeedsGoal i={0}>{null}</NeedsGoal>;
+  return (
+    <>
+      <div className="pl-line"><div className="pl-slipfor">On a bad week, what’s the least you’d still do?</div><Note>So small it’s almost silly.</Note></div>
+      {three.map((g, i) => <Say key={g.title} path={`c7.plan.${i}.least`} label={g.title} />)}
+    </>
   );
 }
 
@@ -761,21 +790,11 @@ function WordsSlip() {
 
 // ---------- Part VI
 
-function CornerSlip() {
-  const { book, update } = useBook();
-  const none = book.answers["c7.corner.none"] === true;
-  const dry = isDry(book, "c7.corner");
+function WhoSlip() {
   return (
     <>
-      {none ? <Say path="c7.corner.findBy" label="You’ll think of someone by…" ideas={["the end of January", "my birthday"]} /> : (
-        <>
-          <Say path="c7.corner.name" label="Who will ask how it’s going, and mean it?" ph="A first name is enough" />
-          <Choose path="c7.corner.asks" label="What will you ask them to do?" options={ASKS} multi />
-          <Say path="c7.corner.when" label="When will you tell them?" ideas={["This weekend", "At Sunday lunch", "On a walk"]} />
-        </>
-      )}
-      {!dry && <button type="button" className="pl-link pl-use" onClick={() => update((b) => set(b, "c7.corner.none", none ? undefined : true))}>{none ? "I do have someone" : "Nobody comes to mind yet"}</button>}
-      {!none && <Note>You tell them yourself. Arbor never contacts anyone.</Note>}
+      <Say path="c7.corner.name" label="Who’ll ask how it’s going, and mean it?" ph="A first name is enough" />
+      <Choose path="c7.corner.asks" label="What do you want them to do?" options={ASKS} multi />
     </>
   );
 }
@@ -914,41 +933,16 @@ function HeldSlip({ i }: { i: number }) {
   );
 }
 
-function CalendarSlip() {
-  const { book, update } = useBook();
-  const ds = plannerDates(book);
-  const seasons = book.answers["c7.dates.seasons"] !== false;
-  return (
-    <>
-      {!isDry(book, "c7.dates.seasons") && (
-        <div className="pl-line"><span className="pl-flabel">Open your book again three times in the year?</span>
-          <div className="pl-chips"><button type="button" className="pl-chip" aria-pressed={seasons} onClick={() => update((b) => set(b, "c7.dates.seasons", seasons ? false : undefined))}>March, September and December</button></div>
-        </div>
-      )}
-      <button type="button" className="pl-btn pl-slipbtn" disabled={!ds.length} onClick={() => { download(new Blob([icsFile(book)], { type: "text/calendar" }), `arbor-${book.year}.ics`); track({ name: "planner_output", params: { output: "calendar" } }); }}>
-        {ds.length === 1 ? "Add 1 date to my calendar" : `Add ${ds.length} dates to my calendar`}
-      </button>
-      <Note>It downloads a calendar file to open. Adding it again updates the same dates.</Note>
-    </>
-  );
-}
-
-/** The guides that go with their three. It only asks which they’d want: nothing would tell them when one is ready. */
-function Further() {
-  const { book, update } = useBook();
-  const tell = list<string>(book, "c7.tellMe");
-  const rows = acrossLife(book).filter((r) => r.star);
-  if (!rows.length || isDry(book, "c7.tellMe")) return null;
+/** The year they've worked back, as days: each first step, and the three times the book opens again. */
+function YearDates() {
+  const { book } = useBook();
+  const all = plannerDates(book);
+  const own = all.filter((d) => d.kind === "date").length;
   return (
     <div className="pl-line">
-      <span className="pl-flabel">Arbor is making a guide for each part of life. Which would you want?</span>
-      <div className="pl-chips">
-        {rows.map((r) => {
-          const app = LIFE.find((l) => l.id === r.id)!.app;
-          const on = tell.includes(app);
-          return <button key={r.id} type="button" className="pl-chip" aria-pressed={on} onClick={() => { update((b) => set(b, "c7.tellMe", on ? tell.filter((x) => x !== app) : [...tell, app])); if (!on) track({ name: "planner_tell_me", params: { app } }); }}>{app}, for {r.name.toLowerCase()}</button>;
-        })}
-      </div>
+      <dl className="pl-sofar">{all.filter((d) => d.kind !== "date").map((d) => <div key={d.key}><dt>{shortDay(d.date)}</dt><dd>{d.title}</dd></div>)}</dl>
+      <button type="button" className="pl-btn pl-btn--ghost pl-slipbtn" onClick={() => { download(new Blob([icsFile(book)], { type: "text/calendar" }), `arbor-${book.year}.ics`); track({ name: "planner_output", params: { output: "calendar" } }); }}>Add these to my calendar</button>
+      <Note>It downloads a file to open in your calendar{own ? `, with the ${own === 1 ? "date" : `${own} dates`} from pages 26 and 27 in it too` : ""}.</Note>
     </div>
   );
 }
@@ -981,10 +975,11 @@ function FinishSlip({ ch }: { ch: ChapterId }) {
   const d = book.dry[ch];
   const head = headLeft(book, ch);
   if (d && ch === "c2") return <div className="pl-night"><ConstellationMark /></div>;
+  if (d && ch === "c7") return <><div className="pl-slipfor">That’s the year, worked back.</div><YearDates /></>;
   if (d) return <Note>The ink on pages {pages[0]} to {pages[1]} dried on {longDate(d)}. You can still cross a line out and write beside it.</Note>;
   return (
     <>
-      {ch === "c7" && <Further />}
+      {ch === "c7" && <><div className="pl-slipfor">That’s the year, worked back.</div><YearDates /></>}
       {head ? <Note>One thing left: {ch === "c1" ? `give ${pastYear(book)} a name` : `“${{ c2: "Right now, I am", c4: "In five years, I want to be", c6: "This year is for" }[ch as "c2"]}…”`}, {ch === "c1" || ch === "c2" ? "at the front of this part" : "just above"}.</Note> : <InkNote num={num} />}
     </>
   );
@@ -1030,7 +1025,7 @@ function Body({ k, onSeal }: { k: string; onSeal: () => void }) {
     case "remember": return <RememberSlip i={i} />;
     case "people": return <RowLines rowKey="c1.people" n={5} i={i} cols={[{ k: "name", label: "Who shaped your year?", ph: "Their name" }, { k: "line", label: "How?", ideas: ["Always there", "Made me laugh", "Told me the truth", "We drifted apart", "It was hard going"] }]} />;
     case "proud": return <ProudSlip i={i} />;
-    case "proudSays": return <><SayThings path="c1.proudSays" label="What do these show you about yourself?" ideas={["I can…", "I’m happiest when…", "I keep going", "I’m braver than I think"]} /><Note>You’ll see this on page 11, and on page 32 when a goal gets hard.</Note></>;
+    case "proudSays": return <><SayThings path="c1.proudSays" label="What do these show you about yourself?" ideas={["I can…", "I’m happiest when…", "I keep going", "I’m braver than I think"]} /><Note>You’ll see this on page 11, and on page 33, for when it gets hard.</Note></>;
     case "lifted": return <LiftedSlip />;
     case "wore": return <WoreSlip />;
     case "hardest": return <><Say path={`c1.hard.${at}`} label={HARDEST[at].label} ideas={HARDEST[at].ideas} lines={HARDEST[at].lines} /><HardNote /></>;
@@ -1079,16 +1074,17 @@ function Body({ k, onSeal }: { k: string; onSeal: () => void }) {
     case "three": return <ThreeSlip />;
     case "mine": return <MineSlip key={i} i={i} />;
     case "leave": return <LeaveSlip key={i} i={i} />;
-    case "goal": return <GoalSlip i={i} />;
+    case "dec": case "s1": case "s0": case "first": return <StopSlip i={i} s={kind} />;
     case "week": return <WeekSlip i={i} />;
-    case "stuck": return <StuckSlip i={i} />;
+    case "keep": return <KeepSlip />;
+    case "tues": return <TuesSlip />;
+    case "stop": return <StopsMeSlip />;
+    case "sign": return <Say path="c7.sign" label="What’s the first sign that it’s happening?" lines={2} told={!isDry(book, "c7.sign") && <Note>Something small you’d notice before anyone else does.</Note>} ideas={["I stop…", "I start…", "I tell people…"]} />;
+    case "least": return <LeastSlip />;
+    case "who": return <WhoSlip />;
 
     case "words": return <WordsSlip />;
 
-    case "first": return <NeedsGoal i={i}><Say path={`c7.first.${i}.step`} label="What’s the first small step?" ph="Something you could do in under an hour" lines={2} ideas={["Book…", "Message…", "Put out…"]} /><Choose path={`c7.first.${i}.day`} label="Which day?" options={DAYS} /><Say path={`c7.first.${i}.after`} label="Right after what?" ideas={["Breakfast", "Work", "The school run"]} /></NeedsGoal>;
-    case "corner": return <CornerSlip />;
-    case "calendar": return <CalendarSlip />;
-    case "pull": return <Say path="c7.pull" label="Is anything pulling against something else? What will you do about it?" lines={3} />;
     case "note": return <Say path={`notes.${at}`} label="Notes" lines={8} />;
     case "finish": return <FinishSlip ch={at as ChapterId} />;
     default: return <SealSlip onSeal={onSeal} />;

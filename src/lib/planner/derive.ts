@@ -190,9 +190,25 @@ export function couldDo(b: Book): Goal[] {
 /** Things to think about while the list is still wide. They're kinds of thing, not parts of life: those wait for Part VI. */
 export const NUDGES = ["Something to finish", "to start", "to learn", "someone to see more of", "somewhere to go", "something to sort out", "something just for fun"];
 
-/** What a goal has reached by each season check-in, the last being December: what they wrote on page 24. */
-export const milestones = (b: Book, season: number): string[] =>
-  goals(b).map((_, i) => current(b, `c7.plan.${i}.${season < 2 ? `s${season}` : "dec"}`).trim()).filter(Boolean);
+/** The stops on one of their three's path, last to first: they work back from December, so that's the order they're asked in. */
+export type Stop = "dec" | "s1" | "s0" | "first";
+/** The month one of their three starts in, from page 28 (January is 0). -1 if they haven't said. */
+export const startsIn = (b: Book, i: number): number => MONTH_NAMES.indexOf(str(b, `c6.plan.${i}.start`));
+/** A path begins when its goal does, so nobody's asked where they are by March with something that starts in September. */
+export function stops(b: Book, i: number): Stop[] {
+  const m = startsIn(b, i);
+  return ["dec", ...(m < 8 ? ["s1" as const] : []), ...(m < 2 ? ["s0" as const] : []), "first"];
+}
+/** Where a stop is kept. The first step was here before there were paths. */
+export const stopPath = (i: number, s: Stop): string => (s === "first" ? `c7.first.${i}.step` : `c7.plan.${i}.${s}`);
+/** Which of the four places across pages 30 and 31 the first step is at: under the start of the year, by March, or by September. */
+export const startsAt = (b: Book, i: number): 0 | 1 | 2 => { const m = startsIn(b, i); return m < 2 ? 0 : m < 8 ? 1 : 2; };
+
+/** What their three have reached by each season check-in, the last being December: what they wrote along the paths. */
+export const milestones = (b: Book, season: number): string[] => {
+  const s = (["s0", "s1", "dec"] as const)[season];
+  return goals(b).map((_, i) => (stops(b, i).includes(s) ? current(b, stopPath(i, s)).trim() : "")).filter(Boolean);
+};
 
 /** What was written for a goal they've taken out, kept in case they choose it again. Its place in each path is "#". */
 interface Aside { title: string; answers: Record<string, unknown>; crossings: Book["crossings"] }
@@ -265,64 +281,6 @@ export function strengths(b: Book): string[] {
 
 export function valueOptions(b: Book): string[] {
   return [...VALUES, ...list<string>(b, "c2.ownValues")];
-}
-
-// ---------- Across your life (§11.4)
-
-export const LIFE = [
-  { id: "health", name: "Health", app: "Aevo" },
-  { id: "finance", name: "Money", app: "Nura" },
-  { id: "wellbeing", name: "Mind", app: "Salus" },
-  { id: "adventure", name: "Experiences", app: "Wend" },
-  { id: "organisation", name: "Organisation", app: "Thrive" },
-  { id: "purpose", name: "Purpose", app: "Telos" },
-  { id: "connections", name: "People", app: "Kith" },
-  { id: "growth", name: "Growth", app: "Sage" },
-] as const;
-export type LifeId = (typeof LIFE)[number]["id"];
-
-const TAG_TO_LIFE: Record<string, LifeId> = {
-  Moving: "health", Money: "finance", "Little things": "wellbeing", "Spare time": "adventure", Home: "organisation", Work: "purpose", People: "connections", Learning: "growth",
-};
-const AREA5_TO_LIFE: Record<string, LifeId> = { moving: "health", money: "finance", spare: "adventure", home: "organisation", learning: "growth" };
-
-export interface LifeRow { id: LifeId; name: string; weight: number; star: boolean; line: string; goal?: string }
-
-export function acrossLife(b: Book): LifeRow[] {
-  const gs = goals(b);
-  const text: Record<LifeId, string[]> = { health: [], finance: [], wellbeing: [], adventure: [], organisation: [], purpose: [], connections: [], growth: [] };
-  const felt: Partial<Record<LifeId, string>> = {};
-  for (const [a, id] of Object.entries(AREA5_TO_LIFE)) {
-    text[id].push(str(b, `c4.rest.${a}.a1`), str(b, `c4.rest.${a}.a2`), str(b, `c1.living.${a}.a1`), str(b, `c1.living.${a}.a2`));
-    const f = str(b, `c1.living.${a}.felt`);
-    if (f) felt[id] = f;
-  }
-  // Never the hard part ("c1.hard."): nothing repeats it outside its own page.
-  text.wellbeing.push(...leaving(b).map((l) => l.instead ?? ""), ...littleBetter(b).map((l) => l.t), ...littleWorse(b).map((l) => l.t));
-  hopes(b).forEach((h, i) => text[MAP[i].id].push(...h));
-  text.connections.push(current(b, "c4.later"));
-  text.purpose.push(str(b, "c4.work.w1"), str(b, "c4.work.w2"), saidAtWork(b));
-  text.connections.push(...rows<{ name: string; line: string }>(b, "c1.people").map((p) => (p ? `${p.name} ${p.line}` : "")), str(b, "c4.become.people"), str(b, "c7.corner.name"));
-
-  return LIFE.map((l) => {
-    const goal = gs.find((g) => TAG_TO_LIFE[g.tag] === l.id);
-    const chars = text[l.id].join(" ").trim().length;
-    let weight = chars > 400 ? 3 : chars > 150 ? 2 : chars > 0 ? 1 : 0;
-    if (goal) weight = Math.min(4, weight + 1);
-    if (felt[l.id] === "Hard") weight = Math.max(weight, 2);
-    // Their own words: the first thing they wrote here, most hopeful sources first.
-    const first = text[l.id].map((t) => t.trim()).find(Boolean) ?? "";
-    const own = sentences(first)[0] ?? first;
-    const parts = [goal ? goal.title + "." : own ? `“${own.replace(/[.]$/, "")}.”` : "", felt[l.id] ? `This year felt ${felt[l.id]!.toLowerCase()}.` : ""];
-    return { id: l.id, name: l.name, weight: Math.max(weight, 1), star: !!goal, line: parts.filter(Boolean).join(" ") || "Nothing written here yet.", goal: goal?.title };
-  });
-}
-
-export function quietThisYear(rows: LifeRow[]): string {
-  const quiet = rows.filter((r) => !r.star && r.weight <= 1).map((r) => r.name);
-  if (!quiet.length) return "";
-  const names = quiet.length === 1 ? quiet[0] : quiet.slice(0, -1).join(", ") + " and " + quiet[quiet.length - 1];
-  return `${names} ${quiet.length === 1 ? "has" : "have"} little in this year’s plan. That can be the right call; it’s worth a look at a season check-in.`;
 }
 
 // ---------- the calendar, pages 26 and 27

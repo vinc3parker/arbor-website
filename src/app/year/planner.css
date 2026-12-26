@@ -386,6 +386,8 @@ button.pl-mark:hover i { filter: brightness(1.12); }
 .pl-swatch[data-colour="amber"]::before { background: #c98a4b; }
 .pl-swatch[data-colour="dark"]::before { background: #3b2a22; }
 .pl-btn.pl-slipbtn { height: 48px; background: var(--ink); color: var(--page); }
+.pl-btn--ghost.pl-slipbtn { align-self: flex-start; background: none; border-color: rgba(60, 45, 30, 0.35); color: var(--ink); }
+.pl-btn--ghost.pl-slipbtn:hover { background: rgba(60, 45, 30, 0.06); }
 .pl-wax { all: unset; cursor: pointer; align-self: center; width: 168px; height: 168px; border-radius: 50%; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; }
 .pl-wax span { width: 148px; height: 148px; border-radius: 50%; display: grid; place-items: center; background: #fffaf0; font-family: var(--font-newsreader), Newsreader, serif; font-size: 18px; }
 .pl-night { color: var(--text); }

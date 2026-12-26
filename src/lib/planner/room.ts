@@ -119,7 +119,7 @@ export const PERSON: Space = { w: 205, most: 18 };
 export const BRANCH: Space = { w: 400, n: 4, size: 16.5, line: 25 };
 /** Something they're leaving in the year behind them, on page 29. */
 export const LEAVE: Space = { w: 435, size: 20 };
-/** A stop on the way back from one of their three: December, September, March, then an ordinary week. Two to a page. */
+/** A stop on the way back from one of their three: December, September, March, then the first step. Two to a page. */
 export const STOP: Space = { w: 205, n: 3, size: 15.5, line: 23, most: 90 };
 export const COULD: Space = { w: 403, size: 16.5, line: 24 };
 /** A month's lines are shorter with a photo beside them. */
@@ -187,16 +187,15 @@ const SPACES: [RegExp, Space][] = [
   [/^c6\.honest\.\d\.smaller$/, GOAL],
   [/^c6\.leave\.\d\.t$/, LEAVE],
   [/^c6\.leave\./, { w: 321, size: 16.5 }],
-  [/^c7\.plan\.\d\.(dec|s0|s1|week)$/, STOP],
+  [/^c7\.(plan\.\d\.(dec|s0|s1)|first\.\d\.step)$/, STOP],
+  [/^c7\.plan\.\d\.week$/, { w: 296, size: 16, line: 22, most: 60 }],
+  [/^c7\.plan\.\d\.least$/, { w: 420, size: 16.5, most: 70 }],
   [/^c6\.plan\.\d\.why$/, { w: 407, n: 2, size: 16, line: 23, most: 130 }],
-  [/^c7\.plan\./, { w: 307, size: 15.5 }],
 
   [/^c6\.(work|scenes)\.\d\.words$/, TILE],
 
-  [/^c7\.first\.\d\.step$/, { w: 414, n: 2 }],
-  [/^c7\.first\.\d\.after$/, { w: 340, size: 16 }],
-  [/^c7\.corner\./, { w: 345 }],
-  [/^c7\.pull$/, { w: 443, n: 3 }],
+  [/^c7\.(tues|stop|sign)$/, { w: 443, n: 2 }],
+  [/^c7\.corner\.name$/, { w: 443, most: 40 }],
   [/^notes\./, { w: 443, n: 23, most: 2000 }],
 ];
 
@@ -228,7 +227,6 @@ export function leftAt(b: Book, path: string, text: string, crossing = false): n
   const on = crossing ? STRUCK + text
     : path.startsWith("c1.months.") ? ["A quiet month", ...things(text)].join(" · ")
     : /^(c1\.(proudSays|(lifted|wore)\.what)|c2\.others\.come)$/.test(path) ? things(text).join(" · ")
-    : path === "c7.corner.findBy" ? `I’ll find someone by ${text}`
     : /\.strt$/.test(path) && str(b, path.slice(0, -1)) ? `${str(b, path.slice(0, -1))}: ${text}`
     : text;
   return Math.min(most, toEdge(on, s));
