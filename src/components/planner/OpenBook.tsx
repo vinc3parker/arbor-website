@@ -215,7 +215,7 @@ export function OpenBook({ screen, book, photos, wide, go, toShelf, moving, fres
   const turn = (to?: string) => { if (to) { setOn(undefined); go(to); } };
   const close = () => {
     setOn(undefined);
-    document.querySelector<HTMLElement>(`[data-spot="${on}"] > button`)?.focus({ preventScroll: true });
+    document.querySelector<HTMLElement>(`[data-spot="${on}"] > button, .pl-piece[data-spot="${on}"]`)?.focus({ preventScroll: true });
   };
   const { left, right } = spreadOf(screen, { book, photos, wide, go: turn, fresh, view: { on: place?.k, next: emptyOn(book, shown)?.k, pick: setOn, close: () => turn("ready"),
     seal: () => { setStamped(true); onSeal(); requestAnimationFrame(() => document.querySelector<HTMLElement>(".pl-onpage")?.focus({ preventScroll: true })); } } });
@@ -253,7 +253,7 @@ export function OpenBook({ screen, book, photos, wide, go, toShelf, moving, fres
   return (
     <main
       {...pan} className="pl-spread" id="main" data-moving={moving} data-writing={place ? true : undefined} data-stamped={stamped || undefined}
-      onClick={(e) => { if (place && !(e.target as HTMLElement).closest(".pl-slip, .pl-spot")) setOn(undefined); }}
+      onClick={(e) => { if (place && !(e.target as HTMLElement).closest(".pl-slip, .pl-spot, .pl-piece[data-spot]")) setOn(undefined); }}
       onTouchStart={(e) => { touch.current = e.touches.length === 1 && !(e.target as HTMLElement).closest(".pl-slip") && !(across ? isHeld(e.target) : onBoard(e.target)) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, ends: endsOf(e.target) } : null; }}
       onTouchEnd={(e) => lift(e.changedTouches[0].clientX, e.changedTouches[0].clientY)}
     >
@@ -268,8 +268,8 @@ export function OpenBook({ screen, book, photos, wide, go, toShelf, moving, fres
         {drawn && !place && (drawn === "c1" || joined) && <PartDone key={drawn} ch={drawn} wide={wide} onStay={onDrawn} onNext={() => turn(drawn === "c1" ? "p11" : wide ? "p18" : "p17")} />}
         {place && !moving && (
           <Slip place={place} wide={wide} acts={{
-            // The board has no slip: it's made on the page. So their words lead to it, not past it to the finish box.
-            next: place?.k === "see.reminders" ? { label: "On to my board", go: () => { setOn(undefined); go("p24"); } } : next?.k === "seal" ? { label: "Seal the book", go: toSeal } : next && { label: next.k.startsWith("finish.") ? next.label.charAt(0).toUpperCase() + next.label.slice(1) : `Next: ${next.label}`, go: () => { if (next.last) update((b) => withMark(b, lastToWrite(chapterOfPage(next.page)!))); setOn(next.k); if (!shown.includes(next.page)) go(`p${next.page}`); } },
+            // The board opens with their four on it. They see that before they start on the first.
+            next: place?.k === "four" ? { label: "On to my board", go: () => { setOn(undefined); go("p24"); } } : next?.k === "seal" ? { label: "Seal the book", go: toSeal } : next && { label: next.k.startsWith("finish.") ? next.label.charAt(0).toUpperCase() + next.label.slice(1) : `Next: ${next.name?.(book) || next.label}`, go: () => { if (next.last) update((b) => withMark(b, lastToWrite(chapterOfPage(next.page)!))); setOn(next.k); if (!shown.includes(next.page)) go(`p${next.page}`); } },
             finish: (ch) => { onFinish(ch); if (ch === "c1" || ch === "c2") setOn(undefined); }, close,
             toWriting: () => turn(`p${carryOn(book) ?? CHAPTERS.find((c) => !book.dry[c.id])?.pages[0] ?? LAST_PAGE}`), toContents: () => turn("contents"), toSeal,
           }} />

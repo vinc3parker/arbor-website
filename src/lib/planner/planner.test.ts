@@ -6,7 +6,8 @@ import { LETTERS, MOST_HOPES, MOST_OFF, branches, choices, kept, layMap, linePat
 import { bookletSides } from "./booklet.ts";
 import { coverArt, daylight } from "./covers.ts";
 import { icsFile, nextWeekday, shortDay, plannerDates, seasonDates, seasonMonths } from "./dates.ts";
-import { BOARD, addPieces, changePiece, couldSee, frameFor, gather, gathered, layOut, letGo, movePiece, pieces, putBack, removePiece, seeLeft, tileSize, type Piece } from "./board.ts";
+import { BOARD, addPieces, barest, changePiece, four, fourLeft, frameFor, goesWith, goodLife, layOut, movePiece, name, pieces, putBack, removePiece, tileSize, unname, type Piece } from "./board.ts";
+import { foundIn, isTheirs, searchUrl, searches } from "./find.ts";
 import { couldStart, waiting, held, leaving, areaOf, milestones, strengths, aboutMe, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, roomy, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, startsAt, stopPath, stops, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts } from "./derive.ts";
 import { isHeic } from "./heic.ts";
 import { learnable } from "./learn.ts";
@@ -902,80 +903,111 @@ test("two things to leave at most, each with what it gave them", () => {
   assert.ok(placeAt("leave.0", [29])!.empty(b) && !placeAt("leave.1", [29])!.empty(b));
 });
 
-const SEEN = {
-  "c5.see.people": ["Dad telling stories", "Sunday lunch at mine", "The two of us, somewhere warm", "Friends dropping in"],
-  "c5.see.purpose": ["Arbor as my living", "Two people I like working with", "Someone using it and smiling"],
-  "c5.see.day": ["A run by the river", "Coffee on the way back", "Lunch outside", "Phones in the other room"],
-  "c5.see.body": ["Run a marathon", "Sub-18 5k", "In bed by half ten"],
-  "c5.see.list": ["A month in Japan", "The northern lights", "The whole coast path", "My own front door"],
-  "c5.see.reminders": ["Money was never the problem", "Don’t wait for more time", "A quiet head most days", "Ring Dad"],
-};
+const FOUR = { "c5.four": ["Family", "Work I care about", "Health", "Adventure"] };
 const edges = (p: Piece) => [p.x - p.w / 2, p.y - p.h / 2, p.x + p.w / 2, p.y + p.h / 2];
+const photos = (n: number, g = 0) => Array.from({ length: n }, (_, i) => ({ id: `k${g}-${i}`, kind: "photo" as const, photo: `p-${g}-${i}`, ...frameFor([4000, 3000, 1000][i % 3], [3000, 4000, 1000][i % 3]) }));
 
-test("what they gather on page 23 is offered from Part IV, and is on the board already", () => {
-  let b = book({ "c4.letter.advice": "Ring Dad on Sunday. Don’t wait for more time.", "c4.weekday.morning.text": "Up early, then a run by the river and coffee on the way back.", "c4.date.people": [{ name: "Dad", rel: "" }] });
-  assert.deepEqual(couldSee(b, "reminders"), ["Ring Dad on Sunday", "Don’t wait for more time"]);
-  assert.ok(couldSee(b, "people").includes("Dad") && couldSee(b, "day").some((t) => /run by the river/.test(t)));
-  assert.deepEqual(pieces(b), []);
-  b = gather(gather(gather(b, "people", " Dad "), "people", "Dad"), "reminders", "Ring Dad on Sunday");
-  assert.deepEqual([gathered(b, "people"), pieces(b).map((p) => p.text), b.answers["c5.board"]], [["Dad"], ["Dad", "Ring Dad on Sunday"], undefined]);
-  assert.ok(seeLeft(b, "people", "x".repeat(60)) < 0 && gather(b, "people", "x".repeat(60)) === b);
-  assert.deepEqual(pieces(letGo(b, "people", "Dad")).map((p) => p.text), ["Ring Dad on Sunday"]);
+test("Part V opens on four things they value, and each has a place of its own", () => {
+  let b = book({ "c2.values": ["Adventure", "Growth"] });
+  assert.deepEqual(goodLife(b).slice(0, 4), ["Adventure", "Growth", "Family", "Friends"]);
+  b = ["Family", " my garden ", "Family", "Health", "Adventure", "A fifth"].reduce(name, b);
+  assert.deepEqual(four(b), ["Family", "My garden", "Health", "Adventure"]);
+  // Taking one out leaves the others where they are, and the next one named goes in its place.
+  assert.deepEqual(four(unname(b, "Family")), ["", "My garden", "Health", "Adventure"]);
+  assert.deepEqual(four(name(unname(b, "Family"), "Friends")), ["Friends", "My garden", "Health", "Adventure"]);
+  assert.equal(unname(name(book({}), "Home"), "Home").answers["c5.four"], undefined);
+  assert.ok(fourLeft("Work I care about") > 0 && fourLeft("x".repeat(60)) < 0 && name(book({}), "x".repeat(60)).answers["c5.four"] === undefined);
   const on = (n: number) => PLACES.filter((p) => p.page === n).map((p) => p.k);
-  assert.deepEqual([on(23), on(24), on(25)], [["people", "purpose", "day", "body", "list", "reminders"].map((k) => `see.${k}`), [], ["finish.c5"]]);
+  assert.deepEqual([on(23), on(24), on(25)], [["four"], ["find.0", "find.1"], ["find.2", "find.3", "finish.c5"]]);
+  const find = PLACES.find((p) => p.k === "find.0")!;
+  assert.deepEqual([find.exists!(book({})), find.exists!(b), find.name!(b), find.empty(b), find.empty(addPieces(b, 0, photos(1)))], [false, true, "Family", true, false]);
 });
 
-test("the board is laid out for them, however many there are: on its page, nothing over anything else", () => {
-  const photos = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `k${i}`, kind: "photo" as const, photo: `p-${i}`, ...frameFor([4000, 3000, 1000][i % 3], [3000, 4000, 1000][i % 3]) }));
-  for (const n of [0, 1, 6, 18, 38]) {
-    const all = pieces(addPieces(book(SEEN), photos(n)));
-    assert.equal(all.length, 22 + n);
+test("what they've written is offered to the one of the four it goes with", () => {
+  const b = book({ ...FOUR, "c4.letter.advice": "Ring Dad on Sunday. Don’t wait for more time, because it never turns up.", "c4.scene.last": "Sunday lunch at mine", "c4.scene.body": "I run most mornings", "c4.weekday.morning.text": "Up early, then a run by the river and coffee on the way back." });
+  assert.equal(goesWith(b, 0)[0], "Sunday lunch at mine");
+  assert.deepEqual(goesWith(b, 2).slice(0, 2), ["I run most mornings", "Ring Dad on Sunday"]);
+  assert.ok(goesWith(b, 2).includes("A run by the river") && !goesWith(b, 2).some((t) => /^because/i.test(t)));
+  // Not once it's on the board under another of them.
+  assert.ok(!goesWith(addPieces(b, 0, [{ id: "k1", kind: "note", text: "Ring Dad on Sunday" }]), 2).includes("Ring Dad on Sunday"));
+});
+
+test("the board is laid out for them, however much is in each: on its page, nothing over anything else", () => {
+  assert.deepEqual(pieces(book({})), []);
+  const start = pieces(book(FOUR));
+  assert.deepEqual(start.map((p) => [p.text, p.g, p.p, p.w > 470 && p.h > 275]), [["Family", 0, 0, true], ["Work I care about", 1, 0, true], ["Health", 2, 1, true], ["Adventure", 3, 1, true]]);
+  for (const each of [[0, 0, 0, 0], [1, 0, 0, 0], [5, 6, 5, 5], [14, 1, 0, 9], [12, 12, 12, 12]]) {
+    const b = each.reduce((x, n, g) => (n ? addPieces(addPieces(x, g, photos(n, g)), g, [{ id: `n${g}`, kind: "note", text: "Don’t wait for more time" }]) : x), book(FOUR));
+    const all = pieces(b);
+    assert.equal(all.length, 4 + each.reduce((a, n) => a + n + (n ? 1 : 0), 0));
     for (const pg of [0, 1]) {
-      const on = all.filter((p) => p.p === pg).map(edges);
-      for (const [i, a] of on.entries()) {
-        assert.ok(a[0] >= 30 && a[2] <= 530 && a[1] >= 72 && a[3] <= 672, `${n}: ${a}`);
-        for (const c of on.slice(i + 1)) assert.ok(a[2] <= c[0] + 1 || c[2] <= a[0] + 1 || a[3] <= c[1] + 1 || c[3] <= a[1] + 1, `${n} overlap`);
+      const on = all.filter((p) => p.p === pg);
+      for (const [i, p] of on.entries()) {
+        const a = edges(p);
+        assert.ok(a[0] >= 30 && a[2] <= 530 && a[1] >= 72 && a[3] <= 666, `${each}: ${a}`);
+        assert.ok(p.g! >> 1 === pg && p.w > 44 && p.h > 44, `${each}: ${p.id} ${p.w} ${p.h}`);
+        for (const c of on.slice(i + 1).map(edges)) assert.ok(a[2] <= c[0] + 1 || c[2] <= a[0] + 1 || a[3] <= c[1] + 1 || c[3] <= a[1] + 1, `${each} overlap`);
       }
     }
-    for (const p of all) if (p.kind === "note") assert.ok(tileSize(p.text!, p.w, p.h) >= (n > 20 ? 8 : 11), `${n}: ${p.text}`);
+    for (const p of all) if (p.kind === "note") assert.ok(tileSize(p.text!, p.w, p.h) > 8, `${each}: ${p.text}`);
+    assert.deepEqual(pieces(layOut(b)), all);
   }
-  assert.equal(pieces(book({ "c5.see.people": ["Dad"] }))[0].h, 230);
+  // One with a page to itself has all of it.
+  assert.ok(pieces(book({ "c5.four": ["Family"] }))[0].h > 570);
 });
 
 test("once they've placed something by hand, nothing on the board moves unless they ask", () => {
-  let b = book(SEEN);
-  const id = (t: string) => pieces(b).find((p) => p.text === t)!.id;
+  let b = addPieces(addPieces(book(FOUR), 0, photos(4, 0)), 2, photos(3, 2));
   const at = (x: Book) => new Map(pieces(x).map((p) => [p.id, [p.p, p.x, p.y, p.w, p.h, p.r].join()]));
-  // A photo in a tile keeps the tile's place, and its words.
-  const was = at(b);
-  b = changePiece(b, id("Ring Dad"), { kind: "photo", photo: "p-1", a: 0.75 });
-  assert.deepEqual(at(b), was);
-  // Moved, turned, cropped; the last one touched is on top, and nothing leaves its page.
-  b = movePiece(b, id("Lunch outside"), { p: 1, x: 900, y: -50, r: 365 });
+  // Moved over the fold, it belongs with what it's put by; the last one touched is on top, and nothing leaves its page.
+  b = movePiece(b, "k0-1", { p: 1, x: 900, y: -50, r: 365 });
   const top = pieces(b).at(-1)!;
-  assert.deepEqual([top.text, top.p, top.x, top.y, top.r], ["Lunch outside", 1, BOARD.right, BOARD.top, 5]);
+  assert.deepEqual([top.id, top.p, top.x, top.y, top.r, top.g], ["k0-1", 1, BOARD.right, BOARD.top, 5, 2]);
   const placed = at(b);
-  const more = gather(addPieces(b, [{ id: "k1", kind: "photo", photo: "p-2", ...frameFor(4000, 3000) }]), "body", "Surfing");
-  assert.equal(pieces(more).length, 24);
-  for (const [k, v] of placed) assert.equal(at(more).get(k), v);
-  assert.deepEqual([pieces(changePiece(more, "k1", { zoom: 9, ox: -20 })).find((p) => p.id === "k1")!].map((p) => [p.zoom, p.ox]), [[4, 0]]);
+  const more = changePiece(addPieces(b, 3, [{ id: "k9", kind: "photo", photo: "p-9", src: "pixabay-9", ...frameFor(4000, 3000) }]), "k9", { zoom: 9, ox: -20 });
+  // The one with nothing in it yet makes room among its own; the rest stay put.
+  for (const [k, v] of placed) if (k !== "four-3") assert.equal(at(more).get(k), v);
+  const own = pieces(more).filter((p) => p.g === 3).map(edges);
+  assert.ok(own.length === 2 && (own[0][2] <= own[1][0] + 1 || own[1][2] <= own[0][0] + 1 || own[0][3] <= own[1][1] + 1 || own[1][3] <= own[0][1] + 1));
+  assert.deepEqual(at(removePiece(more, "k9")).get("four-3"), placed.get("four-3"));
+  // Where they have moved things, a new one lands on top.
+  for (const [k, v] of placed) assert.equal(at(addPieces(b, 2, photos(2, 7))).get(k), v);
+  const added = pieces(more).find((p) => p.id === "k9")!;
+  assert.deepEqual([added.p, added.g, added.zoom, added.ox, added.y > 370], [1, 3, 4, 0, true]);
   // Laid out again if they ask, and put back if they'd rather.
   const tidy = layOut(more);
   assert.notDeepEqual(at(tidy), at(more));
   assert.deepEqual(pieces(layOut(tidy)), pieces(tidy));
   assert.deepEqual(at(putBack(tidy, more)), at(more));
-  // Off the board is off page 23. Let go on page 23, it's off the board, unless there's a photo in it.
-  const off = removePiece(b, id("Sub-18 5k"));
-  assert.ok(!gathered(off, "body").includes("Sub-18 5k") && pieces(off).length === 21);
-  assert.equal(pieces(letGo(b, "day", "Lunch outside")).length, 21);
-  assert.equal(pieces(letGo(b, "reminders", "Ring Dad")).length, 22);
+  // What the four are called is page 23's to change. Their photos stay.
+  assert.equal(pieces(removePiece(more, "four-0")).length, pieces(more).length);
+  assert.equal(pieces(removePiece(more, "k9")).length, pieces(more).length - 1);
+  const renamed = name(unname(more, "Family"), "Friends");
+  assert.deepEqual([pieces(renamed).find((p) => p.id === "four-0")!.text, at(renamed).get("four-0")], ["Friends", at(more).get("four-0")]);
+  assert.equal(pieces(unname(more, "Family")).length, pieces(more).length - 1);
+  assert.equal(barest(more), 1);
 });
 
-test("a board from before keeps its photos and tiles where they were", () => {
+test("a board from before the four keeps its photos and tiles where they were", () => {
   const old = [{ id: "word-0", kind: "word", i: 0, p: 0, x: 90, y: 90, w: 0, h: 34, r: 0 }, { id: "k1", kind: "photo", photo: "p-1", p: 0, x: 200, y: 300, w: 170, h: 120, r: 4 }, { id: "k2", kind: "note", text: "Slow mornings", colour: "sage", p: 1, x: 300, y: 200, w: 130, h: 96, r: 0 }];
   const b = book({ "c5.words": "Body\nMind", "c5.board": old });
   assert.deepEqual(pieces(b), old.slice(1));
-  assert.deepEqual(pieces(gather(b, "people", "Dad")).slice(0, 2), old.slice(1));
+  const named = book({ ...b.answers, ...FOUR });
+  assert.deepEqual(pieces(named).slice(0, 2), old.slice(1));
+  assert.equal(pieces(named).length, 6);
+  assert.deepEqual(new Set(pieces(layOut(named)).map((p) => p.g)), new Set([0, 1, 2, 3]));
+});
+
+test("photos are looked for in plain words, and only ever fetched from where they are", () => {
+  assert.deepEqual(searches("Sunday lunch at mine"), ["sunday lunch", "lunch"]);
+  assert.deepEqual(searches("The two of us, somewhere warm"), ["two somewhere warm", "two somewhere", "warm"]);
+  assert.deepEqual([searches("Family"), searches("us"), searches("  !? "), searches("é".repeat(300))[0].length], [["family"], ["us"], [], 100]);
+  const url = new URL(searchUrl("k&y", "a b&c=d", 2));
+  assert.deepEqual([url.host, url.searchParams.get("key"), url.searchParams.get("q"), url.searchParams.get("safesearch")], ["pixabay.com", "k&y", "a b&c=d", "true"]);
+  const hit = { id: 7, webformatURL: "https://pixabay.com/get/abc_640.jpg", largeImageURL: "https://pixabay.com/get/abc_1280.jpg", webformatWidth: 640, webformatHeight: 427, tags: "family, beach, sea, sun" };
+  assert.deepEqual(foundIn({ hits: [hit, { ...hit, largeImageURL: "https://elsewhere.com/x.jpg" }, null, {}] }), [{ id: "pixabay-7", thumb: "https://pixabay.com/get/abc_340.jpg", full: hit.largeImageURL, w: 640, h: 427, alt: "family, beach, sea" }]);
+  assert.deepEqual([foundIn(null), foundIn({ hits: "no" })], [[], []]);
+  for (const bad of ["http://pixabay.com/get/a.jpg", "https://pixabay.com.evil.com/get/a.jpg", "https://pixabay.com@evil.com/get/a", "https://pixabay.com:8080/get/a", "https://pixabay.com/api/?key=1", "http://localhost:3006/", "file:///etc/passwd", ""]) assert.ok(!isTheirs(bad), bad);
 });
 
 test("what they'll have reached by each season check-in goes into the calendar with it", () => {

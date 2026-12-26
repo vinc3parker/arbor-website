@@ -85,7 +85,7 @@ export function Slip({ place, wide, acts }: { place: Place; wide: boolean; acts:
 
   return (
     <div
-      ref={el} className="pl-slip" data-night={sky || undefined} role="dialog" aria-label={place.label} tabIndex={-1} data-side={wide ? (page % 2 && !sky ? "left" : "right") : "foot"}
+      ref={el} className="pl-slip" data-night={sky || undefined} role="dialog" aria-label={place.name?.(book) || place.label} tabIndex={-1} data-side={wide ? (page % 2 && !sky ? "left" : "right") : "foot"}
       onKeyDown={(e) => { if (e.key === "Escape") acts.close(); else if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && main && !ending && !done) { e.preventDefault(); main.go(); } }}
     >
       {first ? <p className="pl-slipnote">You can write this once “{CHAPTER_BY_ID[first].part.split(" · ")[1]}” is finished. Have a look around as much as you like.</p> : (

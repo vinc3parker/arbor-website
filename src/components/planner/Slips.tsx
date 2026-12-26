@@ -4,19 +4,20 @@ import { Fragment, createContext, useContext, useEffect, useId, useRef, useState
 import { flushSync } from "react-dom";
 import { current, isDry, list, longDate, set, str, type Book, type ChapterId } from "@/lib/planner/book";
 import { track } from "@/lib/planner/analytics";
-import { AREAS5, ASKS, CHAPTER_BY_ID, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, MAP, NOW, REST_Q, SEE, THEN, WEEKDAY, WORK_Q, mapRows, type SceneId, type SeeId, type ThenId } from "@/lib/planner/content";
+import { AREAS5, ASKS, CHAPTER_BY_ID, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, MAP, NOW, REST_Q, THEN, WEEKDAY, WORK_Q, mapRows, type SceneId, type ThenId } from "@/lib/planner/content";
 import { icsFile, plannerDates, seasonMonths, shortDay } from "@/lib/planner/dates";
 import { COUNTRIES, countryOf, holidays } from "@/lib/planner/holidays";
 import {
   MONTH_NAMES, MONTH_SHORT, aboutMe, addIdea, chooseThree, couldStart, goals, held, heldDays, heldIn, knownBefore, leaving, littleWorse, months, moreOf, pastYear, remembered, roomy, saidAtWork, saidOfMe, sentences,
   shortLabel, startsIn, stopPath, stops, things, valueOptions, values, waiting, withMoment, type Goal, type Held, type Leaving, type Month, type Remembered, type Stop,
 } from "@/lib/planner/derive";
-import { couldSee, gather, gathered, letGo, seeLeft, seePath } from "@/lib/planner/board";
+import { four, fourLeft, goodLife, name, unname } from "@/lib/planner/board";
 import { choices, gotPath, pictured, type Choice } from "@/lib/planner/map";
 import { PLACES, chapterOfPage, finishes, headLeft } from "@/lib/planner/places";
 import { TICKED, HELD, LEAVE, PERSON, VALUE, clip, forDay, heldLeft, left, leftAt, spaceFor, type Space } from "@/lib/planner/room";
 import { LETTERS, NameRing, daysIn, lead } from "./book/Calendar";
 import { ConstellationMark } from "./ConstellationMark";
+import { FindSlip } from "./Find";
 import { Chips, DryLine, Ink, Left, download, keepTo, useBook } from "./ui";
 
 // What's on the slip for each place in the book (lib/planner/places.ts): the field, a few ways to begin, and nothing else.
@@ -847,30 +848,27 @@ function LeastSlip() {
 
 // ---------- Part V
 
-/** What they want to look at every day, for one part of life: from what they've pictured already, or their own. Each is a tile on the board. */
-function SeeSlip({ at }: { at: SeeId }) {
+/** The four things they value most in a good life. Each has a quarter of the board, over the page. */
+function FourSlip() {
   const { book, update } = useBook();
-  const mine = gathered(book, at);
+  const mine = four(book).filter(Boolean);
   const [was] = useState(() => new Set(mine));
-  const { q } = SEE.find((s) => s.id === at)!;
-  if (isDry(book, seePath(at))) return <div className="pl-line"><span className="pl-flabel">{q}</span>{mine.map((t) => <div key={t} className="pl-dry">{t}</div>)}</div>;
-  const all = [...new Set([...couldSee(book, at), ...mine])];
-  const from = couldSee(book, at).length > 0;
+  const q = "What are the four things you value most in a good life?";
+  if (isDry(book, "c5.four")) return <div className="pl-line"><span className="pl-flabel">{q}</span>{mine.map((t) => <div key={t} className="pl-dry">{t}</div>)}</div>;
+  const full = mine.length > 3;
   return (
     <>
       <div className="pl-line">
         <div className="pl-slipfor" style={{ textWrap: "balance" }}>{q}</div>
-        <Note>{from ? "From what you’ve written. Press as many as you like." : "As many as you like. Each one goes on your board."}</Note>
+        <Note>People, places, feelings, anything you could picture. Each one gets a part of your board.</Note>
       </div>
-      {all.length > 0 && (
-        <div className="pl-area"><div role="group" aria-label={q}>
-          {all.map((t) => {
-            const on = mine.includes(t);
-            return <button key={t} type="button" className="pl-hope" aria-pressed={on} disabled={!on && seeLeft(book, at, t) < 0} onClick={() => update((b) => (gathered(b, at).includes(t) ? letGo(b, at, t) : gather(b, at, t)))}><i>{t}{on && <NameRing fresh={!was.has(t)} style={{ height: "calc(100% + 5px)" }} />}</i></button>;
-          })}
-        </div></div>
-      )}
-      <AddOwn key={mine.length} label="Something else" ph="Something else…" room={(t) => seeLeft(book, at, t)} onAdd={(v) => update((b) => gather(b, at, v))} />
+      <div className="pl-area"><div role="group" aria-label={q}>
+        {[...new Set([...goodLife(book), ...mine])].map((t) => {
+          const on = mine.includes(t);
+          return <button key={t} type="button" className="pl-hope" aria-pressed={on} disabled={!on && full} onClick={() => update((b) => (four(b).includes(t) ? unname(b, t) : name(b, t)))}><i>{t}{on && <NameRing fresh={!was.has(t)} style={{ height: "calc(100% + 5px)" }} />}</i></button>;
+        })}
+      </div></div>
+      {!full && <AddOwn key={mine.length} label="Something else" ph="Something else…" room={fourLeft} onAdd={(v) => update((b) => name(b, v))} />}
     </>
   );
 }
@@ -1150,7 +1148,8 @@ function Body({ k }: { k: string }) {
     case "least": return <LeastSlip />;
     case "who": return <WhoSlip />;
 
-    case "see": return <SeeSlip at={at as SeeId} />;
+    case "four": return <FourSlip />;
+    case "find": return <FindSlip g={i} />;
 
     case "note": return <Say path={`notes.${at}`} label="Notes" lines={8} />;
     case "finish": return <FinishSlip ch={at as ChapterId} />;

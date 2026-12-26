@@ -1,5 +1,6 @@
 import { CHAPTER_IDS, canSeal, chapterOpen, current, type Book, type ChapterId } from "./book.ts";
-import { AREAS5, CHAPTERS, LITTLE_PARTS, MAP, SCENE, SEE, WEEKDAY, mapRows, type SceneId } from "./content.ts";
+import { AREAS5, CHAPTERS, LITTLE_PARTS, MAP, SCENE, WEEKDAY, mapRows, type SceneId } from "./content.ts";
+import { four, pieces } from "./board.ts";
 import { cameBefore, MONTH_NAMES, goals, heldIn, knownBefore, leaving, listedBefore, livedBefore, months, roomy, startsAt, stopPath, stops, values, type Stop } from "./derive.ts";
 
 // Every place to write in the book, in the order they come (docs/arbor-year.md §3). The pages draw them (book/Pages.tsx),
@@ -14,6 +15,8 @@ export interface Place {
   page: number;
   /** For the button that goes to it: "Next: April". */
   label: string;
+  /** What they've called it, where that's theirs to say. */
+  name?: (b: Book) => string;
   empty: (b: Book) => boolean;
   /** Not on the way through: written when a part is finished, or whenever they like. */
   aside?: boolean;
@@ -115,7 +118,8 @@ export const PLACES: Place[] = [
   finish("c4", 22),
 
   // Part V: their few words, and then the board, which has no places of its own. It's a canvas, written on by hand.
-  ...SEE.map((s): Place => ({ k: `see.${s.id}`, page: 23, label: s.next, empty: none(`c5.see.${s.id}`) })),
+  { k: "four", page: 23, label: "a good life", empty: none("c5.four") },
+  ...upTo(4, (g): Place => ({ k: `find.${g}`, page: g < 2 ? 24 : 25, label: `the ${nth[g]}`, name: (b) => four(b)[g], exists: (b) => !!four(b)[g], empty: (b) => !pieces(b).some((p) => p.g === g && !p.head) })),
   finish("c5", 25),
 
   // Part VI is the year itself: what it already holds and where there's room, then three from the map.

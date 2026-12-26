@@ -2,8 +2,8 @@
 
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { chapterOpen, type Book } from "@/lib/planner/book";
-import { BOARD, COLOURS, TILE_LONGEST, addPieces, changePiece, frameFor, layOut, movePiece, pieces, putBack, reach, removePiece, settle, tileSize, type NewPiece, type Piece } from "@/lib/planner/board";
-import { getPhoto } from "@/lib/planner/store";
+import { BOARD, COLOURS, TILE_LONGEST, addPieces, barest, changePiece, layOut, movePiece, pieces, putBack, reach, removePiece, settle, tileSize, type Piece } from "@/lib/planner/board";
+import { PhotoChip, keepPhoto, newId, usePasted } from "../Photos";
 import { Ctx } from "../ui";
 import { bringAcross, growOf, overKeyboard, slideAtEdge } from "./across";
 import { PageCtx } from "./Spot";
@@ -22,7 +22,7 @@ const watch = (f: () => void) => { watching.add(f); return () => { watching.dele
 const useHold = () => useSyncExternalStore(watch, () => hold, () => hold);
 
 const SERIF = "var(--font-newsreader), Newsreader, Georgia, serif";
-const TILE: Record<string, [string, string]> = { sage: ["#74876a", "#f6efe0"], paper: ["#e9dcc0", "#1f1a14"], amber: ["#c98a4b", "#241a15"], dark: ["#3b2a22", "#f3e7d3"] };
+const TILE: Record<string, [string, string]> = { sage: ["#5b6d54", "#f6efe0"], paper: ["#e9dcc0", "#1f1a14"], amber: ["#c98a4b", "#241a15"], dark: ["#3b2a22", "#f3e7d3"] };
 const NAMES: Record<string, string> = { paper: "Paper", sage: "Sage", amber: "Amber", dark: "Cocoa" };
 
 /** Where on the spread a pointer is: which page, and where on it in the page's own 559 × 794. */
@@ -43,19 +43,6 @@ function follow(move: (e: PointerEvent) => void, done: () => void) {
   window.addEventListener("pointercancel", up);
 }
 
-const newId = () => `k${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-
-/** Keep a photo, and find its shape from the copy that's kept, which every browser can read. */
-async function keepPhoto(file: File, add: (f: File) => Promise<string>): Promise<{ photo: string; w: number; h: number; a: number }> {
-  const photo = await add(file);
-  try {
-    const bmp = await createImageBitmap((await getPhoto(photo))!);
-    const shape = frameFor(bmp.width, bmp.height);
-    bmp.close();
-    return { photo, ...shape };
-  } catch { return { photo, ...frameFor(0, 0) }; }
-}
-
 function Face({ p, url, open }: { p: Piece; url?: string; open: boolean }) {
   const frame: CSSProperties = { position: "absolute", inset: 0, overflow: "hidden", borderRadius: 2, boxShadow: "0 0 0 1px rgba(60,35,15,.12), var(--lift, 0 1px 2px rgba(60,35,15,.22), 0 6px 12px -6px rgba(60,35,15,.4))" };
   if (p.kind === "photo") {
@@ -69,6 +56,16 @@ function Face({ p, url, open }: { p: Piece; url?: string; open: boolean }) {
   }
   const [bg, fg] = TILE[p.colour ?? "paper"] ?? TILE.paper;
   const text = p.text || (open ? "A few words" : "");
+  // One of the four, with a quarter of the board to itself until there's something to show for it.
+  if (p.head) {
+    const alone = p.w > 400;
+    return (
+      <div style={{ ...frame, background: bg, color: fg, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "0 6%", fontFamily: SERIF, fontSize: tileSize(text, p.w, p.h, alone ? 40 : 28), lineHeight: 1.15, textWrap: "balance" }}>
+        {text}
+        {alone && open && <span style={{ fontStyle: "italic", fontSize: 17, lineHeight: 1.3, marginTop: 8 }}>Find what it looks like</span>}
+      </div>
+    );
+  }
   return (
     <div style={{ ...frame, background: bg, color: fg, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "0 6%", fontFamily: SERIF, fontStyle: "italic", fontSize: tileSize(text, p.w, p.h), lineHeight: 1.15, textWrap: "balance", overflowWrap: "anywhere" }}>
       <span style={p.text ? undefined : { opacity: 0.55 }}>{text}</span>
@@ -76,51 +73,18 @@ function Face({ p, url, open }: { p: Piece; url?: string; open: boolean }) {
   );
 }
 
-/** Choose photos from their device. `many` takes as many as they like at once. */
-function PhotoChip({ label, many, onPhotos }: { label: string; many?: boolean; onPhotos: (kept: Awaited<ReturnType<typeof keepPhoto>>[]) => void }) {
-  const ctx = useContext(Ctx)!;
-  const [at, setAt] = useState<{ n: number; of: number } | null>(null);
-  const [bad, setBad] = useState(0);
-  const add = async (input: HTMLInputElement) => {
-    const files = [...(input.files ?? [])];
-    if (!files.length) return;
-    setBad(0);
-    const kept: Awaited<ReturnType<typeof keepPhoto>>[] = [];
-    // One at a time: a phone can't hold twenty full-size photos open at once.
-    for (const [i, f] of files.entries()) {
-      setAt({ n: i + 1, of: files.length });
-      try { kept.push(await keepPhoto(f, ctx.addPhoto)); } catch { /* counted below */ }
-    }
-    input.value = ""; // so the same one can be chosen again
-    setAt(null);
-    setBad(files.length - kept.length);
-    if (kept.length) onPhotos(kept);
-  };
-  return (
-    <>
-      <label className="pl-chip" aria-busy={!!at}>
-        <span aria-live="polite">{!at ? label : at.of > 1 ? `Adding ${at.n} of ${at.of}` : "Adding your photo"}</span>
-        <input type="file" accept="image/*,.heic,.heif" multiple={many} disabled={!!at} className="pl-sr" onChange={(e) => add(e.currentTarget)} />
-      </label>
-      {bad > 0 && <p className="pl-slipnote pl-boardbad" role="alert">{bad === 1 ? "One photo wouldn’t open. Try a screenshot of it." : `${bad} photos wouldn’t open. Try screenshots of them.`}</p>}
-    </>
-  );
-}
-
-/** Above the board: more photos, more words, and laying it all out. */
+/** Above the board, once they've moved things: laying it all out again. */
 function Bar({ b, style, short }: { b: Book; style: CSSProperties; short: boolean }) {
   const ctx = useContext(Ctx)!;
   const { back } = useHold();
   const [now, laid] = useMemo(() => [pieces(b), pieces(layOut(b))].map((x) => JSON.stringify(x)), [b]);
   const undo = back && back.made === now;
-  const add = (more: NewPiece[]) => { ctx.update((was) => addPieces(was, more)); say({ sel: more.length === 1 ? more[0].id : null, pan: false }); };
+  if (!undo && now === laid) return null;
   return (
     <div className="pl-boardbar pl-noprint" data-boardtool style={style}>
-      <PhotoChip label="Add photos" many onPhotos={(kept) => add(kept.map((k) => ({ id: newId(), kind: "photo", ...k })))} />
-      <button type="button" className="pl-chip" onClick={() => add([{ id: newId(), kind: "note", text: "", colour: "paper", w: 130, h: 96, a: 1.35 }])}>Add words</button>
       {undo
         ? <button type="button" className="pl-chip" onClick={() => { ctx.update((was) => putBack(was, back.from)); say({ sel: null, back: null }); }}>Put it back</button>
-        : now !== laid && <button type="button" className="pl-chip" onClick={() => { say({ sel: null, back: { from: b, made: laid } }); ctx.update(layOut); }}>{short ? "Lay it out" : "Lay it out for me"}</button>}
+        : <button type="button" className="pl-chip" onClick={() => { say({ sel: null, back: { from: b, made: laid } }); ctx.update(layOut); }}>{short ? "Lay it out" : "Lay it out for me"}</button>}
     </div>
   );
 }
@@ -132,7 +96,7 @@ function Tools({ p, grow }: { p: Piece; grow: number }) {
   const { across } = useContext(PageCtx);
   const box = useRef<HTMLDivElement>(null);
   const words = useRef<HTMLInputElement>(null);
-  const own = p.kind === "note" && !p.see;
+  const own = p.kind === "note";
   const fresh = own && !p.text;
   useEffect(() => { if (fresh) words.current?.focus({ preventScroll: true }); }, [fresh, p.id]);
   // On a phone the book slides so what can be done to it is in sight, wherever it's put down.
@@ -143,7 +107,7 @@ function Tools({ p, grow }: { p: Piece; grow: number }) {
   const out = () => { ctx.update((was) => removePiece(was, p.id)); say({ sel: null }); };
   const far = reach(p) + 34 * grow;
   // Under the piece, unless that would cover the foot of the page. Over it if there's no room above either.
-  const tall = (own ? 160 : p.kind === "note" ? 110 : 150) * grow;
+  const tall = (own ? 160 : 150) * grow;
   const under = p.y + far < Math.min(BOARD.bottom - 60, BOARD.h - 8 - tall);
   const over = !under && p.y - far - tall < 8;
   const half = 146 * grow + 12;
@@ -175,8 +139,12 @@ function Tools({ p, grow }: { p: Piece; grow: number }) {
 /** One page of the board. `page` is 0 for the left and 1 for the right. `foot` lies under it, once they've found their way about. */
 export function BoardCanvas({ b, page, photos, foot }: { b: Book; page: 0 | 1; photos: Record<string, string>; foot?: ReactNode }) {
   const ctx = useContext(Ctx);
-  const { across, pick } = useContext(PageCtx);
+  const { across, pick, on: writing, next } = useContext(PageCtx);
   const { sel, pan, live } = useHold();
+  // A place in the book, as any other: the slip that finds photos for it.
+  const finding = writing?.startsWith("find.") ? writing : undefined;
+  const spot = (p: Piece) => `find.${p.g}`;
+  const dragged = useRef(false);
   const open = !!ctx && !!pick && !b.sealedAt && !b.dry.c5 && chapterOpen(b, "c5");
   const all = pieces(b).map((p) => (live?.id === p.id ? settle({ ...p, ...live.patch }) : p));
   const here = all.filter((p) => p.p === page);
@@ -185,7 +153,7 @@ export function BoardCanvas({ b, page, photos, foot }: { b: Book; page: 0 | 1; p
   // Pressing anywhere else puts the piece down.
   useEffect(() => {
     if (!picked) return;
-    const away = (e: PointerEvent) => { if (!(e.target as Element).closest?.("[data-piece],[data-boardtool]")) say({ sel: null, pan: false }); };
+    const away = (e: PointerEvent) => { if (!(e.target as Element).closest?.("[data-piece],[data-boardtool],.pl-slip")) say({ sel: null, pan: false }); };
     const esc = (e: globalThis.KeyboardEvent) => { if (e.key === "Escape") say({ sel: null, pan: false }); };
     window.addEventListener("pointerdown", away);
     window.addEventListener("keydown", esc);
@@ -213,6 +181,7 @@ export function BoardCanvas({ b, page, photos, foot }: { b: Book; page: 0 | 1; p
   const commit = (id: string) => { const l = hold.live; say({ live: null }); if (l?.id === id) ctx!.update((was) => movePiece(was, id, l.patch)); };
 
   const drag = (e: ReactPointerEvent, p: Piece) => {
+    dragged.current = false;
     if (!open || e.button > 0 || (across && sel !== p.id)) return;
     e.preventDefault();
     (e.currentTarget as HTMLElement).focus({ preventScroll: true });
@@ -227,6 +196,7 @@ export function BoardCanvas({ b, page, photos, foot }: { b: Book; page: 0 | 1; p
     const put = (m: PointerEvent) => {
       if (!moved && Math.hypot(m.clientX - sx, m.clientY - sy) < 4) return;
       moved = true;
+      dragged.current = true;
       last = m;
       slide?.at(m.clientX);
       const at = inFrame ? pageAt(m.clientX, m.clientY, p.p) : pageAt(m.clientX, m.clientY);
@@ -267,8 +237,8 @@ export function BoardCanvas({ b, page, photos, foot }: { b: Book; page: 0 | 1; p
       ArrowUp: { y: p.y - step }, ArrowDown: { y: p.y + step },
       "+": { w: p.w * 1.08, h: p.h * 1.08 }, "=": { w: p.w * 1.08, h: p.h * 1.08 }, "-": { w: p.w / 1.08, h: p.h / 1.08 },
     };
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); say({ sel: p.id }); return; }
-    if ((e.key === "Delete" || e.key === "Backspace")) { e.preventDefault(); ctx!.update((was) => removePiece(was, p.id)); say({ sel: null }); return; }
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); say({ sel: p.id }); if (p.head) pick!(spot(p)); return; }
+    if ((e.key === "Delete" || e.key === "Backspace") && !p.head) { e.preventDefault(); ctx!.update((was) => removePiece(was, p.id)); say({ sel: null }); return; }
     const patch = by[e.key];
     if (!patch) return;
     e.preventDefault();
@@ -278,21 +248,23 @@ export function BoardCanvas({ b, page, photos, foot }: { b: Book; page: 0 | 1; p
     ctx!.update((was) => movePiece(was, p.id, over || patch));
   };
 
-  const name = (p: Piece) => (p.kind === "photo" ? (p.text ? `A photo for “${p.text}”` : "A photo") : p.text ? `“${p.text}”` : "A few words");
+  const name = (p: Piece) => (p.head ? `${p.text}. Find what it looks like` : p.kind === "photo" ? (p.text ? `A photo for “${p.text}”` : "A photo") : p.text ? `“${p.text}”` : "A few words");
   const layer = (
     <div ref={box} data-board={page} style={{ position: "absolute", left: 0, top: 0, width: BOARD.w, height: BOARD.h, pointerEvents: "none" }}>
       {here.map((p, z) => {
-        const on = picked?.id === p.id;
+        const on = finding ? p.head && spot(p) === finding : picked?.id === p.id;
         return (
           <div
             key={p.id} data-piece={p.id} className="pl-piece" data-on={on || undefined} data-open={open || undefined}
             {...(open ? { role: "button", tabIndex: 0, "aria-label": `${name(p)}. ${across && !on ? "Press it to pick it up" : "Drag it, or move it with the arrow keys"}.`, "aria-pressed": on } : {})}
             onPointerDown={(e) => drag(e, p)} onKeyDown={(e) => keys(e, p)}
-            onClick={open && across && !on ? () => say({ sel: p.id, pan: false }) : undefined}
+            data-spot={open && p.head ? spot(p) : undefined}
+            onClick={!open ? undefined : p.head ? () => { if (!dragged.current) { say({ sel: across ? p.id : null, pan: false }); pick!(spot(p)); } } : across && !on ? () => say({ sel: p.id, pan: false }) : undefined}
             style={{ position: "absolute", left: p.x, top: p.y, width: p.w, height: p.h, transform: `translate(-50%,-50%) rotate(${p.r}deg)`, zIndex: on ? 500 : z + 1, pointerEvents: open ? "auto" : "none", touchAction: across && !on ? undefined : "none", cursor: open ? (on && pan && p.kind === "photo" ? "move" : "grab") : undefined }}
           >
             <Face p={p} url={p.photo ? photos[p.photo] : undefined} open={open} />
-            {on && (
+            {open && p.head && !writing && next === spot(p) && <svg className="pl-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L16.6 4a1.6 1.6 0 0 1 2.3 0l1.1 1.1a1.6 1.6 0 0 1 0 2.3L8.6 18.8 4 20zM14.8 5.8l3.4 3.4" /></svg>}
+            {on && !finding && (
               <>
                 <span className="pl-boardturn pl-noprint" aria-hidden="true" style={bigger} onPointerDown={(e) => handle(e, p, "turn")} />
                 <span className="pl-boardsize pl-noprint" aria-hidden="true" style={bigger} onPointerDown={(e) => handle(e, p, "size")} />
@@ -301,11 +273,16 @@ export function BoardCanvas({ b, page, photos, foot }: { b: Book; page: 0 | 1; p
           </div>
         );
       })}
-      {picked && <Tools p={picked} grow={grow} />}
+      {picked && !picked.head && !finding && <Tools p={picked} grow={grow} />}
     </div>
   );
+  // Something copied can be pasted straight on. With a slip open it's the slip's (Find.tsx).
+  usePasted(open && page === 1 && !writing ? async (files) => {
+    const kept = await Promise.all(files.map((f) => keepPhoto(f, ctx!.addPhoto).catch(() => null)));
+    ctx!.update((was) => addPieces(was, all.find((p) => p.id === sel)?.g ?? barest(was), kept.flatMap((k) => (k ? [{ id: newId(), kind: "photo" as const, ...k }] : []))));
+  } : undefined);
   // How it works, until they've done something to it. Then the line it's all for.
-  const hint = open && !b.answers["c5.board"] && (all.length ? "Press anything to add a photo or move it." : "Gather things on page 23 and they come here. Or add your photos.");
+  const hint = open && !b.answers["c5.board"] && (all.length ? "Press each one to fill it with photos." : "Name the four things on page 23, and they’ll be here.");
   return (
     <>
       {open && page === 1 && <Bar b={b} short={!!across} style={{ ...bigger, transformOrigin: "100% 0", ...(across ? { top: 12, right: 24, maxWidth: 511 / grow } : {}) }} />}

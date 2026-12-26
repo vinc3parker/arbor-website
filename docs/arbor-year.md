@@ -303,10 +303,10 @@ After the chapter:
 
 > **26 December, evening: seven parts.** The book now narrows step by step: III What I want from life (everything they hope for, on the
 > eight parts of life), IV Five years from now (my life in 2031, one
-> ordinary day in it, a letter back), V My board (twenty things or more to see
-> every day, and their photos), VI This year (the calendar, three from the map, Leave in 2026), VII Working back (to a week). Parts
+> ordinary day in it, a letter back), V My board (the four things they
+> value most, and what each looks like), VI This year (the calendar, three from the map, Leave in 2026), VII Working back (to a week). Parts
 > III, IV and V are built in that shape, and so is VI. VII still holds the old pages (working back, my week, the
-> hard days, into the year) until each is reviewed. Answers live under their part: `c3.life.<area>`, `c4.date`, `c4.scene`, `c5.see.<part>`,
+> hard days, into the year) until each is reviewed. Answers live under their part: `c3.life.<area>`, `c4.date`, `c4.scene`, `c5.four`,
 > `c5.board`, `c6.three`, `c6.plan`, `c6.leave`, `c7.plan`, `c7.first`.
 >
 > **Part III, what I want from life (rebuilt 26 Dec, Vince).** Pages 18 and 19, one map across both. It was called My life, with
@@ -379,19 +379,27 @@ After the chapter:
 > nothing shows them. Two pages came
 > out, so every page after 21 moved, and an older book's bookmark moves with its page (`BOOK_VERSION` 2).
 >
-> **Part V, the board (rebuilt 26 Dec, Vince: "a lot more than just 8 photos").** Page 23 is "What I want to see every
-> day": people, purpose, my day, body, bucket list and reminders, as many in each as its lines hold (`c5.see.<part>`). Each
-> slip offers what they've already written in Parts III and IV (`couldSee`), and takes their own. Pages 24–25 are one open
-> collage (`lib/planner/board.ts`, `book/Board.tsx`), never blank: everything gathered is on it already as a tile of its
-> own words. Press a tile to put a photo in its frame, or leave it as words. "Add photos" takes many at once. Until they
-> place something by hand the board lays itself out again as things come and go (`c5.laid`); after that nothing moves
-> unless they press "Lay it out for me", which can be put back. Any piece can be dragged anywhere, over the fold too but
-> never across it, resized, turned, and a photo moved and brought closer in its frame. The last piece touched lies on top.
-> Taking a tile off takes it off page 23. The few big words (`c5.words`) are gone; an older board keeps its photos and
-> tiles where they were. On a phone it's the open book close up, as the map is (Vince, 26 Dec).
-> A drag there slides the book, so a piece is pressed first to pick it up, and then dragging moves it. Held at the side of the
-> screen, it takes the book along and over the fold. There is no back of the board and no "doing the
-> work" tiles. A photo search (Pexels) is agreed but not built: it needs an API key, a server route and credits.
+> **Part V, the board (rebuilt 26 Dec, Vince: "a lot more than just 8 photos").** Page 23 is one question: "What are the four
+> things I value most in a good life?" (`c5.four`, in four fixed places, so a changed answer keeps its photos). The slip offers
+> what they ringed in Part II, things you could take a photo of, and their own. Each of the four has a quarter of the board
+> (pages 24–25, one collage across both: `lib/planner/board.ts`, `book/Board.tsx`) in a colour of its own, and fills it to begin
+> with. Press one to fill it (`Find.tsx`, places `find.0` to `find.3`): the slip opens already searching for what they called it,
+> with what they've written in Parts III and IV that goes with it to try next. Press a photo to put it on, and again to take it
+> off. Or use their own photos, paste a picture copied from anywhere, or put it in words.
+> Until they place something by hand the board lays itself out again as things come and go (`c5.laid`); after that nothing they've
+> moved, or that's beside it, moves unless they press "Lay it out for me", which can be put back. Any piece can be dragged
+> anywhere, over the fold too but never across it, resized, turned, and a photo moved and brought closer in its frame. The last
+> piece touched lies on top, and belongs with whichever of the four it's put by. The few big words (`c5.words`) and the six
+> kinds of thing to gather (`c5.see.<part>`) are gone; an older board keeps its photos and tiles where they were. On a phone it's
+> the open book close up, as the map is (Vince, 26 Dec). A drag there slides the book, so a piece is pressed first to pick
+> it up, and then dragging moves it. Held at the side of the screen, it takes the book along and over the fold. There is no back
+> of the board and no "doing the work" tiles.
+>
+> **The photo search** is Pixabay's (26 Dec; Pexels has stopped giving out keys, and Unsplash's photos must be loaded from its own
+> site, so they can't be kept in a book). `lib/planner/find.ts` is the only file that knows whose it is. `year/photos` asks for the
+> photos with the key, `PIXABAY_API_KEY`, and `year/photos/file` passes on the one they choose, so a copy is kept with the book.
+> Its terms: remember a search for 24 hours, no linking to its files for good, say where the photos are from. Without a key the
+> search isn't shown, and the other ways still work.
 
 **Changed 26 Dec (Vince): Part III is now the picture alone**, four pages: the opener (18), the date and who's there
 (19), an ordinary Tuesday (20) and the letter (21). Nothing in it is a goal. Later the same day the date moved onto
@@ -671,8 +679,8 @@ A multiple of 4, so it folds into a booklet. A test holds it to that.
 | 20 | `Page11` | **Part IV opens:** my life in 2031 if the years go the way I hope: purpose, and people, with how old everyone is and what I don't want to leave until later |
 | 21 | (none yet) | My body and my bucket list, then my perfect normal day, with the part that could start this year ringed |
 | 22 | `Page14` | A letter from my future self; "So in five years, I want to be…", written last; "Part IV written" |
-| 23 | (none yet) | **Part V, My board:** what I want to see every day, by part of life |
-| 24–25 | (none yet) | The board, a collage across both pages; the five-year line; "Part V written" |
+| 23 | (none yet) | **Part V, My board:** the four things I value most in a good life |
+| 24–25 | (none yet) | The board, a collage across both pages, a quarter for each of the four; the five-year line; "Part V written" |
 | 26–27 | (none yet) | **Part VI, This year:** what the year already holds, and where there's room, with what I didn't want to leave until later given a day |
 | 28 | (none yet) | My three for 2027, from the map: the most important first, why this year, and the month each starts in |
 | 29 | (none yet) | Leave in 2026, what 2027 is for, "Part VI written" |
@@ -834,8 +842,8 @@ their apps learn, clearing the book, leaving the hard parts out of a print, and 
 - **Analytics** never carries writing, names, dates, photos, values, goals, the year's name or
   the constellation. Only which step was reached and which button was tapped.
 - **Library photo search** sends only the tile's search words, from our server, never anything
-  else they wrote. Check the library's API terms first `[check]`: attribution, embedding in a
-  PDF and in a printed book, and whether search must go to them directly.
+  else they wrote. It's Pixabay (26 Dec): the terms allow a copy kept in the book, with attribution
+  asked for beside the search only. Printing at home isn't named in them `[check]`.
 - **Who's in your corner, "Ask someone"**: Arbor never contacts anyone. Anything sent goes from
   their own phone, in their own words.
 - **What their apps learn** is short lines in their own words, each with a switch, chosen after the book is
@@ -1185,7 +1193,7 @@ page. They are the tested save contract with Core, to be reshaped when the accou
 4. **Constellations**: whether to add more than 22. (The matching rules are written: section 7.)
 5. **Their name on the cover**: where it's asked for (proposed: on the lock screen).
 6. **The year's name in the ring share**: an optional toggle to include it, not designed.
-7. **Which photo library**, and its terms `[check]`.
+7. **Which photo library.** Pixabay (26 Dec, §5.4). Left to check: printing at home.
 8. **Palettes** that follow the cover, for Rings, Daylight and Leaves.
 9. **Page 24's spare space**: print the "70% of the way" answer there?
 10. **The account store**: how saving works is decided (Vince, 23 Dec, section 9.2). Still to do: approve the Core

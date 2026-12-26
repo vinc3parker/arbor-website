@@ -114,16 +114,8 @@ export const SCENE = [
 ] as const;
 export type SceneId = (typeof SCENE)[number]["id"];
 
-/** What they gather for the board (page 23), a part of life at a time. The last is only ever words. */
-export const SEE = [
-  { id: "people", name: "People", next: "my people", q: "Who do you want to see every day, and what are you doing together?" },
-  { id: "purpose", name: "Purpose", next: "my purpose", q: "What does your work look like when it’s going well?" },
-  { id: "day", name: "My day", next: "my day", q: "What’s in an ordinary good day?" },
-  { id: "body", name: "Body", next: "my body", q: "How do you move, and what can you do?" },
-  { id: "list", name: "Bucket list", next: "my bucket list", q: "Where are you, and what have you done?" },
-  { id: "reminders", name: "Reminders", next: "my reminders", q: "What do you want to be told on a hard morning?" },
-] as const;
-export type SeeId = (typeof SEE)[number]["id"];
+/** Offered for the four things they value most in a good life (page 23), after what they ringed in Part II: things you could take a photo of. */
+export const GOOD_LIFE = ["Family", "Friends", "Love", "Health", "Home", "Work I care about", "Freedom", "Adventure", "Being outdoors", "Making things", "Calm"];
 
 export const WEEKDAY = [
   { id: "morning", label: "Morning", q: "You wake up. Where are you, and what happens first?" },

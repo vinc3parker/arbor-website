@@ -189,7 +189,6 @@ const SPACES: [RegExp, Space][] = [
   [/^c4\.become\.someone\./, { w: 317, size: 16 }],
   [/^c3\.(work|become)\./, { w: 443, n: 2, size: 16 }],
   [/^c4\.rest\./, { w: 443, size: 16 }],
-  [/^c5\.see\./, { w: 435, n: 2, size: 16 }],
   [/^c4\.letter\.body$/, { w: 443, n: 5 }],
   [/^c4\.letter\.worry$/, { w: 443, n: 2 }],
   [/^c4\.letter\.advice$/, { w: 443, n: 3 }],

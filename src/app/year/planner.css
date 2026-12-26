@@ -443,6 +443,33 @@ button.pl-branch { cursor: text; border-radius: 2px; }
 .pl-boardtools .pl-chip:focus-visible, .pl-boardtools label.pl-chip:focus-within, .pl-boardbar .pl-chip:focus-visible, .pl-boardbar label.pl-chip:focus-within { outline: 2px solid var(--rust); outline-offset: 2px; }
 .pl-boardbar { position: absolute; z-index: 600; right: 56px; top: 34px; max-width: 443px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .pl-boardbar .pl-chip { background: var(--page); }
+.pl-find { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.pl-findbox { display: flex; align-items: center; gap: 9px; padding: 0 12px; border: 1px solid rgba(60, 45, 30, 0.35); border-radius: 10px; background: #fff; }
+.pl-findbox:focus-within { outline: 2px solid var(--rust); outline-offset: 1px; }
+.pl-findbox svg { flex: none; width: 17px; height: 17px; fill: none; stroke: var(--ink-3); stroke-width: 1.6; stroke-linecap: round; }
+.pl .pl-findbox input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; outline: none; background: none; color: var(--ink); font: 400 16px var(--font-poppins), Poppins, system-ui, sans-serif; }
+.pl-findtries { display: flex; gap: 7px; overflow-x: auto; margin: 0 -18px; padding: 3px 18px; scrollbar-width: none; }
+.pl-findtries .pl-chip { flex: none; }
+.pl-findres { height: 268px; overflow-y: auto; margin: 0 -4px; padding: 4px; overscroll-behavior: contain; }
+.pl-findcols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; align-items: start; }
+.pl-findcols > div { display: grid; gap: 7px; }
+.pl-findcols i { display: block; border-radius: 4px; background: #efe5d0; animation: pl-looking 1.4s ease-in-out infinite alternate; }
+@keyframes pl-looking { from { opacity: 0.55; } }
+.pl-findcols button { all: unset; box-sizing: border-box; position: relative; display: block; width: 100%; border-radius: 4px; background: #efe5d0; cursor: pointer; }
+.pl-findcols button:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
+.pl-findcols button[aria-pressed="true"] { outline: 3px solid var(--rust); outline-offset: 1px; }
+.pl-findcols button[aria-busy="true"] img { opacity: 0.45; }
+.pl-findcols img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; transition: opacity 0.15s; }
+.pl-findcols button svg { position: absolute; right: 6px; top: 6px; width: 24px; height: 24px; }
+.pl-findcols circle { fill: var(--rust); }
+.pl-findcols path { fill: none; stroke: #fffaf0; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pl-findmore { display: block; margin: 12px auto 6px; }
+.pl-find a { color: inherit; text-underline-offset: 2px; }
+.pl-slip[data-side="foot"]:has(.pl-find) { max-height: 74svh; }
+.pl-slip[data-side="foot"] .pl-findres { height: 26svh; }
+.pl-slip .pl-findres[data-none] { height: auto; }
+.pl-slip[data-side="foot"] .pl-find > .pl-chips .pl-chip { padding-inline: 11px; }
+@media (prefers-reduced-motion: reduce) { .pl-findcols i { animation: none; } }
 .pl-boardbad { flex-basis: 100%; margin: 0; text-align: center; }
 .pl-boardbar .pl-boardbad { flex-basis: auto; padding: 6px 10px; border-radius: 8px; background: #fffaf0; order: 9; }
 .pl-boardzoom { display: flex; align-items: center; gap: 8px; color: var(--ink-2); }
@@ -453,7 +480,7 @@ button.pl-branch { cursor: text; border-radius: 2px; }
 .pl-swatch::before { content: ""; width: 20px; height: 20px; border-radius: 50%; background: #e9dcc0; box-shadow: 0 0 0 1px rgba(60, 45, 30, 0.25); }
 .pl-swatch[aria-pressed="true"]::before { box-shadow: 0 0 0 2.5px #fffaf0, 0 0 0 4px var(--rust); }
 .pl-swatch:focus-visible { outline: 2px solid var(--rust); outline-offset: -2px; border-radius: 8px; }
-.pl-swatch[data-colour="sage"]::before { background: #74876a; }
+.pl-swatch[data-colour="sage"]::before { background: #5b6d54; }
 .pl-swatch[data-colour="amber"]::before { background: #c98a4b; }
 .pl-swatch[data-colour="dark"]::before { background: #3b2a22; }
 .pl-btn.pl-slipbtn { height: 48px; background: var(--ink); color: var(--page); }
