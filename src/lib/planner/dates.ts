@@ -38,13 +38,13 @@ export function plannerDates(b: Book, now: Date = new Date()): PlannerDate[] {
   const out: PlannerDate[] = [];
   const start = now.getFullYear() < b.year ? new Date(b.year, 0, 1) : now;
   goals(b).forEach((g, i) => {
-    const step = String(b.answers[`c6.first.${i}.step`] ?? "");
-    const day = DAYS.indexOf(String(b.answers[`c6.first.${i}.day`] ?? ""));
+    const step = String(b.answers[`c7.first.${i}.step`] ?? "");
+    const day = DAYS.indexOf(String(b.answers[`c7.first.${i}.day`] ?? ""));
     if (step && day >= 0) out.push({ key: `step-${i}`, date: nextWeekday(start, day), title: step, kind: "step" });
   });
-  if (b.answers["c6.dates.seasons"] !== false)
+  if (b.answers["c7.dates.seasons"] !== false)
     seasonDates(b.year).forEach((d, i) => out.push({ key: `season-${i}`, date: d, title: "Season check-in: open your book", kind: "season", notes: milestones(b, i) }));
-  list<{ date: string; label: string }>(b, "c6.dates.extra").forEach((d, i) => {
+  list<{ date: string; label: string }>(b, "c7.dates.extra").forEach((d, i) => {
     if (d?.date && d.label) out.push({ key: `date-${i}`, date: d.date, title: d.label, kind: "date" });
   });
   return out.sort((a, b2) => a.date.localeCompare(b2.date));

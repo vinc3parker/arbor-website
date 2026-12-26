@@ -5,8 +5,8 @@
 
 export const BOOK_VERSION = 1;
 
-export type ChapterId = "c1" | "c2" | "c3" | "c4" | "c5" | "c6";
-export const CHAPTER_IDS: ChapterId[] = ["c1", "c2", "c3", "c4", "c5", "c6"];
+export type ChapterId = "c1" | "c2" | "c3" | "c4" | "c5" | "c6" | "c7";
+export const CHAPTER_IDS: ChapterId[] = ["c1", "c2", "c3", "c4", "c5", "c6", "c7"];
 
 export type CoverId = "rings" | "daylight" | "leaves" | RetiredCover;
 /** The first 2027 set. No longer offered, but a book begun with one keeps it. */

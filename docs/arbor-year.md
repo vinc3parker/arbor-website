@@ -301,6 +301,13 @@ After the chapter:
 
 ### 5.4 Chapter III · Five years from now (about 12 min, plus 5 for the letter)
 
+> **26 December, evening: seven parts.** The book now narrows step by step: III My life (everything they hope for, on the
+> eight parts of life), IV Five years from now (five of those at most, made real), V My board (their own few words, and
+> pictures for each), VI This year (the calendar, three of the five, Leave in 2026), VII Working back (to a week). Parts
+> III and IV are built in that shape. V to VII still hold the old pages in the old order (working back, the board, into
+> the year) until each is reviewed. Answers live under their part: `c3.life.<area>`, `c4.five`, `c4.date`, `c5.three`,
+> `c5.plan`, `c6.tiles`, `c7.first`.
+
 **Changed 26 Dec (Vince): Part III is now the picture alone**, four pages: the opener (18), the date and who's there
 (19), an ordinary Tuesday (20) and the letter (21). Nothing in it is a goal. Later the same day the date moved onto
 the opening page (18), the Tuesday to 19 and the letter to 20, and "In five years, I want to be" moved from the opener to
@@ -494,22 +501,21 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 | 15 | `Page10` | When I've left the room: what I'd want said, when I last gave them a reason to, and one thing I'd do differently |
 | 16 | (none yet) | A page of night sky, the same in every book until Part II is finished. Then what they value comes out as stars, and moves into the figure they choose |
 | 17 | (none yet) | Who I've been this year: what the figure means, and their own words from Part II; "Part II written" |
-| 18 | `Page11` | **Part III opens:** December 2031: how old everyone is, and what I don't want to leave until later |
-| 19 | (none yet) | An ordinary Tuesday, and whether I'd be glad to live it |
-| 20 | `Page14` | A letter from me in 2031 |
-| 21 | (none yet) | "So in five years, I want to be…", written last; "Part III written" |
-| 22–23 | (none yet) | **Part IV opens:** the five-year map across both pages, eight parts of life branching from "me, December 2031" |
-| 24–25 | (none yet) | Working back: three paths across both pages, from the map's line back through December, September and March to most weeks |
-| 26 | `Page16a-Plans` | Leave in 2026 (struck through, with what goes in its place); my week as a grid, days ringed |
-| 27 | `Page16b-Hard` | When it gets hard: what could stop me, when it does I'll; "So this year is for"; "Part IV written" |
-| 28 | `Page17` | **Part V:** my board, with photo credits |
-| 29 | `Page18` | The back of the board, mirrored left to right so each back sits behind its tile; "Part V written" |
-| 30 | `Page19` | **Part VI:** my first week (with tick boxes); in my corner |
-| 31 | `Page20` | My year at a glance: twelve months, dated items with coloured dots |
-| 32 | `Page21` | Across my life: eight parts, weights, ★, "Quiet this year", "Pulling against each other"; "Part VI written" |
-| 33–34 | `Page22` | Notes (two pages since 26 Dec, so the book stays 36) |
-| 35 | `Book6-Sealed` | Sealed: the seal, the date, "Six parts · thirty-six pages", "Open it again at each season check-in." |
-| 36 | `Page24` | Back page: the Arbor mark, "An hour with your year, written in your own words.", the edition, cover, author, address, and "The writing in this book belongs to the person who wrote it. Nothing in it is shared or printed without their say." |
+| 18–19 | (none yet) | **Part III, My life.** The map across both pages: a branch for each of the eight parts of life, four lines to a branch, no dates. "Part III is finished" |
+| 20 | `Page11` | **Part IV opens:** December 2031: how old everyone is, and what I don't want to leave until later |
+| 21 | (none yet) | What's real by then: five of the map's hopes at most, each quoted and made specific |
+| 22 | (none yet) | An ordinary Tuesday, and whether I'd be glad to live it |
+| 23 | `Page14` | A letter from me in 2031 |
+| 24 | (none yet) | "So in five years, I want to be…", written last; "Part IV written" |
+| 25 | (none yet) | **Part V, Working back (not yet reviewed in this order):** my three for 2027, chosen from the five |
+| 26–27 | (none yet) | The three paths, from December back to a week |
+| 28 | (none yet) | Leave in 2026, and my week |
+| 29 | (none yet) | When it gets hard; "So this year is for"; "Part V written" |
+| 30–31 | `Page20`, `Page21` | **Part VI, My board (to be rebuilt from their own words):** the board and its back |
+| 32–34 | `Page22`–`Page24` | **Part VII, Into the year (to be split):** first week, the year at a glance, across my life |
+| 35–36 | | Notes |
+| 37 | | The seal |
+| 38 | | Back page |
 
 Every page from 6 to 34 has an **empty version** (canvas page "Empty pages"), with ruled lines
 and labels and nothing written.

@@ -1,12 +1,12 @@
 import { CHAPTER_IDS, canSeal, chapterOpen, current, list, type Book, type ChapterId } from "./book.ts";
 import { AREAS5, CHAPTERS, LITTLE_PARTS, MAP, WEEKDAY, mapRows } from "./content.ts";
-import { cameBefore, doneBy, MONTH_NAMES, goals, knownBefore, leaving, listedBefore, livedBefore, months, scenes, values, workTiles, type Scene, type Tile } from "./derive.ts";
+import { cameBefore, five, MONTH_NAMES, goals, knownBefore, leaving, listedBefore, livedBefore, months, scenes, values, workTiles, type Scene, type Tile } from "./derive.ts";
 
 // Every place to write in the book, in the order they come (docs/arbor-year.md §3). The pages draw them (book/Pages.tsx),
 // and tapping one brings a slip with what it needs (Fill.tsx).
 
 export const FIRST_PAGE = 3;
-export const LAST_PAGE = 35;
+export const LAST_PAGE = 37;
 
 export interface Place {
   /** What it's called: "month.3". */
@@ -86,41 +86,46 @@ export const PLACES: Place[] = [
   { k: "known.how", page: 15, label: "one thing I’d change", empty: none("c2.known.how") },
   finish("c2", 17),
 
-  { k: "date", page: 18, label: "set the date", empty: none("c3.date.myAge", "c3.date.people") },
-  { k: "later", page: 18, label: "what not to leave", empty: none("c3.later") },
-  ...WEEKDAY.map((w): Place => ({ k: `weekday.${w.id}`, page: 19, label: w.label.toLowerCase(), empty: none(`c3.weekday.${w.id}.text`) })),
-  { k: "glad", page: 19, label: "would I be glad?", empty: none("c3.glad") },
-  { k: "letter", page: 20, label: "the letter", empty: none("c3.letter.body", "c3.letter.place") },
-  { k: "nearly", page: 20, label: "what got in the way", empty: none("c3.letter.nearly") },
+  // Part III is the map of their life: a branch for each part of it, down the left page and then the right. Any of them can stay empty.
+  ...[18, 19].flatMap((page) => mapRows(page).map((i): Place => ({ k: `life.${i}`, page, label: MAP[i].name.toLowerCase(), empty: none(`c3.life.${MAP[i].id}`) }))),
+  finish("c3", 19),
+
+  // Part IV narrows it: the date, then five of those hopes at most, made real.
+  { k: "date", page: 20, label: "set the date", empty: none("c4.date.myAge", "c4.date.people") },
+  { k: "later", page: 20, label: "what not to leave", empty: none("c4.later") },
+  { k: "five", page: 21, label: "choose my five", empty: (b) => !five(b).length },
+  ...upTo(5, (j): Place => ({ k: `real.${j}`, page: 21, label: j ? `the ${nth[j]}` : "what’s real by then", exists: (b) => !!five(b)[j], empty: cells("c4.five", j, "t") })),
+  ...WEEKDAY.map((w): Place => ({ k: `weekday.${w.id}`, page: 22, label: w.label.toLowerCase(), empty: none(`c4.weekday.${w.id}.text`) })),
+  { k: "glad", page: 22, label: "would I be glad?", empty: none("c4.glad") },
+  { k: "letter", page: 23, label: "the letter", empty: none("c4.letter.body", "c4.letter.place") },
+  { k: "nearly", page: 23, label: "what got in the way", empty: none("c4.letter.nearly") },
   // The line that sums the part up is the last thing in it, on a page of its own.
-  { k: "sentence", page: 21, label: "in five years", empty: none("c3.sentence"), aside: true, last: true },
-  finish("c3", 21),
+  { k: "sentence", page: 24, label: "in five years", empty: none("c4.sentence"), aside: true, last: true },
+  finish("c4", 24),
 
-  // Part IV opens on the map: a branch for each part of life, down the left page and then the right. Any of them can stay empty.
-  ...[22, 23].flatMap((page) => mapRows(page).map((i): Place => ({ k: `done.${i}`, page, label: MAP[i].name.toLowerCase(), empty: cells("c4.map", i, "t", "does") }))),
-  { k: "still", page: 23, label: "if nobody knew", exists: (b) => doneBy(b).some((d) => d.t), empty: none("c4.still") },
-  { k: "three", page: 24, label: "choose my three", empty: none("c4.three") },
-  // Each of the three is worked back across pages 24 and 25 in one go. It's asked for once, and can be reached from either page.
-  ...upTo(3, (i) => ({ k: `goal.${i}`, page: 24, label: i ? `the ${nth[i]}` : "work back the first", exists: forGoal(i), empty: cells("c4.plan", i, "dec", "s1", "s0", "week") })),
-  ...upTo(3, (i): Place => ({ k: `goal.${i}`, page: 25, label: `the ${nth[i]}`, aside: true, exists: forGoal(i), empty: cells("c4.plan", i, "dec", "s1", "s0", "week") })),
-  { k: "leave", page: 26, label: "leave behind", empty: (b) => !leaving(b).length },
-  ...upTo(3, (i) => ({ k: `week.${i}`, page: 26, label: i ? `the ${nth[i]}` : "my week", exists: forGoal(i), empty: cells("c4.plan", i, "days") })),
-  ...upTo(3, (i) => ({ k: `stuck.${i}`, page: 27, label: i ? `the ${nth[i]}` : "when it gets hard", exists: forGoal(i), empty: cells("c4.plan", i, "stop", "ill") })),
+  // Part V, as it stands until it's reviewed: three of the five, worked back to a week.
+  { k: "three", page: 25, label: "choose my three", empty: none("c5.three") },
+  // Each of the three is worked back across pages 26 and 27 in one go. It's asked for once, and can be reached from either page.
+  ...upTo(3, (i) => ({ k: `goal.${i}`, page: 26, label: i ? `the ${nth[i]}` : "work back the first", exists: forGoal(i), empty: cells("c5.plan", i, "dec", "s1", "s0", "week") })),
+  ...upTo(3, (i): Place => ({ k: `goal.${i}`, page: 27, label: `the ${nth[i]}`, aside: true, exists: forGoal(i), empty: cells("c5.plan", i, "dec", "s1", "s0", "week") })),
+  { k: "leave", page: 28, label: "leave behind", empty: (b) => !leaving(b).length },
+  ...upTo(3, (i) => ({ k: `week.${i}`, page: 28, label: i ? `the ${nth[i]}` : "my week", exists: forGoal(i), empty: cells("c5.plan", i, "days") })),
+  ...upTo(3, (i) => ({ k: `stuck.${i}`, page: 29, label: i ? `the ${nth[i]}` : "when it gets hard", exists: forGoal(i), empty: cells("c5.plan", i, "stop", "ill") })),
   // What the year is for is the last thing they know, so it's the last thing on the part's last page.
-  { k: "yearFor", page: 27, label: "this year is for", empty: none("c4.yearFor"), aside: true, last: true },
-  finish("c4", 27),
-
-  ...upTo(8, (i): Place => ({ k: `tile.${i}`, page: 28, label: i < 6 ? `${nth[i]} piece` : `${nth[i - 6]} piece of work`, empty: (b) => !(i < 6 ? scenes(laidOut(b))[i]?.words : workTiles(b)[i - 6]?.words) })),
+  { k: "yearFor", page: 29, label: "this year is for", empty: none("c5.yearFor"), aside: true, last: true },
   finish("c5", 29),
 
-  ...upTo(3, (i) => ({ k: `first.${i}`, page: 30, label: `${nth[i]} step`, exists: forGoal(i), empty: cells("c6.first", i, "step", "day", "after") })),
-  { k: "corner", page: 30, label: "in my corner", empty: none("c6.corner.name", "c6.corner.findBy") },
-  ...MONTH_NAMES.map((m, i): Place => ({ k: `dates.${i}`, page: 31, label: m, aside: true, empty: (b) => !list<{ date: string }>(b, "c6.dates.extra").some((d) => Number(d?.date?.slice(5, 7)) === i + 1) })),
-  { k: "calendar", page: 31, label: "my calendar", empty: () => false },
-  { k: "pull", page: 32, label: "pulling apart", empty: none("c6.pull") },
-  finish("c6", 32),
-  ...["30", "2"].map((x, i): Place => ({ k: `note.${x}`, page: 33 + i, label: "notes", aside: true, empty: none(`notes.${x}`) })), // the first keeps the name it had in older books
-  { k: "seal", page: 35, label: "seal the book", empty: (b) => canSeal(b) },
+  ...upTo(8, (i): Place => ({ k: `tile.${i}`, page: 30, label: i < 6 ? `${nth[i]} piece` : `${nth[i - 6]} piece of work`, empty: (b) => !(i < 6 ? scenes(laidOut(b))[i]?.words : workTiles(b)[i - 6]?.words) })),
+  finish("c6", 31),
+
+  ...upTo(3, (i) => ({ k: `first.${i}`, page: 32, label: `${nth[i]} step`, exists: forGoal(i), empty: cells("c7.first", i, "step", "day", "after") })),
+  { k: "corner", page: 32, label: "in my corner", empty: none("c7.corner.name", "c7.corner.findBy") },
+  ...MONTH_NAMES.map((m, i): Place => ({ k: `dates.${i}`, page: 33, label: m, aside: true, empty: (b) => !list<{ date: string }>(b, "c7.dates.extra").some((d) => Number(d?.date?.slice(5, 7)) === i + 1) })),
+  { k: "calendar", page: 33, label: "my calendar", empty: () => false },
+  { k: "pull", page: 34, label: "pulling apart", empty: none("c7.pull") },
+  finish("c7", 34),
+  ...["30", "2"].map((x, i): Place => ({ k: `note.${x}`, page: 35 + i, label: "notes", aside: true, empty: none(`notes.${x}`) })),
+  { k: "seal", page: 37, label: "seal the book", empty: (b) => canSeal(b) },
 ];
 
 export const placeAt = (k: string | undefined, pages: number[]): Place | undefined => PLACES.find((p) => p.k === k && pages.includes(p.page));
@@ -179,7 +184,7 @@ export function locked(b: Book, p: Place): ChapterId | undefined {
 export function pageFrom(at: string | null | undefined): number | undefined {
   const p = /^p(\d+)$/.exec(at ?? "");
   if (p) return Number(p[1]) >= FIRST_PAGE && Number(p[1]) <= LAST_PAGE ? Number(p[1]) : undefined;
-  const c = /^(c[1-6])\./.exec(at ?? "");
+  const c = /^(c[1-7])\./.exec(at ?? "");
   if (c) return CHAPTERS.find((x) => x.id === c[1])!.pages[0];
   return at === "seal" ? LAST_PAGE : undefined;
 }
@@ -212,11 +217,11 @@ export function withMark(b: Book, page: number): Book {
  */
 export function laidOut(b: Book): Book {
   const sc = scenes(b);
-  if (sc.length >= 6 || (!sc.length && !workTiles(b).length)) return sc.length ? b : { ...b, answers: { ...b.answers, "c5.scenes": Array.from({ length: 6 }, blank) } };
-  const looks = list<Tile | null>(b, "c5.tiles");
+  if (sc.length >= 6 || (!sc.length && !workTiles(b).length)) return sc.length ? b : { ...b, answers: { ...b.answers, "c6.scenes": Array.from({ length: 6 }, blank) } };
+  const looks = list<Tile | null>(b, "c6.tiles");
   const plain = (): Tile => ({ kind: "words", colour: "paper" });
   const next = [...Array.from({ length: 6 }, (_, i) => (i < sc.length ? looks[i] : null) ?? plain()), ...looks.slice(sc.length).map((t) => t ?? plain())];
-  return { ...b, answers: { ...b.answers, "c5.scenes": Array.from({ length: 6 }, (_, i) => sc[i] ?? blank()), ...(looks.length ? { "c5.tiles": next } : {}) } };
+  return { ...b, answers: { ...b.answers, "c6.scenes": Array.from({ length: 6 }, (_, i) => sc[i] ?? blank()), ...(looks.length ? { "c6.tiles": next } : {}) } };
 }
 const blank = (): Scene => ({ words: "", full: "", group: "" });
 
@@ -233,4 +238,4 @@ export function written(b: Book, ch: ChapterId): number {
 }
 
 /** How long each part's pill is, beside the others. Nearly the same, and a bit longer for a part with more questions (32, 19, 14, 13, 8, 5). */
-export const LENGTHS: Record<ChapterId, number> = { c1: 19, c2: 14.5, c3: 13.2, c4: 14.4, c5: 12, c6: 11.5 };
+export const LENGTHS: Record<ChapterId, number> = { c1: 19, c2: 14.5, c3: 12, c4: 13, c5: 13.5, c6: 12, c7: 11.5 };

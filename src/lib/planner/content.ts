@@ -17,10 +17,11 @@ export interface Chapter {
 export const CHAPTERS: Chapter[] = [
   { id: "c1", num: "I", title: "The year behind you", short: "Your year", mins: 12, pages: [3, 10], part: "Part I · The year behind me" },
   { id: "c2", num: "II", title: "Who you are now", short: "Who you are", mins: 17, pages: [11, 17], part: "Part II · Who I am now" },
-  { id: "c3", num: "III", title: "Five years from now", short: "Five years on", mins: 12, pages: [18, 21], part: "Part III · Five years from now" },
-  { id: "c4", num: "IV", title: "Working back to this year", short: "Working back", mins: 20, pages: [22, 27], part: "Part IV · Working back" },
-  { id: "c5", num: "V", title: "The board", short: "The board", mins: 8, pages: [28, 29], part: "Part V · My board" },
-  { id: "c6", num: "VI", title: "Into the year", short: "Into the year", mins: 10, pages: [30, 34], part: "Part VI · Into the year" },
+  { id: "c3", num: "III", title: "My life", short: "My life", mins: 8, pages: [18, 19], part: "Part III · My life" },
+  { id: "c4", num: "IV", title: "Five years from now", short: "Five years on", mins: 14, pages: [20, 24], part: "Part IV · Five years from now" },
+  { id: "c5", num: "V", title: "Working back to this year", short: "Working back", mins: 18, pages: [25, 29], part: "Part V · Working back" },
+  { id: "c6", num: "VI", title: "The board", short: "The board", mins: 8, pages: [30, 31], part: "Part VI · My board" },
+  { id: "c7", num: "VII", title: "Into the year", short: "Into the year", mins: 10, pages: [32, 36], part: "Part VII · Into the year" },
 ];
 
 export const CHAPTER_BY_ID = Object.fromEntries(CHAPTERS.map((c) => [c.id, c])) as Record<ChapterId, Chapter>;
@@ -33,19 +34,19 @@ export const DO_NOW = ["Already", "Sometimes", "Not yet"];
 /** Whether they'd be glad to live the Tuesday it all adds up to. */
 export const GLAD = ["Yes", "Mostly", "No"];
 
-/** The eight parts of life, as the five-year map on pages 22 and 23 sets them out: four to a page, read down each. Their place in this list is the row they're kept in, so it never changes. */
+/** The eight parts of life, as the map of their life on pages 18 and 19 sets them out: four to a page, read down each. Nothing on it has a date. */
 export const MAP = [
-  { id: "purpose", name: "Purpose", tag: "Work", page: 23, q: "In your work, paid or not. By then, I’ve…", ideas: ["started my own…", "been leading…", "finished…", "moved into…"] },
-  { id: "health", name: "Health", tag: "Moving", page: 22, q: "In your body and your health. By then, I’ve…", ideas: ["run…", "got strong enough to…", "slept…", "stopped…"] },
-  { id: "connections", name: "People", tag: "People", page: 22, q: "With the people in your life. By then, I’ve…", ideas: ["been there for…", "made a home where…", "stayed close to…", "met…"] },
-  { id: "wellbeing", name: "Mind", tag: "Little things", page: 22, q: "In your own head. By then, I’ve…", ideas: ["made peace with…", "stopped worrying about…", "kept up…"] },
-  { id: "growth", name: "Growth", tag: "Learning", page: 22, q: "Something learned, or got good at. By then, I’ve…", ideas: ["learned to…", "read…", "got good at…"] },
-  { id: "finance", name: "Money", tag: "Money", page: 23, q: "With money. By then, I’ve…", ideas: ["paid off…", "saved…", "bought…", "stopped worrying about…"] },
-  { id: "adventure", name: "Experiences", tag: "Spare time", page: 23, q: "Places you’ve been and things you’ve done. By then, I’ve…", ideas: ["been to…", "walked…", "seen…", "taken someone to…"] },
-  { id: "organisation", name: "Organisation", tag: "Home", page: 23, q: "At home, and in how life runs. By then, I’ve…", ideas: ["moved to…", "sorted…", "got on top of…"] },
+  { id: "purpose", name: "Purpose", tag: "Work", page: 19, q: "In your work, paid or not: what do you hope for?", ideas: ["Build…", "Be known for…", "Work with…", "Teach…"] },
+  { id: "health", name: "Health", tag: "Moving", page: 18, q: "For your body and your health: what do you hope for?", ideas: ["Run…", "Still be able to…", "Feel…", "Sleep…"] },
+  { id: "connections", name: "People", tag: "People", page: 18, q: "With the people in your life: what do you hope for?", ideas: ["Be someone who…", "A family…", "Stay close to…", "Know…"] },
+  { id: "wellbeing", name: "Mind", tag: "Little things", page: 18, q: "For your own head: what do you hope for?", ideas: ["A quiet…", "Time for…", "Be at peace with…", "Stop…"] },
+  { id: "growth", name: "Growth", tag: "Learning", page: 18, q: "In what you learn and make: what do you hope for?", ideas: ["Speak…", "Write…", "Learn to…", "Get good at…"] },
+  { id: "finance", name: "Money", tag: "Money", page: 19, q: "With money: what do you hope for?", ideas: ["Own…", "Never worry about…", "Be able to give…", "Pay off…"] },
+  { id: "adventure", name: "Experiences", tag: "Spare time", page: 19, q: "Things to see and do: what do you hope for?", ideas: ["See…", "A month in…", "Walk…", "Take someone to…"] },
+  { id: "organisation", name: "Organisation", tag: "Home", page: 19, q: "For your home and how your days run: what do you hope for?", ideas: ["A home where…", "Mornings that…", "Nothing waiting…", "Room for…"] },
 ] as const;
-/** The rows of each page of the map, top to bottom. */
-export const mapRows = (page: number): number[] => (page === 22 ? [1, 3, 2, 4] : [0, 5, 6, 7]);
+/** Which branches are on each page of the map, top to bottom. */
+export const mapRows = (page: number): number[] => (page === 18 ? [1, 3, 2, 4] : [0, 5, 6, 7]);
 
 export const AREAS5 = [
   { id: "spare", label: "Spare time" },

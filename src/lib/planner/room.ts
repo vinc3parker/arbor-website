@@ -116,8 +116,8 @@ export const VALUE: Space = { w: 180, most: 28 };
 /** Someone close to them, and their age. */
 export const PERSON: Space = { w: 205 };
 /** A branch of the five-year map: what they've done in one part of life, and under it what that takes most weeks. */
-export const BRANCH: Space = { w: 400, n: 2, size: 17, line: 26, most: 110 };
-export const TWIG: Space = { w: 288, n: 1, size: 15.5, line: 24, most: 70 };
+export const BRANCH: Space = { w: 400, n: 4, size: 16.5, line: 25 };
+export const TWIG: Space = { w: 390, n: 2, size: 17, line: 26, most: 110 };
 export const LEAVE: Space = { w: 214, size: 16 };
 /** One of the things they could do this year, on page 24's list. */
 /** "Most weeks, I'll" on page 25, under the week it sits in. */
@@ -170,31 +170,31 @@ const SPACES: [RegExp, Space][] = [
   [/^c2\.known\.how$/, { w: 443, n: 3, most: 160 }], // it can become a goal
   [/^c2\.known\./, { w: 443, n: 3, size: 20, line: 32, most: 240 }],
 
-  [/^c3\.sentence$/, { w: 435, n: 4, size: 27, line: 42, most: 240 }],
-  [/^c3\.weekday\./, { w: 367, n: 4 }],
-  [/^c3\.later$/, { w: 443, n: 3, most: 160 }], // it can become a goal
-  [/^c4\.map\.\d\.t$/, BRANCH],
-  [/^c4\.map\.\d\.does$/, TWIG], // it can become a goal
-  [/^c3\.become\.kind$/, { w: 443, size: 16 }],
-  [/^c3\.become\.someone\./, { w: 317, size: 16 }],
+  [/^c4\.sentence$/, { w: 435, n: 4, size: 27, line: 42, most: 240 }],
+  [/^c4\.weekday\./, { w: 367, n: 4 }],
+  [/^c4\.later$/, { w: 443, n: 3, most: 160 }], // it can become a goal
+  [/^c3\.life\.\w+$/, BRANCH],
+  [/^c4\.five\.\d\.t$/, TWIG], // it can become a goal
+  [/^c4\.become\.kind$/, { w: 443, size: 16 }],
+  [/^c4\.become\.someone\./, { w: 317, size: 16 }],
   [/^c3\.(work|become)\./, { w: 443, n: 2, size: 16 }],
-  [/^c3\.rest\./, { w: 443, size: 16 }],
-  [/^c3\.letter\.place$/, { w: 170, size: 15.5 }],
-  [/^c3\.letter\.body$/, { w: 443, n: 12 }],
-  [/^c3\.letter\.nearly$/, { w: 443, n: 2 }],
+  [/^c4\.rest\./, { w: 443, size: 16 }],
+  [/^c4\.letter\.place$/, { w: 170, size: 15.5 }],
+  [/^c4\.letter\.body$/, { w: 443, n: 12 }],
+  [/^c4\.letter\.nearly$/, { w: 443, n: 2 }],
 
-  [/^c4\.yearFor$/, { w: 443, n: 2, size: 25, line: 38, most: 110 }], // it's in the middle of the board too
-  [/^c4\.honest\.\d\.smaller$/, GOAL],
-  [/^c4\.leave\./, LEAVE],
-  [/^c4\.plan\.\d\.(dec|s0|s1|week)$/, STOP],
-  [/^c4\.plan\./, { w: 307, size: 15.5 }],
+  [/^c5\.yearFor$/, { w: 443, n: 2, size: 25, line: 38, most: 110 }], // it's in the middle of the board too
+  [/^c5\.honest\.\d\.smaller$/, GOAL],
+  [/^c5\.leave\./, LEAVE],
+  [/^c5\.plan\.\d\.(dec|s0|s1|week)$/, STOP],
+  [/^c5\.plan\./, { w: 307, size: 15.5 }],
 
   [/^c5\.(work|scenes)\.\d\.words$/, TILE],
 
-  [/^c6\.first\.\d\.step$/, { w: 414, n: 2 }],
-  [/^c6\.first\.\d\.after$/, { w: 340, size: 16 }],
-  [/^c6\.corner\./, { w: 345 }],
-  [/^c6\.pull$/, { w: 443, n: 3 }],
+  [/^c7\.first\.\d\.step$/, { w: 414, n: 2 }],
+  [/^c7\.first\.\d\.after$/, { w: 340, size: 16 }],
+  [/^c7\.corner\./, { w: 345 }],
+  [/^c7\.pull$/, { w: 443, n: 3 }],
   [/^notes\./, { w: 443, n: 23, most: 2000 }],
 ];
 
@@ -206,7 +206,7 @@ export function spaceIn(b: Book, path: string): Space {
   const month = /^c1\.months\.(\d+)\./.exec(path);
   if (month) return { ...s, w: monthWide(months(b)[Number(month[1])]?.photo) };
   if (path.startsWith("c1.hard.") && listedBefore(b)) return { w: 214, n: 2, size: 16 };
-  if (path.startsWith("c3.weekday.") && fiveBefore(b)) return { ...s, n: 2, size: 16 };
+  if (path.startsWith("c4.weekday.") && fiveBefore(b)) return { ...s, n: 2, size: 16 };
   // A two-year line has what it's on the way to printed over it, so it's one line.
   // Books from before 23 December have what each proud thing took under it.
   if (path === "c1.proudSays" && [0, 1, 2].some((i) => current(b, `c1.proud.${i}.took`))) return { ...s, n: 2 };
@@ -221,12 +221,12 @@ const STRUCK = "Crossed out… ";
 export function leftAt(b: Book, path: string, text: string, crossing = false): number {
   const s = spaceIn(b, path);
   const most = (s.most ?? Infinity) - text.length;
-  if (/^c5\.scenes\.\d\.full$/.test(path)) return backLeft((crossing ? STRUCK : "") + text);
+  if (/^c6\.scenes\.\d\.full$/.test(path)) return backLeft((crossing ? STRUCK : "") + text);
   // What the page puts round it. A month allows for being called quiet, so pressing that never pushes a word out.
   const on = crossing ? STRUCK + text
     : path.startsWith("c1.months.") ? ["A quiet month", ...things(text)].join(" · ")
     : /^(c1\.(proudSays|(lifted|wore)\.what)|c2\.others\.come)$/.test(path) ? things(text).join(" · ")
-    : path === "c6.corner.findBy" ? `I’ll find someone by ${text}`
+    : path === "c7.corner.findBy" ? `I’ll find someone by ${text}`
     : /\.strt$/.test(path) && str(b, path.slice(0, -1)) ? `${str(b, path.slice(0, -1))}: ${text}`
     : text;
   return Math.min(most, toEdge(on, s));
