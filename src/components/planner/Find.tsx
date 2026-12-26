@@ -39,6 +39,7 @@ const SAID = {
   none: `That wasn’t a picture. ${COPY}`,
   blocked: "Your browser didn’t allow that. Save the picture instead, and add it from your own photos.",
   bad: "That picture wouldn’t open. Try another, or a screenshot of it.",
+  late: "That photo didn’t load. Press it again, or try another.",
 };
 
 export function FindSlip({ g }: { g: number }) {
@@ -51,6 +52,7 @@ export function FindSlip({ g }: { g: number }) {
   const [is, setIs] = useState<"looking" | "here" | "off" | "down">("looking");
   const [more, setMore] = useState(true);
   const [adding, setAdding] = useState<string[]>([]);
+  const [gone, setGone] = useState<string[]>([]);
   const [said, setSaid] = useState<keyof typeof SAID>();
   const turn = useRef(0);
   const res = useRef<HTMLDivElement>(null);
@@ -76,7 +78,7 @@ export function FindSlip({ g }: { g: number }) {
 
   const all = pieces(book);
   const on = (f: Found) => all.find((p) => p.g === g && p.src === f.id);
-  const inWords = (t: string) => all.find((p) => p.g === g && p.kind === "note" && !p.head && p.text === t);
+  const inWords = (t: string) => all.find((p) => p.g === g && p.kind === "note" && p.text === t);
   const put = (kept: Kept[], src?: string) => update((b: Book) => addPieces(b, g, kept.map((k) => ({ id: newId(), kind: "photo", ...(src ? { src } : {}), ...k }))));
   const words = (t: string) => { const is = inWords(t); update((b) => (is ? removePiece(b, is.id) : addPieces(b, g, [{ id: newId(), kind: "note", text: t }]))); };
   const keep = async (files: File[]) => {
@@ -96,13 +98,19 @@ export function FindSlip({ g }: { g: number }) {
       if (!r.ok) throw new Error("photo");
       const blob = await r.blob();
       put([await keepPhoto(new File([blob], f.id, { type: blob.type }), addPhoto)], f.id);
-    } catch { setSaid("bad"); }
+    } catch { setSaid("late"); }
     setAdding((a) => a.filter((x) => x !== f.id));
   };
 
   // What they've written that goes with this. It stays as it was when the slip opened, so nothing moves under their finger.
   const [offers] = useState(() => goesWith(book, g));
-  const cols = useMemo(() => columns(found), [found]);
+  const cols = useMemo(() => columns(found.filter((f) => !gone.includes(f.id))), [found, gone]);
+  // One that doesn't load is asked for once more, and left out if it still doesn't.
+  const missed = (img: HTMLImageElement, f: Found) => {
+    if (img.dataset.again) { setGone((x) => [...x, f.id]); return; }
+    img.dataset.again = "1";
+    setTimeout(() => { img.src = f.thumb; }, 700);
+  };
   const off = is === "off";
   const isName = asked.toLowerCase() === name.toLowerCase();
   return (
@@ -130,7 +138,7 @@ export function FindSlip({ g }: { g: number }) {
                   {c.map((f) => (
                     <button key={f.id} type="button" aria-pressed={!!on(f)} aria-label={f.alt} aria-busy={adding.includes(f.id)} style={{ aspectRatio: f.w / f.h }} onClick={() => press(f)}>
                       {/* eslint-disable-next-line @next/next/no-img-element -- a search result, shown while they choose and never kept from here */}
-                      <img src={f.thumb} alt="" loading="lazy" draggable={false} />
+                      <img src={f.thumb} alt="" loading="lazy" draggable={false} onError={(e) => missed(e.currentTarget, f)} />
                       {on(f) && <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" /><path d="M7 12.4l3.4 3.4L17 9" /></svg>}
                     </button>
                   ))}

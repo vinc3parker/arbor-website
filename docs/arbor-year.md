@@ -382,22 +382,24 @@ After the chapter:
 > **Part V, the board (rebuilt 26 Dec, Vince: "a lot more than just 8 photos").** Page 23 is one question: "What are the four
 > things I value most in a good life?" (`c5.four`, in four fixed places, so a changed answer keeps its photos). The slip offers
 > what they ringed in Part II, things you could take a photo of, and their own. Each empty line shows an example ("Like family:
-> everyone round one table"), gone once it's filled and never printed (Vince, 26 Dec). Each of the four has a quarter of the board
-> (pages 24–25, one collage across both: `lib/planner/board.ts`, `book/Board.tsx`) in a colour of its own, and fills it to begin
-> with. Press one to fill it (`Find.tsx`, places `find.0` to `find.3`): the slip opens already searching for what they called it,
+> everyone round one table"), gone once it's filled and never printed (Vince, 26 Dec). Each of the four is a card printed
+> on pages 24 and 25 (`lib/planner/board.ts`, `book/Board.tsx`), a quarter of the board in a colour of its own, and it never
+> moves (Vince, 26 Dec). Press one to fill it (`Find.tsx`, places `find.0` to `find.3`): the slip opens already searching for what they called it,
 > with what they've written in Parts III and IV that goes with it to try next. Press a photo to put it on, and again to take it
 > off. Or use their own photos, paste a picture copied from anywhere, or put it in words.
-> Until they place something by hand the board lays itself out again as things come and go (`c5.laid`); after that nothing they've
-> moved, or that's beside it, moves unless they press "Lay it out for me", which can be put back. Any piece can be dragged
-> anywhere, over the fold too but never across it, resized, turned, and a photo moved and brought closer in its frame. The last
-> piece touched lies on top, and belongs with whichever of the four it's put by. The few big words (`c5.words`) and the six
+> Photos and words lie on top of the cards. A new one lands small, along the top or the foot of its card, so the name still
+> shows, and nothing moves by itself after that. Drag a piece anywhere, over the fold too but never across it. Pressed, it has a
+> handle at each corner to resize it, with the far corner staying put and a photo keeping its shape, and one above to turn it.
+> "Crop" puts a handle on each edge instead, shows what's cut off faintly, and lets the photo be dragged or brought closer in
+> its frame; "All of it" undoes that. "Add more" opens the card's search, for when photos cover it. The last piece touched lies
+> on top, and belongs with whichever card it's put on. The few big words (`c5.words`) and the six
 > kinds of thing to gather (`c5.see.<part>`) are gone; an older board keeps its photos and tiles where they were. On a phone it's
 > the open book close up, as the map is (Vince, 26 Dec). A drag there slides the book, so a piece is pressed first to pick
 > it up, and then dragging moves it. Held at the side of the screen, it takes the book along and over the fold. There is no back
 > of the board and no "doing the work" tiles.
 >
 > **The photo search** is Pixabay's (26 Dec; Pexels has stopped giving out keys, and Unsplash's photos must be loaded from its own
-> site, so they can't be kept in a book). `lib/planner/find.ts` is the only file that knows whose it is. An answer of ours that's an idea
+> site, so they can't be kept in a book). `lib/planner/find.ts` is the only file that knows whose it is. A photo that fails is asked for once more, and a result that never loads is left out. An answer of ours that's an idea
 > ("Security") is looked for as something you could photograph ("cosy home"). `year/photos` asks for the photos with the key, `PIXABAY_API_KEY`, and `year/photos/file` passes on the one they choose, so a copy is kept with the book.
 > Its terms: remember a search for 24 hours, no linking to its files for good, say where the photos are from. Without a key the
 > search isn't shown, and the other ways still work.

@@ -4,21 +4,16 @@ import { capital, sentences, values } from "./derive.ts";
 import { choices, pictured } from "./map.ts";
 import { lay } from "./room.ts";
 
-// The board (Part V, pages 24 and 25): a collage across the spread, of twenty things or more. It grows out of page 23, where
-// they name the four things they value most in a good life. Each has a quarter of the board, in a colour of its own, and
-// fills it to begin with. Photos and words are added to one of the four at a time, and gather round its name. A piece is
-// placed by its middle, on one page or the other, never across the fold, so the printed book doesn't cut a picture in half.
-//
-// Until they move something it's laid out for them, and laid out again as things come and go. Once they've placed a piece by
-// hand nothing moves unless they ask for it.
+// The board (Part V, pages 24 and 25). It grows out of page 23, where they name the four things they value most in a good
+// life. Each is a card printed on the page, a quarter of the board in a colour of its own, and it never moves. Photos and
+// words lie on top, wherever they put them: moved, resized, turned and cropped by hand, and nothing moves by itself. A piece
+// is placed by its middle, on one page or the other, never across the fold, so the printed book doesn't cut a picture in half.
 
 export interface Piece {
   id: string;
   kind: "photo" | "note";
-  /** Which of the four it belongs to, 0 to 3. */
+  /** Which of the four it's with, 0 to 3. */
   g?: number;
-  /** The name of one of the four, from page 23. */
-  head?: true;
   photo?: string;
   /** Where a photo they searched for came from, so pressing it again takes it off. */
   src?: string;
@@ -32,7 +27,7 @@ export interface Piece {
   h: number;
   /** Turned, in degrees. */
   r: number;
-  /** A photo's own shape, across over down, for when it's laid out. */
+  /** A photo's own shape, across over down, before any of it is cropped. */
   a?: number;
   /** A photo in its frame: how far in, and which part shows (0 to 100 each way). */
   zoom?: number;
@@ -139,153 +134,126 @@ export function settle(p: Piece): Piece {
     w: Math.round(clamp(p.w, 44, 480)),
     h: Math.round(clamp(p.h, 44, 600)),
     r: Math.round(((((p.r + 180) % 360) + 360) % 360) - 180),
-    ...(p.kind === "photo" ? { zoom: Math.round(clamp(p.zoom ?? 1, 1, 4) * 100) / 100, ox: Math.round(clamp(p.ox ?? 50, 0, 100)), oy: Math.round(clamp(p.oy ?? 50, 0, 100)) } : {}),
+    ...(p.kind === "photo" ? { zoom: Math.round(clamp(p.zoom ?? 1, 1, 12) * 1000) / 1000, ox: Math.round(clamp(p.ox ?? 50, 0, 100) * 10) / 10, oy: Math.round(clamp(p.oy ?? 50, 0, 100) * 10) / 10 } : {}),
   };
 }
 
-/** The colour each of the four has, and its words with it. */
+// ---------- the four cards
+
+/** The colour each of the four has, and the colour words are on top of it, so they show. */
 export const HUE = ["dark", "amber", "sage", "paper"] as const;
-const heads = (b: Book): Piece[] => four(b).flatMap((text, g): Piece[] => (text ? [{ id: `four-${g}`, kind: "note", head: true, g, text, colour: HUE[g], p: g > 1 ? 1 : 0, x: 0, y: 0, w: 150, h: 100, r: 0, a: 1.35 }] : []));
+const OVER = ["paper", "paper", "paper", "dark"] as const;
+/** Where each card is on its page. They're part of the paper: the same whatever is put on them. */
+export const card = (g: number) => ({ p: (g > 1 ? 1 : 0) as 0 | 1, x: g > 1 ? 36 : 44, y: g % 2 ? 376 : 78, w: 479, h: 284 });
+const quarter = (p: Piece): number => p.p * 2 + (p.y > 369 ? 1 : 0);
 
-const stored = (b: Book): Piece[] => list<Piece>(b, "c5.board").filter((p) => p?.kind === "photo" || p?.kind === "note");
-/** Whether where things are is ours, not theirs. */
-const ours = (b: Book): boolean => b.answers["c5.laid"] === true || !stored(b).length;
-
-/** Every piece, lowest first. */
-export function pieces(b: Book): Piece[] {
-  const now = heads(b);
-  // What the four are called comes from page 23, whatever has been moved here.
-  const was = stored(b).flatMap((p) => (!p.head ? [p] : now.filter((h) => h.g === p.g).map((h) => ({ ...p, text: h.text }))));
-  const fresh = now.filter((h) => !was.some((p) => p.head && p.g === h.g));
-  if (ours(b)) return collage([...was, ...fresh]);
-  return fresh.length ? [...was, ...strewn(fresh, () => 1)] : was;
+// Where new pieces land: along the top and the foot of the card, so its name still shows between them. Across, then down.
+const LAND = [[1 / 6, 0], [5 / 6, 1], [5 / 6, 0], [1 / 6, 1], [1 / 2, 0], [1 / 2, 1], [1 / 3, 0], [2 / 3, 1], [2 / 3, 0], [1 / 3, 1]];
+function land(on: Piece[], g: number, m: NewPiece): Piece {
+  const c = card(g);
+  const n = on.length;
+  const at = LAND.map(([x, y]) => [c.x + c.w * x, y ? c.y + c.h - 60 : c.y + 60]);
+  const free = at.find(([x, y]) => !on.some((p) => p.p === c.p && Math.hypot(p.x - x, p.y - y) < 40));
+  // With no room left, a little off one that's there, so each can be seen to be picked up.
+  const [x, y] = free ?? [at[n % at.length][0] + 14, at[n % at.length][1] + ((n % 5) - 2) * 9];
+  const a = m.kind === "photo" ? m.a ?? 4 / 3 : 1.7;
+  const w = Math.min(146, 104 * a);
+  return settle({ ...m, g, p: c.p, x, y, w, h: w / a, r: (n % 5) - 2, ...(m.kind === "note" ? { colour: m.colour && m.colour !== HUE[g] ? m.colour : OVER[g] } : {}) });
 }
 
-const keep = (b: Book, all: Piece[], laid: boolean): Book => set(set(b, "c5.board", all), "c5.laid", laid ? true : undefined);
+// ---------- on the board
 
-/** Whose quarter of the board this is. */
-const quarter = (p: Piece): number => p.p * 2 + (p.y > MIDDLE ? 1 : 0);
+type Stored = Piece & { head?: true };
+/** Every piece, lowest first. */
+export function pieces(b: Book): Piece[] {
+  const all = list<Stored>(b, "c5.board").filter((p) => (p?.kind === "photo" || p?.kind === "note") && !p.head);
+  // Before the cards were part of the page the board laid itself out, and only what was on it was kept.
+  return b.answers["c5.laid"] === true ? all.reduce<Piece[]>((on, p) => [...on, land(on, p.g ?? 0, p)], []) : all;
+}
 
-/** Move a piece by hand, and bring it to the top: the last one touched lies over the others. It belongs with whatever it's put by. */
+const keep = (b: Book, all: Piece[]): Book => set(set(b, "c5.board", all), "c5.laid", undefined);
+
+/** Move a piece, and bring it to the top: the last one touched lies over the others. It's with whichever card it's put on. */
 export function movePiece(b: Book, id: string, patch: Partial<Piece>): Book {
   const all = pieces(b);
   const was = all.find((p) => p.id === id);
   if (!was) return b;
   const next = settle({ ...was, ...patch });
-  const moved = next.p !== was.p || next.x !== was.x || next.y !== was.y;
-  return keep(b, [...all.filter((p) => p.id !== id), moved && !next.head && four(b)[quarter(next)] ? { ...next, g: quarter(next) } : next], false);
+  return set(keep(b, [...all.filter((p) => p.id !== id), four(b)[quarter(next)] ? { ...next, g: quarter(next) } : next]), "c5.moved", true);
 }
 /** Change what a piece is, and leave it where it is. */
-export const changePiece = (b: Book, id: string, patch: Partial<Piece>): Book => keep(b, pieces(b).map((p) => (p.id === id ? settle({ ...p, ...patch }) : p)), ours(b));
+export const changePiece = (b: Book, id: string, patch: Partial<Piece>): Book => keep(b, pieces(b).map((p) => (p.id === id ? settle({ ...p, ...patch }) : p)));
+export const removePiece = (b: Book, id: string): Book => keep(b, pieces(b).filter((p) => p.id !== id));
 
-/** Take a piece off the board. What the four are called stays: that's page 23's to change. */
-export function removePiece(b: Book, id: string): Book {
-  const all = pieces(b);
-  const next = all.filter((p) => p.id !== id || p.head);
-  return ours(b) ? keep(b, next, true) : keep(b, still(all, next, all.find((p) => p.id === id)?.g) ?? next, false);
-}
-
-/** The one of the four with least to show so far. */
-export function barest(b: Book, all = pieces(b)): number {
+/** The one of the four with least on it so far. */
+export function barest(b: Book): number {
   const f = four(b);
-  const at = [0, 1, 2, 3].filter((g) => f[g] || !f.some(Boolean));
-  const has = (g: number) => all.filter((p) => !p.head && p.g === g).length;
-  return at.reduce((a, g) => (has(g) < has(a) ? g : a));
+  const all = pieces(b);
+  const has = (g: number) => all.filter((p) => p.g === g).length;
+  return [0, 1, 2, 3].filter((g) => f[g] || !f.some(Boolean)).reduce((a, g) => (has(g) < has(a) ? g : a));
 }
 
 export type NewPiece = Pick<Piece, "id" | "kind"> & Partial<Piece>;
-/** Add more to one of the four. If they've placed things there by hand the new ones land on top, and nothing under them moves. */
-export function addPieces(b: Book, g: number, more: NewPiece[]): Book {
-  const all = pieces(b);
-  const next = more.map((m): Piece => ({ p: 0, x: 0, y: 0, w: 130, h: 100, r: 0, ...(m.kind === "note" ? { a: 1.45, colour: HUE[g] } : {}), ...m, g }));
-  return ours(b) ? keep(b, [...all, ...next], true) : keep(b, still(all, [...all, ...next], g) ?? [...all, ...strewn(next, (i) => all.length + i)], false);
+/** Put more on one of the four. */
+export const addPieces = (b: Book, g: number, more: NewPiece[]): Book => keep(b, more.reduce((on, m) => [...on, land(on, g, m)], pieces(b)));
+
+// ---------- resizing and cropping, however the piece is turned
+
+const turned = (p: Piece, x: number, y: number) => { const a = (p.r * Math.PI) / 180; return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]; };
+/** A place on the page as the piece sees it: from its own middle, turned back to upright. */
+const within = (p: Piece, x: number, y: number) => turned({ ...p, r: -p.r }, x - p.x, y - p.y);
+
+/** Drag a corner to here. The corner across from it stays put, and a photo keeps its shape. `sx` and `sy` say which: -1 is left or top. */
+export function sizeTo(p: Piece, sx: number, sy: number, x: number, y: number): Partial<Piece> {
+  const [lx, ly] = within(p, x, y);
+  const [vx, vy] = [lx * sx + p.w / 2, ly * sy + p.h / 2];
+  const k = clamp((vx * p.w + vy * p.h) / (p.w ** 2 + p.h ** 2), 44 / Math.min(p.w, p.h), Math.min(480 / p.w, 600 / p.h));
+  const [w, h] = p.kind === "photo" ? [p.w * k, p.h * k] : [clamp(vx, 44, 480), clamp(vy, 44, 600)];
+  const [cx, cy] = turned(p, (sx * (w - p.w)) / 2, (sy * (h - p.h)) / 2);
+  return { w, h, x: p.x + cx, y: p.y + cy };
 }
 
-/** Lay everything out again, as a collage that fills both pages. */
-export function layOut(b: Book): Book {
-  const all = pieces(b);
-  // Anything from before the four goes where there's most room.
-  for (const [i, p] of all.entries()) if (p.g == null) all[i] = { ...p, g: barest(b, all) };
-  return keep(b, collage(all), true);
+/** The whole photo behind its frame: how big it is there, and where, from the frame's top left. */
+export function behind(p: Piece): { x: number; y: number; w: number; h: number } {
+  const a = p.a ?? p.w / p.h;
+  const w = Math.max(p.w, p.h * a) * (p.zoom ?? 1);
+  const h = w / a;
+  return { x: ((p.w - w) * (p.ox ?? 50)) / 100, y: ((p.h - h) * (p.oy ?? 50)) / 100, w, h };
 }
-/** Put the board back as it was in `from`. */
-export const putBack = (b: Book, from: Book): Book => keep(b, stored(from), from.answers["c5.laid"] === true);
-
-// ---------- laying it out
-
-const ROOM = { w: 479, h: 582, top: 78, gap: 9, between: 14 };
-/** Where one quarter of a page ends and the next begins, before there's more in one than the other. */
-const MIDDLE = ROOM.top + ROOM.h / 2;
-const shape = (p: Piece) => clamp(p.a ?? p.w / p.h, 0.6, 1.9);
-/** Where each one's name goes among its photos, so the four don't look alike. */
-const NAMED = [0, 3, 2, 1];
-
-/** Photos and words, each in the order they were added, spread through each other, and the name among them. */
-function mixed(all: Piece[], g: number): Piece[] {
-  const at = new Map<string, number>();
-  const rest = all.filter((p) => !p.head);
-  for (const kind of ["photo", "note"]) rest.filter((p) => p.kind === kind).forEach((p, i, l) => at.set(p.id, (i + 0.5) / l.length));
-  rest.sort((a, b) => at.get(a.id)! - at.get(b.id)!);
-  rest.splice(Math.min(NAMED[g], rest.length), 0, ...all.filter((p) => p.head));
-  return rest;
+/** A frame of this size, with the photo behind it this wide and there. */
+function framed(p: Piece, w: number, h: number, x: number, y: number, wide: number): Partial<Piece> {
+  const a = p.a ?? p.w / p.h;
+  const part = (at: number, room: number) => (room > -0.5 ? 50 : clamp((at / room) * 100, 0, 100));
+  return { w, h, zoom: wide / Math.max(w, h * a), ox: part(x, w - wide), oy: part(y, h - wide / a) };
 }
 
-/** The four, each filling its quarter from edge to edge in as many rows as suits what it has. */
-export function collage(all: Piece[]): Piece[] {
-  const by = [0, 1, 2, 3].map((g) => mixed(all.filter((p) => (p.g ?? 0) === g), g));
-  return [0, 1].flatMap((page) => {
-    const [up, down] = [by[page * 2], by[page * 2 + 1]];
-    if (!up.length || !down.length) return rows(up.length ? up : down, page, ROOM.top, ROOM.h);
-    // One with more in it gets more of the page, up to a point.
-    const high = Math.round((ROOM.h - ROOM.between) * clamp(up.length / (up.length + down.length), 0.38, 0.62));
-    return [...rows(up, page, ROOM.top, high), ...rows(down, page, ROOM.top + high + ROOM.between, ROOM.h - ROOM.between - high)];
-  });
+/** Drag an edge to here, and cut off what's past it, or bring it back. The photo itself stays still. */
+export function cropTo(p: Piece, sx: number, sy: number, x: number, y: number): Partial<Piece> {
+  const [lx, ly] = within(p, x, y);
+  const s = behind(p);
+  const [L, T] = [s.x - p.w / 2, s.y - p.h / 2];
+  const l = sx < 0 ? clamp(lx, L, p.w / 2 - 44) : -p.w / 2;
+  const r = sx > 0 ? clamp(lx, 44 - p.w / 2, L + s.w) : p.w / 2;
+  const t = sy < 0 ? clamp(ly, T, p.h / 2 - 44) : -p.h / 2;
+  const f = sy > 0 ? clamp(ly, 44 - p.h / 2, T + s.h) : p.h / 2;
+  const [cx, cy] = turned(p, (l + r) / 2, (t + f) / 2);
+  return { ...framed(p, r - l, f - t, L - l, T - t, s.w), x: p.x + cx, y: p.y + cy };
 }
 
-/** `next`, with this one of the four laid out again in the room it has, if they haven't moved anything in it. */
-function still(all: Piece[], next: Piece[], g?: number): Piece[] | undefined {
-  const on = all.filter((p) => p.g === g);
-  if (g == null || !on.length || on.some((p) => p.p !== on[0].p)) return;
-  const top = Math.min(...on.map((p) => p.y - p.h / 2));
-  const high = Math.max(...on.map((p) => p.y + p.h / 2)) - top;
-  const lay = (x: Piece[]) => new Map(rows(mixed(x, g), on[0].p, top, high).map((p) => [p.id, p]));
-  const was = lay(on);
-  if (!on.every((p) => { const q = was.get(p.id)!; return q.r === p.r && [p.x - q.x, p.y - q.y, p.w - q.w, p.h - q.h].every((d) => Math.abs(d) < 4); })) return;
-  const now = lay(next.filter((p) => p.g === g));
-  return next.map((p) => now.get(p.id) ?? p);
+/** Move the photo behind its frame by this much on the page. */
+export function slideIn(p: Piece, dx: number, dy: number): Partial<Piece> {
+  const [lx, ly] = turned({ ...p, r: -p.r }, dx, dy);
+  const s = behind(p);
+  return framed(p, p.w, p.h, clamp(s.x + lx, p.w - s.w, 0), clamp(s.y + ly, p.h - s.h, 0), s.w);
 }
 
-function rows(on: Piece[], page: number, top: number, height: number): Piece[] {
-  if (!on.length) return [];
-  if (on.length === 1 && on[0].head) return [settle({ ...on[0], p: page ? 1 : 0, x: (page ? 36 : 44) + ROOM.w / 2, y: top + height / 2, w: ROOM.w, h: height, r: 0 })];
-  const tries = on.map((_, n) => {
-    const each = Array.from({ length: n + 1 }, (_, i) => on.slice(Math.round((i * on.length) / (n + 1)), Math.round(((i + 1) * on.length) / (n + 1))));
-    const tall = each.map((r) => (ROOM.w - ROOM.gap * (r.length - 1)) / r.reduce((sum, p) => sum + shape(p), 0));
-    return { each, tall, most: height - ROOM.gap * n, sum: tall.reduce((a, b) => a + b, 0) };
-  });
-  const off = (t: (typeof tries)[number]) => (t.most > 0 ? Math.abs(Math.log(t.sum / t.most)) : Infinity);
-  const { each, tall, most, sum } = tries.reduce((a, b) => (off(b) < off(a) ? b : a));
-  let y = top;
-  return each.flatMap((row, i) => {
-    const h = tall[i] * (most / sum);
-    let x = page ? 36 : 44;
-    const out = row.map((p, j) => {
-      const w = tall[i] * shape(p);
-      const at = settle({ ...p, a: shape(p), p: page ? 1 : 0, x: x + w / 2, y: y + h / 2, w, h, r: p.head ? 0 : ((i * 7 + j * 5 + page * 3) % 3) - 1 });
-      x += w + ROOM.gap;
-      return at;
-    });
-    y += h + ROOM.gap;
-    return out;
-  });
+/** All of the photo again, where it lies now. */
+export function uncrop(p: Piece): Partial<Piece> {
+  const s = behind(p);
+  const k = Math.min(1, 480 / s.w, 600 / s.h);
+  const [cx, cy] = turned(p, s.x + s.w / 2 - p.w / 2, s.y + s.h / 2 - p.h / 2);
+  return { w: s.w * k, h: s.h * k, x: p.x + cx, y: p.y + cy, zoom: 1, ox: 50, oy: 50 };
 }
-
-/** Dropped here and there over their quarter, for them to place. */
-const strewn = (all: Piece[], nth: (i: number) => number): Piece[] => all.map((p, i) => {
-  const n = nth(i) + 1;
-  const g = p.g ?? 0;
-  return settle({ ...p, p: g > 1 ? 1 : 0, x: 110 + ((n * 0.618) % 1) * 340, y: ROOM.top + 60 + (g % 2) * (ROOM.h / 2) + ((n * 0.382) % 1) * 170, r: p.head ? 0 : (n % 5) - 2 });
-});
 
 /** A frame for a photo of this shape, its longer side 170. */
 export function frameFor(wide: number, tall: number): { w: number; h: number; a: number } {

@@ -6,7 +6,7 @@ import { LETTERS, MOST_HOPES, MOST_OFF, branches, choices, kept, layMap, linePat
 import { bookletSides } from "./booklet.ts";
 import { coverArt, daylight } from "./covers.ts";
 import { icsFile, nextWeekday, shortDay, plannerDates, seasonDates, seasonMonths } from "./dates.ts";
-import { BOARD, addPieces, barest, changePiece, four, fourLeft, fourLike, frameFor, goesWith, goodLife, layOut, movePiece, name, pieces, putBack, removePiece, tileSize, unname, type Piece } from "./board.ts";
+import { BOARD, addPieces, barest, behind, card, changePiece, cropTo, four, fourLeft, fourLike, frameFor, goesWith, goodLife, movePiece, name, pieces, removePiece, sizeTo, slideIn, tileSize, uncrop, unname, type Piece } from "./board.ts";
 import { foundIn, isTheirs, searchUrl, searches } from "./find.ts";
 import { couldStart, waiting, held, leaving, areaOf, milestones, strengths, aboutMe, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, roomy, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, startsAt, stopPath, stops, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts } from "./derive.ts";
 import { isHeic } from "./heic.ts";
@@ -939,70 +939,86 @@ test("what they've written is offered to the one of the four it goes with", () =
   assert.ok(!goesWith(addPieces(b, 0, [{ id: "k1", kind: "note", text: "Ring Dad on Sunday" }]), 2).includes("Ring Dad on Sunday"));
 });
 
-test("the board is laid out for them, however much is in each: on its page, nothing over anything else", () => {
-  assert.deepEqual(pieces(book({})), []);
-  const start = pieces(book(FOUR));
-  assert.deepEqual(start.map((p) => [p.text, p.g, p.p, p.w > 470 && p.h > 275]), [["Family", 0, 0, true], ["Work I care about", 1, 0, true], ["Health", 2, 1, true], ["Adventure", 3, 1, true]]);
-  for (const each of [[0, 0, 0, 0], [1, 0, 0, 0], [5, 6, 5, 5], [14, 1, 0, 9], [12, 12, 12, 12]]) {
-    const b = each.reduce((x, n, g) => (n ? addPieces(addPieces(x, g, photos(n, g)), g, [{ id: `n${g}`, kind: "note", text: "Don’t wait for more time" }]) : x), book(FOUR));
-    const all = pieces(b);
-    assert.equal(all.length, 4 + each.reduce((a, n) => a + n + (n ? 1 : 0), 0));
-    for (const pg of [0, 1]) {
-      const on = all.filter((p) => p.p === pg);
-      for (const [i, p] of on.entries()) {
-        const a = edges(p);
-        assert.ok(a[0] >= 30 && a[2] <= 530 && a[1] >= 72 && a[3] <= 666, `${each}: ${a}`);
-        assert.ok(p.g! >> 1 === pg && p.w > 44 && p.h > 44, `${each}: ${p.id} ${p.w} ${p.h}`);
-        for (const c of on.slice(i + 1).map(edges)) assert.ok(a[2] <= c[0] + 1 || c[2] <= a[0] + 1 || a[3] <= c[1] + 1 || c[3] <= a[1] + 1, `${each} overlap`);
-      }
+test("the four cards never move, and what's added lands on its own without hiding the name", () => {
+  assert.deepEqual(pieces(book(FOUR)), []);
+  for (const g of [0, 1, 2, 3]) {
+    const c = card(g);
+    const all = pieces(addPieces(addPieces(book(FOUR), g, photos(5, g)), g, [{ id: "n", kind: "note", text: "Don’t wait for more time" }]));
+    assert.equal(all.length, 6);
+    for (const [i, p] of all.entries()) {
+      const a = edges(p);
+      assert.ok(p.p === c.p && p.g === g && a[0] >= c.x - 1 && a[2] <= c.x + c.w + 1 && a[1] >= c.y - 1 && a[3] <= c.y + c.h + 1, `${g} ${p.id}: ${a}`);
+      assert.ok(a[3] < c.y + c.h / 2 - 20 || a[1] > c.y + c.h / 2 + 20, `${g} ${p.id} covers the name`);
+      for (const q of all.slice(i + 1).map(edges)) assert.ok(a[2] <= q[0] + 1 || q[2] <= a[0] + 1 || a[3] <= q[1] + 1 || q[3] <= a[1] + 1, `${g} overlap`);
     }
-    for (const p of all) if (p.kind === "note") assert.ok(tileSize(p.text!, p.w, p.h) > 8, `${each}: ${p.text}`);
-    assert.deepEqual(pieces(layOut(b)), all);
+    assert.ok(all[5].colour !== ["dark", "amber", "sage", "paper"][g] && tileSize(all[5].text!, all[5].w, all[5].h) > 8);
+    // However many more, each can be seen to be picked up.
+    const many = pieces(addPieces(book(FOUR), g, photos(16, g)));
+    assert.equal(new Set(many.map((p) => `${p.x},${p.y}`)).size, 16);
   }
-  // One with a page to itself has all of it.
-  assert.ok(pieces(book({ "c5.four": ["Family"] }))[0].h > 570);
 });
 
-test("once they've placed something by hand, nothing on the board moves unless they ask", () => {
+test("nothing on the board moves but what they move, and it's with whichever card it's put on", () => {
   let b = addPieces(addPieces(book(FOUR), 0, photos(4, 0)), 2, photos(3, 2));
   const at = (x: Book) => new Map(pieces(x).map((p) => [p.id, [p.p, p.x, p.y, p.w, p.h, p.r].join()]));
-  // Moved over the fold, it belongs with what it's put by; the last one touched is on top, and nothing leaves its page.
+  const was = at(b);
   b = movePiece(b, "k0-1", { p: 1, x: 900, y: -50, r: 365 });
   const top = pieces(b).at(-1)!;
   assert.deepEqual([top.id, top.p, top.x, top.y, top.r, top.g], ["k0-1", 1, BOARD.right, BOARD.top, 5, 2]);
   const placed = at(b);
-  const more = changePiece(addPieces(b, 3, [{ id: "k9", kind: "photo", photo: "p-9", src: "pixabay-9", ...frameFor(4000, 3000) }]), "k9", { zoom: 9, ox: -20 });
-  // The one with nothing in it yet makes room among its own; the rest stay put.
-  for (const [k, v] of placed) if (k !== "four-3") assert.equal(at(more).get(k), v);
-  const own = pieces(more).filter((p) => p.g === 3).map(edges);
-  assert.ok(own.length === 2 && (own[0][2] <= own[1][0] + 1 || own[1][2] <= own[0][0] + 1 || own[0][3] <= own[1][1] + 1 || own[1][3] <= own[0][1] + 1));
-  assert.deepEqual(at(removePiece(more, "k9")).get("four-3"), placed.get("four-3"));
-  // Where they have moved things, a new one lands on top.
-  for (const [k, v] of placed) assert.equal(at(addPieces(b, 2, photos(2, 7))).get(k), v);
+  for (const [k, v] of was) if (k !== "k0-1") assert.equal(placed.get(k), v);
+  const more = changePiece(addPieces(b, 3, [{ id: "k9", kind: "photo", photo: "p-9", src: "pixabay-9", ...frameFor(4000, 3000) }]), "k9", { zoom: 99, ox: -20 });
+  for (const [k, v] of placed) assert.equal(at(more).get(k), v);
   const added = pieces(more).find((p) => p.id === "k9")!;
-  assert.deepEqual([added.p, added.g, added.zoom, added.ox, added.y > 370], [1, 3, 4, 0, true]);
-  // Laid out again if they ask, and put back if they'd rather.
-  const tidy = layOut(more);
-  assert.notDeepEqual(at(tidy), at(more));
-  assert.deepEqual(pieces(layOut(tidy)), pieces(tidy));
-  assert.deepEqual(at(putBack(tidy, more)), at(more));
-  // What the four are called is page 23's to change. Their photos stay.
-  assert.equal(pieces(removePiece(more, "four-0")).length, pieces(more).length);
-  assert.equal(pieces(removePiece(more, "k9")).length, pieces(more).length - 1);
-  const renamed = name(unname(more, "Family"), "Friends");
-  assert.deepEqual([pieces(renamed).find((p) => p.id === "four-0")!.text, at(renamed).get("four-0")], ["Friends", at(more).get("four-0")]);
-  assert.equal(pieces(unname(more, "Family")).length, pieces(more).length - 1);
+  assert.deepEqual([added.p, added.g, added.zoom, added.ox], [1, 3, 12, 0]);
+  assert.deepEqual(at(removePiece(more, "k9")), placed);
+  // Calling one of the four something else, or taking it out, leaves the photos.
+  assert.deepEqual(at(name(unname(more, "Family"), "Friends")), at(more));
   assert.equal(barest(more), 1);
 });
 
-test("a board from before the four keeps its photos and tiles where they were", () => {
+test("a photo is resized by a corner and cropped by an edge, turned or not, and nothing else about it shifts", () => {
+  const near = (a: number, b: number, why = "") => assert.ok(Math.abs(a - b) < 0.01, `${why} ${a} ${b}`);
+  // Where a place on the frame is on the page: -1 to 1 each way from its middle.
+  const spot = (p: Piece, sx: number, sy: number) => { const a = (p.r * Math.PI) / 180, x = (sx * p.w) / 2, y = (sy * p.h) / 2; return [p.x + x * Math.cos(a) - y * Math.sin(a), p.y + x * Math.sin(a) + y * Math.cos(a)]; };
+  // Where the photo's own top left is on the page.
+  const corner = (p: Piece) => { const s = behind(p); return spot(p, (s.x / p.w) * 2 - 1, (s.y / p.h) * 2 - 1); };
+  for (const r of [0, 30, -100]) {
+    const p: Piece = { id: "k", kind: "photo", photo: "p", p: 0, x: 250, y: 300, w: 150, h: 100, r, a: 1.5, zoom: 1, ox: 50, oy: 50 };
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const to = spot({ ...p, w: 300, h: 200 }, sx, sy);
+      const q = { ...p, ...sizeTo(p, sx, sy, to[0], to[1]) };
+      near(q.w / q.h, 1.5);
+      spot(q, -sx, -sy).forEach((v, i) => near(v, spot(p, -sx, -sy)[i], "the far corner"));
+      assert.ok(q.w > 200);
+    }
+    const [x, y] = spot(p, 0.2, 0);
+    const c = { ...p, ...cropTo(p, 1, 0, x, y) };
+    near(c.w, 90); near(c.h, 100);
+    near(behind(c).w, 150); corner(c).forEach((v, i) => near(v, corner(p)[i], "the photo"));
+    // From another edge too, then moved behind its frame, and never past the edge of the photo.
+    const [x2, y2] = spot(c, 0, -0.5);
+    const d = { ...c, ...cropTo(c, 0, -1, x2, y2) };
+    near(d.h, 75); corner(d).forEach((v, i) => near(v, corner(p)[i], "the photo"));
+    const s = behind({ ...d, ...slideIn(d, 900, 900) });
+    assert.ok(s.x <= 0.01 && s.y <= 0.01 && s.x + s.w >= d.w - 0.01 && s.y + s.h >= d.h - 0.01);
+    // All of it back, where it was.
+    const u = { ...d, ...uncrop(d) };
+    [u.x, u.y, u.w, u.h, u.zoom!].forEach((v, i) => near(v, [p.x, p.y, p.w, p.h, 1][i], "whole"));
+    // An edge can't go past the photo, or past the other edge.
+    const far = { ...p, ...cropTo(p, 1, 0, ...(spot(p, 9, 0) as [number, number])) }, tiny = { ...p, ...cropTo(p, 1, 0, ...(spot(p, -9, 0) as [number, number])) };
+    near(far.w, 150); near(tiny.w, 44);
+  }
+});
+
+test("an older board keeps its photos and tiles, without the names that were pieces of it", () => {
   const old = [{ id: "word-0", kind: "word", i: 0, p: 0, x: 90, y: 90, w: 0, h: 34, r: 0 }, { id: "k1", kind: "photo", photo: "p-1", p: 0, x: 200, y: 300, w: 170, h: 120, r: 4 }, { id: "k2", kind: "note", text: "Slow mornings", colour: "sage", p: 1, x: 300, y: 200, w: 130, h: 96, r: 0 }];
-  const b = book({ "c5.words": "Body\nMind", "c5.board": old });
-  assert.deepEqual(pieces(b), old.slice(1));
-  const named = book({ ...b.answers, ...FOUR });
-  assert.deepEqual(pieces(named).slice(0, 2), old.slice(1));
-  assert.equal(pieces(named).length, 6);
-  assert.deepEqual(new Set(pieces(layOut(named)).map((p) => p.g)), new Set([0, 1, 2, 3]));
+  assert.deepEqual(pieces(book({ ...FOUR, "c5.words": "Body\nMind", "c5.board": old })), old.slice(1));
+  // One that laid itself out only kept what was on it, so that's put down afresh.
+  const b = book({ ...FOUR, "c5.laid": true, "c5.board": [{ id: "four-0", kind: "note", head: true, g: 0, text: "Family", colour: "dark", p: 0, x: 0, y: 0, w: 1, h: 1, r: 0 }, { id: "k1", kind: "photo", photo: "p-1", src: "pixabay-1", g: 2, p: 0, x: 0, y: 0, w: 170, h: 113, r: 0, a: 1.5 }] });
+  const [one, ...rest] = pieces(b);
+  assert.deepEqual([rest.length, one.id, one.p, one.g, one.src, one.y > 100], [0, "k1", 1, 2, "pixabay-1", true]);
+  assert.deepEqual(pieces(movePiece(b, "k1", {})), [one]);
 });
 
 test("photos are looked for in plain words, and only ever fetched from where they are", () => {

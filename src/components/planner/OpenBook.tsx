@@ -215,7 +215,7 @@ export function OpenBook({ screen, book, photos, wide, go, toShelf, moving, fres
   const turn = (to?: string) => { if (to) { setOn(undefined); go(to); } };
   const close = () => {
     setOn(undefined);
-    document.querySelector<HTMLElement>(`[data-spot="${on}"] > button, .pl-piece[data-spot="${on}"]`)?.focus({ preventScroll: true });
+    document.querySelector<HTMLElement>(`[data-spot="${on}"] > button, .pl-card[data-spot="${on}"]`)?.focus({ preventScroll: true });
   };
   const { left, right } = spreadOf(screen, { book, photos, wide, go: turn, fresh, view: { on: place?.k, next: emptyOn(book, shown)?.k, pick: setOn, close: () => turn("ready"),
     seal: () => { setStamped(true); onSeal(); requestAnimationFrame(() => document.querySelector<HTMLElement>(".pl-onpage")?.focus({ preventScroll: true })); } } });
@@ -253,7 +253,7 @@ export function OpenBook({ screen, book, photos, wide, go, toShelf, moving, fres
   return (
     <main
       {...pan} className="pl-spread" id="main" data-moving={moving} data-writing={place ? true : undefined} data-stamped={stamped || undefined}
-      onClick={(e) => { if (place && !(e.target as HTMLElement).closest(".pl-slip, .pl-spot, .pl-piece[data-spot]")) setOn(undefined); }}
+      onClick={(e) => { if (place && !(e.target as HTMLElement).closest(".pl-slip, .pl-spot, .pl-card")) setOn(undefined); }}
       onTouchStart={(e) => { touch.current = e.touches.length === 1 && !(e.target as HTMLElement).closest(".pl-slip") && !(across ? isHeld(e.target) : onBoard(e.target)) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, ends: endsOf(e.target) } : null; }}
       onTouchEnd={(e) => lift(e.changedTouches[0].clientX, e.changedTouches[0].clientY)}
     >
