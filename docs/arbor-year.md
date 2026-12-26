@@ -341,16 +341,26 @@ After the chapter:
 > - **How old we'll all be** is one row (page 20), with "What I don't want to leave until later with them" under it. Who each
 >   person is to them isn't asked any more.
 > - **My life in 2031** (page 20). "If the next five years go the way I hope." Where I am and who's with me first ("Imagine
->   it's December 2031, and the last five years went the way you hoped"), then a line or two each for what I spend my days on,
->   what I finally have time for and what I've stopped worrying about, and last **"What makes that a good life, to me"**, asked
->   with "Would you still say so if nobody ever knew?" One question to a slip. It was headed "It's gone well" until 26 Dec:
->   Vince found it wasn't clear what had gone well, or what to write. The page has to say it's imagined, not only the slip.
-> - **An ordinary Tuesday** (page 21) is a day in that life. Each part of it quotes the line it leans on from page 20.
-> - **A letter from me in 2031** (page 22), nine lines, and under it "So in five years, I want to be…", which had a page of its
->   own. Its slip shows what makes a good life to them, and so does the first question when they choose their three (the next
->   shows what page 15 says they'd do differently).
+>   it's December 2031, and the last five years went the way you hoped"), with the most room because the Tuesday is built on
+>   it, then what I finally have time for and what I've stopped worrying about. One question to a slip. It was headed "It's
+>   gone well" until 26 Dec: Vince found it wasn't clear what had gone well, or what to write. The page has to say it's
+>   imagined, not only the slip.
+> - **An ordinary Tuesday** (page 21) is a day in that life. Each part of it quotes the line it leans on from page 20, and
+>   the daytime quotes what they hope for in their work, from the map.
+> - **A letter from me in 2031** (page 22), nine lines. Its slip shows what they've stopped worrying about by then, and asks
+>   "How did that happen?" Under it is "So in five years, I want to be…", asked with "Would you still say so if nobody ever
+>   knew?" The first question when they choose their three shows that line (the next shows what page 15 says they'd do
+>   differently).
+> - **What they don't want to leave until later comes back in the calendar** (pages 26 and 27), not among the three: "Ask Dad
+>   about his twenties" needs a day, not a year's plan. When they say a month has room, its slip shows the line. They press a
+>   day and tap it, and once it has a day it isn't brought up again (`later` on the date in `c6.dates`).
 >
-> Answers: `c4.scene.<see|days|time|worry|win>`. `c4.five` stays in older books' files, but nothing shows it. Two pages came
+> **Cut 26 Dec (Vince), after filling it in:** "What I spend my days on" (the map and the Tuesday's daytime both ask it), "What
+> makes that a good life, to me" (its answer came out the same as the part's last line, which took its nudge) and "Would I be
+> glad to live this day?" (the page already asks for one they'd be glad of, and the answer never came back).
+>
+> Answers: `c4.scene.<see|time|worry>`. `c4.five`, `c4.scene.days`, `c4.scene.win` and `c4.glad` stay in older books' files, but
+> nothing shows them. Two pages came
 > out, so every page after 21 moved, and an older book's bookmark moves with its page (`BOOK_VERSION` 2).
 >
 > **Part V, the board.** Page 23 is three or four words that matter to them (their Part II values are offered). Pages
@@ -638,12 +648,12 @@ A multiple of 4, so it folds into a booklet. A test holds it to that.
 | 16 | (none yet) | A page of night sky, the same in every book until Part II is finished. Then what they value comes out as stars, and moves into the figure they choose |
 | 17 | (none yet) | Who I've been this year: what the figure means, and their own words from Part II; "Part II written" |
 | 18–19 | (none yet) | **Part III, What I want from life.** The map across both pages: a bubble for each of the eight parts of life, up to three branches on each and two off each of those, no dates. "Part III is finished" |
-| 20 | `Page11` | **Part IV opens:** December 2031: how old everyone is, in a row; what I don't want to leave until later; my life in 2031 if the years go the way I hope, and what makes that a good life to me |
-| 21 | (none yet) | An ordinary Tuesday in that life, and whether I'd be glad to live it |
+| 20 | `Page11` | **Part IV opens:** December 2031: how old everyone is, in a row; what I don't want to leave until later; my life in 2031 if the years go the way I hope |
+| 21 | (none yet) | An ordinary Tuesday in that life |
 | 22 | `Page14` | A letter from me in 2031; "So in five years, I want to be…", written last; "Part IV written" |
 | 23 | (none yet) | **Part V, My board:** a few words that matter |
 | 24–25 | (none yet) | The board, an open canvas; the five-year line; "Part V written" |
-| 26–27 | (none yet) | **Part VI, This year:** what the year already holds, and where there's room |
+| 26–27 | (none yet) | **Part VI, This year:** what the year already holds, and where there's room, with what I didn't want to leave until later given a day |
 | 28 | (none yet) | My three for 2027, from the map: the most important first, why this year, and the month each starts in |
 | 29 | (none yet) | Leave in 2026, what 2027 is for, "Part VI written" |
 | 30–31 | (none yet) | **Part VII, Working back:** the three paths, from December back to the first step |

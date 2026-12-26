@@ -9,12 +9,12 @@ import { icsFile, plannerDates, seasonMonths, shortDay } from "@/lib/planner/dat
 import { COUNTRIES, countryOf, holidays } from "@/lib/planner/holidays";
 import {
   MONTH_NAMES, MONTH_SHORT, aboutMe, addIdea, chooseThree, goals, held, heldDays, heldIn, knownBefore, leaving, littleWorse, months, moreOf, pastYear, remembered, roomy, saidAtWork, saidOfMe, sentences,
-  shortLabel, startsIn, stopPath, stops, things, valueOptions, values, withMoment, type Goal, type Held, type Leaving, type Month, type Remembered, type Stop,
+  shortLabel, startsIn, stopPath, stops, things, valueOptions, values, waiting, withMoment, type Goal, type Held, type Leaving, type Month, type Remembered, type Stop,
 } from "@/lib/planner/derive";
 import { MOST_WORDS, wordsLeft } from "@/lib/planner/board";
 import { choices, type Choice } from "@/lib/planner/map";
 import { PLACES, chapterOfPage, finishes, headLeft } from "@/lib/planner/places";
-import { HELD, LEAVE, PERSON, VALUE, clip, heldLeft, left, leftAt, spaceFor, type Space } from "@/lib/planner/room";
+import { HELD, LEAVE, PERSON, VALUE, clip, forDay, heldLeft, left, leftAt, spaceFor, type Space } from "@/lib/planner/room";
 import { LETTERS, NameRing, daysIn, lead } from "./book/Calendar";
 import { ConstellationMark } from "./ConstellationMark";
 import { Chips, DryLine, Ink, Left, download, keepTo, useBook } from "./ui";
@@ -481,32 +481,36 @@ function SceneSlip({ at }: { at: string }) {
   const path = `c4.scene.${at}`;
   switch (at) {
     case "see": return <Say path={path} label={`Imagine it’s December ${book.year + 4}, and the last five years went the way you hoped. Where are you, and who’s with you?`} told={<Note>Not perfect. Just a life you wouldn’t swap.</Note>} lines={3} ideas={["I’m in…", "I’m with…", "Outside…"]} />;
-    case "days": return <Say path={path} label="What do you spend your days on?" told={<Told on="On your map" lines={choices(book, 0).map((h) => [h.title, h.off.map((o) => o.label).join(", ")].filter(Boolean).join(": "))} />} lines={2} />;
     case "time": return <Say path={path} label="What do you finally have time for?" lines={2} ideas={["Long…", "Seeing…", "Doing nothing…"]} />;
-    case "worry": return <Say path={path} label="What have you stopped worrying about?" told={<Told on="On page 8 you said this wore you down" lines={things(current(book, "c1.wore.what"))} />} lines={2} />;
-    default: return <Say path={path} label="So what makes that a good life, to you?" told={<Note>Would you still say so if nobody ever knew?</Note>} lines={2} />;
+    default: return <Say path={path} label="What have you stopped worrying about?" told={<Told on="On page 8 you said this wore you down" lines={things(current(book, "c1.wore.what"))} />} lines={2} />;
   }
 }
 
-/** What each part of the day leans on, from the page opposite. */
-const LEANS: Record<string, [string, string]> = {
-  morning: ["You pictured", "see"], daytime: ["You said you spend your days on", "days"], evening: ["You said you finally have time for", "time"], night: ["You’ve stopped worrying about", "worry"],
-};
+/** What each part of the day leans on: the page opposite, and for the daytime what they hope for in their work, from the map. */
+function leansOn(b: Book, at: string): [string, string[]] {
+  switch (at) {
+    case "morning": return ["You pictured", wrote(b, "c4.scene.see")];
+    case "daytime": return ["On your map, for work", choices(b, MAP.findIndex((m) => m.id === "purpose")).map((h) => h.title)];
+    case "evening": return ["You said you finally have time for", wrote(b, "c4.scene.time")];
+    default: return ["You’ve stopped worrying about", wrote(b, "c4.scene.worry")];
+  }
+}
 
 /** An ordinary day in that life: what they'd be glad to wake up to. */
 function TuesdaySlip({ at }: { at: string }) {
   const { book } = useBook();
-  const [on, from] = LEANS[at];
-  return <Say path={`c4.weekday.${at}.text`} label={WEEKDAY.find((w) => w.id === at)!.q} told={<Told on={on} lines={wrote(book, `c4.scene.${from}`)} />} lines={4} ideas={TUESDAY[at]} />;
+  const [on, lines] = leansOn(book, at);
+  return <Say path={`c4.weekday.${at}.text`} label={WEEKDAY.find((w) => w.id === at)!.q} told={<Told on={on} lines={lines} />} lines={4} ideas={TUESDAY[at]} />;
 }
 
-function GladSlip() {
+/** A letter back from there. It starts from a worry that's gone by then, so there's something to tell. */
+function LetterSlip() {
   const { book } = useBook();
-  const glad = str(book, "c4.glad");
+  const gone = wrote(book, "c4.scene.worry");
   return (
     <>
-      <Choose path="c4.glad" label="Would you be glad to live this day?" options={GLAD} />
-      {(glad === "Mostly" || glad === "No") && !isDry(book, "c4.glad") && <Note>{glad === "No" ? "Then change the day until you would be. It’s yours to write." : "What spoils it? You can still change the day."}</Note>}
+      <Say path="c4.letter.place" label="Where are you writing from?" ph="e.g. the kitchen table" />
+      <Say path="c4.letter.body" label="You’re there now. What would you most want to tell yourself today?" told={gone.length > 0 && <><Told on="By then, you’ve stopped worrying about" lines={gone} /><Note>How did that happen?</Note></>} lines={8} ideas={["It worked…", "You can stop…", "Thank you for…"]} />
     </>
   );
 }
@@ -553,7 +557,7 @@ function ThreeSlip() {
   if (!areas.length) return <Note>These come from your map. Write a hope or two on pages 18 and 19 first.</Note>;
   const at = (title: string) => three.findIndex((g) => g.title === title);
   const rooms = roomy(book).length;
-  const win = wrote(book, "c4.scene.win");
+  const five = wrote(book, "c4.sentence");
   const rest = new Set([...every, ...gone].map((h) => h.title)).size - three.length;
   const full = three.length >= 3 || (!rest && three.length > 0);
   const ask = full ? `That’s your ${COUNT[three.length]}.${rest ? " The rest stay on your map." : ""}`
@@ -567,7 +571,7 @@ function ThreeSlip() {
     <>
       <div className="pl-slipfor pl-asking" aria-live="polite">{ask}</div>
       {/* One at a time, so the map has the room. */}
-      {!full && (three.length || !win.length ? <Told on="On page 15 you said you’d do this differently" lines={wrote(book, "c2.known.how")} /> : <Told on="You said this makes a good life, to you" lines={win} />)}
+      {!full && (three.length || !five.length ? <Told on="On page 15 you said you’d do this differently" lines={wrote(book, "c2.known.how")} /> : <Told on="In five years, you said you want to be" lines={five} />)}
       <div>
         {areas.map((a) => (
           <div key={a.name} className="pl-area">
@@ -804,6 +808,7 @@ function HeldSlip({ i }: { i: number }) {
   const [key, setKey] = useState(1);
   const grid = useRef<HTMLDivElement>(null);
   const ink = useRef<HTMLInputElement>(null);
+  const hint = useRef<HTMLDivElement>(null);
   const where = countryOf(book);
   const off = (where ? holidays(where.id, book.year)[i] : undefined) ?? [];
   const dry = isDry(book, "c6.dates");
@@ -826,9 +831,11 @@ function HeldSlip({ i }: { i: number }) {
       setCur(all.length);
     }
     // Straight on to what it is. Not on a phone, where the keyboard would cover the days, or from the keys, which are still choosing.
-    if (byHand) requestAnimationFrame(() => { if (window.matchMedia("(pointer: fine)").matches) ink.current?.focus({ preventScroll: true }); else ink.current?.scrollIntoView({ block: "nearest" }); });
+    if (byHand) requestAnimationFrame(() => { if (window.matchMedia("(pointer: fine)").matches) ink.current?.focus({ preventScroll: true }); else (hint.current ?? ink.current)?.scrollIntoView({ block: "nearest" }); });
   };
-  const say = (label: string) => put(cur!, made(span(one!), label));
+  // What they didn't want to leave until later can go in a month with room in it, and once it has a day it isn't brought up again.
+  const later = waiting(book);
+  const say = (label: string, isLater = one?.later) => put(cur!, { ...made(span(one!), label), ...(isLater && label.trim() && { later: true as const }) });
   const begin = (idea: string) => {
     const front = idea.startsWith("…");
     say(front ? idea.slice(1) : idea.replace("…", " "));
@@ -897,12 +904,14 @@ function HeldSlip({ i }: { i: number }) {
           </div>
           {/* It's a short line, so it only counts down near the end of it. */}
           {heldLeft(heldDays(one), one.label) < 7 && <Left n={heldLeft(heldDays(one), one.label)} />}
-          {!one.label.trim() && <div className="pl-chips" role="group" aria-label="Ways to begin" onMouseDown={(e) => e.preventDefault()}>{HELD_IDEAS.map((x) => <button key={x} type="button" className="pl-chip" onClick={() => begin(x)}>{x}</button>)}</div>}
+          {!one.label.trim() && later && <Told on="You didn’t want to leave this until later" lines={[later]} />}
+          {!one.label.trim() && <div ref={later ? hint : undefined} className="pl-chips" style={{ scrollMarginBottom: 96 }} role="group" aria-label="Ways to begin" onMouseDown={(e) => e.preventDefault()}>{later && <button type="button" className="pl-chip" onClick={() => { say(forDay(later, heldDays(one)), true); back(); }}>{forDay(later, heldDays(one))}</button>}{HELD_IDEAS.map((x) => <button key={x} type="button" className="pl-chip" onClick={() => begin(x)}>{x}</button>)}</div>}
         </div>
       ) : (
         <div className="pl-line">
           <span className="pl-flabel">Is there room in {month} for something new?</span>
-          <div className="pl-chips"><button type="button" className="pl-chip" aria-pressed={room} onClick={() => update((b) => set(b, "c6.room", room ? roomy(b).filter((m) => m !== i) : [...roomy(b), i].sort((x, y) => x - y)))}>There’s room</button></div>
+          <div className="pl-chips"><button type="button" className="pl-chip" aria-pressed={room} onClick={() => { update((b) => set(b, "c6.room", room ? roomy(b).filter((m) => m !== i) : [...roomy(b), i].sort((x, y) => x - y))); requestAnimationFrame(() => hint.current?.scrollIntoView({ block: "nearest" })); }}>There’s room</button></div>
+          {room && later && !full && <div ref={hint} style={{ scrollMarginBottom: 96 }}><Told on="On page 20 you didn’t want to leave this until later" lines={[later]} /><Note>Press a day to give it one.</Note></div>}
         </div>
       )}
       {!one && (
@@ -947,7 +956,7 @@ function Title({ ch }: { ch: ChapterId }) {
   const past = pastYear(book);
   if (ch === "c1") return <><Say path="c1.name.title" label={`If ${past} had a name, what would it be?`} ideas={["The year of…", "The year I…", "The quiet year"]} /><Say path="c1.name.sentence" label={`And ${past} in one sentence?`} lines={2} /></>;
   if (ch === "c2") return <><Say path="c2.portrait" label="Right now, I am…" lines={3} ideas={["good at…", "learning to…", "tired of…", "ready for…"]} /><Said on="You see yourself" says="like this:" lines={[...wrote(book, "c2.self.wellSays"), ...aboutMe(book)]} /><Said on="Side by side," says="you noticed" lines={wrote(book, "c2.self.notice")} /><Said on={theirName(book, "Someone close to you")} says="would thank you for" lines={wrote(book, "c2.others.thank")} /><Said on={theirName(book, "They")} says="said" lines={wrote(book, "c2.others.said")} /></>;
-  if (ch === "c4") return <Say path="c4.sentence" label="So in five years, you want to be…" told={<Told on="You said this makes a good life, to you" lines={wrote(book, "c4.scene.win")} />} lines={2} ideas={["someone who…", "living…", "free to…"]} />;
+  if (ch === "c4") return <Say path="c4.sentence" label="So in five years, you want to be…" told={<Note>Would you still say so if nobody ever knew?</Note>} lines={2} ideas={["someone who…", "living…", "free to…"]} />;
   if (ch === "c6") return <YearForSlip />;
   return null;
 }
@@ -1016,7 +1025,6 @@ function Body({ k }: { k: string }) {
     case "later": return <LaterSlip />;
     case "scene": return <SceneSlip at={at} />;
     case "weekday": return <TuesdaySlip at={at} />;
-    case "glad": return <GladSlip />;
     case "was": return <Say path={`c4.weekday.${at}.text`} label={WEEKDAY.find((w) => w.id === at)!.q} lines={4} ideas={TUESDAY[at]} />;
     case "kind": return <Say path="c4.become.kind" label="What kind of person lives that life?" lines={2} ideas={["Calm, even when…", "Someone who…"]} />;
     case "someone": return <><RowLines rowKey="c4.become.someone" n={3} i={i} cols={[{ k: "t", label: "I’m someone who…", ideas: ["says what…", "makes time for…", "finishes…"] }]} /><Said on="On page 15" says="you wanted people to say" lines={saidOfMe(book)} /></>;
@@ -1026,7 +1034,7 @@ function Body({ k }: { k: string }) {
     case "around": return <Say path="c4.become.people" label="Who’s around you by then, and what do you bring them?" ph="What they’re like, rather than names" lines={2} />;
     case "inspires": return <Say path="c4.become.inspires" label="Who inspires you, and why?" ph="Someone you know, or someone you don’t" lines={2} />;
     case "rest": { const a = AREAS5[i]; const [q, q2, ph, ph2] = REST_Q[a.id].map((x) => x.replace("2031", String(book.year + 4))); return <><div className="pl-slipfor">{a.label}, {book.year + 4}</div><Say path={`c4.rest.${a.id}.a1`} label={q} ph={ph} lines={2} /><Say path={`c4.rest.${a.id}.a2`} label={q2} ph={ph2} lines={2} /></>; }
-    case "letter": return <><Say path="c4.letter.place" label="Where are you writing from?" ph="e.g. the kitchen table" /><Say path="c4.letter.body" label="You’re there now. What would you most want to tell yourself today?" lines={8} ideas={["It worked…", "You can stop…", "Thank you for…"]} /></>;
+    case "letter": return <LetterSlip />;
     case "nearly": return <Say path="c4.letter.nearly" label="What nearly got in the way, and how did you get past it?" lines={3} />;
 
     case "yearFor": return <Head ch="c6" />;

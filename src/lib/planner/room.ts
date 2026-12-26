@@ -168,9 +168,8 @@ const SPACES: [RegExp, Space][] = [
   [/^c2\.known\.how$/, { w: 443, n: 3, most: 160 }], // it can become a goal
   [/^c2\.known\./, { w: 443, n: 3, size: 20, line: 32, most: 240 }],
 
-  [/^c4\.scene\.see$/, { w: 295, n: 3, size: 16.5, line: 25 }],
-  [/^c4\.scene\.win$/, { w: 435, n: 2, size: 21, line: 32 }],
-  [/^c4\.scene\./, { w: 295, n: 2, size: 16.5, line: 25 }],
+  [/^c4\.scene\.see$/, { w: 435, n: 4 }],
+  [/^c4\.scene\./, { w: 435, n: 3 }],
   [/^c4\.sentence$/, { w: 443, n: 2, size: 24, line: 36, most: 240 }],
   [/^c4\.weekday\./, { w: 367, n: 4 }],
   [/^c4\.later$/, { w: 435, most: 160 }], // it can become a goal
@@ -263,3 +262,12 @@ const besides = (days: string) => HELD.w - days.length * 7.3 - 8;
 export const heldLine = (days: string, label: string): string => cut(label, besides(days), HELD.font, 1);
 /** Letters left on it. */
 export const heldLeft = (days: string, label: string): number => leftIn(label, em(besides(days), HELD.font), 1);
+/** Something they wrote earlier, short enough to go by a day: whole words from the front, not left hanging on a small one. */
+export function forDay(text: string, days: string): string {
+  const words = text.trim().split(/[.!?](?:\s|$)/)[0].split(/\s+/);
+  const all = words.length;
+  while (words.length > 1 && heldLeft(days, words.join(" ")) < 0) words.pop();
+  while (words.length > 2 && words.length < all && /^(a|an|the|and|or|but|to|of|in|on|at|for|with|by|from|while|when|if|as|so|i|we|my|our|his|her|their|before|until|about|is|it)$/i.test(words[words.length - 1])) words.pop();
+  const out = words.join(" ").replace(/[,;:]$/, "");
+  return out.charAt(0).toUpperCase() + out.slice(1);
+}

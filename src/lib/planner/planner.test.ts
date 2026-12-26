@@ -7,10 +7,10 @@ import { bookletSides } from "./booklet.ts";
 import { coverArt, daylight } from "./covers.ts";
 import { icsFile, nextWeekday, shortDay, plannerDates, seasonDates, seasonMonths } from "./dates.ts";
 import { BOARD, addBy, addTo, boardWords, frameFor, movePiece, pieces, removePiece, wordsHidden, wordsLeft } from "./board.ts";
-import { leaving, areaOf, milestones, strengths, aboutMe, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, roomy, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, startsAt, stopPath, stops, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts } from "./derive.ts";
+import { waiting, held, leaving, areaOf, milestones, strengths, aboutMe, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, roomy, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, startsAt, stopPath, stops, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts } from "./derive.ts";
 import { isHeic } from "./heic.ts";
 import { learnable } from "./learn.ts";
-import { beside, clip, heldLeft, heldLine, left, leftAt, spaceFor, spaceIn, take } from "./room.ts";
+import { beside, clip, forDay, heldLeft, heldLine, left, leftAt, spaceFor, spaceIn, take } from "./room.ts";
 import { countryFrom, countryOf, easter, holidays } from "./holidays.ts";
 import { LAST_PAGE, lastToWrite, LENGTHS, PLACES, carryOn, chapterOfPage, emptyOn, locked, markPage, pageFrom, finishes, headLeft, placeAfter, placeAt, waits, withMark, written } from "./places.ts";
 
@@ -773,13 +773,26 @@ test("the whole map fits its page however much is on it, with nothing over anyth
 test("Part IV pictures their life in five years, a day in it, and a letter back that ends on one line", () => {
   const on = (n: number) => PLACES.filter((p) => p.page === n).map((p) => p.k);
   assert.deepEqual(CHAPTERS.find((c) => c.id === "c4")!.pages, [20, 22]);
-  assert.deepEqual(on(20), ["date", "later", "scene.see", "scene.days", "scene.time", "scene.worry", "scene.win"]);
-  assert.deepEqual(on(21), ["weekday.morning", "weekday.daytime", "weekday.evening", "weekday.night", "glad"]);
+  assert.deepEqual(on(20), ["date", "later", "scene.see", "scene.time", "scene.worry"]);
+  assert.deepEqual(on(21), ["weekday.morning", "weekday.daytime", "weekday.evening", "weekday.night"]);
   assert.deepEqual(on(22), ["letter", "nearly", "sentence", "finish.c4"]);
   // The scene is set before the day is asked for.
-  assert.equal(placeAfter(book(), placeAt("scene.win", [20])!)!.k, "weekday.morning");
+  assert.equal(placeAfter(book(), placeAt("scene.worry", [20])!)!.k, "weekday.morning");
   assert.equal(PLACES.find((p) => p.k === "sentence")!.last, true);
-  for (const k of ["see", "days", "time", "worry"]) assert.equal(spaceIn(book(), `c4.scene.${k}`).w, 295);
+  for (const k of ["see", "time", "worry"]) assert.equal(spaceIn(book(), `c4.scene.${k}`).w, 435);
+});
+test("what they didn't want to leave until later waits for a day in the year, and then it's let go", () => {
+  const b = book({ "c4.later": "Ask Dad about his twenties while I still can", "c6.dates": [{ date: "2027-04-03", label: "Mum’s birthday" }] });
+  assert.equal(waiting(b), "Ask Dad about his twenties while I still can");
+  assert.equal(waiting(book()), "");
+  // By a day it's as much as the line holds, and never left hanging on a small word.
+  const label = forDay(waiting(b), "17");
+  assert.ok(waiting(b).startsWith(label) && heldLeft("17", label) >= 0 && !/ (while|I|his|about)$/.test(label), label);
+  assert.equal(forDay("see Mum more", "4"), "See Mum more");
+  const dated = set(b, "c6.dates", [...held(b), { date: "2027-04-17", label, later: true }]);
+  assert.equal(waiting(dated), "");
+  assert.deepEqual(heldIn(dated, 3).map((d) => d.label), ["Mum’s birthday", label]);
+  assert.equal(waiting(normalise(dated)), "");
 });
 test("a bookmark from before two pages came out of Part IV stays with its page", () => {
   const at = (v: number, p: string | null) => normalise({ ...book(), v, at: p }).at;

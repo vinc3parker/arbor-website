@@ -266,11 +266,11 @@ function Two({ children, gap = "8px 15px" }: { children: ReactNode; gap?: string
 }
 
 /** A short prompt with its line beside it, or under it on a phone. */
-function Row({ q, children, w = 118, wrap }: { q: ReactNode; children: ReactNode; w?: number; wrap?: boolean }) {
+function Row({ q, children, w = 118 }: { q: ReactNode; children: ReactNode; w?: number }) {
   const { narrow } = useContext(PageCtx);
   return (
     <div style={{ display: "flex", flexDirection: narrow ? "column" : "row", gap: narrow ? 0 : 8 }}>
-      <span style={{ ...ask, flex: "none", width: narrow ? undefined : w, lineHeight: narrow ? 1.3 : wrap ? "20px" : "26px", paddingTop: wrap && !narrow ? 3 : undefined, whiteSpace: narrow || wrap ? undefined : "nowrap", textWrap: wrap ? "balance" : undefined }}>{q}</span>
+      <span style={{ ...ask, flex: "none", width: narrow ? undefined : w, lineHeight: narrow ? 1.3 : "26px", whiteSpace: narrow ? undefined : "nowrap" }}>{q}</span>
       <div style={{ flex: 1, minWidth: 0 }}>{children}</div>
     </div>
   );
@@ -633,17 +633,16 @@ function P17({ b }: { b: Book }) {
 
 const drawn: CSSProperties = { position: "absolute", left: 0, top: 0, pointerEvents: "none" };
 
-/** Part IV opens on the life they're picturing: how old they'll all be, then what it's like if the years go the way they hope. The Tuesday on the page opposite is a day in it. */
+/** Part IV opens on the life they're picturing: how old they'll all be, then where they are if the years go the way they hope. The Tuesday on the page opposite is a day in it. */
 function ScenePage({ b }: { b: Book }) {
   return (
     <Page b={b} n={20} opens={["c4", "Five years from now"]} gap={0} pad="0 60px 40px 64px">
       <Ages b={b} />
       <div style={{ marginTop: 12 }}><Line1 b={b} k="later" path="c4.later" q="What I don’t want to leave until later with them" /></div>
-      <Head title={`My life in ${b.year + 4}`} style={{ margin: "30px 0 10px" }}>If the next five years go the way I hope.</Head>
-      <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
-        {SCENE.map((s) => <Spot key={s.id} k={`scene.${s.id}`} label={s.label}><Row q={s.label} w={132} wrap><Put b={b} path={`c4.scene.${s.id}`} /></Row></Spot>)}
+      <Head title={`My life in ${b.year + 4}`} style={{ margin: "26px 0 12px" }}>If the next five years go the way I hope.</Head>
+      <div style={{ display: "flex", flexDirection: "column", gap: 13 }}>
+        {SCENE.map((s) => <Line1 key={s.id} b={b} k={`scene.${s.id}`} path={`c4.scene.${s.id}`} q={s.label} />)}
       </div>
-      <Spot k="scene.win" label="What makes that a good life, to me" style={{ marginTop: 16, textWrap: "balance" }}><Ask q="What makes that a good life, to me"><Put b={b} path="c4.scene.win" /></Ask></Spot>
     </Page>
   );
 }
@@ -703,15 +702,11 @@ function P21({ b }: { b: Book }) {
     <Page b={b} n={21} part="Part IV · Five years from now" gap={14}>
       <Head title="An ordinary Tuesday">In that life. One I’d be glad to wake up to, not a holiday.</Head>
       {WEEKDAY.map((w) => (
-        <Spot key={w.id} k={`weekday.${w.id}`} label={w.label} style={{ display: "flex", gap: 10 }}>
+        <Spot key={w.id} k={`weekday.${w.id}`} label={w.label} style={{ display: "flex", gap: 10, marginTop: 14 }}>
           <span style={{ width: 66, flex: "none", fontSize: 16.5, lineHeight: "26px" }}>{w.label}</span>
           <div style={{ flex: 1, minWidth: 0 }}><Put b={b} path={`c4.weekday.${w.id}.text`} /></div>
         </Spot>
       ))}
-      <Spot k="glad" label="Would I be glad to live this day?" style={{ ...rule, paddingTop: 12, marginTop: 6 }}>
-        <div style={{ fontSize: 18, lineHeight: 1.3 }}>Would I be glad to live this day?</div>
-        <div style={{ marginTop: 5 }}><Ringed options={GLAD} on={str(b, "c4.glad")} size={17} /></div>
-      </Spot>
     </Page>
   );
 }
