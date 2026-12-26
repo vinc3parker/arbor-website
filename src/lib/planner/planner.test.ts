@@ -5,11 +5,12 @@ import { CHAPTERS, COVER_NAMES, COVERS, MAP } from "./content.ts";
 import { coverArt, daylight } from "./covers.ts";
 import { icsFile, nextWeekday, plannerDates, seasonDates, seasonMonths } from "./dates.ts";
 import { BOARD, addBy, addTo, boardWords, frameFor, movePiece, pieces, removePiece, wordsHidden, wordsLeft } from "./board.ts";
-import { branchOf, chooseFive, doneBy, five, hopes, doneLines, goalFrom, milestones, strengths, aboutMe, acrossLife, addIdea, cameBefore, chooseThree, goalOptions, goals, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, quietThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts } from "./derive.ts";
+import { branchOf, chooseFive, doneBy, five, hopes, doneLines, goalFrom, milestones, strengths, aboutMe, acrossLife, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, roomy, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, quietThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts } from "./derive.ts";
 import { isHeic } from "./heic.ts";
 import { learnable } from "./learn.ts";
-import { beside, clip, dateLines, left, leftAt, spaceFor, spaceIn, take } from "./room.ts";
-import { lastToWrite, LENGTHS, PLACES, carryOn, chapterOfPage, emptyOn, locked, markPage, pageFrom, finishes, headLeft, placeAfter, placeAt, waits, withMark, written } from "./places.ts";
+import { beside, clip, heldLeft, heldLine, left, leftAt, spaceFor, spaceIn, take } from "./room.ts";
+import { countryFrom, countryOf, easter, holidays } from "./holidays.ts";
+import { LAST_PAGE, lastToWrite, LENGTHS, PLACES, carryOn, chapterOfPage, emptyOn, locked, markPage, pageFrom, finishes, headLeft, placeAfter, placeAt, waits, withMark, written } from "./places.ts";
 
 const DEC = new Date(2026, 11, 19, 10);
 
@@ -105,10 +106,10 @@ test("time reads plainly", () => {
 });
 
 test("every place to write is on a page of its own chapter, and Next goes through them in page order", () => {
-  for (const p of PLACES) assert.ok(p.page >= 3 && p.page <= 38, p.k);
+  for (const p of PLACES) assert.ok(p.page >= 3 && p.page <= 39, p.k);
   // A place can be on two pages (their three are), but only once on each.
   assert.equal(new Set(PLACES.map((p) => `${p.k}@${p.page}`)).size, PLACES.length);
-  for (const c of CHAPTERS) assert.equal(chapterOfPage(placeAt(`finish.${c.id}`, [c.pages[1], 35])!.page), c.id);
+  for (const c of CHAPTERS) assert.equal(chapterOfPage(placeAt(`finish.${c.id}`, [c.pages[1], 36])!.page), c.id);
   const full = book({ "c1.name.title": "The quiet year", "c2.portrait": "calm", "c4.sentence": "home", "c6.yearFor": "rest", "c2.values": ["Family", "Calm", "Craft"], "c6.three": [{ title: "Run a 10k", tag: "Moving" }] });
   const way = [placeAt("month.0", [4])!];
   for (let p = placeAfter(full, way[0]); p; p = placeAfter(full, p)) way.push(p);
@@ -122,8 +123,8 @@ test("a later chapter's places say which part comes first; notes are always open
   const b = book();
   assert.equal(locked(b, placeAt("month.0", [4])!), undefined);
   assert.equal(locked(b, placeAt("values", [11])!), "c1");
-  assert.equal(locked(b, placeAt("first.0", [33])!), "c6");
-  assert.equal(locked(b, placeAt("note.30", [36])!), undefined);
+  assert.equal(locked(b, placeAt("first.0", [35])!), "c6");
+  assert.equal(locked(b, placeAt("note.30", [37])!), undefined);
   // The pencil waits on the first empty place, never on one that isn't open.
   assert.equal(emptyOn(b, [4, 5])!.k, "month.0");
   assert.equal(emptyOn(b, [12, 13]), undefined);
@@ -148,7 +149,7 @@ test("the bookmark follows their writing, never the pages they only look at", ()
   assert.equal(pageFrom("c5.start"), 25);
   assert.equal(pageFrom("p2"), undefined);
   assert.equal(pageFrom("contents"), undefined);
-  assert.equal(markPage(seal(b, DEC)), 38);
+  assert.equal(markPage(seal(b, DEC)), 39);
 });
 
 test("the line that heads a part waits until its last page is reached", () => {
@@ -309,7 +310,7 @@ test("the calendar file has their dates, fixed ids, and no monthly check-ins", (
     "c6.three": [{ title: "Run a 10k", tag: "Moving" }],
     "c7.first.0.step": "Run 2k, slowly",
     "c7.first.0.day": "Mon",
-    "c7.dates.extra": [{ date: "2027-04-02", label: "Mum’s birthday" }],
+    "c6.dates": [{ date: "2027-04-02", label: "Mum’s birthday" }],
   });
   const ds = plannerDates(b, DEC);
   assert.equal(ds.length, 1 + 3 + 1);
@@ -377,7 +378,7 @@ test("the stars are what they value: every name on the page, and clear of the ot
 
 test("Part II can be finished from its last page of writing, with the night sky still to come", () => {
   assert.equal(lastToWrite("c2"), 15);
-  assert.deepEqual(CHAPTERS.map((c) => c.pages[0]), [3, 11, 18, 20, 25, 28, 33]);
+  assert.deepEqual(CHAPTERS.map((c) => c.pages[0]), [3, 11, 18, 20, 25, 28, 35]);
   CHAPTERS.slice(1).forEach((c, i) => assert.equal(c.pages[0], CHAPTERS[i].pages[1] + 1));
   let b = dryChapter(book({ "c1.name.title": "The quiet year" }), "c1", DEC);
   b = withMark(b, 14);
@@ -451,13 +452,50 @@ test("writing beside a crossed-out line always shows whole, and some of the old 
   assert.ok(old.length > 3 && left(`${old} ${line}`, s) >= 0, old);
 });
 
-test("a month's dates share its five lines", () => {
-  const long = "Sarah and Tom’s wedding in Leeds";
-  const two = dateLines([{ day: 3, title: long }, { day: 21, title: "Mum’s birthday" }]);
-  assert.equal(two[0].title, long);
-  const full = dateLines(Array.from({ length: 7 }, (_, i) => ({ day: i + 1, title: long })));
-  assert.equal(full.length, 5);
-  assert.ok(full.every((d) => d.title.endsWith("…")));
+test("the calendar opens Part VI: a place for every month, what it holds, and whether there's room", () => {
+  const on = (n: number) => PLACES.filter((p) => p.page === n).map((p) => p.k);
+  assert.deepEqual(on(28), [0, 1, 2, 3, 4, 5].map((i) => `held.${i}`));
+  assert.deepEqual(on(29), [6, 7, 8, 9, 10, 11].map((i) => `held.${i}`));
+  assert.equal(28 % 2, 0); // the spread opens on a left page, so the whole year shows at once
+  assert.equal((LAST_PAGE + 1) % 4, 0); // and the book folds into a booklet
+  const b = book({ "c6.dates": [{ date: "2027-05-28", to: "2027-05-31", label: "Barcelona" }, { date: "2027-05-08", label: "" }], "c6.room": [3, 40] });
+  assert.deepEqual(heldIn(b, 4).map(heldDays), ["8", "28–31"]);
+  assert.deepEqual([heldIn(b, 5), roomy(b)], [[], [3]]);
+  // Ringing a day, or saying there's room, is an answer. A quiet month asks for nothing.
+  assert.deepEqual([3, 4, 5].map((i) => placeAt(`held.${i}`, [28])!.empty(b)), [false, false, true]);
+  // A few days go in their own calendar as one thing, up to the end of the last. A ring with nothing by it doesn't.
+  const dates = plannerDates(b, DEC).filter((d) => d.kind === "date");
+  assert.deepEqual(dates.map((d) => [d.date, d.to, d.title]), [["2027-05-28", "2027-05-31", "Barcelona"]]);
+  assert.match(icsFile(b, DEC), /DTSTART;VALUE=DATE:20270528\r\nDTEND;VALUE=DATE:20270601/);
+  assert.ok(heldLeft("28–31", "Barcelona") > 5 && heldLine("28–31", "Sarah and Tom’s wedding in the Lake District").endsWith("…"));
+  // Dates written when they were in the last part come with them.
+  const old = normalise(book({ "c7.dates.extra": [{ date: "2027-04-02", label: "Mum’s birthday" }] }));
+  assert.deepEqual([heldIn(old, 3).map((d) => d.label), old.answers["c7.dates.extra"]], [["Mum’s birthday"], undefined]);
+});
+
+test("holidays are worked out from each country's rules, and a country we don't have gets none", () => {
+  const days = (c: string, y = 2027) => holidays(c, y).flatMap((m, i) => m.map((d) => `${i + 1}/${d}`)).join(" ");
+  // Against gov.uk's published dates for 2027, with Christmas and Boxing Day themselves as well as the days given for them.
+  assert.equal(days("GB-EAW"), "1/1 3/26 3/29 5/3 5/31 8/30 12/25 12/26 12/27 12/28");
+  assert.equal(days("GB-SCT"), "1/1 1/2 1/4 3/26 5/3 5/31 8/2 11/30 12/25 12/26 12/27 12/28");
+  assert.equal(days("GB-NIR"), "1/1 3/17 3/26 3/29 5/3 5/31 7/12 8/30 12/25 12/26 12/27 12/28");
+  assert.equal(days("IE"), "1/1 2/1 3/17 3/29 5/3 6/7 8/2 10/25 12/25 12/26");
+  // New Year's Day 2028 is a Saturday, so it's taken on the last day of 2027.
+  assert.equal(days("US"), "1/1 1/18 2/15 5/31 6/18 6/19 7/4 7/5 9/6 10/11 11/11 11/25 12/24 12/25 12/31");
+  assert.equal(days("CA"), "1/1 3/26 5/24 7/1 9/6 9/30 10/11 11/11 12/25 12/26");
+  assert.equal(days("AU"), "1/1 1/26 3/26 3/29 4/25 12/25 12/26 12/27 12/28");
+  assert.equal(days("NZ"), "1/1 1/2 1/4 2/6 2/8 3/26 3/29 4/25 4/26 6/7 6/25 10/25 12/25 12/26 12/27 12/28");
+  assert.equal(days("ZA"), "1/1 3/21 3/22 3/26 3/29 4/27 5/1 6/16 8/9 9/24 12/16 12/25 12/26 12/27");
+  assert.equal(days("FR"), "");
+  assert.deepEqual([2024, 2025, 2026, 2028].map((y) => { const e = easter(y); return `${e.getMonth() + 1}/${e.getDate()}`; }), ["3/31", "4/20", "4/5", "4/16"]);
+
+  assert.equal(countryFrom("Europe/London", "en-US"), "GB-EAW");
+  assert.equal(countryFrom("Asia/Bangkok", "en-GB"), "GB-EAW");
+  assert.equal(countryFrom("America/New_York", "en-GB"), "US");
+  assert.equal(countryFrom("Europe/Paris", "fr-FR"), "");
+  assert.equal(countryFrom("Europe/Berlin", "en-US"), ""); // an American browser says nothing about where they are
+  assert.equal(countryOf(book({ "c6.country": "GB-SCT" }))!.name, "Scotland");
+  assert.equal(countryOf(book({ "c6.country": "none" })), undefined);
 });
 
 test("what their proud things show them is a list, and older books keep what they wrote", () => {
@@ -624,13 +662,13 @@ test("apps are only offered their own lines, plans ticked and who they are not, 
     "c1.hard.what": "SECRET one", "c2.self.judge": "SECRET two", "c2.self.judgeHead": "SECRET three", "c2.self.well": "SECRET four", "c2.self.notice": "SECRET five", "c2.others.who": "SECRET six", "c2.others.thank": "SECRET six", "c2.others.tease": "SECRET six", "c2.others.hidden": "SECRET six", "c2.others.said": "SECRET six",
     "c1.months": [{ text: "SECRET seven" }], "c2.known.how": "SECRET eight", "c2.room.close": "SECRET eight", "c2.room.when": "SECRET eight", "c4.rest.moving.a1": "SECRET nine", "c4.done": [{ t: "SECRET nine", does: "SECRET nine" }], "c4.later": "SECRET nine", "notes.30": "SECRET ten",
     "c6.yearFor": "making room", "c6.three": [RUN, READ], "c6.own": [RUN, CLIENTS], "c6.plan.0.dec": "I ran the Hoka 10k", "c6.leave": [{ t: "SECRET eleven", instead: "I'll read" }],
-    "c7.dates.extra": [{ date: "2027-03-14", label: "Mum's birthday" }], "c7.corner.name": "Joe",
+    "c6.dates": [{ date: "2027-03-14", label: "Mum's birthday" }, { date: "2027-05-28", to: "2027-05-31", label: "Barcelona" }, { date: "2027-06-01", label: "" }], "c6.room": [3], "c7.corner.name": "Joe",
     "c2.values": ["Calm"], "c1.lifted.what": "walks\nmusic", "c1.wore.what": "late work, because I can't say no", "c2.others.come": "a plan",
   });
   const groups = learnable(b);
   const at = (id: string) => groups.find((g) => g.id === id)?.lines.map((l) => l.text);
   assert.doesNotMatch(JSON.stringify(groups), /SECRET/);
-  assert.deepEqual([at("three"), at("later"), at("habits"), at("days")], [["Run a 10k", "Read twelve books"], ["Win five clients"], ["I'll read"], ["Mum's birthday, 14 March"]]);
+  assert.deepEqual([at("three"), at("later"), at("habits"), at("days")], [["Run a 10k", "Read twelve books"], ["Win five clients"], ["I'll read"], ["Mum's birthday, 14 March", "Barcelona, 28 to 31 May"]]);
   assert.deepEqual(at("ahead"), ["I ran the Hoka 10k"]);
   assert.deepEqual(groups.filter((g) => !g.plan).map((g) => g.id), ["values", "lifts", "wears", "come"]);
   assert.deepEqual(at("wears"), ["late work"]);
@@ -702,21 +740,21 @@ test("Part VI works back: three of the five as paths, room for them, a week, the
   assert.equal(branchOf(b, undefined), undefined);
 
   const on = (n: number) => PLACES.filter((p) => p.page === n && !p.aside && (!p.exists || p.exists(b))).map((p) => p.k);
-  assert.deepEqual(on(28), ["three"]);
-  assert.deepEqual(on(30), ["goal.0", "goal.1"]);
-  assert.deepEqual(on(31), []); // the paths cross both pages, and are asked for once
-  assert.ok(placeAt("goal.1", [31]));
-  assert.deepEqual(on(29), ["leave", "week.0", "week.1"]);
-  assert.deepEqual(on(32), ["stuck.0", "stuck.1", "finish.c6"]);
+  assert.deepEqual(on(30), ["three"]);
+  assert.deepEqual(on(32), ["goal.0", "goal.1"]);
+  assert.deepEqual(on(33), []); // the paths cross both pages, and are asked for once
+  assert.ok(placeAt("goal.1", [33]));
+  assert.deepEqual(on(31), ["leave", "week.0", "week.1"]);
+  assert.deepEqual(on(34), ["stuck.0", "stuck.1", "finish.c6"]);
   // What the year is for is written last, on the part's last page.
   const head = PLACES.find((p) => p.k === "yearFor")!;
-  assert.deepEqual([head.page, head.last], [32, true]);
+  assert.deepEqual([head.page, head.last], [34, true]);
   assert.ok(waits(b, "yearFor"));
-  assert.ok(!waits(withMark(["c1", "c2", "c3", "c4", "c5"].reduce((x, c) => dryChapter(x, c as "c1", DEC), b), 32), "yearFor"));
-  assert.equal(placeAfter(b, placeAt("stuck.1", [32])!)!.k, "yearFor");
+  assert.ok(!waits(withMark(["c1", "c2", "c3", "c4", "c5"].reduce((x, c) => dryChapter(x, c as "c1", DEC), b), 34), "yearFor"));
+  assert.equal(placeAfter(b, placeAt("stuck.1", [34])!)!.k, "yearFor");
   // A goal's path is one answer in four stops; its days are another.
-  assert.ok(placeAt("goal.0", [30])!.empty(b) && !placeAt("goal.0", [30])!.empty(set(b, "c6.plan.0.dec", "three in the store")));
-  assert.ok(placeAt("week.1", [29])!.empty(b) && !placeAt("week.1", [29])!.empty(set(b, "c6.plan.1.days", ["Sun"])));
+  assert.ok(placeAt("goal.0", [32])!.empty(b) && !placeAt("goal.0", [32])!.empty(set(b, "c6.plan.0.dec", "three in the store")));
+  assert.ok(placeAt("week.1", [31])!.empty(b) && !placeAt("week.1", [31])!.empty(set(b, "c6.plan.1.days", ["Sun"])));
   for (const k of ["dec", "s1", "s0", "week"]) assert.equal(spaceIn(b, `c6.plan.0.${k}`).w, 205);
 });
 

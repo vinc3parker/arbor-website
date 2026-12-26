@@ -254,24 +254,13 @@ export function take(was: string, now: string, room: (t: string) => number): { t
   return { text: now.slice(0, p) + added.slice(0, lo) + after, caret: p + lo };
 }
 
-// ---------- page 30: a month's dates
+// ---------- pages 28 and 29: what each month already holds
 
-export const DATES = { w: 143, font: 13, rows: 5 };
+/** Four lines to a month, one to a thing. The days are printed before it, in the small letters. */
+export const HELD = { w: 201, font: 14.5, rows: 4 };
 
-export interface DateLine { day: number; title: string; own?: boolean }
-
-/** How many lines a date takes, up to two. */
-export const dateRows = (day: number | string, title: string): number => Math.min(2, linesOf(`${day} ${title}`, DATES.w, DATES.font));
-
-/** Each date takes one line, or two while there's room for everyone's. The ones they wrote here come first. */
-export function dateLines(dates: DateLine[]): DateLine[] {
-  const all = dates.slice(0, DATES.rows);
-  let spare = DATES.rows - all.length;
-  const two = new Set<DateLine>();
-  for (const d of [...all.filter((x) => x.own), ...all.filter((x) => !x.own)]) if (spare > 0 && dateRows(d.day, d.title) > 1) { two.add(d); spare--; }
-  return all.map((d) => ({ ...d, title: cut(`${d.day} ${d.title}`, DATES.w, DATES.font, two.has(d) ? 2 : 1).slice(`${d.day} `.length) }));
-}
-
-/** Letters left for one of their own dates, given how many lines the month's others take. */
-export const dateLeft = (day: string, title: string, others: number): number =>
-  leftIn(`${day || "00"} ${title}`, em(DATES.w, DATES.font), Math.max(1, Math.min(2, DATES.rows - others)));
+const besides = (days: string) => HELD.w - days.length * 7.3 - 8;
+/** What's on, as much of it as its line has room for. */
+export const heldLine = (days: string, label: string): string => cut(label, besides(days), HELD.font, 1);
+/** Letters left on it. */
+export const heldLeft = (days: string, label: string): number => leftIn(label, em(besides(days), HELD.font), 1);

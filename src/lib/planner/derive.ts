@@ -370,3 +370,20 @@ export function quietThisYear(rows: LifeRow[]): string {
   const names = quiet.length === 1 ? quiet[0] : quiet.slice(0, -1).join(", ") + " and " + quiet[quiet.length - 1];
   return `${names} ${quiet.length === 1 ? "has" : "have"} little in this year’s plan. That can be the right call; it’s worth a look at a season check-in.`;
 }
+
+// ---------- the calendar, pages 28 and 29
+
+/** Something the year already holds: a day, or the first and last of a few. It can be ringed with nothing written by it. */
+export interface Held { date: string; to?: string; label: string }
+
+export const held = (b: Book): Held[] => list<Held>(b, "c6.dates").filter((d) => !!d?.date).map((d) => ({ ...d, label: d.label ?? "" }));
+
+/** A month's own, first to last. */
+export const heldIn = (b: Book, i: number, all: Held[] = held(b)): Held[] =>
+  all.filter((d) => d.date.startsWith(`${b.year}-${String(i + 1).padStart(2, "0")}-`)).sort((x, y) => x.date.localeCompare(y.date) || (x.to ?? x.date).localeCompare(y.to ?? y.date));
+
+/** The months they've ringed as having room in them. */
+export const roomy = (b: Book): number[] => list<number>(b, "c6.room").filter((m) => m >= 0 && m < 12);
+
+/** "9", or "9–27". */
+export const heldDays = (d: Held): string => (d.to && d.to !== d.date ? `${Number(d.date.slice(8))}–${Number(d.to.slice(8))}` : String(Number(d.date.slice(8))));

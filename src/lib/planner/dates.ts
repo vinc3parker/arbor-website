@@ -1,12 +1,12 @@
-import { list, type Book } from "./book.ts";
+import { type Book } from "./book.ts";
 import { DAYS } from "./content.ts";
-import { MONTH_NAMES, goals, milestones } from "./derive.ts";
+import { MONTH_NAMES, goals, held, milestones } from "./derive.ts";
 
 // Their dates, as a calendar file made in the browser (docs/arbor-year.md §8).
 // Event ids are fixed per book and date, so adding the file again updates
 // rather than duplicates. Monthly check-ins belong to the apps (19 Dec).
 
-export interface PlannerDate { key: string; date: string; title: string; kind: "step" | "season" | "date"; /** What they said they'd have reached by a season check-in. */ notes?: string[] }
+export interface PlannerDate { key: string; date: string; /** The last day, when it's more than one. */ to?: string; title: string; kind: "step" | "season" | "date"; /** What they said they'd have reached by a season check-in. */ notes?: string[] }
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -44,9 +44,7 @@ export function plannerDates(b: Book, now: Date = new Date()): PlannerDate[] {
   });
   if (b.answers["c7.dates.seasons"] !== false)
     seasonDates(b.year).forEach((d, i) => out.push({ key: `season-${i}`, date: d, title: "Season check-in: open your book", kind: "season", notes: milestones(b, i) }));
-  list<{ date: string; label: string }>(b, "c7.dates.extra").forEach((d, i) => {
-    if (d?.date && d.label) out.push({ key: `date-${i}`, date: d.date, title: d.label, kind: "date" });
-  });
+  held(b).forEach((d, i) => { if (d.label.trim()) out.push({ key: `date-${i}`, date: d.date, ...(d.to && { to: d.to }), title: d.label.trim(), kind: "date" }); });
   return out.sort((a, b2) => a.date.localeCompare(b2.date));
 }
 
@@ -59,7 +57,7 @@ export function icsFile(b: Book, now: Date = new Date()): string {
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Arbor//Arbor Planner//EN", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${esc(b.title)}`];
   for (const d of plannerDates(b, now)) {
     const day = d.date.replace(/-/g, "");
-    const next = new Date(d.date + "T00:00:00");
+    const next = new Date((d.to ?? d.date) + "T00:00:00");
     next.setDate(next.getDate() + 1);
     lines.push("BEGIN:VEVENT", `UID:${b.id}-${d.key}@arborapps.co`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${day}`, `DTEND;VALUE=DATE:${ymd(next).replace(/-/g, "")}`, `SUMMARY:${esc(d.title)}`);
     if (d.notes?.length) lines.push(`DESCRIPTION:${esc(d.notes.join("\n"))}`);

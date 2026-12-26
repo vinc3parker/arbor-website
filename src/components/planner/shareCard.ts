@@ -1,5 +1,6 @@
 import { chaptersWritten, longDate, timeLabel, type Book } from "@/lib/planner/book";
 import { COVER_NAMES } from "@/lib/planner/content";
+import { LAST_PAGE } from "@/lib/planner/places";
 import { CLOTH, COVER_H, COVER_W, coverArt, type CoverArt } from "@/lib/planner/covers";
 
 // The share card (docs/arbor-year.md §9), drawn on this device. Safe fields
@@ -166,7 +167,7 @@ export async function shareCard(b: Book): Promise<Blob> {
   x.fillText(b.sealedAt ? `${b.title}, written and sealed` : `${b.title}, being written`, W / 2, 880);
   x.fillStyle = "#dccbb0";
   x.font = `30px ${sans}`;
-  const parts = [`${chaptersWritten(b)} of 7 parts`, "39 pages", timeLabel(b.timeMs)];
+  const parts = [`${chaptersWritten(b)} of 7 parts`, `${LAST_PAGE + 1} pages`, timeLabel(b.timeMs)];
   x.fillText(parts.join("  ·  "), W / 2, 950);
   if (b.sealedAt) x.fillText(`Sealed ${longDate(b.sealedAt)}`, W / 2, 1000);
   x.fillStyle = "#e0a866";

@@ -198,6 +198,8 @@ export function isBook(v: unknown): v is Book {
 export function normalise(b: Book): Book {
   // There were three pages of notes until 23 December. They're all kept, on the one there is now.
   const { "notes.28": one, "notes.29": two, ...answers } = b.answers ?? {};
+  // Their dates were in the last part until 26 December. They're on the calendar that opens Part VI now.
+  if ("c7.dates.extra" in answers) { answers["c6.dates"] ??= answers["c7.dates.extra"]; delete answers["c7.dates.extra"]; }
   const notes = [one, two, answers["notes.30"]].filter((x) => typeof x === "string" && x.trim()).join("\n\n");
   return {
     ...b,

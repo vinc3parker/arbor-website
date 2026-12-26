@@ -1,18 +1,20 @@
 "use client";
 
-import { Fragment, createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Fragment, createContext, useContext, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { canSeal, current, isDry, list, longDate, set, str, type Book, type ChapterId } from "@/lib/planner/book";
 import { track } from "@/lib/planner/analytics";
 import { AREAS5, ASKS, CHAPTER_BY_ID, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, MAP, NOW, REST_Q, WEEKDAY, WORK_Q } from "@/lib/planner/content";
 import { icsFile, plannerDates, seasonMonths } from "@/lib/planner/dates";
+import { COUNTRIES, countryOf, holidays } from "@/lib/planner/holidays";
 import {
-  LIFE, MONTH_NAMES, MONTH_SHORT, aboutMe, acrossLife, addIdea, branchOf, capital, chooseFive, chooseThree, doneBy, doneLines, five, goalFrom, goals, hopes, knownBefore, leaving, littleWorse, months, moreOf, pastYear, remembered, saidAtWork, saidOfMe, sentences,
-  shortLabel, things, valueOptions, values, withMoment, type Month, type Remembered,
+  LIFE, MONTH_NAMES, MONTH_SHORT, aboutMe, acrossLife, addIdea, branchOf, capital, chooseFive, chooseThree, doneBy, doneLines, five, goalFrom, goals, held, heldDays, heldIn, hopes, knownBefore, leaving, littleWorse, months, moreOf, pastYear, remembered, roomy, saidAtWork, saidOfMe, sentences,
+  shortLabel, things, valueOptions, values, withMoment, type Held, type Month, type Remembered,
 } from "@/lib/planner/derive";
 import { MOST_WORDS, wordsLeft } from "@/lib/planner/board";
 import { PLACES, chapterOfPage, finishes, headLeft } from "@/lib/planner/places";
-import { DATES, LEAVE, PERSON, VALUE, clip, dateLeft, dateRows, left, leftAt, spaceFor, type Space } from "@/lib/planner/room";
+import { HELD, LEAVE, PERSON, VALUE, clip, heldLeft, left, leftAt, spaceFor, type Space } from "@/lib/planner/room";
+import { LETTERS, daysIn, lead } from "./book/Calendar";
 import { ConstellationMark } from "./ConstellationMark";
 import { Chips, DryLine, Ink, Left, download, keepTo, useBook } from "./ui";
 
@@ -276,7 +278,7 @@ function WoreSlip() {
   return (
     <>
       <SayThings path="c1.wore.what" label="What small things kept wearing you down, and why?" ideas={["Saying yes, because…", "Putting off…", "Not enough…", "Too much…"]} />
-      <Note>You can leave them in {pastYear(book)}, on page 29.</Note>
+      <Note>You can leave them in {pastYear(book)}, on page 31.</Note>
     </>
   );
 }
@@ -604,7 +606,7 @@ function LeaveSlip() {
 function NeedsGoal({ i, children }: { i: number; children: ReactNode }) {
   const { book } = useBook();
   const g = goals(book)[i];
-  if (!g) return <Note>{i && goals(book).length ? "This is here if you choose another. Fewer than three is fine." : "This is for one of your three. Choose them on page 28 first."}</Note>;
+  if (!g) return <Note>{i && goals(book).length ? "This is here if you choose another. Fewer than three is fine." : "This is for one of your three. Choose them on page 30 first."}</Note>;
   return <><div className="pl-slipfor">{g.title}</div>{children}</>;
 }
 
@@ -691,40 +693,137 @@ function CornerSlip() {
   );
 }
 
-type Extra = { date: string; label: string };
+type Days = { first: number; last: number };
 
-function DatesSlip({ i }: { i: number }) {
+/** Their own words to begin with. One that starts with "…" leaves the pen in front of it, for a name. */
+const HELD_IDEAS = ["…’s birthday", "Away in…", "A wedding", "Work:…"];
+
+/**
+ * What a month already holds. Pressing a day rings it on the page at once, and pressing another before anything is written
+ * makes it the first and last. Then what's on, and then whether there's room in the month for anything new.
+ */
+function HeldSlip({ i }: { i: number }) {
   const { book, update } = useBook();
+  const month = MONTH_NAMES[i];
   const start = `${book.year}-${String(i + 1).padStart(2, "0")}-`;
-  const last = new Date(book.year, i + 1, 0).getDate();
-  // A day without a name, or a name without a day, waits here until it has both.
-  const [drafts, setDrafts] = useState(() => list<Extra>(book, "c7.dates.extra").filter((d) => d?.date?.startsWith(start)).map((d) => ({ day: String(Number(d.date.slice(8))), label: d.label })));
-  const others = plannerDates(book).filter((d) => d.kind !== "date" && d.date.startsWith(start));
-  const dry = isDry(book, "c7.dates.extra");
-  const put = (j: number, x: Partial<{ day: string; label: string }>) => {
-    const next = [...drafts];
-    next[j] = { ...(next[j] ?? { day: "", label: "" }), ...x };
-    setDrafts(next);
-    const whole = next.filter((d) => Number(d.day) >= 1 && Number(d.day) <= last && d.label.trim()).map((d) => ({ date: `${start}${d.day.padStart(2, "0")}`, label: d.label }));
-    update((b) => set(b, "c7.dates.extra", [...list<Extra>(b, "c7.dates.extra").filter((d) => !d?.date?.startsWith(start)), ...whole]));
+  const all = held(book);
+  const mine = heldIn(book, i, all);
+  // The one they're on, by its place among all their dates.
+  const [cur, setCur] = useState<number>();
+  const [key, setKey] = useState(1);
+  const grid = useRef<HTMLDivElement>(null);
+  const ink = useRef<HTMLInputElement>(null);
+  const where = countryOf(book);
+  const off = (where ? holidays(where.id, book.year)[i] : undefined) ?? [];
+  const dry = isDry(book, "c6.dates");
+  const room = roomy(book).includes(i);
+  const one = cur === undefined ? undefined : all[cur];
+  const full = mine.length >= HELD.rows;
+  const span = (d: Held): Days => ({ first: Number(d.date.slice(8)), last: Number((d.to ?? d.date).slice(8)) });
+  const made = ({ first, last }: Days, label: string): Held => ({ date: start + String(first).padStart(2, "0"), ...(last > first && { to: start + String(last).padStart(2, "0") }), label });
+  const put = (at: number, d?: Held) => update((b) => set(b, "c6.dates", d ? Object.assign([...held(b)], { [at]: d }) : held(b).filter((_, j) => j !== at)));
+
+  const press = (d: number, byHand: boolean) => {
+    setKey(d);
+    const s = one && !one.label.trim() ? span(one) : undefined;
+    if (s && s.first === s.last) {
+      if (s.first === d) { put(cur!); setCur(undefined); return; }
+      put(cur!, made({ first: Math.min(s.first, d), last: Math.max(s.first, d) }, ""));
+    } else {
+      if (full) return;
+      put(all.length, made({ first: d, last: d }, ""));
+      setCur(all.length);
+    }
+    // Straight on to what it is. Not on a phone, where the keyboard would cover the days, or from the keys, which are still choosing.
+    if (byHand) requestAnimationFrame(() => { if (window.matchMedia("(pointer: fine)").matches) ink.current?.focus({ preventScroll: true }); else ink.current?.scrollIntoView({ block: "nearest" }); });
   };
-  // The month's other dates have their lines on the page first.
-  const used = (but = -1) => others.length + drafts.reduce((sum, d, at) => sum + (at !== but && d?.label ? dateRows(d.day, d.label) : 0), 0);
-  const room = (j: number, t: string) => dateLeft(drafts[j]?.day ?? "", t, used(j));
-  return (
+  const say = (label: string) => put(cur!, made(span(one!), label));
+  const begin = (idea: string) => {
+    const front = idea.startsWith("…");
+    say(front ? idea.slice(1) : idea.replace("…", " "));
+    requestAnimationFrame(() => { const el = ink.current; if (!el) return; el.focus({ preventScroll: true }); const at = front ? 0 : el.value.length; el.setSelectionRange(at, at); });
+  };
+  // That one's done: the pen's back on the days.
+  const back = () => { setCur(undefined); requestAnimationFrame(() => grid.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus({ preventScroll: true })); };
+  const out = (at: number) => { put(at); back(); };
+  const move = (e: ReactKeyboardEvent) => {
+    const by = ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 } as Record<string, number>)[e.key];
+    if (!by || key + by < 1 || key + by > daysIn(book.year, i)) return;
+    e.preventDefault();
+    setKey(key + by);
+    grid.current?.querySelector<HTMLElement>(`[data-day="${key + by}"]`)?.focus();
+  };
+  const said = (d: Held) => { const { first, last } = span(d); return last > first ? `${first} to ${last} ${month}` : `${first} ${month}`; };
+
+  if (dry) return (
     <div className="pl-line">
-      <span className="pl-flabel">What’s happening in {MONTH_NAMES[i]}?</span>
-      {dry ? drafts.map((d, j) => <div key={j} className="pl-dry">{d.day} {d.label}</div>) : Array.from({ length: drafts.length + (used() < DATES.rows ? 1 : 0) }, (_, j) => (
-        <Fragment key={j}>
-        <div className="pl-ages pl-ages--day">
-          <input className="pl-ink" inputMode="numeric" aria-label={`Day, date ${j + 1}`} placeholder="Day" value={drafts[j]?.day ?? ""} onChange={(e) => put(j, { day: e.target.value.replace(/\D/g, "").slice(0, 2) })} />
-          <input className="pl-ink" aria-label={`What’s on, date ${j + 1}`} placeholder="e.g. Mum’s birthday" value={drafts[j]?.label ?? ""} onChange={(e) => put(j, { label: keepTo(e.target, drafts[j]?.label ?? "", (t) => room(j, t)) })} />
-        </div>
-        {drafts[j]?.label && <Left n={room(j, drafts[j].label)} />}
-        </Fragment>
-      ))}
-      {others.map((d) => <Note key={d.key}>{Number(d.date.slice(8))} {MONTH_NAMES[i]}: {d.title.charAt(0).toLowerCase() + d.title.slice(1)}</Note>)}
+      <div className="pl-slipfor">{month}</div>
+      {mine.map((d, j) => <div key={j} className="pl-dry">{heldDays(d)} {d.label}</div>)}
+      {!mine.length && <Note>Nothing was ringed in {month}.</Note>}
+      {room && <Note>You said there was room in it.</Note>}
     </div>
+  );
+  return (
+    <>
+      <div className="pl-line">
+        <div className="pl-slipfor">{month}</div>
+        {mine.filter((d) => d !== one).map((d) => {
+          const at = all.indexOf(d);
+          return (
+            <div key={at} className="pl-held-one">
+              <button type="button" aria-label={`Change ${said(d)}${d.label ? `, ${d.label}` : ""}`} onClick={() => { setCur(at); setKey(span(d).first); requestAnimationFrame(() => ink.current?.focus({ preventScroll: true })); }}><i>{heldDays(d)}</i>{d.label || <span>Nothing written yet</span>}</button>
+              <button type="button" className="pl-link" aria-label={`Take out ${said(d)}${d.label ? `, ${d.label}` : ""}`} onClick={() => out(at)}>Take out</button>
+            </div>
+          );
+        })}
+      </div>
+      <div className="pl-line">
+        <span className="pl-flabel" id="held-q">{full && !one ? `That’s all there’s room for in ${month}.` : `What’s already in ${month}? Press a day, or the first and last.`}</span>
+        <div ref={grid} className="pl-days" role="group" aria-labelledby="held-q" onKeyDown={move}>
+          {LETTERS.map((x, j) => <span key={j} aria-hidden="true">{x}</span>)}
+          {Array.from({ length: daysIn(book.year, i) }, (_, j) => {
+            const d = j + 1;
+            const s = one && span(one);
+            const on = !!s && d >= s.first && d <= s.last;
+            const taken = mine.some((x) => x !== one && d >= span(x).first && d <= span(x).last);
+            return (
+              <button
+                key={d} type="button" data-day={d} style={j ? undefined : { gridColumnStart: lead(book.year, i) + 1 }} tabIndex={d === Math.min(key, daysIn(book.year, i)) ? 0 : -1}
+                aria-pressed={on} aria-label={`${d} ${month}${off.includes(d) ? ", a holiday" : ""}${taken ? ", taken" : ""}`}
+                data-on={!on ? undefined : d === s!.first || d === s!.last ? "end" : "in"} data-off={off.includes(d) || undefined} data-taken={taken || undefined}
+                onClick={(e) => press(d, e.detail > 0)}
+              ><b>{d}</b></button>
+            );
+          })}
+        </div>
+      </div>
+      {one ? (
+        <div className="pl-line">
+          <label className="pl-flabel" htmlFor="held-ink">What’s on, {said(one)}?</label>
+          <div className="pl-heldink">
+            <input ref={ink} id="held-ink" className="pl-ink" value={one.label} enterKeyHint="done" autoComplete="off" onChange={(e) => say(keepTo(e.target, one.label, (t) => heldLeft(heldDays(one), t)))} onKeyDown={(e) => { if (e.key === "Enter" && !e.metaKey && !e.ctrlKey) { e.preventDefault(); back(); } }} />
+            <button type="button" className="pl-link" onClick={() => out(cur!)}>Take out</button>
+          </div>
+          {/* It's a short line, so it only counts down near the end of it. */}
+          {heldLeft(heldDays(one), one.label) < 7 && <Left n={heldLeft(heldDays(one), one.label)} />}
+          {!one.label.trim() && <div className="pl-chips" role="group" aria-label="Ways to begin" onMouseDown={(e) => e.preventDefault()}>{HELD_IDEAS.map((x) => <button key={x} type="button" className="pl-chip" onClick={() => begin(x)}>{x}</button>)}</div>}
+        </div>
+      ) : (
+        <div className="pl-line">
+          <span className="pl-flabel">Is there room in {month} for something new?</span>
+          <div className="pl-chips"><button type="button" className="pl-chip" aria-pressed={room} onClick={() => update((b) => set(b, "c6.room", room ? roomy(b).filter((m) => m !== i) : [...roomy(b), i].sort((x, y) => x - y)))}>There’s room</button></div>
+        </div>
+      )}
+      {!one && (
+        <label className="pl-country">
+          <span>{where ? `${where.called} in brown, for` : "Holidays for"}</span>
+          <select value={where?.id ?? "none"} onChange={(e) => { const to = e.target.value; update((b) => set(b, "c6.country", to)); }}>
+            {COUNTRIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            <option value="none">nowhere</option>
+          </select>
+        </label>
+      )}
+    </>
   );
 }
 
@@ -844,7 +943,7 @@ function Body({ k, onSeal }: { k: string; onSeal: () => void }) {
     case "remember": return <RememberSlip i={i} />;
     case "people": return <RowLines rowKey="c1.people" n={5} i={i} cols={[{ k: "name", label: "Who shaped your year?", ph: "Their name" }, { k: "line", label: "How?", ideas: ["Always there", "Made me laugh", "Told me the truth", "We drifted apart", "It was hard going"] }]} />;
     case "proud": return <ProudSlip i={i} />;
-    case "proudSays": return <><SayThings path="c1.proudSays" label="What do these show you about yourself?" ideas={["I can…", "I’m happiest when…", "I keep going", "I’m braver than I think"]} /><Note>You’ll see this on page 11, and on page 32 when a goal gets hard.</Note></>;
+    case "proudSays": return <><SayThings path="c1.proudSays" label="What do these show you about yourself?" ideas={["I can…", "I’m happiest when…", "I keep going", "I’m braver than I think"]} /><Note>You’ll see this on page 11, and on page 34 when a goal gets hard.</Note></>;
     case "lifted": return <LiftedSlip />;
     case "wore": return <WoreSlip />;
     case "hardest": return <><Say path={`c1.hard.${at}`} label={HARDEST[at].label} ideas={HARDEST[at].ideas} lines={HARDEST[at].lines} /><HardNote /></>;
@@ -865,7 +964,7 @@ function Body({ k, onSeal }: { k: string; onSeal: () => void }) {
     case "self": return <SelfSlip at={at} />;
     case "others": return <OthersSlip at={at} />;
     case "known":
-      if (at === "how") return <><Say path="c2.known.how" label={knownBefore(book) ? "For that to be true, what would you have to do differently?" : "What’s one thing you’d do differently?"} lines={3} ideas={["Stop…", "Start…", "Say…", "Make time for…"]} /><Note>It’ll be there when you choose your three on page 28.</Note></>;
+      if (at === "how") return <><Say path="c2.known.how" label={knownBefore(book) ? "For that to be true, what would you have to do differently?" : "What’s one thing you’d do differently?"} lines={3} ideas={["Stop…", "Start…", "Say…", "Make time for…"]} /><Note>It’ll be there when you choose your three on page 30.</Note></>;
       return <><Say path={`c2.known.${at}`} label={at === "close" ? "What do you want the people close to you to know you for?" : "And in your work?"} lines={3} ideas={["Always…", "Being…", "Never…"]} />{str(book, `c2.known.${at}Now`) && <Choose path={`c2.known.${at}Now`} label="Would they say so now?" options={NOW} />}</>;
     case "room": return <RoomSlip at={at} />;
 
@@ -890,6 +989,7 @@ function Body({ k, onSeal }: { k: string; onSeal: () => void }) {
     case "nearly": return <Say path="c4.letter.nearly" label="What nearly got in the way, and how did you get past it?" lines={3} />;
 
     case "yearFor": return <Head ch="c6" />;
+    case "held": return <HeldSlip i={i} />;
     case "three": return <ThreeSlip />;
     case "leave": return <LeaveSlip />;
     case "goal": return <GoalSlip i={i} />;
@@ -900,7 +1000,6 @@ function Body({ k, onSeal }: { k: string; onSeal: () => void }) {
 
     case "first": return <NeedsGoal i={i}><Say path={`c7.first.${i}.step`} label="What’s the first small step?" ph="Something you could do in under an hour" lines={2} ideas={["Book…", "Message…", "Put out…"]} /><Choose path={`c7.first.${i}.day`} label="Which day?" options={DAYS} /><Say path={`c7.first.${i}.after`} label="Right after what?" ideas={["Breakfast", "Work", "The school run"]} /></NeedsGoal>;
     case "corner": return <CornerSlip />;
-    case "dates": return <DatesSlip i={i} />;
     case "calendar": return <CalendarSlip />;
     case "pull": return <Say path="c7.pull" label="Is anything pulling against something else? What will you do about it?" lines={3} />;
     case "note": return <Say path={`notes.${at}`} label="Notes" lines={8} />;
