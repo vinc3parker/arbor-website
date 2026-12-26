@@ -691,7 +691,7 @@ function PickSlip({ i: at }: { i: number }) {
   const start = couldStart(book);
   return (
     <>
-      <div className="pl-slipfor">{here ? "Which one instead?" : [`If only one of these moved in ${book.year}, which would it be?`, "And after that?", "A third, if there’s room."][i] ?? "That’s your three."}</div>
+      <div className="pl-slipfor">{here ? "Which one instead?" : [`What won’t you let ${book.year} end without?`, "What else won’t you let it end without?", "And the third?"][i] ?? "That’s your three."}</div>
       {/* It stays in sight over the list, so what they value is there while they choose, and so is the question about the one they've pressed. */}
       {valued && (
         <div className="pl-weigh">
@@ -725,20 +725,22 @@ function DecSlip({ i }: { i: number }) {
   const out = i === 2 && !dry ? leftOut(book) : [];
   return (
     <NeedsGoal i={i}>
-      <Say path={path} label={`It’s December ${book.year}. What’s true of this now?`} lines={2} ideas={["I’ve…", "I can…", "Every week, I…"]} told={!dry && <Note>Something you could say yes or no to on 31 December.</Note>} />
+      <Say path={path} label={`It’s December ${book.year}. What’s true of this now?`} lines={2} ideas={["I’ve…", "I can…", "Every week, I…"]} told={!dry && <Note>Something you could tick on 31 December.</Note>} />
       {out.length > 1 && <Note>Your three leave out {out.slice(0, -1).join(", ")} and {out.at(-1)}. Are you happy with that?</Note>}
-      {!dry && <div className="pl-ways"><button type="button" className="pl-link" onClick={() => turnTo?.(i ? `pick.${i}` : "three")}>{current(book, path).trim() ? "Choose another" : "Can’t say yet? Choose another"}</button></div>}
+      {!dry && <div className="pl-ways"><button type="button" className="pl-link" onClick={() => turnTo?.(i ? `pick.${i}` : "three")}>Choose another</button></div>}
     </NeedsGoal>
   );
 }
 
-/** One of their three: why it can't wait a year, and the month it starts in. */
+/** One of their three: what makes this the year for it, and the month it starts in. It's here to build them up, so it never asks whether it could wait. */
 function MineSlip({ i }: { i: number }) {
   const { book, update } = useBook();
   const three = goals(book);
   const path = `c6.plan.${i}.start`;
   const start = str(book, path);
   const dry = isDry(book, path);
+  // Something they did last year, so they answer remembering what they can do. A different one for each, and none twice.
+  const did = [0, 1, 2].map((n) => current(book, `c1.proud.${n}.did`).trim()).filter(Boolean)[i];
   // What each month already holds: their dates, then any of the other two that start in it.
   const inIt = MONTH_NAMES.map((m, n) => [
     ...heldIn(book, n).map((d) => ({ t: dateTitle(d), mine: false })),
@@ -746,7 +748,7 @@ function MineSlip({ i }: { i: number }) {
   ]);
   return (
     <NeedsGoal i={i}>
-      <Say path={`c6.plan.${i}.why`} label="Why this year, and not next?" lines={2} told={<Told on="By December" lines={wrote(book, stopPath(i, "dec"))} />} ideas={["I keep saying…", "By next year…", "It can’t wait, because…"]} />
+      <Say path={`c6.plan.${i}.why`} label={`What makes ${book.year} the year for this one?`} lines={2} told={did && <Told on="On page 7 you were proud of this" lines={[did]} />} ideas={["I’ve already…", "I’m ready to…", "This time I’ve got…"]} />
       <div className="pl-line">
         <span className="pl-flabel">When does it start?</span>
         {dry ? <div className="pl-dry">{start}</div> : (
@@ -845,8 +847,8 @@ function StopSlip({ i, s }: { i: number; s: Exclude<Stop, "dec"> }) {
   const all = stops(book, i);
   const from = all[all.indexOf(s) - 1];
   const by: Record<Stop, string> = { dec: "By December", s1: `By ${autumn}`, s0: `By ${spring}`, first: "" };
-  // A path opens on what they wrote on page 30: what's true by December, and why it's this year.
-  const told = from && <><Told on={by[from]} lines={wrote(book, stopPath(i, from))} />{from === "dec" && <Told on="It’s this year because" lines={wrote(book, `c6.plan.${i}.why`)} />}</>;
+  // A path opens on what they wrote on page 30: what's true by December, and why this is the year.
+  const told = from && <><Told on={by[from]} lines={wrote(book, stopPath(i, from))} />{from === "dec" && <Told on={`${book.year} is the year because`} lines={wrote(book, `c6.plan.${i}.why`)} />}</>;
   const m = startsIn(book, i);
   const say = {
     s1: { label: wrote(book, stopPath(i, "dec")).length ? `For that to be true, where are you by ${autumn}?` : `Where are you with this by ${autumn}?` },

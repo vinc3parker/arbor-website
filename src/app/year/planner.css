@@ -412,6 +412,13 @@ button.pl-branch { cursor: text; border-radius: 2px; }
 .pl-hope i { position: relative; display: inline-block; max-width: 100%; font-style: normal; overflow-wrap: anywhere; }
 .pl-hope b { position: absolute; left: -13px; top: -4px; font-family: var(--font-poppins), Poppins, system-ui, sans-serif; font-weight: 400; font-size: 11px; line-height: 14px; color: var(--rust); }
 .pl-hope:hover:not([disabled]) { color: var(--rust); }
+/* A highlighter through each of their three. */
+.pl-lit { margin-left: -9px; padding: 1px 9px; -webkit-box-decoration-break: clone; box-decoration-break: clone; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M1 4 L60 2.4 L130 3.2 L199 1.6 L198 17 L140 18.4 L70 17.4 L2 18.8Z' fill='%23f3c27a'/%3E%3C/svg%3E") 0 50% / 100% 100% no-repeat; }
+.pl-lit:empty { background: none; }
+.pl-lit[data-fresh] { animation: pl-lit 0.5s cubic-bezier(0.3, 0.6, 0.3, 1); }
+@keyframes pl-lit { from { background-size: 0 100%; } }
+@media (prefers-reduced-motion: reduce) { .pl-lit[data-fresh] { animation: none; } }
+
 /* The few to choose from first, one to a line. */
 .pl-hand { display: flex; flex-direction: column; }
 .pl-hand > .pl-flabel { padding-bottom: 6px; }

@@ -379,9 +379,11 @@ After the chapter:
 > nothing shows them. Two pages came
 > out, so every page after 21 moved, and an older book's bookmark moves with its page (`BOOK_VERSION` 2).
 >
-> **Part V, the board (rebuilt 26 Dec, Vince: "a lot more than just 8 photos").** Page 23 is one question: "What are the four
+> **Part V, the board (rebuilt 26 Dec, Vince: "a lot more than just 8 photos").** Page 23 says what a vision board is (Vince, 26 Dec): somewhere
+> to see the life they're working towards, and three lines on what goes on one, moments and not things first. Then one question: "What are the four
 > things I value most in a good life?" (`c5.four`, in four fixed places, so a changed answer keeps its photos). The slip offers
-> what they ringed in Part II, things you could take a photo of, and their own. Each empty line shows an example ("Like family:
+> what they ringed in Part II, things you could take a photo of, and their own. The four are small cards in their colours, in the places they have
+> on the two pages of the board, so the page shows what's coming. Each empty card shows an example ("Like family:
 > everyone round one table"), gone once it's filled and never printed (Vince, 26 Dec). Each of the four is a card printed
 > on pages 24 and 25 (`lib/planner/board.ts`, `book/Board.tsx`), a quarter of the board in a colour of its own, and it never
 > moves (Vince, 26 Dec). Press one to fill it (`Find.tsx`, places `find.0` to `find.3`): the slip opens already searching for what they called it,
@@ -566,15 +568,21 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 > five-year hopes, and they picked three, said why and gave a month without ever saying what each meant for 2027. So each one is
 > now finished before the next is chosen:
 >
-> 1. **Choose from a handful.** "If only one of these moved in 2027, which would it be?" offers only the hopes they pictured on pages 20
->    and 21, with the rest of the map behind "Something else from my map" (it's open already if they pictured fewer than three). The
->    order means something: the first is the one they'd keep if they could only keep one. "Two is enough" is as good an answer
+> 1. **Choose from a handful.** "What won't you let 2027 end without?" offers only the hopes they pictured on pages 20
+>    and 21, with the rest of the map behind "Something else from my map" (it's open already if they pictured fewer than three). Each
+>    has a highlighter run through it as they choose it. "Two is enough" is as good an answer
 >    as a third.
-> 2. **Make it the size of a year.** "It's December 2027. What's true of this now?", with "Something you could say yes or no to on 31 December."
->    Next waits for this line, the only place in the book that does. If they can't say, "Choose another" goes back. So "Still
+> 2. **Make it the size of a year.** "It's December 2027. What's true of this now?", with "Something you could tick on 31 December."
+>    Next waits for this line, the only place in the book that does. "Choose another" goes back. So "Still
 >    surfing at sixty" becomes "I've surfed every month". It's the question Working back used to open on, moved, not a new one.
-> 3. **Why this year, and not next?**, and **the month it starts in**: twelve months with what's already in each, their dates and
+> 3. **2027 is the year because…**, and **the month it starts in**: twelve months with what's already in each, their dates and
 >    which of the other two starts then. The page only says "Starts in April".
+>
+> **Non-negotiables (26 Dec, Vince).** "My three for 2027 · First, the one I'd keep if I could only keep one" wasn't clear, and "Why this
+> year, and not next?" was "the wrong vibe": this part builds confidence that this is the year, so it never offers "maybe not". The page
+> is now "My three non-negotiables for 2027 · Whatever else the year brings, these happen." The slip asks "What makes 2027 the year for this
+> one?" under "On page 7 you were proud of this" (a different one for each goal), because having done hard things is a better
+> reason to believe it than being asked for a reason. The fridge sheet uses the same name.
 >
 > **What it's for.** The four things they value most (page 23) stay in sight while they choose, in their colours from the board, with
 > each choice under the one it's for. Where only one of the four fits that part of the map it goes there by itself; otherwise the
@@ -706,10 +714,10 @@ with two more pages of notes to keep the count.
 | 20 | `Page11` | **Part IV opens:** my life in 2031 if the years go the way I hope: purpose, and people, with how old everyone is and what I don't want to leave until later |
 | 21 | (none yet) | My body and my bucket list, then my perfect normal day, with the part that could start this year ringed |
 | 22 | `Page14` | A letter from my future self; "So in five years, I want to be…", written last; "Part IV written" |
-| 23 | (none yet) | **Part V, My board:** the four things I value most in a good life |
+| 23 | (none yet) | **Part V, My board:** what a vision board is, and the four things I value most in a good life |
 | 24–25 | (none yet) | The board, a collage across both pages, a quarter for each of the four; the five-year line; "Part V written" |
 | 26–29 | (none yet) | **Part VI, This year:** what the year already holds, three months to a page, with a mark on each day that's taken |
-| 30 | (none yet) | My three for 2027, the most important first: what's true of each by December, why this year, and the month it starts in |
+| 30 | (none yet) | My three non-negotiables for 2027: what's true of each by December, why 2027 is the year, and the month it starts in |
 | 31 | (none yet) | Leave in 2026, what 2027 is for, "Part VI written" |
 | 32–33 | (none yet) | **Part VII, Working back:** the three paths, from December back to the first step |
 | 34 | (none yet) | An ordinary week in 2027, and whether I could keep it up |

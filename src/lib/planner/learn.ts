@@ -22,7 +22,7 @@ export function learnable(b: Book): LearnGroup[] {
   const later = [...list<{ title: string }>(b, "c6.own"), ...list<{ title: string }>(b, "c6.aside")].map((g) => g.title).filter((t) => !chosen.has(t));
   const all: [id: string, title: string, plan: boolean, lines: string[]][] = [
     ["yearFor", `${b.year} is for`, true, [current(b, "c6.yearFor")]],
-    ["three", "My three, and their plans", true, goals(b).map((g) => g.title)],
+    ["three", "My three non-negotiables, and their plans", true, goals(b).map((g) => g.title)],
     ["habits", "My habits", true, leaving(b).map((l) => l?.instead ?? "")],
     ["days", "Days that matter", true, dates.map((d) => `${dateTitle(d)}, ${d.to ? `${Number(d.date.slice(8))} to ${day(d.to)}` : day(d.date)}`)],
     ["corner", "Someone who’ll ask how it’s going", true, [current(b, "c7.corner.name")]],

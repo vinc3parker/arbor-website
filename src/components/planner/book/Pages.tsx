@@ -6,7 +6,7 @@ import {
   remembered, startsAt, startsIn, stopPath, stops, things, values, type Stop,
 } from "@/lib/planner/derive";
 import { waits } from "@/lib/planner/places";
-import { HUE, four, fourLike } from "@/lib/planner/board";
+import { HUE, four, fourLike, tileSize } from "@/lib/planner/board";
 import { BoardCanvas, TILE } from "./Board";
 import { seasonMonths } from "@/lib/planner/dates";
 import { countryOf, printed, type Printed } from "@/lib/planner/holidays";
@@ -128,7 +128,7 @@ function P2({ b }: { b: Book }) {
     "Everything I hope for, across my whole life",
     `My life in ${b.year + 4} · my perfect normal day · a letter from my future self`,
     "The four things I value most · my board",
-    `What it already holds · my three · what I’m leaving in ${b.year - 1} · what ${b.year} is for`,
+    `What it already holds · my three non-negotiables · what I’m leaving in ${b.year - 1} · what ${b.year} is for`,
     "Back from December · an ordinary week · when it gets hard",
   ];
   return (
@@ -825,7 +825,13 @@ const Asked = ({ q, children }: { q: string; children?: ReactNode }) => (
   </div>
 );
 
-/** One of the three: what it is, what's true of it by December, why it's this year and when it starts. The next one to choose is lit, not every empty one. */
+/** Their words with a highlighter run through them. It's drawn as they choose, and not each time the page is turned to. */
+function Lit({ children }: { children: string }) {
+  const [was] = useState(children);
+  return <span key={children} className="pl-lit" data-fresh={children !== was || undefined}>{children}</span>;
+}
+
+/** One of the three: what it is, what's true of it by December, why this is the year for it and when it starts. The next one to choose is lit, not every empty one. */
 function OneOfThree({ b, i }: { b: Book; i: number }) {
   const { narrow } = useContext(PageCtx);
   const g = goals(b)[i];
@@ -834,11 +840,13 @@ function OneOfThree({ b, i }: { b: Book; i: number }) {
   const m = g ? startsIn(b, i) : -1;
   // The one of their four it's for, in its colour on the board. One that's for none of them has its part of life.
   const value = g?.four != null ? four(b)[g.four] : "";
-  const [size] = narrow ? [21] : sized(name, { w: 407, size: 21, line: 28 });
+  const [oneLine] = sized(name, { w: 389, size: 27, line: 34 });
+  // A long one goes onto a second line before it goes small.
+  const size = narrow ? 25 : oneLine < 20 ? 19 : oneLine;
   const title = (
-    <div style={{ display: "flex", gap: 14, minHeight: 38 }}>
-      <span aria-hidden="true" style={{ flex: "none", width: 22, fontSize: 34, lineHeight: "38px", color: "#8a4f1c" }}>{i + 1}</span>
-      <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "flex-end", paddingBottom: 4, borderBottom: "1.5px solid #8a4f1c", fontSize: size, lineHeight: 1.2, overflowWrap: "anywhere" }}><span style={{ minWidth: 0 }}>{name}</span></div>
+    <div style={{ display: "flex", gap: 14, minHeight: 42 }}>
+      <span aria-hidden="true" style={{ flex: "none", width: 22, fontSize: 34, lineHeight: "40px", color: "#8a4f1c" }}>{i + 1}</span>
+      <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "flex-end", paddingBottom: 4, borderBottom: g ? undefined : "1.5px solid #8a4f1c", fontSize: size, lineHeight: size < 20 ? 1.15 : 1.26, textWrap: "balance", overflowWrap: "anywhere" }}><span style={{ minWidth: 0 }}><Lit>{name}</Lit></span></div>
     </div>
   );
   const dec = (
@@ -849,28 +857,28 @@ function OneOfThree({ b, i }: { b: Book; i: number }) {
   );
   const why = (
     <>
-      <Asked q="Why this year, and not next?">{m >= 0 && `Starts in ${(narrow ? MONTH_SHORT : MONTH_NAMES)[m]}`}</Asked>
+      <Asked q={`${b.year} is the year because`}>{m >= 0 && `Starts in ${(narrow ? MONTH_SHORT : MONTH_NAMES)[m]}`}</Asked>
       <Put b={b} path={`c6.plan.${i}.why`} />
     </>
   );
   const under: CSSProperties = { marginLeft: 36, paddingTop: 3 };
   const pick = (n: number) => (n ? `pick.${n}` : "three");
-  const style = { marginTop: i ? 20 : 14 };
+  const style = { marginTop: i ? 14 : 8 };
   if (!g) return <Spot k={pick(next)} lit={i === next} pen={i === next} label={`Choose my ${ORDER[next].toLowerCase()}`} style={style}>{title}<div style={under}>{dec}</div><div style={under}>{why}</div></Spot>;
   return (
     <div style={style}>
       <Spot k={pick(i)} label={`${g.title}: change it`}>{title}</Spot>
       <Spot k={`dec.${i}`} label={`${g.title}: by December ${b.year}`} style={under}>{dec}</Spot>
-      <Spot k={`mine.${i}`} label={`${g.title}: why this year, and when it starts`} style={under}>{why}</Spot>
+      <Spot k={`mine.${i}`} label={`${g.title}: why ${b.year} is the year, and when it starts`} style={under}>{why}</Spot>
     </div>
   );
 }
 
-/** Their three for the year, the one that matters most first. */
+/** The three things that happen this year, whatever else does. */
 function ThreePage({ b }: { b: Book }) {
   return (
     <Page b={b} n={30} part="Part VI · This year" gap={0}>
-      <Head title={`My three for ${b.year}`} style={{ marginTop: 8 }}>First, the one I’d keep if I could only keep one.</Head>
+      <Head title={`My three non-negotiables for ${b.year}`} style={{ marginTop: 8 }}>Whatever else the year brings, these happen.</Head>
       {[0, 1, 2].map((i) => <OneOfThree key={i} b={b} i={i} />)}
     </Page>
   );
@@ -1086,8 +1094,9 @@ function Fridge({ b }: { b: Book }) {
     <Page b={b} n={0} noHead gap={14} pad="52px 56px 40px 60px">
       <div style={{ fontSize: 17, color: "#7a6850" }}>{b.year} is for</div>
       <Put b={b} path="c6.yearFor" />
+      <div style={{ ...rule, paddingTop: 10, fontSize: 17, color: "#7a6850" }}>My three non-negotiables</div>
       {[0, 1, 2].map((i) => (
-        <div key={i} style={{ ...rule, paddingTop: 10 }}>
+        <div key={i} style={i ? { ...rule, paddingTop: 10 } : undefined}>
           <div style={{ display: "flex" }}><GoalLine b={b} i={i} size={21} /></div>
         </div>
       ))}
@@ -1097,16 +1106,39 @@ function Fridge({ b }: { b: Book }) {
   );
 }
 
-/** Part V opens on one question. Each of the four has a quarter of the board, over the page. */
+/** What goes on a board, in three lines: the reason to choose one picture over another. */
+const GOES_ON: [string, string][] = [
+  ["Moments, not things.", "Everyone round the table, not the house."],
+  ["Ordinary days as well as big ones.", "A quiet morning counts too."],
+  ["Words I’ll need to hear.", "For when a picture won’t do."],
+];
+
+/** Part V opens on what a vision board is, then the four things it's made of, as cards in the places they have over the page. */
 function FourPage({ b }: { b: Book }) {
   const { pick, narrow } = useContext(PageCtx);
   const like = pick && !isDry(b, "c5.four") ? fourLike(b) : [];
   return (
     <Opener b={b} n={23} ch="c5" title="My board" big={null}>
-      <Spot k="four" label="What are the four things I value most in a good life?" style={{ marginTop: 8, paddingTop: 6 }}>
-        <div style={{ fontSize: 29, lineHeight: "36px", maxWidth: 400, textWrap: "balance" }}>What are the four things I value most in a good life?</div>
-        <div style={{ marginTop: 6 }}>
-          {four(b).map((t, i) => <div key={i} style={{ height: 104, display: "flex", alignItems: "flex-end", borderBottom: "1px solid rgba(60,45,30,.3)", fontStyle: "italic", fontSize: 33, lineHeight: narrow ? "38px" : "46px", whiteSpace: narrow ? undefined : "nowrap" }}>{t || (like[i] && <span className="pl-noprint" style={{ fontStyle: "normal", fontSize: 18, lineHeight: narrow ? "25px" : undefined, paddingBottom: narrow ? 6 : undefined, textWrap: "balance", color: "var(--ink-3)" }}>{like[i]}</span>)}</div>)}
+      <div>
+        <div style={{ fontSize: 25, lineHeight: "32px" }}>The life I want, in pictures</div>
+        <p style={{ margin: "6px 0 12px", fontSize: 17, lineHeight: "25px", textWrap: "balance" }}>A vision board is somewhere I can see the life I’m working towards. I’ll come back to it all year, most of all on flat days.</p>
+        <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+          {GOES_ON.map(([what, so]) => <li key={what} style={{ ...rule, padding: "7px 0 8px", fontSize: 15.5, lineHeight: "21px", color: "#5b4a36" }}><span style={{ fontSize: 17, color: "#1f1a14" }}>{what}</span> {so}</li>)}
+        </ul>
+      </div>
+      <Spot k="four" label="What are the four things I value most in a good life?" style={{ padding: "8px 0 10px" }}>
+        <div style={{ fontSize: 22, lineHeight: "28px", textWrap: "balance" }}>What are the four things I value most in a good life?</div>
+        <div style={{ position: "relative", display: "grid", gridTemplate: `repeat(2, ${narrow ? 88 : 104}px) / 1fr 1fr`, gridAutoFlow: "column", gap: narrow ? "5px 12px" : "6px 16px", marginTop: 10 }}>
+          {/* The fold between the two pages of the board. */}
+          <span aria-hidden="true" style={{ position: "absolute", left: "50%", top: -4, bottom: -4, borderLeft: "1px solid rgba(60,45,30,.28)" }} />
+          {four(b).map((t, i) => {
+            const [bg, fg] = TILE[HUE[i]];
+            return (
+              <div key={i} style={{ minWidth: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: narrow ? "0 6px" : "0 12px", borderRadius: 2, background: bg, color: fg, textAlign: "center", textWrap: "balance", overflowWrap: "anywhere", ...(t ? { fontSize: tileSize(t, narrow ? 128 : 196, 92, narrow ? 20 : 26), lineHeight: 1.15 } : { fontStyle: "italic", fontSize: narrow ? 13.5 : 15, lineHeight: narrow ? "17px" : "20px" }) }}>
+                {t || (like[i] && <span className="pl-noprint">{like[i]}</span>)}
+              </div>
+            );
+          })}
         </div>
       </Spot>
     </Opener>
