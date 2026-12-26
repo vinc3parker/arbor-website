@@ -198,8 +198,8 @@ export function stops(b: Book, i: number): Stop[] {
   const m = startsIn(b, i);
   return ["dec", ...(m < 8 ? ["s1" as const] : []), ...(m < 2 ? ["s0" as const] : []), "first"];
 }
-/** Where a stop is kept. The first step was here before there were paths. */
-export const stopPath = (i: number, s: Stop): string => (s === "first" ? `c7.first.${i}.step` : `c7.plan.${i}.${s}`);
+/** Where a stop is kept. December is written on page 30, with the goal it's for, so it's kept with Part VI. */
+export const stopPath = (i: number, s: Stop): string => (s === "first" ? `c7.first.${i}.step` : `${s === "dec" ? "c6" : "c7"}.plan.${i}.${s}`);
 /** Which of the four places across pages 32 and 33 the first step is at: under the start of the year, by March, or by September. */
 export const startsAt = (b: Book, i: number): 0 | 1 | 2 => { const m = startsIn(b, i); return m < 2 ? 0 : m < 8 ? 1 : 2; };
 

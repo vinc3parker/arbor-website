@@ -562,48 +562,55 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 > its cake too), `c6.off` (the printed days taken out), `c6.country`. "Put my dates in my calendar" is on Part VII's last page,
 > once there's a plan to add, and says "Dad's birthday" in full.
 
-> **Part VI, my three (26 Dec, Vince).** Page 30. They choose from the whole map, set out on the slip by part of life, so this page
-> only asks what choosing asks:
+> **Part VI, my three (26 Dec, Vince; rebuilt that night).** Page 30. Vince found it "very open ended", and it was: the map is full of
+> five-year hopes, and they picked three, said why and gave a month without ever saying what each meant for 2027. So each one is
+> now finished before the next is chosen:
 >
-> - **Which matters most.** The slip asks one at a time: "If only one of these moved in 2027, which would you want it to
->   be?", then the next, then a third if there's room. So the order means something: the first is the one they'd keep if they
->   could only keep one. The rest stay on the map.
-> - **What it's for.** The four things they value most (page 23) stay in sight over the map while they choose, in their colours from the
->   board, with each choice under the one it's for. Where only one of the four fits that part of the map it goes there by itself;
->   otherwise the slip asks "Which of these is it for?", and "None of them" is an answer. Pressing one under its value asks again.
->   With all three chosen and two or more of the four left out, it says so: "Your three leave out Family and Adventure. Are you
->   happy with that?" It doesn't stop them. On the page, each of the three has its value beside it, or its part of life if
->   it's for none.
-> - **Why this year, and not next?** The only writing on the page. It comes back in Working back,
->   above the question about December.
-> - **The month it starts in.** The slip shows the twelve months with what's already in each: their dates, and which of the other two starts then. The three rows of
->   months sit under each other, so starting everything in January is there to see. It shows on the slip for working back.
+> 1. **Choose from a handful.** "If only one of these moved in 2027, which would it be?" offers only the hopes they pictured on pages 20
+>    and 21, with the rest of the map behind "Something else from my map" (it's open already if they pictured fewer than three). The
+>    order means something: the first is the one they'd keep if they could only keep one. "Two is enough" is as good an answer
+>    as a third.
+> 2. **Make it the size of a year.** "It's December 2027. What's true of this now?", with "Something you could say yes or no to on 31 December."
+>    Next waits for this line, the only place in the book that does. If they can't say, "Choose another" goes back. So "Still
+>    surfing at sixty" becomes "I've surfed every month". It's the question Working back used to open on, moved, not a new one.
+> 3. **Why this year, and not next?**, and **the month it starts in**: twelve months with what's already in each, their dates and
+>    which of the other two starts then. The page only says "Starts in April".
 >
-> What's true by December is asked in Working back, not here. Answers: `c6.three` (in order, `{ title, tag, four? }`, `four` being the place of the value, or -1 for none), `c6.plan.<n>.why`,
-> `c6.plan.<n>.start` (the month's name). They move with their goal when the three change.
+> **What it's for.** The four things they value most (page 23) stay in sight while they choose, in their colours from the board, with
+> each choice under the one it's for. Where only one of the four fits that part of the map it goes there by itself; otherwise the
+> slip asks "Which of these is it for?", and "None of them" is an answer. Pressing one under its value asks again. If all
+> three leave out two or more of the four, the third's December slip says so: "Your three leave out Family and Adventure. Are you happy
+> with that?" It doesn't stop them. On the page each has its value beside it, or its part of life if it's for none.
+>
+> **Changing one.** Pressing its name asks "Which one instead?". One that's already in the three swaps places with it, and "Take it out"
+> leaves a gap to fill. What was written goes with its goal, and comes back if it's chosen again.
+>
+> Answers: `c6.three` (in order, `{ title, tag, four? }`, `four` being the place of the value, or -1 for none), `c6.plan.<n>.dec`,
+> `.why` and `.start` (the month's name). They move with their goal when the three change.
 
-> **Part VI, leave and what the year is for (26 Dec, Vince).** Page 31, and the end of the part.
+> **Part VI, leave and what the year is for (26 Dec, Vince; pared back that night).** Page 31, and the end of the part.
 >
-> - **Leave in 2026.** Two at most, where it was three: three starting and three stopping is too much at once. It begins from
->   their three ("Your three need room. What stays in 2026?"), with what wore them down on page 8 to choose from, or their
->   own. It's crossed out on the page as they choose it.
+> - **Leave in 2026.** One thing, about their three: "What has to go, to make room for these?", with the three and their months above it, and
+>   what wore them down on page 8 to choose from, or their own. It was two at most, and three before that. An older book that has
+>   a second keeps it. It's crossed out on the page as they choose it.
 > - **What did it give you?** The question that makes this more than a resolution. People keep doing it because it does
 >   something for them, so **"So instead, you'll…"** comes straight after, with one hint: something that gives you the same, and
 >   costs you less.
-> - **2027 is for.** The biggest writing on the page, and the last thing in the part. The slip shows their three, what they're
->   leaving and what page 10 says the year taught them, so they're summing up. It's on the fridge sheet too.
+> - **2027 is for.** One line of 34 letters in the biggest writing on the page, and the last thing in the part. The slip has their three
+>   December lines and what page 10 says the year taught them, so they're summing up and not starting again. The December lines
+>   aren't printed here: they're on the page opposite. It's on the fridge sheet and the last page too.
 >
-> Answers: `c6.leave` (`{ t, gave, instead }`, two rows; the first can be blank), `c6.yearFor`.
+> Answers: `c6.leave` (`{ t, gave, instead }`), `c6.yearFor`.
 >
 > Part VII's answers are kept under `c7.` rather than here, because finishing a part dries everything stored under it. `c6.plan`
-> keeps only `.why` and `.start`.
+> keeps only `.dec`, `.why` and `.start`.
 
 > **Part VII, Working back (26 Dec, Vince).** Pages 32 to 35, reviewed whole. It turns the three into a week they could keep up, and
 > it assumes that some weeks they won't.
 >
-> - **Back from December (32–33).** A path for each of the three, across both pages, filled in from the far end. "It's December
->   2027. What's true of this now?", with why it's this year above the line. Then "For that to be true, where are you by
->   September?", then March, then **the very first thing they do**, in under an hour. Each question shows the answer before it.
+> - **Back from December (32–33).** A path for each of the three, across both pages, filled in from the far end. What's true by
+>   December is there already, from page 30. "For that to be true, where are you by September?" comes first, with that line and why
+>   it's this year above it, then March, then **the very first thing they do**, in under an hour. Each question shows the answer before it.
 > - **A path starts when its goal does.** The month from page 30 decides which stops there are: a goal that starts in September
 >   isn't asked where it is by March, and the line before it is only dots. The first step is printed under the month it's in.
 > - **On a phone** page 32 holds all three paths, one after another with December at the top, and page 33 is passed over. In print
@@ -619,7 +626,7 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 > Gone: the page for the first week (the first step is on the path), "Across my life" and the guides that went with it, "is
 > anything pulling against something else", when they'll tell their person, and the switch for the season dates.
 >
-> Answers: `c7.plan.<n>.dec`, `.s1`, `.s0`, `.week`, `.days`, `.least`; `c7.first.<n>.step`; `c7.keep`, `c7.tues`, `c7.stop`, `c7.sign`;
+> Answers: `c7.plan.<n>.s1`, `.s0`, `.week`, `.days`, `.least`; `c7.first.<n>.step`; `c7.keep`, `c7.tues`, `c7.stop`, `c7.sign`;
 > `c7.corner.name`, `.asks`. The ones by number move with their goal when the three change.
 
 ### 5.7 Chapter VI · Into the year (about 10 min, 6 steps)
@@ -702,7 +709,7 @@ with two more pages of notes to keep the count.
 | 23 | (none yet) | **Part V, My board:** the four things I value most in a good life |
 | 24–25 | (none yet) | The board, a collage across both pages, a quarter for each of the four; the five-year line; "Part V written" |
 | 26–29 | (none yet) | **Part VI, This year:** what the year already holds, three months to a page, with a mark on each day that's taken |
-| 30 | (none yet) | My three for 2027, from the map: the most important first, why this year, and the month each starts in |
+| 30 | (none yet) | My three for 2027, the most important first: what's true of each by December, why this year, and the month it starts in |
 | 31 | (none yet) | Leave in 2026, what 2027 is for, "Part VI written" |
 | 32–33 | (none yet) | **Part VII, Working back:** the three paths, from December back to the first step |
 | 34 | (none yet) | An ordinary week in 2027, and whether I could keep it up |

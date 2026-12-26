@@ -376,7 +376,6 @@ button.pl-branch { cursor: text; border-radius: 2px; }
 .pl-sofar dt { flex: none; width: 104px; font-size: 12.5px; line-height: 22px; color: var(--ink-3); }
 .pl-sofar dd { margin: 0; min-width: 0; font-family: var(--font-newsreader), Newsreader, Georgia, serif; font-size: 16px; line-height: 22px; overflow-wrap: anywhere; }
 .pl-sofar dd span { display: block; }
-.pl-asking { min-height: 2.4em; text-wrap: balance; }
 /* What they value most, over the map while they choose their three, in the board's colours. */
 .pl-weigh { position: sticky; top: -18px; z-index: 1; margin: 0 -18px -8px; padding: 6px 18px 8px; background: #fffaf0; }
 .pl-valued { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 6px; margin-top: 6px; }
@@ -413,6 +412,16 @@ button.pl-branch { cursor: text; border-radius: 2px; }
 .pl-hope i { position: relative; display: inline-block; max-width: 100%; font-style: normal; overflow-wrap: anywhere; }
 .pl-hope b { position: absolute; left: -13px; top: -4px; font-family: var(--font-poppins), Poppins, system-ui, sans-serif; font-weight: 400; font-size: 11px; line-height: 14px; color: var(--rust); }
 .pl-hope:hover:not([disabled]) { color: var(--rust); }
+/* The few to choose from first, one to a line. */
+.pl-hand { display: flex; flex-direction: column; }
+.pl-hand > .pl-flabel { padding-bottom: 6px; }
+.pl-slip .pl-hand .pl-hope { width: 100%; padding: 7px 0 7px 20px; border-top: 1px solid rgba(60, 45, 30, 0.14); font-size: 18.5px; line-height: 26px; }
+.pl-hand .pl-hope b { left: 0; top: 4px; }
+.pl-ways { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; }
+.pl-ways:empty { display: none; }
+.pl-numbered { list-style: none; margin: 0; padding: 0; font-family: var(--font-newsreader), Newsreader, Georgia, serif; font-size: 17px; line-height: 23px; font-style: italic; }
+.pl-numbered li { display: flex; gap: 12px; padding: 7px 0; border-top: 1px solid rgba(60, 45, 30, 0.14); overflow-wrap: anywhere; }
+.pl-numbered b { flex: none; width: 14px; font-weight: 400; font-style: normal; color: var(--rust); }
 .pl-hope[disabled] { cursor: default; color: var(--ink-3); }
 /* What branches off a hope, beside it and at the end of a line, as on the map. */
 .pl-offs { flex-basis: 100%; display: flex; align-items: flex-start; }
@@ -431,12 +440,8 @@ button.pl-branch { cursor: text; border-radius: 2px; }
 .pl-slip .pl-daypart:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; border-radius: 2px; }
 .pl-slip .pl-hope:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; border-radius: 2px; }
 .pl-slip[data-side="foot"] .pl-hope { padding: 9px 0; }
+.pl-slip[data-side="foot"] .pl-hand .pl-hope { padding-left: 20px; }
 .pl-slip[data-side="foot"] .pl-area > span { line-height: 42px; }
-.pl-slip .pl-area.pl-gots { border-top: 0; margin-bottom: -12px; }
-.pl-slip .pl-told:has(+ .pl-gots) { margin-bottom: -8px; }
-.pl-slip:not([data-side="foot"]) .pl-gots ~ div .pl-area { padding: 2px 0; }
-.pl-slip .pl-area.pl-gots > span { line-height: 18px; padding-top: 4px; text-wrap: balance; }
-.pl-slip[data-side="foot"] .pl-area.pl-gots > span { padding-top: 12px; }
 /* something they said earlier, above the line that leans on it */
 .pl-told em { display: block; text-wrap: balance; margin-top: 1px; font-family: var(--font-newsreader), Newsreader, Georgia, serif; font-size: 17px; line-height: 23px; color: var(--ink); overflow-wrap: anywhere; }
 .pl-held-one { display: flex; align-items: baseline; gap: 12px; }

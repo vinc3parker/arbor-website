@@ -3,7 +3,7 @@ import { canSeal, current, isDry, list, longDate, rows, str, type Book, type Cha
 import { AREAS5, ASKS, CHAPTERS, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, NOW, VALUE_ROWS, SCENE, THEN, WEEKDAY, type SceneId, type ThenId } from "@/lib/planner/content";
 import {
   aboutMe, areaOf, cameBefore, knownBefore, MONTH_NAMES, MONTH_SHORT, capital, dateTitle, goals, heldDays, heldIn, leaving, listedBefore, livedBefore, moreOf, months, pastYear,
-  remembered, startsAt, startsIn, stopPath, stops, things, values, type Goal, type Stop,
+  remembered, startsAt, startsIn, stopPath, stops, things, values, type Stop,
 } from "@/lib/planner/derive";
 import { waits } from "@/lib/planner/places";
 import { HUE, four, fourLike } from "@/lib/planner/board";
@@ -675,29 +675,6 @@ function ScenePage({ b }: { b: Book }) {
 }
 
 /** One of the few they've chosen: its number, its name on a line with the part of life it's from, and what they write under it. */
-function Chosen({ n, name, part, hue, children }: { n: number; name: string; part?: string; /** The colour of the one of their four it's for. */ hue?: string; children: ReactNode }) {
-  const { narrow } = useContext(PageCtx);
-  const [size] = narrow ? [21] : sized(name, { w: 372, size: 21, line: 24 });
-  // Under the line where there's width for it, so a long one of theirs keeps its size.
-  const tag = part && (
-    <span style={{ flex: "none", display: "flex", alignItems: "center", gap: 6, ...(narrow ? { marginLeft: "auto" } : { position: "absolute", right: 0, top: 4 }), fontFamily: SANS, fontSize: 12, lineHeight: "18px", color: hue ? "#4d3f30" : "#8a4f1c" }}>
-      {hue && <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 2, background: hue, boxShadow: "0 0 0 1px rgba(60,45,30,.2)" }} />}{part}
-    </span>
-  );
-  return (
-    <div style={{ display: "flex", gap: 14 }}>
-      <span aria-hidden="true" style={{ flex: "none", width: 22, fontSize: 34, lineHeight: "40px", color: "#8a4f1c" }}>{n}</span>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: narrow ? "0 12px" : 12, flexWrap: narrow ? "wrap" : undefined, minHeight: 40, paddingBottom: 5, borderBottom: "1.5px solid #8a4f1c" }}>
-          <span style={{ minWidth: 0, fontSize: size, lineHeight: 1.15, overflowWrap: "anywhere" }}>{name}</span>
-          {narrow && tag}
-        </div>
-        <div style={{ position: "relative", paddingTop: 3 }}>{!narrow && tag}{children}</div>
-      </div>
-    </div>
-  );
-}
-
 /** How old they and the people closest to them will be, in a row. The page adds the five years. */
 function Ages({ b }: { b: Book }) {
   const { narrow } = useContext(PageCtx);
@@ -840,42 +817,61 @@ function CalendarPage({ b, n }: { b: Book; n: number }) {
   );
 }
 
-/** The year along one line, with the month something starts in ringed. */
-function StartsIn({ month }: { month: string }) {
+/** A question on a page, and something small of theirs at the far end of its line. */
+const Asked = ({ q, children }: { q: string; children?: ReactNode }) => (
+  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0 10px", lineHeight: "20px" }}>
+    <span style={{ ...ask, lineHeight: "20px" }}>{q}</span>
+    {children && <span style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: "auto", fontFamily: SANS, fontSize: 12, color: "#4d3f30" }}>{children}</span>}
+  </div>
+);
+
+/** One of the three: what it is, what's true of it by December, why it's this year and when it starts. The next one to choose is lit, not every empty one. */
+function OneOfThree({ b, i }: { b: Book; i: number }) {
   const { narrow } = useContext(PageCtx);
-  const [was] = useState(month);
+  const g = goals(b)[i];
+  const next = goals(b).length;
+  const name = capital(g?.title);
+  const m = g ? startsIn(b, i) : -1;
+  // The one of their four it's for, in its colour on the board. One that's for none of them has its part of life.
+  const value = g?.four != null ? four(b)[g.four] : "";
+  const [size] = narrow ? [21] : sized(name, { w: 407, size: 21, line: 28 });
+  const title = (
+    <div style={{ display: "flex", gap: 14, minHeight: 38 }}>
+      <span aria-hidden="true" style={{ flex: "none", width: 22, fontSize: 34, lineHeight: "38px", color: "#8a4f1c" }}>{i + 1}</span>
+      <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "flex-end", paddingBottom: 4, borderBottom: "1.5px solid #8a4f1c", fontSize: size, lineHeight: 1.2, overflowWrap: "anywhere" }}><span style={{ minWidth: 0 }}>{name}</span></div>
+    </div>
+  );
+  const dec = (
+    <>
+      <Asked q={`By December ${b.year}`}>{g && (value ? <><span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 2, background: TILE[HUE[g.four!]][0], boxShadow: "0 0 0 1px rgba(60,45,30,.2)" }} />{value}</> : areaOf(g))}</Asked>
+      <Put b={b} path={stopPath(i, "dec")} />
+    </>
+  );
+  const why = (
+    <>
+      <Asked q="Why this year, and not next?">{m >= 0 && `Starts in ${(narrow ? MONTH_SHORT : MONTH_NAMES)[m]}`}</Asked>
+      <Put b={b} path={`c6.plan.${i}.why`} />
+    </>
+  );
+  const under: CSSProperties = { marginLeft: 36, paddingTop: 3 };
+  const pick = (n: number) => (n ? `pick.${n}` : "three");
+  const style = { marginTop: i ? 20 : 14 };
+  if (!g) return <Spot k={pick(next)} lit={i === next} pen={i === next} label={`Choose my ${ORDER[next].toLowerCase()}`} style={style}>{title}<div style={under}>{dec}</div><div style={under}>{why}</div></Spot>;
   return (
-    <div style={{ display: narrow ? undefined : "flex", alignItems: "center", marginTop: 9 }}>
-      <span style={{ ...ask, display: "block", width: 42, flex: "none", lineHeight: "20px" }}>Starts</span>
-      <div style={{ flex: 1, display: "grid", gridTemplateColumns: `repeat(${narrow ? 6 : 12}, 1fr)`, textAlign: "center", fontFamily: SANS, fontSize: narrow ? 13 : 11.5, lineHeight: narrow ? "30px" : "24px", color: "#5b4a36" }}>
-        {MONTH_SHORT.map((m, i) => (
-          <span key={m}><span style={{ position: "relative", display: "inline-block" }}>{m}{month === MONTH_NAMES[i] && <NameRing fresh={was !== month} by={narrow ? 8 : 4.5} style={{ top: narrow ? 2 : 1, height: narrow ? 26 : 22 }} />}</span></span>
-        ))}
-      </div>
+    <div style={style}>
+      <Spot k={pick(i)} label={`${g.title}: change it`}>{title}</Spot>
+      <Spot k={`dec.${i}`} label={`${g.title}: by December ${b.year}`} style={under}>{dec}</Spot>
+      <Spot k={`mine.${i}`} label={`${g.title}: why this year, and when it starts`} style={under}>{why}</Spot>
     </div>
   );
 }
 
-/** Their three for the year, from the map: the one that matters most first, why it's this year, and the month it starts in. */
+/** Their three for the year, the one that matters most first. */
 function ThreePage({ b }: { b: Book }) {
-  const three = goals(b);
-  // Beside each, the one of their four it's for, in its colour on the board. One that's for none of them has its part of life.
-  const valued = (g?: Goal) => { const t = g?.four != null ? four(b)[g.four] : ""; return t ? { part: t, hue: TILE[HUE[g!.four!]][0] } : { part: areaOf(g) }; };
   return (
     <Page b={b} n={30} part="Part VI · This year" gap={0}>
-      <Spot k="three" label="Choose my three from my map" style={{ marginTop: 8 }}><Head title={`My three for ${b.year}`}>From my map. First, the one I’d keep if I could only keep one.</Head></Spot>
-      {[0, 1, 2].map((i) => {
-        const g = three[i];
-        return (
-          <Spot key={i} k={g ? `mine.${i}` : "three"} pen={!!g} label={g ? `${g.title}: why this year, and when it starts` : "Choose my three from my map"} style={{ marginTop: i ? 26 : 16 }}>
-            <Chosen n={i + 1} name={capital(g?.title)} {...valued(g)}>
-              <div style={{ ...ask, lineHeight: "20px" }}>Why this year, and not next?</div>
-              <Put b={b} path={`c6.plan.${i}.why`} />
-              <StartsIn month={g ? str(b, `c6.plan.${i}.start`) : ""} key={g?.title} />
-            </Chosen>
-          </Spot>
-        );
-      })}
+      <Head title={`My three for ${b.year}`} style={{ marginTop: 8 }}>First, the one I’d keep if I could only keep one.</Head>
+      {[0, 1, 2].map((i) => <OneOfThree key={i} b={b} i={i} />)}
     </Page>
   );
 }
@@ -888,7 +884,8 @@ function PathStop({ b, i, s, style }: { b: Book; i: number; s: Stop; style?: CSS
   return (
     <Spot k={`${s}.${i}`} label={`${goals(b)[i]?.title ?? `My ${ORDER[i].toLowerCase()}`}: ${when}`} style={style}>
       <div style={{ ...ask, lineHeight: "20px" }}>{when}</div>
-      <Put b={b} path={stopPath(i, s)} />
+      {/* December is copied from page 30, in the room there is for it here. */}
+      <Put b={b} path={stopPath(i, s)} {...STOP} />
     </Spot>
   );
 }
@@ -1006,13 +1003,15 @@ function LeftBehind({ b, i }: { b: Book; i: number }) {
 
 /** Part VI ends here: what makes room for their three, then the whole year in a line. */
 function LeavePage({ b }: { b: Book }) {
+  const { narrow } = useContext(PageCtx);
   return (
     <Page b={b} n={31} part="Part VI · This year" gap={0}>
-      <Head title={`Leave in ${b.year - 1}`} style={{ marginTop: 8 }}>Two at most. Each gave me something, or I’d have stopped.</Head>
-      {[0, 1].map((i) => <LeftBehind key={i} b={b} i={i} />)}
-      <Spot k="yearFor" label={`${b.year} is for`} style={{ margin: "44px 0 24px", textWrap: "balance" }}>
-        <div style={{ fontSize: 31, lineHeight: 1.2, marginBottom: 6 }}>{b.year} is for</div>
-        <Put b={b} path="c6.yearFor" />
+      <Head title={`Leave in ${b.year - 1}`} style={{ marginTop: 8 }}>One thing, to make room for my three.</Head>
+      <LeftBehind b={b} i={0} />
+      {leaving(b)[1]?.t && <LeftBehind b={b} i={1} />}
+      <Spot k="yearFor" label={`${b.year} is for`} style={{ margin: narrow ? "56px 0 40px" : leaving(b)[1]?.t ? "44px 0 24px" : "96px 0 24px" }}>
+        <div style={{ fontSize: 33, lineHeight: 1.2 }}>{b.year} is for</div>
+        <Put b={b} path="c6.yearFor" {...(narrow && { size: 22 })} />
       </Spot>
       <Written b={b} ch="c6" />
     </Page>

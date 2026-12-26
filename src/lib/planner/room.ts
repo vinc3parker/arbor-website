@@ -193,11 +193,13 @@ const SPACES: [RegExp, Space][] = [
   [/^c4\.letter\.worry$/, { w: 443, n: 2 }],
   [/^c4\.letter\.advice$/, { w: 443, n: 3 }],
 
-  [/^c6\.yearFor$/, { w: 443, n: 2, size: 25, line: 38, most: 110 }], // it's in the middle of the board too
+  // One line in big writing: it sums the year up. A longer one from before is set smaller.
+  [/^c6\.yearFor$/, { w: 443, size: 28, line: 46, most: 34 }],
   [/^c6\.honest\.\d\.smaller$/, GOAL],
   [/^c6\.leave\.\d\.t$/, LEAVE],
   [/^c6\.leave\./, { w: 321, size: 16.5 }],
-  [/^c7\.(plan\.\d\.(dec|s0|s1)|first\.\d\.step)$/, STOP],
+  [/^c6\.plan\.\d\.dec$/, { w: 407, n: 2, size: 17.5, line: 25, most: STOP.most }], // it's a stop on page 33 too
+  [/^c7\.(plan\.\d\.(s0|s1)|first\.\d\.step)$/, STOP],
   [/^c7\.plan\.\d\.week$/, { w: 296, size: 16, line: 22, most: 60 }],
   [/^c7\.plan\.\d\.least$/, { w: 420, size: 16.5, most: 70 }],
   [/^c6\.plan\.\d\.why$/, { w: 407, n: 2, size: 16, line: 23, most: 130 }],

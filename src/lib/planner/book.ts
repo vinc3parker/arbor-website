@@ -212,8 +212,8 @@ export function normalise(b: Book): Book {
   const { "notes.28": one, "notes.29": two, "notes.2": last, ...answers } = b.answers ?? {};
   // Their dates were in the last part until 26 December. They're on the calendar that opens Part VI now.
   if ("c7.dates.extra" in answers) { answers["c6.dates"] ??= answers["c7.dates.extra"]; delete answers["c7.dates.extra"]; }
-  // So were the paths, the week and the hard days, but the other way: they were in Part VI, and are in Part VII now.
-  const moved = <V>(from: Record<string, V>): Record<string, V> => Object.fromEntries(Object.entries(from).map(([k, v]) => [k.replace(/^c6\.plan\.(\d+|#)\.(dec|s0|s1|week|days|stop|ill)$/, "c7.plan.$1.$2"), v]));
+  // So were the paths, the week and the hard days, but the other way: they were in Part VI, and are in Part VII now. All but December, which went with them and came back.
+  const moved = <V>(from: Record<string, V>): Record<string, V> => Object.fromEntries(Object.entries(from).map(([k, v]) => [k.replace(/^c6\.plan\.(\d+|#)\.(s0|s1|week|days|stop|ill)$/, "c7.plan.$1.$2").replace(/^c7\.plan\.(\d+|#)\.dec$/, "c6.plan.$1.dec"), v]));
   if (Array.isArray(answers["c6.aside"])) answers["c6.aside"] = answers["c6.aside"].map((a) => ({ ...a, answers: moved(a?.answers ?? {}), crossings: moved(a?.crossings ?? {}) }));
   const notes = [one, two, answers["notes.30"], last].filter((x) => typeof x === "string" && x.trim()).join("\n\n");
   return {

@@ -23,6 +23,8 @@ export interface Place {
   exists?: (b: Book) => boolean;
   /** Someone else has the answer. They pass it on the way through, but nothing waits for it. */
   later?: boolean;
+  /** They can't go on without it: something to choose, or a line that shows whether what they chose is the right size. */
+  must?: "choose" | "write";
   /** The line that heads a part. It sums the part up, so it waits until the rest is written. */
   last?: boolean;
 }
@@ -132,22 +134,28 @@ export const PLACES: Place[] = [
   { k: "born", page: 26, label: "birthdays", empty: (b) => !held(b).some((d) => markOf(d) === "cake") },
   ...MONTH_NAMES.map((_, i): Place => ({ k: `born.${i}`, page: monthPage(i), label: "birthdays", aside: true, empty: () => false })),
   ...MONTH_NAMES.map((m, i): Place => ({ k: `held.${i}`, page: monthPage(i), label: i ? m : "other dates", aside: i > 0, empty: (b) => !held(b).some((d) => markOf(d) !== "cake") })),
-  { k: "three", page: 30, label: "choose my three", empty: none("c6.three") },
-  ...upTo(3, (i) => ({ k: `mine.${i}`, page: 30, label: i ? `the ${nth[i]}` : "why this year", exists: (b) => i < goals(b).length, empty: cells("c6.plan", i, "why", "start") })),
-  { k: "leave.0", page: 31, label: "leave behind", empty: (b) => !leaving(b)[0]?.t },
-  { k: "leave.1", page: 31, label: "one more", empty: (b) => !leaving(b)[1]?.t },
+  // Each of the three is chosen, made the size of a year, and given its reason and its month, before the next one is. A place
+  // to choose is only on the way through while it's free. Two is enough, so nothing waits for a third.
+  ...[0, 1, 2].flatMap((i): Place[] => [
+    { k: i ? `pick.${i}` : "three", page: 30, label: i ? `the ${nth[i]}` : "choose my three", must: "choose", exists: i ? (b) => goals(b).length === i : undefined, later: i === 2, empty: (b) => goals(b).length <= i },
+    { k: `dec.${i}`, page: 30, label: i ? `the ${nth[i]}` : "by December", must: "write", exists: (b) => i < goals(b).length, empty: none(stopPath(i, "dec")) },
+    { k: `mine.${i}`, page: 30, label: "why this year", exists: (b) => i < goals(b).length, empty: cells("c6.plan", i, "why", "start") },
+  ]),
+  { k: "leave.0", page: 31, label: "what goes", empty: (b) => !leaving(b)[0]?.t },
+  // It was two at most until the evening of 26 December. A second one is kept where there is one.
+  { k: "leave.1", page: 31, label: "one more", exists: (b) => !!leaving(b)[1]?.t, empty: () => false },
   // What the year is for is the last thing they know, so it's the last thing in the part.
-  { k: "yearFor", page: 31, label: "what the year is for", empty: none("c6.yearFor"), aside: true, last: true },
+  { k: "yearFor", page: 31, label: "what 2027 is for", name: (b) => `what ${b.year} is for`, empty: none("c6.yearFor"), aside: true, last: true },
   finish("c6", 31),
 
-  // Part VII works back: each of the three from December to its first step, then the week they come down to, then the hard days.
+  // Part VII works back: each of the three from the December they've written to its first step, then the week they come down to, then the hard days.
   ...[0, 1, 2].flatMap((i) => [
-    onPath(i, "dec", 33, i ? `the ${nth[i]}` : "back from December"),
-    onPath(i, "s1", 33, "September"),
+    { ...onPath(i, "dec", 33, "by December"), aside: true },
+    onPath(i, "s1", 33, i ? `the ${nth[i]}` : "back from December"),
     onPath(i, "s0", 32, "March"),
     // It's under the month it starts in, so it can be on either page.
     onPath(i, "first", 32, "the first step", (b) => startsAt(b, i) < 2),
-    onPath(i, "first", 33, "the first step", (b) => startsAt(b, i) === 2),
+    { ...onPath(i, "first", 33, "the first step", (b) => startsAt(b, i) === 2), name: (b: Book) => (stops(b, i)[1] !== "first" ? "" : i ? `the ${nth[i]}` : "back from December") },
   ]),
   ...upTo(3, (i) => ({ k: `week.${i}`, page: 34, label: i ? `the ${nth[i]}` : "my week", exists: forGoal(i), empty: cells("c7.plan", i, "week", "days") })),
   { k: "keep", page: 34, label: "a tired week", empty: none("c7.keep") },
@@ -260,4 +268,4 @@ export function written(b: Book, ch: ChapterId): number {
 }
 
 /** How long each part's pill is, beside the others. Nearly the same, and a bit longer for a part with more questions. */
-export const LENGTHS: Record<ChapterId, number> = { c1: 19, c2: 14.5, c3: 12, c4: 14.1, c5: 11, c6: 13, c7: 15 };
+export const LENGTHS: Record<ChapterId, number> = { c1: 19, c2: 14.5, c3: 12, c4: 14.1, c5: 11, c6: 13, c7: 14.3 };

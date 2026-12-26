@@ -22,12 +22,12 @@ export interface PageView {
 }
 export const PageCtx = createContext<PageView>({});
 
-/** A place on the page to write. Where one place is in a few pieces, `pen` is off for all but the first. */
-export function Spot({ k, label, children, style, pen = true }: { k: string; label: string; children?: ReactNode; style?: CSSProperties; pen?: boolean }) {
+/** A place on the page to write. Where one place is in a few pieces, `pen` is off for all but the first. `lit` is off for one that only leads to the same slip as another. */
+export function Spot({ k, label, children, style, pen = true, lit = true }: { k: string; label: string; children?: ReactNode; style?: CSSProperties; pen?: boolean; lit?: boolean }) {
   const { on, next, pick } = useContext(PageCtx);
   if (!pick) return <div style={style}>{children}</div>;
   return (
-    <div className="pl-spot" data-spot={k} data-on={on === k || undefined} style={style}>
+    <div className="pl-spot" data-spot={lit ? k : undefined} data-on={(lit && on === k) || undefined} style={style}>
       {children}
       {pen && !on && next === k && (
         <svg className="pl-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L16.6 4a1.6 1.6 0 0 1 2.3 0l1.1 1.1a1.6 1.6 0 0 1 0 2.3L8.6 18.8 4 20zM14.8 5.8l3.4 3.4" /></svg>

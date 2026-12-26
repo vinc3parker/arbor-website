@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { canSeal, str, type Book, type ChapterId } from "@/lib/planner/book";
+import { canSeal, isDry, str, type Book, type ChapterId } from "@/lib/planner/book";
 import { CHAPTER_BY_ID } from "@/lib/planner/content";
-import { finishes, locked, withMark, type Place } from "@/lib/planner/places";
+import { chapterOfPage, finishes, locked, withMark, type Place } from "@/lib/planner/places";
 import { SlipBody } from "./Slips";
 import { Ctx, useBook } from "./ui";
 import { bringAcross } from "./book/across";
@@ -87,17 +87,20 @@ export function Slip({ place, wide, acts }: { place: Place; wide: boolean; acts:
     : ending && book.dry[ending] ? (canSeal(book) ? { label: "On to the last page", go: acts.toSeal } : { label: "Back to contents", go: acts.toContents })
     : acts.next;
 
+  // Choosing moves on by itself, so there's no button until something's chosen, and a goal waits for its line about December.
+  const must = main === acts.next && !isDry(book, `${chapterOfPage(page)}.`) && place.empty(book) ? place.must : undefined;
+
   return (
     <div
       ref={el} className="pl-slip" data-night={sky || undefined} role="dialog" aria-label={place.name?.(book) || place.label} tabIndex={-1} data-side={wide ? (page % 2 && !sky ? "left" : "right") : "foot"}
-      onKeyDown={(e) => { if (e.key === "Escape") acts.close(); else if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && main && !ending && !done) { e.preventDefault(); main.go(); } }}
+      onKeyDown={(e) => { if (e.key === "Escape") acts.close(); else if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && main && !ending && !done && !must) { e.preventDefault(); main.go(); } }}
     >
       {first ? <p className="pl-slipnote">You can write this once “{CHAPTER_BY_ID[first].part.split(" · ")[1]}” is finished. Have a look around as much as you like.</p> : (
         <Ctx.Provider value={{ ...writing, turnTo: acts.to }}><SlipBody key={k} k={k} /></Ctx.Provider>
       )}
       <div className="pl-slipfoot">
         {sky && main ? <span /> : <button type="button" className={sky ? "pl-link pl-link--light" : "pl-link"} onClick={acts.close}>{sky || (ending && !book.dry[ending]) ? "Not yet" : "Done"}</button>}
-        {main && <button type="button" className="pl-btn" onClick={main.go}>{main.label}</button>}
+        {main && must !== "choose" && <button type="button" className="pl-btn" disabled={!!must} onClick={main.go}>{main === acts.next && place.must === "choose" ? "Next: by December" : main.label}</button>}
       </div>
     </div>
   );
