@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef } from "react";
 import type { Book } from "@/lib/planner/book";
 import { BoardInside, BookBlock, Cover } from "./Cover";
 import { markPage } from "@/lib/planner/places";
+import { sideInSight } from "./book/across";
 import { InsideCover, spreadAt, spreadOf, tabLabel } from "./OpenBook";
 
 /** Where something sits on the screen: its middle and its size. */
@@ -14,8 +15,8 @@ export type Move = { id: number } & (
   | { kind: "open"; from: Place }
   /** The finished book, open at `at`, closes and comes to the middle. */
   | { kind: "close"; at: string; from: Place }
-  /** A page turns, from one spread to a later one. Backwards, it plays in reverse. */
-  | { kind: "turn"; first: string; then: string; back: boolean }
+  /** A page turns, from one spread to a later one. Backwards, it plays in reverse. `from` is the page as they left it, if it was drawn at another size. */
+  | { kind: "turn"; first: string; then: string; back: boolean; from?: Place }
 );
 
 export function placeOf(selector: string): Place | null {
@@ -50,7 +51,8 @@ export function BookMove({ book, move, photos, wide, onDone }: { book: Book; mov
 
   useLayoutEffect(() => {
     const el = whole.current!;
-    const held = move.kind === "close" ? move.from : placeOf(".pl-held");
+    // Close up on two pages of a phone, it's the page in sight that it turns to.
+    const held = move.kind === "close" ? move.from : placeOf(sideInSight() ?? ".pl-held");
     const end = move.kind === "close" && placeOf(".pl-finished");
     if (!held || end === null) { done.current(); return; }
     Object.assign(el.style, { left: `${held.x - held.width / 2}px`, top: `${held.y - held.height / 2}px`, width: `${held.width}px`, height: `${held.height}px`, fontSize: `${held.width / 13}px` });
@@ -79,6 +81,12 @@ export function BookMove({ book, move, photos, wide, onDone }: { book: Book; mov
       play(leftLeaf.current, [{ transform: turn(2, -180) }, { transform: turn(2, -180), offset: 0.04, easing: swing }, { transform: turn(2, 0), offset: 0.82 }, { transform: turn(2, 0) }], o);
     } else {
       const o: KeyframeAnimationOptions = { duration: 900, direction: move.back ? "reverse" : "normal" };
+      // From one size of page to another, it comes closer or moves away while the page goes over. Their tops stay level.
+      const p = move.from ?? (sideInSight() && { ...held, x: window.innerWidth / 2, width: window.innerWidth - 32 });
+      if (p) {
+        el.style.transformOrigin = "50% 0";
+        play(el, [{ transform: `translateX(${p.x - held.x}px) scale(${p.width / held.width})`, easing: glide }, { transform: still }], { duration: 900 });
+      }
       play(board.current, [{ transform: turn(1, -180, OVER) }, { transform: turn(1, -180, OVER) }], o);
       play(leftLeaf.current, [{ transform: turn(2, -180) }, { transform: turn(2, -180) }], o);
       play(rightLeaf.current, [{ transform: turn(3, 0), easing: swing }, { transform: turn(3, -180) }], o);

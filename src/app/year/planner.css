@@ -198,6 +198,18 @@
   .pl-held { margin-left: var(--w); }
 }
 
+/* on a phone, close up on two pages that are drawn as one (book/across.ts): the same open book, wider than the screen, slid
+   from one side to the other. A page is a little wider than the screen, so its words can be read and the next one shows. */
+.pl-spread[data-pan] { --w: clamp(336px, 105vw, 520px); align-items: flex-start; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-user-select: none; user-select: none; cursor: grab; }
+.pl-spread[data-pan]::-webkit-scrollbar { display: none; }
+.pl-spread[data-pan]:active { cursor: grabbing; }
+.pl-spread[data-pan] input { -webkit-user-select: text; user-select: text; }
+.pl-spread[data-pan] .pl-held { flex: none; margin-left: calc(var(--w) + 13px); }
+/* the table past the far edge of the book */
+.pl-spread[data-pan]::after { content: ""; flex: none; width: calc(var(--w) * 2 + 29px); height: 1px; }
+.pl-spread[data-pan] .pl-tab { right: 109%; }
+.pl-spread[data-pan] .pl-held > .pl-corner[data-side="back"] { left: -100%; }
+
 /* the contents page: a list to tap, set like print */
 .pl-sheet { container-type: inline-size; position: relative; overflow: clip; box-sizing: border-box; width: 100%; min-height: calc(var(--w, 100%) * 1.42); display: flex; flex-direction: column; background: var(--page); color: var(--ink); }
 .pl-heldright, .pl-heldleft { position: relative; display: flex; min-height: calc(var(--w) * 1.42); }
@@ -237,6 +249,7 @@
 .pl-mark[data-here] i { clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 8px), 0 100%); }
 .pl-spread .pl-mark[data-here] { animation: pl-lay 520ms cubic-bezier(0.3, 0.9, 0.25, 1); }
 @keyframes pl-lay { from { height: 24px; } }
+.pl-mark[data-side="left"] { left: auto; right: 5px; }
 button.pl-mark { cursor: pointer; }
 button.pl-mark::after { content: ""; position: absolute; inset: -12px -17px -8px; }
 button.pl-mark:hover i { filter: brightness(1.12); }
@@ -258,8 +271,8 @@ button.pl-mark:hover i { filter: brightness(1.12); }
 .pl .pl-corner:focus-visible { outline-color: var(--rust); outline-offset: -2px; }
 @media (min-width: 760px) {
   .pl-tab { right: 114%; }
-  .pl-mark { width: 18px; left: 5px; }
-  .pl-mark[data-side="left"] { left: auto; right: 5px; }
+  .pl-mark { width: 18px; }
+  .pl-mark[data-side="right"] { left: 5px; }
   .pl-held > .pl-corner[data-side="back"] { left: -100%; }
 }
 
@@ -316,17 +329,6 @@ button.pl-branch { cursor: text; border-radius: 2px; }
 .pl-newbranch { stroke-dasharray: 1; animation: pl-newbranch 450ms ease-out backwards; }
 @keyframes pl-newbranch { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
-/* two pages on a phone, to drag between (Across.tsx) */
-.pl-across { width: 100%; min-width: 0; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-user-select: none; user-select: none; cursor: grab; background: var(--page); }
-.pl-across::-webkit-scrollbar { display: none; }
-.pl-across:active { cursor: grabbing; }
-.pl-across input { -webkit-user-select: text; user-select: text; }
-/* the ribbon stays up in the band, clear of what they drag past it */
-.pl-leaf:has(.pl-across) .pl-mark[data-here] { height: 84px; }
-.pl-acrosshead { position: sticky; left: 20px; width: 290px; display: flex; flex-direction: column; justify-content: center; font-family: var(--font-newsreader), Newsreader, Georgia, serif; }
-.pl-acrosshead div { font-size: 14.5px; line-height: 1.25; color: #f6efe0; }
-.pl-acrosshead h2 { margin: 0; font-weight: 400; font-size: 26px; line-height: 1.15; color: #f6efe0; }
-.pl-acrosshead p { position: absolute; top: calc(100% + 7px); margin: 0; font-size: 15px; line-height: 1.3; color: #5b4a36; text-wrap: balance; }
 .pl-longpage { width: 100%; min-height: 100%; background: var(--page); }
 .pl-slip { position: absolute; z-index: 3; display: flex; flex-direction: column; gap: 16px; padding: 18px 18px 14px; background: #fffaf0; color: var(--ink); border-radius: 3px; box-shadow: 0 0 0 1px rgba(60, 35, 15, 0.08), 0 2px 4px rgba(60, 35, 15, 0.14), 0 18px 36px -10px rgba(60, 35, 15, 0.42); animation: pl-slip 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 .pl .pl-slip:focus-visible { outline: none; }

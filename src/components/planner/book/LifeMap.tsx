@@ -6,7 +6,7 @@ import { MAP, mapRows } from "@/lib/planner/content";
 import { MID, MOST_HOPES, MOST_OFF, branches, kept, layMap, linePath, partsOn, putBranches, roomFor, wet, withWords, type At, type Hope, type Part, type Placed } from "@/lib/planner/map";
 import { withMark } from "@/lib/planner/places";
 import { Ctx, Left, keepTo } from "../ui";
-import { bringAcross } from "./Across";
+import { bringAcross } from "./across";
 import { PageCtx } from "./Spot";
 
 // The map across pages 18 and 19 (docs/arbor-year.md, Part III). It has no slip: they press a part of their life, a branch
@@ -27,6 +27,7 @@ export function LifeMap({ b, n }: { b: Book; n: 18 | 19 }) {
   const [on, setOn] = useState<Writing>();
   const [near, setNear] = useState<number>(); // the part they last wrote in, whose branches can grow another
   const [full, setFull] = useState<number>();
+  const [grow, setGrow] = useState(1);
 
   // A press anywhere else puts the pen down. One on the map does its own thing.
   const busy = !!on || full != null;
@@ -46,7 +47,9 @@ export function LifeMap({ b, n }: { b: Book; n: 18 | 19 }) {
   const open = !!ctx && !!pick;
   const locked = open && !chapterOpen(b, "c3");
   const adds = open && !locked && wet(b);
+  const size = () => { const el = box.current!; if (across) setGrow(Math.max(1, el.offsetWidth / el.getBoundingClientRect().width)); };
   const start = (at: At) => {
+    size();
     const was = branches(b, at.i);
     const one = at.o == null ? was[at.h] : was[at.h]?.off[at.o];
     setFull(undefined);
@@ -75,6 +78,7 @@ export function LifeMap({ b, n }: { b: Book; n: 18 | 19 }) {
   const press = (p: Part) => {
     const all = branches(b, p.i);
     if (all.length < MOST_HOPES) return start({ i: p.i, h: all.length });
+    size();
     setOn(undefined);
     setNear(p.i);
     setFull(p.i);
@@ -82,8 +86,7 @@ export function LifeMap({ b, n }: { b: Book; n: 18 | 19 }) {
 
   const side = (out: number): CSSProperties => (left ? { right: out } : { left: out });
   // On a phone the pages are drawn smaller. What isn't printed on them, but is there to read or press, isn't.
-  const grow = across ? 1 / across : 1;
-  const own = (from: string): CSSProperties => (across ? { transform: `scale(${grow})`, transformOrigin: from } : {});
+  const own = (from: string): CSSProperties => (grow > 1 ? { transform: `scale(${grow})`, transformOrigin: from } : {});
   return (
     <div ref={box} data-lifemap={n} style={{ position: "absolute", inset: 0 }}>
       <svg width={W} height={794} aria-hidden="true" fill="none" stroke="#8a4f1c" strokeWidth={1.5} strokeLinecap="round" style={drawn}>

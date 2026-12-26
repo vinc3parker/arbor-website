@@ -12,6 +12,7 @@ import { Cover, tagSize } from "./Cover";
 import { BookMove, placeOf, type Move } from "./BookMove";
 import { Ending } from "./Ending";
 import { OpenBook, isSpread, spreadAt } from "./OpenBook";
+import { sideInSight } from "./book/across";
 import { TopBar } from "./Shell";
 import { backTo, calm, getFan, setFan, spotOf, type Spot } from "./handoff";
 import { Ctx, useObjectUrls, download } from "./ui";
@@ -177,8 +178,11 @@ export function PlannerApp() {
       const turns = isSpread(was) && isSpread(s) && spreadAt(s, wide) !== spreadAt(was, wide);
       const back = turns && spreadAt(s, wide) < spreadAt(was, wide);
       const [held, closed] = [s === "ready" && isSpread(was) && placeOf(".pl-held"), was === "ready" && s === "contents" && placeOf(".pl-finished")];
+      // Leaving two pages they were close up on, it's the one in sight that turns.
+      const side = sideInSight();
+      const left = side ? (side === ".pl-held" ? "p19" : "p18") : was;
       setMove(calm() ? null
-        : turns ? { id: Date.now(), kind: "turn", first: back ? s : was, then: back ? was : s, back }
+        : turns ? { id: Date.now(), kind: "turn", first: back ? s : left, then: back ? left : s, back, from: (side && placeOf(side)) ?? undefined }
         : held ? { id: Date.now(), kind: "close", at: was, from: held }
         : closed ? { id: Date.now(), kind: "open", from: closed }
         : null);

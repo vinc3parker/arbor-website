@@ -7,7 +7,7 @@ import { CHAPTERS } from "@/lib/planner/content";
 
 export const BAND_H = 92;
 const W = 559;
-export const INK = "#8a4f1c";
+const INK = "#8a4f1c";
 const PAPER = "#f6efe0";
 
 const at = (cx: number, cy: number, r: number, deg: number) => {
@@ -68,12 +68,12 @@ const back = <>
 const PICTURE: Record<ChapterId, ReactNode> = { c1: ring, c2: stars, c3: stones, c4: hills, c6: days, c5: tiles, c7: back };
 
 /** A part that opens across two pages has its name on the left one and its picture on the right: `only` says which this is. */
-export function Band({ ch, title, narrow, style, only }: { ch: ChapterId; title: string; narrow?: boolean; style?: CSSProperties; only?: "title" | "picture" | "neither" }) {
+export function Band({ ch, title, narrow, style, only }: { ch: ChapterId; title: string; narrow?: boolean; style?: CSSProperties; only?: "title" | "picture" }) {
   // On a phone the picture slides off the edge a little, further where the title is long, so it stays clear of the words.
   return (
     <div className="pl-band" style={{ position: "relative", height: BAND_H, flex: "none", overflow: "hidden", background: INK, color: PAPER, display: "flex", flexDirection: "column", justifyContent: "center", gap: 3, ...style }}>
-      {only !== "title" && only !== "neither" && <svg aria-hidden="true" viewBox={`0 0 ${W} ${BAND_H}`} width={W} height={BAND_H} fill={PAPER} style={{ position: "absolute", top: 0, right: narrow ? (ch === "c1" ? -86 : -52) : 0 }}>{PICTURE[ch]}</svg>}
-      {only !== "picture" && only !== "neither" && <>
+      {only !== "title" && <svg aria-hidden="true" viewBox={`0 0 ${W} ${BAND_H}`} width={W} height={BAND_H} fill={PAPER} style={{ position: "absolute", top: 0, right: narrow ? (ch === "c1" ? -86 : -52) : 0 }}>{PICTURE[ch]}</svg>}
+      {only !== "picture" && <>
         <div style={{ position: "relative", fontSize: 17, lineHeight: 1.25 }}>Part {CHAPTERS.find((c) => c.id === ch)!.num}</div>
         <div style={{ position: "relative", fontSize: narrow ? 28 : 34, lineHeight: 1.1 }}>{title}</div>
       </>}

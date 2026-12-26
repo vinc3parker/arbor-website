@@ -324,10 +324,11 @@ After the chapter:
 >   12), so every place on it can be full (`lib/planner/map.ts`, held by a test). An empty part stays on the page and looks finished.
 > - Clearing a line takes it off. One with something still branching off it stays until that's gone, so nothing is lost with it.
 > - Once Part III is finished, each line can be crossed out and written beside on its own (`c3.life.health.1` is its second line).
-> - **On a phone it's the same two pages, dragged between** (Vince, 26 Dec; a map stacked down one page stopped being a map). It
->   opens on the middle, with all eight parts in sight. The title stays put while the pages move under it. Pressing a part slides
->   to where they'll write, and the line to write on is full size. A drag only turns the page from the far end
->   (`book/Across.tsx`).
+> - **On a phone it's still the open book, close up** (Vince, 26 Dec: "it still looks like the web full book, it is just zoomed in to
+>   one side"). The cover, the fold, the ribbon and the page edges are all there. One page fits the screen, and they drag to the
+>   other. It opens on whichever page they came to. Pressing a part slides to where they'll write, and the line to write on is
+>   full size. A drag only turns the page from the book's edge (`book/across.ts`). Tried and dropped: the map stacked down one
+>   page, and both pages inside one page's frame.
 > - Part VI's slip offers both levels. One that branches off another is named for both: "Running: Sub-18 5k".
 >
 > A part is kept as lines, `c3.life.<area>`, and what branches off a hope is on the lines after it, each begun with a tab. A book

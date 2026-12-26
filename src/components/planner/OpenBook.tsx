@@ -6,7 +6,8 @@ import { chosenConstellation } from "@/lib/planner/constellations";
 import { CHAPTERS, CHAPTER_BY_ID, type Chapter } from "@/lib/planner/content";
 import { FIRST_PAGE, LAST_PAGE, carryOn, chapterOfPage, emptyOn, lastToWrite, markPage, pageFrom, placeAfter, placeAt, withMark } from "@/lib/planner/places";
 import { BoardInside, BookBlock } from "./Cover";
-import { BookPage, MapAcross } from "./book/Pages";
+import { endsOf, useAcross } from "./book/across";
+import { BookPage } from "./book/Pages";
 import { STARS_MS } from "./book/Sky";
 import { PageCtx, type PageView } from "./book/Spot";
 import { Slip } from "./Fill";
@@ -16,12 +17,6 @@ const PAGE_W = 559;
 
 /** Something on the board or the map is being moved or worked on, so its keys and drags aren't for turning the page. */
 const onBoard = (at: EventTarget | null) => !!(at as Element | null)?.closest?.("[data-piece],[data-boardtool],[data-mapwrite]");
-
-/** For two pages they drag between: whether they're already as far as it goes, each way. */
-const endsOf = (at: EventTarget) => {
-  const pan = (at as Element).closest("[data-pan]");
-  return pan ? { back: pan.scrollLeft < 2, on: pan.scrollLeft > pan.scrollWidth - pan.clientWidth - 2 } : undefined;
-};
 
 /** A page of the book, scaled to whatever it's put in. */
 function FitPage({ children }: { children: ReactNode }) {
@@ -104,16 +99,16 @@ export const InsideCover = ({ book }: { book: Book }) => (
 /** The open book: at its contents, or at a page ("p6"). */
 export const isSpread = (screen: string) => screen === "contents" || !!pageFrom(screen);
 
-/** The map runs across pages 18 and 19, and the paths across 30 and 31, back and forth. On a phone the first page of each holds both:
- * the map as it is in the book, to drag across, and the paths one after another. */
-const PAIRS = [[18, 19], [30, 31]];
-const pairOf = (n: number) => PAIRS.find((p) => p.includes(n));
-const onPhone = (n: number) => pairOf(n)?.[0] ?? n;
+/** The map is drawn across pages 18 and 19, so a phone has both of them too, close up, to drag between (book/across.ts). */
+const isAcross = (n?: number) => n === 18 || n === 19;
+/** The paths run across 30 and 31, back and forth. On a phone the first of them holds both. */
+const PATHS = [30, 31];
+const onPhone = (n: number) => (PATHS.includes(n) ? PATHS[0] : n);
 
 /** An even page is on the left, as in any book. A phone has room for the one they're on. */
-const pagesShown = (n: number, wide: boolean): number[] => (wide ? [n - (n % 2), n - (n % 2) + 1] : [onPhone(n)]);
+const pagesShown = (n: number, wide: boolean): number[] => (wide || isAcross(n) ? [n - (n % 2), n - (n % 2) + 1] : [onPhone(n)]);
 /** The pages whose places are showing. */
-const placesShown = (n: number, wide: boolean): number[] => ((!wide && pairOf(n)) || pagesShown(n, wide));
+const placesShown = (n: number, wide: boolean): number[] => (!wide && PATHS.includes(n) ? PATHS : pagesShown(n, wide));
 
 /** How far through the book a screen is, so its pages turn the right way. The same number is the same two pages. */
 export const spreadAt = (screen: string, wide: boolean) => { const n = pageFrom(screen); return n ? pagesShown(n, wide)[0] : 1; };
@@ -138,29 +133,35 @@ const Corner = ({ side, onClick }: { side: "back" | "on"; onClick: () => void })
  *
  * Their ribbon is stuck in one page, the last they've filled in: it lies down that page, and everywhere else its top
  * sticks out of the book, on the side that page is. `top` leaves that out of a page that would show it twice in a turn.
+ *
+ * On the move, a phone only has the page that's in sight, so one of two pages it can drag between is on its own.
  */
 export function spreadOf(screen: string, { book, photos, wide, go, fresh, view, moving, top }: { book: Book; photos: Record<string, string>; wide: boolean; go?: (id: string) => void; fresh?: ChapterId; view?: PageView; moving?: boolean; top?: { left?: boolean; right?: boolean } }): { left?: ReactNode; right: ReactNode } {
   const n = pageFrom(screen);
   const mark = wide ? markPage(book) : onPhone(markPage(book));
+  const across = !wide && isAcross(n);
+  const both = wide || (across && !moving);
   const leaf = (x: number, side: "left" | "right", inside: ReactNode) => {
     const here = mark === x;
-    const shows = here || (top?.[side] !== false && (!wide || (side === "left" ? mark < x : mark > x)));
+    const shows = here || (top?.[side] !== false && (!both || (side === "left" ? mark < x : mark > x)));
     return (
       <div className="pl-leaf">
         {inside}
         {shows && (here || !go
           ? <span className="pl-mark" data-side={side} data-here={here || undefined} {...(here && go ? { role: "img", "aria-label": "Your bookmark" } : {})}><i /></span>
           : <button type="button" className="pl-mark" data-side={side} aria-label={`Go to your bookmark, page ${mark}`} onClick={() => go(`p${mark}`)}><i /></button>)}
-        {moving && side === "right" && after(screen, wide) && <span className="pl-corner" data-side="on"><Curl /></span>}
-        {moving && (side === "left" || !wide) && before(screen, wide) && <span className="pl-corner" data-side="back"><Curl /></span>}
+        {moving && (across ? x === 19 : side === "right") && after(screen, wide) && <span className="pl-corner" data-side="on"><Curl /></span>}
+        {moving && (across ? x === 18 : side === "left" || !wide) && before(screen, wide) && <span className="pl-corner" data-side="back"><Curl /></span>}
       </div>
     );
   };
   if (!n) return { right: leaf(1, "right", <ContentsPage book={book} go={go} fresh={fresh} />) };
   // The contents is where page 2 would be, so opposite page 3 is the title page.
-  const page = (x: number, side: "left" | "right") => leaf(x, side, <PageCtx.Provider value={{ ...view, live: true, narrow: !wide }}>{wide ? <FitPage><BookPage b={book} n={x === 2 ? 1 : x} photos={photos} /></FitPage> : x === 18 ? <MapAcross b={book} /> : <div className="pl-longpage"><BookPage b={book} n={x} photos={photos} /></div>}</PageCtx.Provider>);
+  const fit = wide || across;
+  const page = (x: number, side: "left" | "right") => leaf(x, side, <PageCtx.Provider value={{ ...view, live: true, narrow: !fit, across }}>{fit ? <FitPage><BookPage b={book} n={x === 2 ? 1 : x} photos={photos} /></FitPage> : <div className="pl-longpage"><BookPage b={book} n={x} photos={photos} /></div>}</PageCtx.Provider>);
   const [l, r] = pagesShown(n, wide);
-  return wide ? { left: page(l, "left"), right: page(r, "right") } : { right: page(l, "right") };
+  if (across && moving) return { right: page(n, n === l ? "left" : "right") };
+  return both ? { left: page(l, "left"), right: page(r, "right") } : { right: page(l, "right") };
 }
 
 /** Part I or II is finished. What it ends with draws itself first, and then this says where next. */
@@ -219,6 +220,9 @@ export function OpenBook({ screen, book, photos, wide, go, toShelf, moving, fres
   // The seal is on the page, not on a slip.
   const toSeal = () => { setOn(undefined); if (!shown.includes(LAST_PAGE)) go(`p${LAST_PAGE}`); else document.querySelector<HTMLElement>(".pl-press")?.focus({ preventScroll: true }); };
 
+  const across = !wide && isAcross(n);
+  const pan = useAcross(!across ? undefined : n === 18 ? "left" : "right");
+
   const keys = useRef<(e: KeyboardEvent) => void>(null);
   useEffect(() => {
     keys.current = (e) => {
@@ -239,14 +243,14 @@ export function OpenBook({ screen, book, photos, wide, go, toShelf, moving, fres
     const from = touch.current;
     touch.current = null;
     if (!from || place || moving || Math.abs(x - from.x) < 60 || Math.abs(y - from.y) > Math.abs(x - from.x) / 2) return;
-    // Across two pages, a drag moves over them, and only turns the page from the far end.
+    // Close up on two pages, a drag moves over them, and only turns the page from the book's edge.
     if (from.ends && !(x < from.x ? from.ends.on : from.ends.back)) return;
     turn(x < from.x ? after(screen, wide) : before(screen, wide));
   };
 
   return (
     <main
-      className="pl-spread" id="main" data-moving={moving} data-writing={place ? true : undefined} data-stamped={stamped || undefined}
+      {...pan} className="pl-spread" id="main" data-moving={moving} data-writing={place ? true : undefined} data-stamped={stamped || undefined}
       onClick={(e) => { if (place && !(e.target as HTMLElement).closest(".pl-slip, .pl-spot")) setOn(undefined); }}
       onTouchStart={(e) => { touch.current = e.touches.length === 1 && !(e.target as HTMLElement).closest(".pl-slip") && !onBoard(e.target) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, ends: endsOf(e.target) } : null; }}
       onTouchEnd={(e) => lift(e.changedTouches[0].clientX, e.changedTouches[0].clientY)}

@@ -6,6 +6,7 @@ import { CHAPTER_BY_ID } from "@/lib/planner/content";
 import { finishes, locked, withMark, type Place } from "@/lib/planner/places";
 import { SlipBody } from "./Slips";
 import { Ctx, useBook } from "./ui";
+import { bringAcross } from "./book/across";
 
 // Filling in the book itself. Tapping a place on a page brings a slip of paper with what it needs (Slips.tsx), and the words go
 // on the page as they're typed.
@@ -64,7 +65,7 @@ export function Slip({ place, wide, acts }: { place: Place; wide: boolean; acts:
     v?.addEventListener("resize", lift);
     v?.addEventListener("scroll", lift);
     const spot = document.querySelector<HTMLElement>(`[data-spot="${k}"]`);
-    if (spot) window.scrollTo({ top: window.scrollY + spot.getBoundingClientRect().top - 84, behavior: "instant" });
+    if (spot) { bringAcross(spot); window.scrollTo({ top: window.scrollY + spot.getBoundingClientRect().top - 84, behavior: "instant" }); }
     return () => { v?.removeEventListener("resize", lift); v?.removeEventListener("scroll", lift); };
   }, [k, wide]);
 
