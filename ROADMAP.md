@@ -3,7 +3,7 @@
 What's open in arbor-website. Finished work lives in git history and pull requests, not here.
 
 ## Now
-- **Arbor Planner launch date.** 3 or 17 January, decided on Mon 28 Dec against the test in `docs/arbor-year.md` §12. `added: 2026-12-20` `blocks: Planner launch`
+- **Arbor Planner launch date.** 3 or 17 January, decided on Mon 28 Dec against the test in `docs/arbor-year.md` §12. On 26 Dec Vince said it should be out that day, and `arborapps.co/year` already opens: confirm with Vince whether that closes this. `added: 2026-12-20` `blocks: Planner launch`
 - **Arbor Planner: AA contrast pass and a real-phone test.** Only checked at phone width in a desktop browser so far. `added: 2026-12-20` `needed-before: Planner launch`
 - **Arbor Planner: verify or soften the `[check]` claims.** The evidence list in spec §10.4 and the photo library terms (open question 7). `added: 2026-12-20` `needed-before: Planner launch`
 

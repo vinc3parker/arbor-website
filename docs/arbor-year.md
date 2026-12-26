@@ -836,7 +836,7 @@ Area to app, for the cards:
 | Money (`finance`) | Nura | Approaching testing |
 | Mind (`wellbeing`) | Salus | In testing |
 | People (`connections`) | Kith | Pre-development |
-| Organisation (`organisation`) | Thrive | In testing; App Store 12 Jan |
+| Organisation (`organisation`) | Thrive | In testing; App Store planned for 29 Jan |
 | Purpose (`purpose`) | Telos | Pre-development |
 | Experiences (`adventure`) | Wend | In development |
 | Growth (`growth`) | Sage | Pre-development |
@@ -932,6 +932,10 @@ the moment.
 - If Chapters I–III aren't built and working on a phone by then, launch on **Sun 17 Jan** instead,
   after Thrive, without touching Thrive's week.
 - The main session owns this call.
+- **New launch order (Vince, 26 Dec):** Arbor Planner Sat 26 Dec 2026, then Aevo and Arbor Grove
+  together on Fri 15 Jan 2027. Planned after that, two weeks apart: Thrive 29 Jan, Salus 12 Feb,
+  Nura 26 Feb, Telos 12 Mar, Wend 26 Mar, Kith 9 Apr, Sage 23 Apr. This replaces Thrive's 12 Jan
+  date above. Still to confirm with Vince: whether 26 Dec closes the 3 or 17 Jan decision.
 
 ---
 
