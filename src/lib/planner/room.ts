@@ -117,7 +117,7 @@ export const VALUE: Space = { w: 180, most: 28 };
 export const PERSON: Space = { w: 205 };
 /** A branch of the five-year map: what they've done in one part of life, and under it what that takes most weeks. */
 export const BRANCH: Space = { w: 400, n: 4, size: 16.5, line: 25 };
-export const TWIG: Space = { w: 443, n: 2, size: 17, line: 26, most: 110 };
+export const TWIG: Space = { w: 407, n: 2, size: 17, line: 26, most: 110 };
 export const LEAVE: Space = { w: 214, size: 16 };
 /** One of the things they could do this year, on page 24's list. */
 /** "Most weeks, I'll" on page 25, under the week it sits in. */
@@ -172,7 +172,7 @@ const SPACES: [RegExp, Space][] = [
 
   [/^c4\.sentence$/, { w: 435, n: 4, size: 27, line: 42, most: 240 }],
   [/^c4\.weekday\./, { w: 367, n: 4 }],
-  [/^c4\.later$/, { w: 435, n: 4, size: 18, line: 30, most: 160 }], // it can become a goal
+  [/^c4\.later$/, { w: 435, n: 3, size: 17, line: 28, most: 160 }], // it can become a goal
   [/^c3\.life\.\w+$/, BRANCH],
   [/^c4\.five\.\d\.t$/, TWIG], // it can become a goal
   [/^c4\.become\.kind$/, { w: 443, size: 16 }],

@@ -653,27 +653,32 @@ function P18({ b }: { b: Book }) {
   );
 }
 
-/** The map, narrowed down: five of its hopes at most, each as what's real by then. */
+/** The map, narrowed down: five of its hopes at most. Each has the hope itself as its heading, and under it what's real by then. */
 function FivePage({ b }: { b: Book }) {
   const all = five(b);
-  const name: CSSProperties = { height: 20, fontFamily: SANS, fontSize: 12.5, lineHeight: "16px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
+  const row = (j: number, part: string, hope: ReactNode, under: ReactNode) => (
+    <div style={{ display: "flex", gap: 14 }}>
+      <span aria-hidden="true" style={{ flex: "none", width: 22, fontSize: 34, lineHeight: "40px", color: "#8a4f1c" }}>{j + 1}</span>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 12, height: 40, paddingBottom: 5, borderBottom: "1.5px solid #8a4f1c" }}>
+          <span style={{ minWidth: 0, fontSize: 21, lineHeight: 1.15, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{hope}</span>
+          <span style={{ flex: "none", fontFamily: SANS, fontSize: 12, lineHeight: "18px", color: "#8a4f1c" }}>{part}</span>
+        </div>
+        <div style={{ paddingTop: 3 }}>{under}</div>
+      </div>
+    </div>
+  );
   return (
     <Page b={b} n={21} part="Part IV · Five years from now" gap={14}>
       <Spot k="five" label="Choose five from my map"><Head title="What’s real by then">Five at most, from my map. Something I could photograph.</Head></Spot>
-      <div style={{ display: "flex", flexDirection: "column", gap: 44, marginTop: 18 }}>
-        {/* All five rows are there from the start, so the page shows what it's for. An empty one opens the choosing. */}
+      <div style={{ display: "flex", flexDirection: "column", gap: 20, marginTop: 6 }}>
+        {/* All five are there from the start, so the page shows what it's for. An empty one opens the choosing. */}
         {[0, 1, 2, 3, 4].map((j) => {
           const r = all[j];
           return r ? (
-            <Spot key={j} k={`real.${j}`} label={`${r.hope}: what’s real by ${b.year + 4}`}>
-              <div style={{ ...name, color: "#8a4f1c" }}>{MAP[r.i]?.name} · {r.hope}</div>
-              <Put b={b} path={`c4.five.${j}.t`} />
-            </Spot>
+            <Spot key={j} k={`real.${j}`} label={`${r.hope}: what’s real by ${b.year + 4}`}>{row(j, MAP[r.i]?.name ?? "", r.hope, <Put b={b} path={`c4.five.${j}.t`} />)}</Spot>
           ) : (
-            <Spot key={j} k="five" pen={false} label="Choose five from my map">
-              <div style={{ ...name, color: "#7a6850" }}>{j === all.length ? "One from my map" : ""}</div>
-              <Lines n={TWIG.n} w={TWIG.w} size={TWIG.size} line={TWIG.line} />
-            </Spot>
+            <Spot key={j} k="five" pen={false} label="Choose five from my map">{row(j, "", <span style={{ ...ask, fontSize: 14.5 }}>{j === all.length ? "One from my map" : ""}</span>, <Lines n={TWIG.n} w={TWIG.w} size={TWIG.size} line={TWIG.line} />)}</Spot>
           );
         })}
       </div>
@@ -684,18 +689,26 @@ function FivePage({ b }: { b: Book }) {
 /** How old they and the people closest to them will be. The page adds the five years. */
 function Ages({ b }: { b: Book }) {
   const { narrow } = useContext(PageCtx);
-  const people = rows<{ name: string; age: string }>(b, "c4.date.people");
+  const people = rows<{ name: string; age: string; rel?: string }>(b, "c4.date.people");
   const my = Number(str(b, "c4.date.myAge"));
-  const row: CSSProperties = { display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 16, height: narrow ? 50 : 62, paddingBottom: 7, borderBottom: "1px solid rgba(60,45,30,.26)" };
-  const then = (age: number) => <span style={{ flex: "none", fontSize: 34, lineHeight: 1 }}>{age ? age + 5 : ""}</span>;
+  const year = b.year + 4;
+  // A section each: who it is on the line, and under it who they are to me and what the number is.
+  const person = (key: number | string, name: string, who: string, age: number) => (
+    <div key={key} style={{ paddingTop: narrow ? 8 : 12 }}>
+      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 16, height: 38, paddingBottom: 6, borderBottom: "1px solid rgba(60,45,30,.3)" }}>
+        <span style={{ minWidth: 0, fontSize: 23, lineHeight: 1.15, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{name}</span>
+        <span style={{ flex: "none", fontSize: 34, lineHeight: 0.95 }}>{age ? age + 5 : ""}</span>
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 16, ...ask, fontSize: 13.5, paddingTop: 4, height: 22 }}>
+        <span style={{ fontStyle: who ? "italic" : undefined, color: who ? "#5b4a36" : "#8c7b63", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{who || "Who they are to me"}</span>
+        <span style={{ flex: "none", color: "#8c7b63" }}>in {year}</span>
+      </div>
+    </div>
+  );
   return (
     <Spot k="date" label="How old we’ll all be">
-      <div style={row}><span style={{ ...ask, paddingBottom: 3 }}>I’ll be</span>{then(my)}</div>
-      <div style={{ ...ask, marginTop: 22 }}>The people closest to me, and how old they’ll be</div>
-      {[0, 1, 2, 3].map((i) => {
-        const p = people[i];
-        return <div key={i} style={row}><span style={{ minWidth: 0, fontSize: 22, lineHeight: 1.15, fontStyle: "italic", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p?.name}</span>{then(p?.name ? Number(p.age) : 0)}</div>;
-      })}
+      {person("me", "Me", " ", my)}
+      {[0, 1, 2, 3].map((i) => person(i, people[i]?.name ?? "", people[i]?.rel?.trim() ?? "", people[i]?.name ? Number(people[i].age) : 0))}
     </Spot>
   );
 }

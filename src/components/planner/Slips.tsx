@@ -429,7 +429,7 @@ const COME: Record<string, { label: string; ideas: string[] }> = {
 
 function DateSlip() {
   const { book, update } = useBook();
-  const people = list<{ name: string; age: string }>(book, "c4.date.people");
+  const people = list<{ name: string; age: string; rel?: string }>(book, "c4.date.people");
   if (isDry(book, "c4.date.myAge")) return <Note>The ink is dry here. Everyone’s five years older, as you wrote it.</Note>;
   const age = (v: string) => v.replace(/\D/g, "").slice(0, 3);
   const room = (t: string) => left(`${t}, 100`, PERSON);
@@ -439,14 +439,15 @@ function DateSlip() {
       <div className="pl-ages"><span>You</span><input className="pl-ink" inputMode="numeric" aria-label="Your age now" placeholder="Age" value={str(book, "c4.date.myAge")} onChange={(e) => update((b) => set(b, "c4.date.myAge", age(e.target.value)))} /></div>
       {[0, 1, 2, 3].map((i) => (
         <Fragment key={i}>
-        <div className="pl-ages">
+        <div className="pl-ages pl-ages--who">
           <input className="pl-ink" aria-label={`Person ${i + 1}`} placeholder={i ? "And…" : "Someone close to you"} value={people[i]?.name ?? ""} onChange={(e) => { const name = keepTo(e.target, people[i]?.name ?? "", room); update((b) => putRow(b, "c4.date.people", 4, i, { name })); }} />
+          <input className="pl-ink" aria-label={`Who person ${i + 1} is to you`} placeholder={i ? "" : "Who to you"} maxLength={22} value={people[i]?.rel ?? ""} onChange={(e) => { const rel = e.target.value; update((b) => putRow(b, "c4.date.people", 4, i, { rel })); }} />
           <input className="pl-ink" inputMode="numeric" aria-label={`Their age now, person ${i + 1}`} placeholder="Age" value={people[i]?.age ?? ""} onChange={(e) => update((b) => putRow(b, "c4.date.people", 4, i, { age: age(e.target.value) }))} />
         </div>
         {people[i]?.name && <Left n={room(people[i].name)} />}
         </Fragment>
       ))}
-      <Note>The page adds the five years.</Note>
+      <Note>Their name, who they are to you, and their age now. The page adds the five years.</Note>
     </div>
   );
 }
