@@ -4,11 +4,12 @@ import { bookYear, canSeal, chapterOpen, CHAPTER_IDS, cross, current, dryChapter
 import { CHAPTERS, COVER_NAMES, COVERS, MAP } from "./content.ts";
 import { coverArt, daylight } from "./covers.ts";
 import { icsFile, nextWeekday, plannerDates, seasonDates, seasonMonths } from "./dates.ts";
-import { branchOf, chooseFive, doneBy, five, hopes, doneLines, goalFrom, milestones, strengths, aboutMe, acrossLife, addIdea, cameBefore, chooseThree, goalOptions, goals, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, quietThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, takeSmaller, things, threeOptions, withMoment, withoutHardParts, workTiles, wroteHardParts } from "./derive.ts";
+import { BOARD, addBy, boardWords, frameFor, movePiece, pieces, removePiece, wordsHidden, wordsLeft } from "./board.ts";
+import { branchOf, chooseFive, doneBy, five, hopes, doneLines, goalFrom, milestones, strengths, aboutMe, acrossLife, addIdea, cameBefore, chooseThree, goalOptions, goals, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, quietThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts } from "./derive.ts";
 import { isHeic } from "./heic.ts";
 import { learnable } from "./learn.ts";
 import { beside, clip, dateLines, left, leftAt, spaceFor, spaceIn, take } from "./room.ts";
-import { lastToWrite, LENGTHS, PLACES, carryOn, chapterOfPage, emptyOn, laidOut, locked, markPage, pageFrom, finishes, headLeft, placeAfter, placeAt, waits, withMark, written } from "./places.ts";
+import { lastToWrite, LENGTHS, PLACES, carryOn, chapterOfPage, emptyOn, locked, markPage, pageFrom, finishes, headLeft, placeAfter, placeAt, waits, withMark, written } from "./places.ts";
 
 const DEC = new Date(2026, 11, 19, 10);
 
@@ -59,7 +60,7 @@ test("a line in a list can be crossed out too, and the book reads the new one", 
     "c1.months": [{ text: "Started the new job" }, { text: "", quiet: true }],
     "c1.remember": [{ month: 0, text: "The new job", why: "It was time" }],
     "c1.proud": [{ did: "kept going", took: "patience" }],
-    "c5.leave": [{ t: "late nights", instead: "read" }],
+    "c6.leave": [{ t: "late nights", instead: "read" }],
   }), "c1");
   b = cross(b, "c1.months.0.text", "Started at the studio");
   b = cross(b, "c1.remember.0.why", "I was ready");
@@ -104,11 +105,11 @@ test("time reads plainly", () => {
 });
 
 test("every place to write is on a page of its own chapter, and Next goes through them in page order", () => {
-  for (const p of PLACES) assert.ok(p.page >= 3 && p.page <= 37, p.k);
+  for (const p of PLACES) assert.ok(p.page >= 3 && p.page <= 38, p.k);
   // A place can be on two pages (their three are), but only once on each.
   assert.equal(new Set(PLACES.map((p) => `${p.k}@${p.page}`)).size, PLACES.length);
-  for (const c of CHAPTERS) assert.equal(chapterOfPage(placeAt(`finish.${c.id}`, [c.pages[1], 31, 34])!.page), c.id);
-  const full = book({ "c1.name.title": "The quiet year", "c2.portrait": "calm", "c4.sentence": "home", "c5.yearFor": "rest", "c2.values": ["Family", "Calm", "Craft"], "c5.three": [{ title: "Run a 10k", tag: "Moving" }] });
+  for (const c of CHAPTERS) assert.equal(chapterOfPage(placeAt(`finish.${c.id}`, [c.pages[1], 35])!.page), c.id);
+  const full = book({ "c1.name.title": "The quiet year", "c2.portrait": "calm", "c4.sentence": "home", "c6.yearFor": "rest", "c2.values": ["Family", "Calm", "Craft"], "c6.three": [{ title: "Run a 10k", tag: "Moving" }] });
   const way = [placeAt("month.0", [4])!];
   for (let p = placeAfter(full, way[0]); p; p = placeAfter(full, p)) way.push(p);
   assert.deepEqual(way.map((p) => p.page), way.map((p) => p.page).sort((x, y) => x - y));
@@ -121,8 +122,8 @@ test("a later chapter's places say which part comes first; notes are always open
   const b = book();
   assert.equal(locked(b, placeAt("month.0", [4])!), undefined);
   assert.equal(locked(b, placeAt("values", [11])!), "c1");
-  assert.equal(locked(b, placeAt("first.0", [32])!), "c6");
-  assert.equal(locked(b, placeAt("note.30", [35])!), undefined);
+  assert.equal(locked(b, placeAt("first.0", [33])!), "c6");
+  assert.equal(locked(b, placeAt("note.30", [36])!), undefined);
   // The pencil waits on the first empty place, never on one that isn't open.
   assert.equal(emptyOn(b, [4, 5])!.k, "month.0");
   assert.equal(emptyOn(b, [12, 13]), undefined);
@@ -144,10 +145,10 @@ test("the bookmark follows their writing, never the pages they only look at", ()
   assert.equal(carryOn(b), 11);
   // Books begun with the old steps, and links to them.
   assert.equal(markPage({ ...b, at: "c2.lived" }), 10);
-  assert.equal(pageFrom("c6.start"), 30);
+  assert.equal(pageFrom("c5.start"), 25);
   assert.equal(pageFrom("p2"), undefined);
   assert.equal(pageFrom("contents"), undefined);
-  assert.equal(markPage(seal(b, DEC)), 37);
+  assert.equal(markPage(seal(b, DEC)), 38);
 });
 
 test("the line that heads a part waits until its last page is reached", () => {
@@ -194,14 +195,6 @@ test("a HEIC photo is known by its first bytes, not its name", () => {
   assert.equal(isHeic(new Uint8Array()), false);
 });
 
-test("a board begun with fewer scenes keeps every tile's look when it's given all its spaces", () => {
-  const sc = (w: string) => ({ words: w, full: w, group: "" });
-  const b = laidOut(book({ "c6.scenes": [sc("Coffee"), sc("River")], "c6.work": [{ words: "Run days", goal: 0 }], "c6.tiles": [{ kind: "words", colour: "sage" }, { kind: "words", colour: "amber" }, { kind: "words", colour: "dark" }] }));
-  assert.deepEqual(list<{ words: string }>(b, "c6.scenes").map((s) => s.words), ["Coffee", "River", "", "", "", ""]);
-  assert.deepEqual(list<{ colour: string }>(b, "c6.tiles").map((t) => t.colour), ["sage", "amber", "paper", "paper", "paper", "paper", "dark"]);
-  assert.equal(laidOut(b), b);
-});
-
 test("the little things come from each part, a line each", () => {
   const b = book({ "c1.little.Mornings.better": "a run before work\ncoffee outside", "c1.little.Work.better": "whiteboard days" });
   assert.deepEqual(littleBetter(b).map((l) => l.t), ["a run before work", "coffee outside", "whiteboard days"]);
@@ -211,27 +204,27 @@ test("goal options come from their own words, and the rest wait for later", () =
   const b = book({
     "c4.rest.moving.a1": "I run three times a week. It clears my head.",
     "c4.work.w1": "Leading a small team",
-    "c5.leave": [{ t: "one more episode", instead: "read for twenty minutes" }],
-    "c5.three": [{ title: "Leading a small team", tag: "Work" }],
+    "c6.leave": [{ t: "one more episode", instead: "read for twenty minutes" }],
+    "c6.three": [{ title: "Leading a small team", tag: "Work" }],
   });
   const opts = goalOptions(b).map((g) => g.title);
   // What they'll do instead of something they're leaving isn't a goal to ring: they leave things after they've chosen.
   assert.deepEqual(opts, ["I run three times a week", "Leading a small team"]);
   assert.deepEqual(notThisYear(b).map((g) => g.title), ["I run three times a week"]);
   // Until they've chosen, nothing has been put off.
-  assert.deepEqual(notThisYear({ ...b, answers: { ...b.answers, "c5.three": [] } }), []);
+  assert.deepEqual(notThisYear({ ...b, answers: { ...b.answers, "c6.three": [] } }), []);
 });
 
 test("a goal made smaller stays in the list, chosen or not", () => {
-  let b = book({ "c4.work.w1": "Designing for charities", "c5.three": [{ title: "Designing for charities", tag: "Work" }], "c5.honest.0.score": "5" });
+  let b = book({ "c4.work.w1": "Designing for charities", "c6.three": [{ title: "Designing for charities", tag: "Work" }], "c6.honest.0.score": "5" });
   b = takeSmaller(b, 0, "One client by June");
   assert.deepEqual(goals(b), [{ title: "One client by June", tag: "Work" }]);
-  assert.equal(b.answers["c5.honest.0.score"], undefined);
+  assert.equal(b.answers["c6.honest.0.score"], undefined);
   assert.deepEqual(threeOptions(b).map((g) => g.title), ["Designing for charities", "One client by June"]);
-  b = set(b, "c5.three", []);
+  b = set(b, "c6.three", []);
   assert.deepEqual(threeOptions(b).map((g) => g.title), ["Designing for charities", "One client by June"]);
   // A book made before this fix has the smaller goal only among its three.
-  const old = book({ "c5.three": [{ title: "One client by June", tag: "Work" }] });
+  const old = book({ "c6.three": [{ title: "One client by June", tag: "Work" }] });
   assert.deepEqual(threeOptions(old).map((g) => g.title), ["One client by June"]);
 });
 
@@ -239,36 +232,32 @@ const RUN = { title: "Run a 10k", tag: "Moving" };
 const CLIENTS = { title: "Win five clients", tag: "Work" };
 const READ = { title: "Read twelve books", tag: "Learning" };
 const planned = () => book({
-  "c5.three": [RUN, CLIENTS, READ],
-  "c5.plan.0.week": "run Tuesdays", "c5.plan.1.week": "client Fridays", "c5.plan.2.week": "ten pages a night",
-  "c5.honest.0.score": "8", "c5.honest.1.score": "5", "c5.honest.2.score": "9",
+  "c6.three": [RUN, CLIENTS, READ],
+  "c6.plan.0.week": "run Tuesdays", "c6.plan.1.week": "client Fridays", "c6.plan.2.week": "ten pages a night",
+  "c6.honest.0.score": "8", "c6.honest.1.score": "5", "c6.honest.2.score": "9",
   "c7.first.1.step": "email Priya", "c7.first.2.step": "pick a book",
-  "c6.work": [{ words: "Client Fridays", goal: 1 }, { words: "Ten pages", goal: 2 }],
 });
 
-test("taking a goal out moves the others' plans, scores, first steps and tiles with them", () => {
+test("taking a goal out moves the others' plans, scores and first steps with them", () => {
   const b = chooseThree(planned(), [RUN, READ]);
   assert.deepEqual(goals(b).map((g) => g.title), ["Run a 10k", "Read twelve books"]);
-  assert.equal(b.answers["c5.plan.0.week"], "run Tuesdays");
-  assert.equal(b.answers["c5.plan.1.week"], "ten pages a night");
-  assert.equal(b.answers["c5.honest.1.score"], "9");
+  assert.equal(b.answers["c6.plan.0.week"], "run Tuesdays");
+  assert.equal(b.answers["c6.plan.1.week"], "ten pages a night");
+  assert.equal(b.answers["c6.honest.1.score"], "9");
   assert.equal(b.answers["c7.first.1.step"], "pick a book");
-  assert.deepEqual(workTiles(b), [{ words: "Client Fridays", goal: -1 }, { words: "Ten pages", goal: 1 }]);
   // Nothing is left behind for the next goal to pick up.
-  assert.ok(!Object.keys(b.answers).some((k) => /^(c5\.plan|c5\.honest|c7\.first)\.2\./.test(k)));
+  assert.ok(!Object.keys(b.answers).some((k) => /^(c6\.plan|c6\.honest|c7\.first)\.2\./.test(k)));
   const fresh = chooseThree(b, [RUN, READ, { title: "Learn to swim", tag: "Moving" }]);
-  assert.equal(fresh.answers["c5.plan.2.week"], undefined);
-  assert.equal(workTiles(fresh)[0].goal, -1);
+  assert.equal(fresh.answers["c6.plan.2.week"], undefined);
 });
 
 test("choosing a goal again brings back what was written for it, wherever it lands", () => {
   const start = planned();
   const b = chooseThree(chooseThree(start, [RUN, READ]), [RUN, READ, CLIENTS]);
-  assert.equal(b.answers["c5.plan.2.week"], "client Fridays");
-  assert.equal(b.answers["c5.honest.2.score"], "5");
+  assert.equal(b.answers["c6.plan.2.week"], "client Fridays");
+  assert.equal(b.answers["c6.honest.2.score"], "5");
   assert.equal(b.answers["c7.first.2.step"], "email Priya");
-  assert.deepEqual(workTiles(b).map((w) => w.goal), [2, 1]);
-  assert.equal(b.answers["c5.aside"], undefined);
+  assert.equal(b.answers["c6.aside"], undefined);
   // All three out, one at a time, and back in the first order: the same book.
   let c = chooseThree(start, [CLIENTS, READ]);
   c = chooseThree(c, [READ]);
@@ -278,18 +267,18 @@ test("choosing a goal again brings back what was written for it, wherever it lan
 });
 
 test("a crossed-out first step moves with its goal, and a smaller goal keeps its plan", () => {
-  let b = cross(dryChapter(planned(), "c6"), "c7.first.2.step", "borrow a book");
+  let b = cross(dryChapter(planned(), "c5"), "c7.first.2.step", "borrow a book");
   b = chooseThree(b, [CLIENTS, READ]);
   assert.equal(current(b, "c7.first.1.step"), "borrow a book");
   assert.equal(b.crossings["c7.first.2.step"], undefined);
   b = chooseThree(chooseThree(b, [CLIENTS]), [READ]);
   assert.equal(b.crossings["c7.first.0.step"].original, "pick a book");
   const small = takeSmaller(planned(), 1, "One client by June");
-  assert.equal(small.answers["c5.plan.1.week"], "client Fridays");
-  assert.equal(chooseThree(small, [goals(small)[1]]).answers["c5.plan.0.week"], "client Fridays");
+  assert.equal(small.answers["c6.plan.1.week"], "client Fridays");
+  assert.equal(chooseThree(small, [goals(small)[1]]).answers["c6.plan.0.week"], "client Fridays");
   // The same goal twice would share one plan, so it's left as it was.
   assert.deepEqual(goals(takeSmaller(planned(), 1, "Run a 10k")).length, 3);
-  assert.equal(chooseThree(planned(), [RUN, CLIENTS, RUN]).answers["c5.plan.0.week"], "run Tuesdays");
+  assert.equal(chooseThree(planned(), [RUN, CLIENTS, RUN]).answers["c6.plan.0.week"], "run Tuesdays");
 });
 
 test("scenes for the board are short labels from 2031", () => {
@@ -301,7 +290,7 @@ test("scenes for the board are short labels from 2031", () => {
 });
 
 test("across your life stars their three and names the quiet parts", () => {
-  const b = book({ "c5.three": [{ title: "Run a 10k", tag: "Moving" }], "c1.living.money.felt": "Hard" });
+  const b = book({ "c6.three": [{ title: "Run a 10k", tag: "Moving" }], "c1.living.money.felt": "Hard" });
   const rows = acrossLife(b);
   assert.equal(rows.length, 8);
   assert.equal(rows.find((r) => r.id === "health")!.star, true);
@@ -317,7 +306,7 @@ test("season check-ins fall on the Sunday on or before the 21st, and there is no
 
 test("the calendar file has their dates, fixed ids, and no monthly check-ins", () => {
   const b = book({
-    "c5.three": [{ title: "Run a 10k", tag: "Moving" }],
+    "c6.three": [{ title: "Run a 10k", tag: "Moving" }],
     "c7.first.0.step": "Run 2k, slowly",
     "c7.first.0.day": "Mon",
     "c7.dates.extra": [{ date: "2027-04-02", label: "Mum’s birthday" }],
@@ -388,7 +377,7 @@ test("the stars are what they value: every name on the page, and clear of the ot
 
 test("Part II can be finished from its last page of writing, with the night sky still to come", () => {
   assert.equal(lastToWrite("c2"), 15);
-  assert.deepEqual(CHAPTERS.map((c) => c.pages[0]), [3, 11, 18, 20, 25, 30, 32]);
+  assert.deepEqual(CHAPTERS.map((c) => c.pages[0]), [3, 11, 18, 20, 25, 28, 33]);
   CHAPTERS.slice(1).forEach((c, i) => assert.equal(c.pages[0], CHAPTERS[i].pages[1] + 1));
   let b = dryChapter(book({ "c1.name.title": "The quiet year" }), "c1", DEC);
   b = withMark(b, 14);
@@ -405,7 +394,7 @@ test("chapters open in order, but never shut someone out of their own writing", 
   assert.equal(open(b), "c1");
   b = dryChapter(b, "c1", DEC);
   assert.equal(open(b), "c1 c2");
-  assert.equal(open({ ...b, answers: { "c5.yearFor": "slowing down" } }), "c1 c2 c5");
+  assert.equal(open({ ...b, answers: { "c6.yearFor": "slowing down" } }), "c1 c2 c6");
   assert.equal(canSeal(b), false);
   for (const c of CHAPTER_IDS) b = dryChapter(b, c, DEC);
   assert.equal(canSeal(b), true);
@@ -541,7 +530,7 @@ test("a part is finished in one place: the line that heads it, or its box if tha
   b = dryChapter(b, "c1", DEC);
   assert.deepEqual([finishes(b, box), finishes(b, name)], [undefined, undefined]);
   // The map, the board and the last part have no line at the front.
-  assert.equal(finishes(book(), placeAt("finish.c6", [31])!), "c6");
+  assert.equal(finishes(book(), placeAt("finish.c5", [27])!), "c5");
   assert.equal(finishes(book(), placeAt("finish.c3", [19])!), "c3");
 });
 
@@ -571,7 +560,7 @@ test("each part's pill fills with the questions they've answered, and only finis
   assert.equal(written(dryChapter(b, "c1", DEC), "c1"), 1);
 
   // The pills are in order of size by questions, but the longest is never twice the shortest.
-  const three = book({ "c5.three": [{ title: "a" }, { title: "b" }, { title: "c" }] });
+  const three = book({ "c6.three": [{ title: "a" }, { title: "b" }, { title: "c" }] });
   const n = (c: (typeof CHAPTERS)[number]) => PLACES.filter((p) => chapterOfPage(p.page) === c.id && (!p.aside || p.last) && !p.k.startsWith("finish.") && p.k !== "calendar" && (!p.exists || p.exists(three))).length;
   const by = (f: (c: (typeof CHAPTERS)[number]) => number) => [...CHAPTERS].sort((x, y) => f(y) - f(x)).map((c) => c.id);
   assert.deepEqual(by((c) => LENGTHS[c.id]), by(n));
@@ -634,7 +623,7 @@ test("apps are only offered their own lines, plans ticked and who they are not, 
   const b = book({
     "c1.hard.what": "SECRET one", "c2.self.judge": "SECRET two", "c2.self.judgeHead": "SECRET three", "c2.self.well": "SECRET four", "c2.self.notice": "SECRET five", "c2.others.who": "SECRET six", "c2.others.thank": "SECRET six", "c2.others.tease": "SECRET six", "c2.others.hidden": "SECRET six", "c2.others.said": "SECRET six",
     "c1.months": [{ text: "SECRET seven" }], "c2.known.how": "SECRET eight", "c2.room.close": "SECRET eight", "c2.room.when": "SECRET eight", "c4.rest.moving.a1": "SECRET nine", "c4.done": [{ t: "SECRET nine", does: "SECRET nine" }], "c4.later": "SECRET nine", "notes.30": "SECRET ten",
-    "c5.yearFor": "making room", "c5.three": [RUN, READ], "c5.own": [RUN, CLIENTS], "c5.plan.0.dec": "I ran the Hoka 10k", "c5.leave": [{ t: "SECRET eleven", instead: "I'll read" }],
+    "c6.yearFor": "making room", "c6.three": [RUN, READ], "c6.own": [RUN, CLIENTS], "c6.plan.0.dec": "I ran the Hoka 10k", "c6.leave": [{ t: "SECRET eleven", instead: "I'll read" }],
     "c7.dates.extra": [{ date: "2027-03-14", label: "Mum's birthday" }], "c7.corner.name": "Joe",
     "c2.values": ["Calm"], "c1.lifted.what": "walks\nmusic", "c1.wore.what": "late work, because I can't say no", "c2.others.come": "a plan",
   });
@@ -702,7 +691,7 @@ test("Part IV narrows the map to five at most, each said as what's real by then"
   assert.ok(sceneOptions(book(LIFE5)).some((x) => x.full === "I’ve got it paying the rent"));
   assert.match(acrossLife(book(LIFE5)).find((x) => x.id === "purpose")!.line, /paying the rent/);
 });
-test("Part V works back: three of the five as paths, room for them, a week, the hard days, then what the year is for", () => {
+test("Part VI works back: three of the five as paths, room for them, a week, the hard days, then what the year is for", () => {
   // One of the five becomes a goal with the name it has on the map, and keeps its part of life.
   const [work, run, dad] = doneBy(book(LIFE5)).map(goalFrom);
   assert.deepEqual([work, run], [{ title: "Arbor as my living", tag: "Work" }, { title: "Run a marathon", tag: "Moving" }]);
@@ -711,26 +700,56 @@ test("Part V works back: three of the five as paths, room for them, a week, the 
   assert.equal(branchOf(b, undefined), undefined);
 
   const on = (n: number) => PLACES.filter((p) => p.page === n && !p.aside && (!p.exists || p.exists(b))).map((p) => p.k);
-  assert.deepEqual(on(25), ["three"]);
-  assert.deepEqual(on(26), ["goal.0", "goal.1"]);
-  assert.deepEqual(on(27), []); // the paths cross both pages, and are asked for once
-  assert.ok(placeAt("goal.1", [27]));
-  assert.deepEqual(on(28), ["leave", "week.0", "week.1"]);
-  assert.deepEqual(on(29), ["stuck.0", "stuck.1", "finish.c5"]);
+  assert.deepEqual(on(28), ["three"]);
+  assert.deepEqual(on(30), ["goal.0", "goal.1"]);
+  assert.deepEqual(on(31), []); // the paths cross both pages, and are asked for once
+  assert.ok(placeAt("goal.1", [31]));
+  assert.deepEqual(on(29), ["leave", "week.0", "week.1"]);
+  assert.deepEqual(on(32), ["stuck.0", "stuck.1", "finish.c6"]);
   // What the year is for is written last, on the part's last page.
   const head = PLACES.find((p) => p.k === "yearFor")!;
-  assert.deepEqual([head.page, head.last], [29, true]);
+  assert.deepEqual([head.page, head.last], [32, true]);
   assert.ok(waits(b, "yearFor"));
-  assert.ok(!waits(withMark(["c1", "c2", "c3", "c4"].reduce((x, c) => dryChapter(x, c as "c1", DEC), b), 29), "yearFor"));
-  assert.equal(placeAfter(b, placeAt("stuck.1", [29])!)!.k, "yearFor");
+  assert.ok(!waits(withMark(["c1", "c2", "c3", "c4", "c5"].reduce((x, c) => dryChapter(x, c as "c1", DEC), b), 32), "yearFor"));
+  assert.equal(placeAfter(b, placeAt("stuck.1", [32])!)!.k, "yearFor");
   // A goal's path is one answer in four stops; its days are another.
-  assert.ok(placeAt("goal.0", [26])!.empty(b) && !placeAt("goal.0", [26])!.empty(set(b, "c5.plan.0.dec", "three in the store")));
-  assert.ok(placeAt("week.1", [28])!.empty(b) && !placeAt("week.1", [28])!.empty(set(b, "c5.plan.1.days", ["Sun"])));
-  for (const k of ["dec", "s1", "s0", "week"]) assert.equal(spaceIn(b, `c5.plan.0.${k}`).w, 205);
+  assert.ok(placeAt("goal.0", [30])!.empty(b) && !placeAt("goal.0", [30])!.empty(set(b, "c6.plan.0.dec", "three in the store")));
+  assert.ok(placeAt("week.1", [29])!.empty(b) && !placeAt("week.1", [29])!.empty(set(b, "c6.plan.1.days", ["Sun"])));
+  for (const k of ["dec", "s1", "s0", "week"]) assert.equal(spaceIn(b, `c6.plan.0.${k}`).w, 205);
+});
+
+test("Part V is a few words and an open board: every word and picture is a piece that can go anywhere", () => {
+  let b = book({ "c5.words": "Body\nMind\nFreedom\nLife\nA fifth" });
+  assert.deepEqual(boardWords(b), ["Body", "Mind", "Freedom", "Life"]);
+  assert.ok(wordsLeft("Body\nMind") > 0 && wordsLeft("a\nb\nc\nd\ne") < 0 && wordsLeft("Extraordinarily long") < 0);
+  // Each word starts in a corner of its own, two to a page, before anything is saved.
+  assert.deepEqual(pieces(b).map((p) => [p.kind, p.p]), [["word", 0], ["word", 0], ["word", 1], ["word", 1]]);
+  assert.equal(b.answers["c5.board"], undefined);
+  // A picture lands by its word, on the word's page.
+  b = addBy(b, 2, { id: "k1", kind: "photo", photo: "p-1", w: 170, h: 120 });
+  const pic = pieces(b).find((p) => p.id === "k1")!;
+  const word = pieces(b).find((p) => p.kind === "word" && p.i === 2)!;
+  assert.equal(pic.p, 1);
+  assert.ok(Math.hypot(pic.x - word.x, pic.y - word.y) < 200);
+  // Moved, turned and cropped; the last one touched is on top, and nothing leaves its page or sits across the fold.
+  b = movePiece(b, "word-0", { p: 1, x: 900, y: -50, r: 365, h: 400 });
+  const top = pieces(b).at(-1)!;
+  assert.deepEqual([top.id, top.p, top.x, top.y, top.r, top.h], ["word-0", 1, BOARD.right, BOARD.top, 5, 96]);
+  b = movePiece(b, "k1", { zoom: 9, ox: -20, w: 5 });
+  assert.deepEqual([pieces(b).at(-1)!.zoom, pieces(b).at(-1)!.ox, pieces(b).at(-1)!.w], [4, 0, 44]);
+  assert.deepEqual(frameFor(4000, 3000), { w: 170, h: 128 });
+  // A picture comes off; a word only goes when it's taken off page 25, and its pictures stay.
+  assert.equal(removePiece(b, "word-0"), b);
+  assert.equal(pieces(set(b, "c5.words", "Body")).filter((p) => p.kind === "word").length, 1);
+  assert.equal(pieces(set(b, "c5.words", "Body")).filter((p) => p.kind === "photo").length, 1);
+  assert.equal(pieces(removePiece(b, "k1")).length, 4);
+  assert.ok(!wordsHidden(b) && wordsHidden(set(b, "c5.wordsHidden", true)));
+  const on = (n: number) => PLACES.filter((p) => p.page === n).map((p) => p.k);
+  assert.deepEqual([on(25), on(26), on(27)], [["words"], [], ["finish.c5"]]);
 });
 
 test("what they'll have reached by each season check-in goes into the calendar with it", () => {
-  const b = book({ "c5.three": [RUN, READ], "c5.plan.0.s0": "run 5k without stopping", "c5.plan.0.s1": "run 8k", "c5.plan.0.dec": "I ran the Hoka 10k", "c5.plan.1.s1": "eight books read" });
+  const b = book({ "c6.three": [RUN, READ], "c6.plan.0.s0": "run 5k without stopping", "c6.plan.0.s1": "run 8k", "c6.plan.0.dec": "I ran the Hoka 10k", "c6.plan.1.s1": "eight books read" });
   assert.deepEqual(seasonMonths(2027), ["March", "September", "December"]);
   assert.deepEqual([0, 1, 2].map((i) => milestones(b, i)), [["run 5k without stopping"], ["run 8k", "eight books read"], ["I ran the Hoka 10k"]]);
   const seasons = plannerDates(b, DEC).filter((d) => d.kind === "season");

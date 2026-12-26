@@ -304,9 +304,16 @@ After the chapter:
 > **26 December, evening: seven parts.** The book now narrows step by step: III My life (everything they hope for, on the
 > eight parts of life), IV Five years from now (five of those at most, made real), V My board (their own few words, and
 > pictures for each), VI This year (the calendar, three of the five, Leave in 2026), VII Working back (to a week). Parts
-> III and IV are built in that shape. V to VII still hold the old pages in the old order (working back, the board, into
-> the year) until each is reviewed. Answers live under their part: `c3.life.<area>`, `c4.five`, `c4.date`, `c5.three`,
-> `c5.plan`, `c6.tiles`, `c7.first`.
+> III, IV and V are built in that shape. VI and VII still hold the old pages (my three, my week, working back, into the
+> year) until each is reviewed. Answers live under their part: `c3.life.<area>`, `c4.five`, `c4.date`, `c5.words`,
+> `c5.board`, `c6.three`, `c6.plan`, `c7.first`.
+>
+> **Part V, the board.** Page 25 is three or four words that matter to them (their Part II values are offered). Pages
+> 26–27 are one open canvas (`lib/planner/board.ts`, `book/Board.tsx`): each word is a piece, and so is each picture
+> (their own photo, or a few words on a coloured tile). Pressing a word adds a picture beside it. Any piece can be
+> dragged anywhere, over the fold too but never across it, resized, turned, and a photo moved and brought closer in its
+> frame. The last piece touched lies on top. The words can be hidden. There is no back of the board and no "doing the
+> work" tiles. A photo search (Pexels) is agreed but not built: it needs an API key, a server route and credits.
 
 **Changed 26 Dec (Vince): Part III is now the picture alone**, four pages: the opener (18), the date and who's there
 (19), an ordinary Tuesday (20) and the letter (21). Nothing in it is a goal. Later the same day the date moved onto
@@ -507,15 +514,16 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 | 22 | (none yet) | An ordinary Tuesday, and whether I'd be glad to live it |
 | 23 | `Page14` | A letter from me in 2031 |
 | 24 | (none yet) | "So in five years, I want to be…", written last; "Part IV written" |
-| 25 | (none yet) | **Part V, Working back (not yet reviewed in this order):** my three for 2027, chosen from the five |
-| 26–27 | (none yet) | The three paths, from December back to a week |
-| 28 | (none yet) | Leave in 2026, and my week |
-| 29 | (none yet) | When it gets hard; "So this year is for"; "Part V written" |
-| 30–31 | `Page20`, `Page21` | **Part VI, My board (to be rebuilt from their own words):** the board and its back |
-| 32–34 | `Page22`–`Page24` | **Part VII, Into the year (to be split):** first week, the year at a glance, across my life |
-| 35–36 | | Notes |
-| 37 | | The seal |
-| 38 | | Back page |
+| 25 | (none yet) | **Part V, My board:** a few words that matter |
+| 26–27 | (none yet) | The board, an open canvas; the five-year line; "Part V written" |
+| 28 | (none yet) | **Part VI, Working back (not yet reviewed in this order):** my three for 2027, chosen from the five |
+| 29 | (none yet) | Leave in 2026, and my week |
+| 30–31 | (none yet) | The three paths, from December back to a week |
+| 32 | (none yet) | When it gets hard; "So this year is for"; "Part VI written" |
+| 33–35 | `Page22`–`Page24` | **Part VII, Into the year (to be split):** first week, the year at a glance, across my life |
+| 36–37 | | Notes |
+| 38 | | The seal |
+| 39 | | Back page |
 
 Every page from 6 to 34 has an **empty version** (canvas page "Empty pages"), with ruled lines
 and labels and nothing written.

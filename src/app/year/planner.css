@@ -201,7 +201,8 @@
 .pl-sheet { container-type: inline-size; position: relative; overflow: clip; box-sizing: border-box; width: 100%; min-height: calc(var(--w, 100%) * 1.42); display: flex; flex-direction: column; background: var(--page); color: var(--ink); }
 .pl-heldright, .pl-heldleft { position: relative; display: flex; min-height: calc(var(--w) * 1.42); }
 .pl-heldleft { position: absolute; top: 0; right: 100%; width: 100%; height: 100%; }
-.pl-fit { width: 100%; aspect-ratio: 559 / 794; overflow: hidden; background: var(--page); }
+/* clip, not hidden: a hidden box still scrolls to whatever takes the focus, which slid the page sideways */
+.pl-fit { width: 100%; aspect-ratio: 559 / 794; overflow: hidden; overflow: clip; background: var(--page); }
 .pl-fit > div { width: 559px; height: 794px; transform: scale(var(--s)); transform-origin: 0 0; }
 .pl-index h1 { margin: 0; padding: 7cqw 8cqw 2cqw; font-weight: 400; font-size: clamp(24px, 6.6cqw, 33px); line-height: 1.15; }
 .pl-index ol { flex: 1; display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
@@ -314,6 +315,24 @@ button.pl-mark:hover i { filter: brightness(1.12); }
 .pl-ages--day { grid-template-columns: 44px minmax(0, 1fr); }
 .pl-ages .pl-ink { height: 32px; }
 .pl-link.pl-use { align-self: flex-start; padding: 8px 0; }
+/* the board: pieces to drag, and what can be done to the one that's picked up */
+.pl-piece { outline: none; user-select: none; -webkit-user-select: none; }
+.pl-piece[data-open]:focus-visible { outline: 2px solid var(--rust); outline-offset: 4px; }
+.pl-piece[data-on] { outline: 1.5px solid var(--rust); outline-offset: 4px; }
+.pl-boardturn, .pl-boardsize { position: absolute; box-sizing: border-box; width: 16px; height: 16px; border-radius: 50%; background: #fffaf0; border: 1.5px solid var(--rust); touch-action: none; }
+.pl-boardturn::before, .pl-boardsize::before { content: ""; position: absolute; inset: -12px; }
+.pl-boardturn { left: 50%; top: -34px; translate: -50% 0; cursor: grab; }
+.pl-boardturn::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1.5px; height: 13px; translate: -50% 0; background: var(--rust); }
+.pl-boardsize { right: -13px; bottom: -13px; cursor: nwse-resize; }
+.pl-boardtools { position: absolute; z-index: 600; translate: -50% 0; box-sizing: border-box; width: max-content; max-width: 292px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; padding: 10px 12px; background: #fffaf0; color: var(--ink); border-radius: 12px; box-shadow: 0 0 0 1px rgba(60, 35, 15, 0.08), 0 2px 4px rgba(60, 35, 15, 0.14), 0 14px 28px -10px rgba(60, 35, 15, 0.42); pointer-events: auto; font-family: var(--font-poppins), Poppins, system-ui, sans-serif; font-size: 13.5px; }
+.pl-boardtools .pl-chip, .pl-boardswitch { border-color: rgba(60, 45, 30, 0.3); color: var(--ink-2); white-space: nowrap; font-family: var(--font-poppins), Poppins, system-ui, sans-serif; }
+.pl-boardtools .pl-chip[aria-pressed="true"] { background: var(--rust); border-color: var(--rust); color: var(--page); }
+.pl-boardtools .pl-chip:focus-visible, .pl-boardtools label.pl-chip:focus-within, .pl-boardswitch:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
+.pl-boardswitch { position: absolute; z-index: 600; right: 56px; top: 34px; background: var(--page); }
+.pl-boardzoom { display: flex; align-items: center; gap: 8px; color: var(--ink-2); }
+.pl-boardzoom input { width: 96px; accent-color: var(--rust); }
+.pl-boardwords { box-sizing: border-box; width: 100%; padding: 7px 10px; border: 1px solid rgba(60, 45, 30, 0.3); border-radius: 8px; background: none; color: var(--ink); font: italic 16px var(--font-newsreader), Newsreader, Georgia, serif; }
+.pl-boardwords:focus-visible { outline: 2px solid var(--rust); outline-offset: 1px; }
 .pl-swatch::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 7px; border-radius: 50%; background: #e9dcc0; box-shadow: 0 0 0 1px rgba(60, 45, 30, 0.25); vertical-align: -1px; }
 .pl-swatch[data-colour="sage"]::before { background: #74876a; }
 .pl-swatch[data-colour="amber"]::before { background: #c98a4b; }

@@ -183,13 +183,13 @@ const SPACES: [RegExp, Space][] = [
   [/^c4\.letter\.body$/, { w: 443, n: 12 }],
   [/^c4\.letter\.nearly$/, { w: 443, n: 2 }],
 
-  [/^c5\.yearFor$/, { w: 443, n: 2, size: 25, line: 38, most: 110 }], // it's in the middle of the board too
-  [/^c5\.honest\.\d\.smaller$/, GOAL],
-  [/^c5\.leave\./, LEAVE],
-  [/^c5\.plan\.\d\.(dec|s0|s1|week)$/, STOP],
-  [/^c5\.plan\./, { w: 307, size: 15.5 }],
+  [/^c6\.yearFor$/, { w: 443, n: 2, size: 25, line: 38, most: 110 }], // it's in the middle of the board too
+  [/^c6\.honest\.\d\.smaller$/, GOAL],
+  [/^c6\.leave\./, LEAVE],
+  [/^c6\.plan\.\d\.(dec|s0|s1|week)$/, STOP],
+  [/^c6\.plan\./, { w: 307, size: 15.5 }],
 
-  [/^c5\.(work|scenes)\.\d\.words$/, TILE],
+  [/^c6\.(work|scenes)\.\d\.words$/, TILE],
 
   [/^c7\.first\.\d\.step$/, { w: 414, n: 2 }],
   [/^c7\.first\.\d\.after$/, { w: 340, size: 16 }],
@@ -221,7 +221,7 @@ const STRUCK = "Crossed out… ";
 export function leftAt(b: Book, path: string, text: string, crossing = false): number {
   const s = spaceIn(b, path);
   const most = (s.most ?? Infinity) - text.length;
-  if (/^c6\.scenes\.\d\.full$/.test(path)) return backLeft((crossing ? STRUCK : "") + text);
+  if (/^c5\.scenes\.\d\.full$/.test(path)) return backLeft((crossing ? STRUCK : "") + text);
   // What the page puts round it. A month allows for being called quiet, so pressing that never pushes a word out.
   const on = crossing ? STRUCK + text
     : path.startsWith("c1.months.") ? ["A quiet month", ...things(text)].join(" · ")

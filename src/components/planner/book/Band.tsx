@@ -54,7 +54,7 @@ const days = <>
   <path d="M473 36C462 33 450 38 450 47C450 56 460 60 468 58C477 56 481 48 477 41C475 37 470 34 463 35" fill="none" stroke={PAPER} strokeWidth={1.8} strokeLinecap="round" />
 </>;
 
-const PICTURE: Record<ChapterId, ReactNode> = { c1: ring, c2: stars, c3: stones, c4: hills, c5: days, c6: tiles, c7: days };
+const PICTURE: Record<ChapterId, ReactNode> = { c1: ring, c2: stars, c3: stones, c4: hills, c6: days, c5: tiles, c7: days };
 
 /** A part that opens across two pages has its name on the left one and its picture on the right: `only` says which this is. */
 export function Band({ ch, title, narrow, style, only }: { ch: ChapterId; title: string; narrow?: boolean; style?: CSSProperties; only?: "title" | "picture" }) {

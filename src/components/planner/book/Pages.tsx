@@ -3,11 +3,13 @@ import { current, list, longDate, rows, str, type Book, type ChapterId } from "@
 import { AREAS5, ASKS, CHAPTERS, COVER_NAMES, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, MAP, NOW, VALUE_ROWS, WEEKDAY, mapRows } from "@/lib/planner/content";
 import {
   cameBefore, five, hopes, knownBefore, MONTH_NAMES, MONTH_SHORT, acrossLife, branchOf, capital, goals, leaving, listedBefore, livedBefore, moreOf, months, pastYear,
-  remembered, scenes, tiles, things, values, workTiles, type Tile,
+  remembered, things, values,
 } from "@/lib/planner/derive";
-import { laidOut, waits } from "@/lib/planner/places";
+import { waits } from "@/lib/planner/places";
+import { MOST_WORDS, boardWords } from "@/lib/planner/board";
+import { BoardCanvas } from "./Board";
 import { plannerDates, seasonMonths } from "@/lib/planner/dates";
-import { BRANCH, LEAVE, STOP, TWIG, MONTH, PERSON, backLeft, backSized, beside, clip, cut, dateLines, linesOf, monthWide, shorten, sized, spaceIn, type Space } from "@/lib/planner/room";
+import { BRANCH, LEAVE, STOP, TWIG, MONTH, PERSON, beside, clip, cut, dateLines, linesOf, monthWide, sized, spaceIn, type Space } from "@/lib/planner/room";
 import { YearRing } from "../YearRing";
 import { Band } from "./Band";
 import { PageCtx, Spot, LaterSpot } from "./Spot";
@@ -15,12 +17,12 @@ import { chosenConstellation } from "@/lib/planner/constellations";
 import { LAST_PAGE } from "@/lib/planner/places";
 import { NightSky } from "./Sky";
 
-// The 38 pages of "My 2027" (docs/arbor-year.md §6.1), drawn from the book
+// The 39 pages of "My 2027" (docs/arbor-year.md §6.1), drawn from the book
 // object. A page is 559 × 794: exactly A5 at 96dpi, so the same markup is the
 // screen preview, the reader and the printed PDF. Empty answers print as
 // ruled lines, so an unfinished page still looks like a notebook.
 
-export const PAGE_COUNT = 38;
+export const PAGE_COUNT = 39;
 const W = 559;
 const H = 794;
 const SERIF = "var(--font-newsreader), Newsreader, Georgia, serif";
@@ -67,7 +69,7 @@ function Page({ b, n, part, opens, only, children, gap = 14, pad = "44px 56px 40
       )}
       {children}
       {/* On the outer edge, where a thumb finds it: left pages are even. They carry the book’s title too, once for the pair, unless the page says it already. */}
-      <div style={{ marginTop: "auto", alignSelf: "stretch", padding: narrow ? "10px 26px 0" : 0, textAlign: n % 2 ? "right" : "left", fontFamily: SANS, fontSize: 12, color: "#5b4a36" }}>{n || ""}{n > 0 && n % 2 === 0 && n < 33 && <span style={{ marginLeft: 14 }}>{b.title}</span>}</div>
+      <div style={{ marginTop: "auto", alignSelf: "stretch", padding: narrow ? "10px 26px 0" : 0, textAlign: n % 2 ? "right" : "left", fontFamily: SANS, fontSize: 12, color: "#5b4a36" }}>{n || ""}{n > 0 && n % 2 === 0 && n < 34 && <span style={{ marginLeft: 14 }}>{b.title}</span>}</div>
     </div>
   );
 }
@@ -120,8 +122,8 @@ function P2({ b }: { b: Book }) {
     "Right now, I am · what I value · how I see myself · how others see me · what I’d want said about me",
     "Everything I hope for, across my whole life",
     `December ${b.year + 4} · what’s real by then · an ordinary Tuesday · a letter from me`,
-    "My three · working back · my week · when it gets hard · this year is for",
-    "My board, and the back of it",
+    "A few words that matter · my board",
+    "My three · my week · working back · when it gets hard · this year is for",
     "My first week · my year at a glance · across my life · notes",
   ];
   return (
@@ -796,7 +798,7 @@ function P22({ b }: { b: Book }) {
   );
 }
 
-/** One of their three, as it heads its lines on page 27 and the fridge sheet. A long one is written smaller, never cut off. */
+/** One of their three, as it heads its lines on page 30 and the fridge sheet. A long one is written smaller, never cut off. */
 function GoalLine({ b, i, w = 420, size = 19 }: { b: Book; i: number; w?: number; size?: number }) {
   const { narrow } = useContext(PageCtx);
   const title = capital(goals(b)[i]?.title);
@@ -809,7 +811,7 @@ function GoalLine({ b, i, w = 420, size = 19 }: { b: Book; i: number; w?: number
   );
 }
 
-// Working back, across pages 24 and 25. Each of their three is a path that starts at the right, with what they wrote on
+// Working back, across pages 30 and 31. Each of their three is a path that starts at the right, with what they wrote on
 // the map, and is filled in going left: the end of this year, the two season check-ins before it, then an ordinary week.
 const BACK_TOP = [186, 366, 546];
 /** Where a stop starts across its page. Two to a page. */
@@ -819,7 +821,7 @@ const STOP_X = [60, 298];
 function ThreePage({ b }: { b: Book }) {
   const three = goals(b);
   return (
-    <Opener b={b} n={25} ch="c5" title="Working back" big={<Spot k="three" label="Choose my three from the five"><Head title={`My three for ${b.year}`}>Three of my five, at most. The other two wait.</Head></Spot>}>
+    <Opener b={b} n={28} ch="c6" title="Working back" big={<Spot k="three" label="Choose my three from the five"><Head title={`My three for ${b.year}`}>Three of my five, at most. The other two wait.</Head></Spot>}>
       {[0, 1, 2].map((i) => {
         const from = branchOf(b, three[i]);
         return (
@@ -833,14 +835,14 @@ function ThreePage({ b }: { b: Book }) {
   );
 }
 
-function Back({ b, n }: { b: Book; n: 26 | 27 }) {
+function Back({ b, n }: { b: Book; n: 30 | 31 }) {
   const { narrow } = useContext(PageCtx);
-  const left = n === 26;
+  const left = n === 30;
   const [first, second] = seasonMonths(b.year);
   const stops: [string, string][] = left ? [["week", "Most weeks, I’ll"], ["s0", `By ${first}, I’ve`]] : [["s1", `By ${second}, I’ve`], ["dec", `By December ${b.year}`]];
   const three = goals(b);
   return (
-    <Page b={b} n={n} part="Part V · Working back" gap={narrow ? 14 : 0}>
+    <Page b={b} n={n} part="Part VI · Working back" gap={narrow ? 14 : 0}>
       {left
         ? <Head title="Back from December">Start at the right, with the end of the year.</Head>
         : narrow && <Head title="…from the end of the year" />}
@@ -869,7 +871,7 @@ function Back({ b, n }: { b: Book; n: 26 | 27 }) {
               {stops.map(([k, q]) => (
                 <div key={k} style={{ width: STOP.w, flex: "none" }}>
                   <div style={{ ...ask, lineHeight: "20px" }}>{q}</div>
-                  <Put b={b} path={`c5.plan.${i}.${k}`} />
+                  <Put b={b} path={`c6.plan.${i}.${k}`} />
                 </div>
               ))}
             </div>
@@ -889,8 +891,8 @@ function Week({ b }: { b: Book }) {
     <div style={{ border: edge }}>
       <div style={cols}>{DAYS.map((d, j) => <span key={d} style={{ ...ask, textAlign: "center", lineHeight: "24px", borderLeft: j ? edge : undefined }}>{d}</span>)}</div>
       {[0, 1, 2].map((i) => {
-        const on = list<string>(b, `c5.plan.${i}.days`);
-        const does = current(b, `c5.plan.${i}.week`) || three[i]?.title || "";
+        const on = list<string>(b, `c6.plan.${i}.days`);
+        const does = current(b, `c6.plan.${i}.week`) || three[i]?.title || "";
         return (
           <Spot key={i} k={`week.${i}`} label={`The days for ${three[i]?.title ?? `my ${ORDER[i].toLowerCase()}`}`} style={{ borderTop: edge }}>
             <div style={{ display: "flex", gap: 7, padding: "3px 8px 0", height: 22, overflow: "hidden" }}>
@@ -909,7 +911,7 @@ function MakeRoom({ b }: { b: Book }) {
   const { narrow } = useContext(PageCtx);
   const out = leaving(b);
   return (
-    <Page b={b} n={28} part="Part V · Working back" gap={8}>
+    <Page b={b} n={29} part="Part VI · Working back" gap={8}>
       <Spot k="leave" label={`Leave in ${b.year - 1}`}>
         <Head title={`Leave in ${b.year - 1}`}>To make room. And what goes in its place.</Head>
         <div style={{ paddingTop: 6, display: "flex", flexDirection: "column", gap: 4 }}>
@@ -933,18 +935,18 @@ function MakeRoom({ b }: { b: Book }) {
 
 function HardDays({ b }: { b: Book }) {
   return (
-    <Page b={b} n={29} part="Part V · Working back" gap={10}>
+    <Page b={b} n={32} part="Part VI · Working back" gap={10}>
       <Head title="When it gets hard">Missing a week doesn’t undo it.</Head>
       {[0, 1, 2].map((i) => (
         <Spot key={i} k={`stuck.${i}`} label={`When ${goals(b)[i]?.title ?? `my ${ORDER[i].toLowerCase()}`} gets hard`} style={rule}>
           <div style={{ display: "flex" }}><GoalLine b={b} i={i} size={18} /></div>
-          <Row q="What could stop me" w={128}><Put b={b} path={`c5.plan.${i}.stop`} /></Row>
-          <Row q="When it does, I’ll" w={128}><Put b={b} path={`c5.plan.${i}.ill`} /></Row>
+          <Row q="What could stop me" w={128}><Put b={b} path={`c6.plan.${i}.stop`} /></Row>
+          <Row q="When it does, I’ll" w={128}><Put b={b} path={`c6.plan.${i}.ill`} /></Row>
         </Spot>
       ))}
       <div style={{ marginTop: 18 }}>
         <LaterSpot k="yearFor" label="This year is for" waiting={waits(b, "yearFor")} head="Leave this one for last" start="It’s easier once the three above are written.">
-          <Ask q="So this year is for"><Put b={b} path="c5.yearFor" /></Ask>
+          <Ask q="So this year is for"><Put b={b} path="c6.yearFor" /></Ask>
         </LaterSpot>
       </div>
       <Written b={b} ch="c7" />
@@ -957,7 +959,7 @@ function Fridge({ b }: { b: Book }) {
   return (
     <Page b={b} n={0} noHead gap={14} pad="52px 56px 40px 60px">
       <div style={{ fontSize: 17, color: "#7a6850" }}>{b.year} is for</div>
-      <Put b={b} path="c5.yearFor" />
+      <Put b={b} path="c6.yearFor" />
       {[0, 1, 2].map((i) => (
         <div key={i} style={{ ...rule, paddingTop: 10 }}>
           <div style={{ display: "flex" }}><GoalLine b={b} i={i} size={21} /></div>
@@ -968,78 +970,35 @@ function Fridge({ b }: { b: Book }) {
   );
 }
 
-/** One tile of the board, as big as the space it's in. */
-function TileFace({ tile, words, photoUrl }: { tile?: Tile; words: string; photoUrl?: string }) {
-  const colours: Record<string, [string, string]> = { sage: ["#74876a", "#f6efe0"], paper: ["#e9dcc0", "#1f1a14"], amber: ["#c98a4b", "#241a15"], dark: ["#3b2a22", "#f3e7d3"] };
-  const photo = tile?.kind === "own" && photoUrl;
-  const [bg, fg] = colours[tile?.colour ?? "paper"] ?? colours.paper;
+/** Part V opens on their few words: what the board is hung on. Each one becomes a piece of the board, over the page. */
+function WordsPage({ b }: { b: Book }) {
+  const words = boardWords(b);
   return (
-    <div style={{ position: "absolute", inset: 0, overflow: "hidden", borderRadius: 3, background: photo ? `#5a4632 url(${photoUrl}) center/cover` : bg, color: photo ? "#fbf4e6" : fg }}>
-      <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: photo ? "flex-end" : "center", justifyContent: photo ? "flex-start" : "center", textAlign: photo ? "left" : "center", padding: "9%", fontFamily: SERIF, fontStyle: "italic", fontSize: "max(11px, 12cqw)", lineHeight: 1.15, overflowWrap: "anywhere", background: photo && words ? "linear-gradient(180deg,transparent 45%,rgba(20,12,8,.6))" : "none" }}>{words}</div>
-    </div>
-  );
-}
-
-/** The nine tiles in board order: six scenes and two work tiles around the year. */
-export function boardCells(was: Book): ({ i: number; words: string; tile?: Tile; full: string; goal?: number } | null)[] {
-  const b = laidOut(was);
-  const looks = tiles(b);
-  const wk = workTiles(b);
-  const all = Array.from({ length: 8 }, (_, i) => {
-    const w = i < 6 ? undefined : wk[i - 6];
-    const s = i < 6 ? scenes(b)[i] : undefined;
-    return { i, words: s?.words ?? w?.words ?? "", full: s?.full || (s?.words ?? w?.words ?? ""), tile: looks[i] ?? undefined, goal: w && w.goal >= 0 ? w.goal : undefined };
-  });
-  return [...all.slice(0, 4), null, ...all.slice(4)];
-}
-
-function P27({ b, photos }: { b: Book; photos: Record<string, string> }) {
-  const square: CSSProperties = { aspectRatio: "1", containerType: "inline-size" };
-  return (
-    <Page b={b} n={30} opens={["c6", "My board"]} gap={14}>
-      <div style={{ fontSize: 15.5, lineHeight: 1.35, color: "#5b4a36" }}>Six pieces of {b.year + 4}, two of the work, and the year in the middle.</div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", gap: 9, margin: "auto 0" }}>
-        {boardCells(b).map((c, at) => {
-          if (!c) return (
-            <div key={at} style={{ ...square, borderRadius: 3, border: "1px solid #8a4f1c", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, padding: "6%", textAlign: "center", overflow: "hidden" }}>
-              <span style={{ fontSize: "24cqw", lineHeight: 1 }}>{b.year}</span>
-              <span style={{ fontSize: "max(9.5px, 8.5cqw)", lineHeight: 1.2, fontStyle: "italic" }}>{cut(current(b, "c5.yearFor"), 122, 12, 6)}</span>
-            </div>
-          );
-          const url = c.tile?.photo ? photos[c.tile.photo] : undefined;
-          return (
-            <Spot key={at} k={`tile.${c.i}`} label={c.words || (c.i < 6 ? `Piece ${c.i + 1}` : `Doing the work, ${c.i - 5}`)} style={{ ...square, position: "relative" }}>
-              {c.words || url ? <TileFace tile={c.tile} words={c.words} photoUrl={url} /> : <div style={{ position: "absolute", inset: 0, border: "1px dashed rgba(60,45,30,.4)", borderRadius: 3, display: "flex", alignItems: "flex-end", padding: "7%", ...ask, fontSize: "max(10px, 9.5cqw)" }}>{c.i < 6 ? "" : "Me, doing the work"}</div>}
-            </Spot>
-          );
-        })}
+    <Opener b={b} n={25} ch="c5" title="My board" big={<Spot k="words" label="My words"><Head title="A few words that matter">Three or four. One word each, for what I want my life to hold.</Head></Spot>}>
+      <div style={{ display: "flex", flexDirection: "column", marginTop: 26 }}>
+        {Array.from({ length: MOST_WORDS }, (_, i) => (
+          <div key={i} style={{ height: 96, display: "flex", alignItems: "flex-end", paddingBottom: 10, borderBottom: "1px solid rgba(60,45,30,.26)", fontSize: 46, lineHeight: 1 }}>{words[i]}</div>
+        ))}
       </div>
-    </Page>
+      <div style={{ ...ask, marginTop: 6 }}>Each word has a place on my board, over the page.</div>
+    </Opener>
   );
 }
 
-function P28({ b }: { b: Book }) {
+/** The board, across pages 26 and 27: an open canvas (book/Board.tsx). Under it, the line Part IV ended on, and where the part is finished. */
+function BoardPage({ b, n, photos }: { b: Book; n: 26 | 27; photos: Record<string, string> }) {
   const { narrow } = useContext(PageCtx);
-  const c = boardCells(b);
-  // Mirrored left to right, so each back sits behind its tile when the page is turned.
-  const mirrored = [c[2], c[1], c[0], c[5], c[4], c[3], c[8], c[7], c[6]];
+  const line = current(b, "c4.sentence");
+  // The foot is the same on both pages, under where the pieces go, so the board reads as one sheet.
+  const foot: CSSProperties = narrow ? {} : { position: "absolute", left: 60, right: 56, bottom: 68, height: 52, display: "flex", flexDirection: "column", justifyContent: "flex-end" };
   return (
-    <Page b={b} n={31} part="Part VI · My board" gap={14}>
-      <Head title="The back of the board">Each piece in full, behind its picture.</Head>
-      <div style={{ display: "grid", gridTemplateColumns: `repeat(${narrow ? 2 : 3},minmax(0,1fr))`, gap: 9, margin: "auto 0" }}>
-        {mirrored.map((x, i) => {
-          const when = x?.goal != null ? current(b, `c5.plan.${x.goal}.when`) : "";
-          const words = !x ? current(b, "c5.yearFor") || String(b.year) : [x.full, when && `When ${when}, I’ll ${current(b, `c5.plan.${x.goal}.ill`)}`].filter(Boolean).join("\n");
-          const [first, then] = (narrow ? words : shorten(words, (t) => backLeft(t) >= 0)).split("\n");
-          const [font, gap] = narrow ? [13, 17.5] : backSized(words);
-          return (
-            <div key={i} style={{ height: narrow ? "auto" : 142, minHeight: narrow ? 110 : undefined, border: "1px solid rgba(60,45,30,.22)", borderRadius: 3, padding: 9, fontSize: font, lineHeight: `${gap}px`, fontStyle: "italic", overflow: "hidden", overflowWrap: "anywhere", display: "flex", flexDirection: "column" }}>
-              {!x ? <span style={{ margin: "auto", fontStyle: "normal", textAlign: "center" }}>{first}</span> : <><span>{first}</span>{then && <span style={{ fontStyle: "normal", color: "#5b4a36" }}>{then}</span>}</>}
-            </div>
-          );
-        })}
+    <Page b={b} n={n} part={n === 26 ? "Part V · My board" : undefined} gap={10}>
+      <BoardCanvas b={b} page={n === 26 ? 0 : 1} photos={photos} />
+      <div style={foot}>
+        {n === 26
+          ? line && <div style={{ fontSize: 15.5, lineHeight: 1.35, fontStyle: "italic", color: "#5b4a36", overflowWrap: "anywhere" }}>In five years, I want to be {line}</div>
+          : <Written b={b} ch="c5" top={0} />}
       </div>
-      <Written b={b} ch="c5" />
     </Page>
   );
 }
@@ -1047,7 +1006,7 @@ function P28({ b }: { b: Book }) {
 function P29({ b }: { b: Book }) {
   const gs = goals(b);
   return (
-    <Page b={b} n={32} opens={["c7", "Into the year"]} gap={8} pad="40px 56px 36px 60px">
+    <Page b={b} n={33} opens={["c7", "Into the year"]} gap={8} pad="40px 56px 36px 60px">
       <Head title="My first week">One small step for each of my three. Under an hour.</Head>
       {[0, 1, 2].map((i) => (
         <Spot key={i} k={`first.${i}`} label={`First step: ${gs[i]?.title ?? `goal ${i + 1}`}`} style={{ ...rule, display: "flex", gap: 12 }}>
@@ -1074,7 +1033,7 @@ function P30({ b }: { b: Book }) {
   const { narrow } = useContext(PageCtx);
   const ds = plannerDates(b);
   return (
-    <Page b={b} n={33} part="Part VII · Into the year" gap={10} pad="40px 48px 36px 52px">
+    <Page b={b} n={35} part="Part VII · Into the year" gap={10} pad="40px 48px 36px 52px">
       <Head title={`${b.year} at a glance`}>The days I don’t want to miss.</Head>
       <div style={{ display: "grid", gridTemplateColumns: `repeat(${narrow ? 2 : 3},minmax(0,1fr))`, gridAutoRows: "1fr", gap: "8px 14px", flex: 1 }}>
         {MONTH_NAMES.map((m, i) => (
@@ -1106,7 +1065,7 @@ function P31({ b }: { b: Book }) {
         </div>
       ))}
       <Spot k="pull" label="Is anything pulling against something else?" style={{ marginTop: 8 }}><Ask q="Is anything pulling against something else? What will I do about it?"><Put b={b} path="c7.pull" /></Ask></Spot>
-      <Written b={b} ch="c6" />
+      <Written b={b} ch="c5" />
     </Page>
   );
 }
@@ -1122,7 +1081,7 @@ function Notes({ b, n, k }: { b: Book; n: number; k: string }) {
 
 function P35({ b }: { b: Book }) {
   return (
-    <Page b={b} n={37} noHead gap={16} pad="96px 60px 40px" style={{ alignItems: "center", textAlign: "center" }}>
+    <Page b={b} n={38} noHead gap={16} pad="96px 60px 40px" style={{ alignItems: "center", textAlign: "center" }}>
       <div style={{ fontSize: 30, lineHeight: 1.2 }}>{b.sealedAt ? "This book is finished" : `The last page of ${b.title}`}</div>
       <Spot k="seal" label={b.sealedAt ? "The seal" : `Seal ${b.title}`} style={{ marginTop: 44, width: 210, height: 210, borderRadius: "50%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", ...(b.sealedAt ? { background: "radial-gradient(circle at 35% 30%,#4f6e55,#2f4a35 55%,#1d3024)", color: "#efe2c4", boxShadow: "inset 0 0 0 5px rgba(239,226,196,.25)" } : { border: "1px dashed rgba(60,45,30,.4)" }) }}>
         {b.sealedAt ? <><div style={{ fontSize: 15 }}>Sealed</div><div style={{ fontSize: 34, lineHeight: 1.15 }}>{b.year}</div><div style={{ fontSize: 14, fontStyle: "italic" }}>{longDate(b.sealedAt)}</div></> : <span style={{ ...ask, fontSize: 17 }}>Seal here</span>}
@@ -1135,7 +1094,7 @@ function P35({ b }: { b: Book }) {
 function P36({ b }: { b: Book }) {
   const cover = COVER_NAMES[b.cover];
   return (
-    <Page b={b} n={38} noHead gap={14} pad="40px 56px 40px 60px" style={{ justifyContent: "flex-end", textAlign: "center", alignItems: "center" }}>
+    <Page b={b} n={39} noHead gap={14} pad="40px 56px 40px 60px" style={{ justifyContent: "flex-end", textAlign: "center", alignItems: "center" }}>
       <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 10, alignItems: "center" }}>
         <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 18 }}>Arbor</div>
         <p style={{ margin: 0, fontSize: 16, fontStyle: "italic" }}>An hour with your year, written in your own words.</p>
@@ -1175,19 +1134,20 @@ export function BookPage({ b, n, photos = {} }: { b: Book; n: number; photos?: R
     case 22: return <P21 b={b} />;
     case 23: return <P22 b={b} />;
     case 24: return <P21Last b={b} />;
-    case 25: return <ThreePage b={b} />;
-    case 26: return <Back b={b} n={26} />;
-    case 27: return <Back b={b} n={27} />;
-    case 28: return <MakeRoom b={b} />;
-    case 29: return <HardDays b={b} />;
-    case 30: return <P27 b={b} photos={photos} />;
-    case 31: return <P28 b={b} />;
-    case 32: return <P29 b={b} />;
-    case 33: return <P30 b={b} />;
-    case 34: return <P31 b={b} />;
-    case 35: return <Notes b={b} n={35} k="30" />;
-    case 36: return <Notes b={b} n={36} k="2" />;
-    case 37: return <P35 b={b} />;
+    case 25: return <WordsPage b={b} />;
+    case 26: return <BoardPage b={b} n={26} photos={photos} />;
+    case 27: return <BoardPage b={b} n={27} photos={photos} />;
+    case 28: return <ThreePage b={b} />;
+    case 29: return <MakeRoom b={b} />;
+    case 30: return <Back b={b} n={30} />;
+    case 31: return <Back b={b} n={31} />;
+    case 32: return <HardDays b={b} />;
+    case 33: return <P29 b={b} />;
+    case 34: return <P30 b={b} />;
+    case 35: return <P31 b={b} />;
+    case 36: return <Notes b={b} n={36} k="30" />;
+    case 37: return <Notes b={b} n={37} k="2" />;
+    case 38: return <P35 b={b} />;
     default: return <P36 b={b} />;
   }
 }
