@@ -113,15 +113,12 @@ export function beside(was: string, now: string, s: Space): [string, string] {
 
 export const GOAL: Space = { w: 310, size: 18 };
 export const VALUE: Space = { w: 180, most: 28 };
-/** Someone close to them, and their age. */
-export const PERSON: Space = { w: 205 };
-/** A branch of the five-year map: what they've done in one part of life, and under it what that takes most weeks. */
+/** Someone close to them. Five ages share a row, so it's a name and not a sentence: two short lines of it. */
+export const PERSON: Space = { w: 205, most: 18 };
+/** A branch of the map of their life. */
 export const BRANCH: Space = { w: 400, n: 4, size: 16.5, line: 25 };
-export const TWIG: Space = { w: 407, n: 2, size: 17, line: 26, most: 110 };
-/** Something they're leaving in the year behind them, on page 31. */
+/** Something they're leaving in the year behind them, on page 29. */
 export const LEAVE: Space = { w: 435, size: 20 };
-/** One of the things they could do this year, on page 24's list. */
-/** "Most weeks, I'll" on page 25, under the week it sits in. */
 /** A stop on the way back from one of their three: December, September, March, then an ordinary week. Two to a page. */
 export const STOP: Space = { w: 205, n: 3, size: 15.5, line: 23, most: 90 };
 export const COULD: Space = { w: 403, size: 16.5, line: 24 };
@@ -171,18 +168,20 @@ const SPACES: [RegExp, Space][] = [
   [/^c2\.known\.how$/, { w: 443, n: 3, most: 160 }], // it can become a goal
   [/^c2\.known\./, { w: 443, n: 3, size: 20, line: 32, most: 240 }],
 
-  [/^c4\.sentence$/, { w: 435, n: 4, size: 27, line: 42, most: 240 }],
+  [/^c4\.scene\.see$/, { w: 295, n: 3, size: 16.5, line: 25 }],
+  [/^c4\.scene\.win$/, { w: 435, n: 2, size: 21, line: 32 }],
+  [/^c4\.scene\./, { w: 295, n: 2, size: 16.5, line: 25 }],
+  [/^c4\.sentence$/, { w: 443, n: 2, size: 24, line: 36, most: 240 }],
   [/^c4\.weekday\./, { w: 367, n: 4 }],
-  [/^c4\.later$/, { w: 435, n: 3, size: 17, line: 28, most: 160 }], // it can become a goal
+  [/^c4\.later$/, { w: 435, most: 160 }], // it can become a goal
   [/^c3\.life\.\w+$/, BRANCH],
-  [/^c4\.five\.\d\.t$/, TWIG], // it can become a goal
   [/^c4\.become\.kind$/, { w: 443, size: 16 }],
   [/^c4\.become\.someone\./, { w: 317, size: 16 }],
   [/^c3\.(work|become)\./, { w: 443, n: 2, size: 16 }],
   [/^c4\.rest\./, { w: 443, size: 16 }],
   [/^c4\.letter\.place$/, { w: 170, size: 15.5 }],
-  [/^c4\.letter\.body$/, { w: 443, n: 12 }],
-  [/^c4\.letter\.nearly$/, { w: 443, n: 2 }],
+  [/^c4\.letter\.body$/, { w: 443, n: 9 }],
+  [/^c4\.letter\.nearly$/, { w: 443, n: 3 }],
 
   [/^c6\.yearFor$/, { w: 443, n: 2, size: 25, line: 38, most: 110 }], // it's in the middle of the board too
   [/^c6\.honest\.\d\.smaller$/, GOAL],
@@ -257,7 +256,7 @@ export function take(was: string, now: string, room: (t: string) => number): { t
   return { text: now.slice(0, p) + added.slice(0, lo) + after, caret: p + lo };
 }
 
-// ---------- pages 28 and 29: what each month already holds
+// ---------- pages 26 and 27: what each month already holds
 
 /** Four lines to a month, one to a thing. The days are printed before it, in the small letters. */
 export const HELD = { w: 201, font: 14.5, rows: 4 };

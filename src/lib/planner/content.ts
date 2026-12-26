@@ -18,10 +18,10 @@ export const CHAPTERS: Chapter[] = [
   { id: "c1", num: "I", title: "The year behind you", short: "Your year", mins: 12, pages: [3, 10], part: "Part I · The year behind me" },
   { id: "c2", num: "II", title: "Who you are now", short: "Who you are", mins: 17, pages: [11, 17], part: "Part II · Who I am now" },
   { id: "c3", num: "III", title: "My life", short: "My life", mins: 8, pages: [18, 19], part: "Part III · My life" },
-  { id: "c4", num: "IV", title: "Five years from now", short: "Five years on", mins: 14, pages: [20, 24], part: "Part IV · Five years from now" },
-  { id: "c5", num: "V", title: "My board", short: "My board", mins: 12, pages: [25, 27], part: "Part V · My board" },
-  { id: "c6", num: "VI", title: "This year", short: "This year", mins: 15, pages: [28, 31], part: "Part VI · This year" },
-  { id: "c7", num: "VII", title: "Working back", short: "Working back", mins: 17, pages: [32, 38], part: "Part VII · Working back" },
+  { id: "c4", num: "IV", title: "Five years from now", short: "Five years on", mins: 14, pages: [20, 22], part: "Part IV · Five years from now" },
+  { id: "c5", num: "V", title: "My board", short: "My board", mins: 12, pages: [23, 25], part: "Part V · My board" },
+  { id: "c6", num: "VI", title: "This year", short: "This year", mins: 15, pages: [26, 29], part: "Part VI · This year" },
+  { id: "c7", num: "VII", title: "Working back", short: "Working back", mins: 17, pages: [30, 36], part: "Part VII · Working back" },
 ];
 
 export const CHAPTER_BY_ID = Object.fromEntries(CHAPTERS.map((c) => [c.id, c])) as Record<ChapterId, Chapter>;
@@ -91,6 +91,14 @@ export const VALUE_ROWS = [
   ["Creativity", "Independence", "Making a difference"],
 ];
 export const VALUES = VALUE_ROWS.flat();
+
+/** The life the Tuesday is in, pictured before the day is written: what it says on the page, and on the button that goes to it. */
+export const SCENE = [
+  { id: "see", label: "When I picture it", next: "picture it" },
+  { id: "days", label: "My days go on", next: "my days" },
+  { id: "time", label: "I’ve got time for", next: "my time" },
+  { id: "worry", label: "I don’t worry about", next: "my worries" },
+] as const;
 
 export const WEEKDAY = [
   { id: "morning", label: "Morning", q: "How do you wake up? What’s the first good thing in your day?" },

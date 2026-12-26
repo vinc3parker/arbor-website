@@ -3,7 +3,8 @@
 // both render from it. Answers live under stable dotted keys, so a step can
 // change its layout without losing anyone's writing.
 
-export const BOOK_VERSION = 1;
+/** 2: two pages came out of Part IV on 26 December, so a page number kept by an older book has moved. */
+export const BOOK_VERSION = 2;
 
 export type ChapterId = "c1" | "c2" | "c3" | "c4" | "c5" | "c6" | "c7";
 export const CHAPTER_IDS: ChapterId[] = ["c1", "c2", "c3", "c4", "c5", "c6", "c7"];
@@ -194,6 +195,9 @@ export function isBook(v: unknown): v is Book {
   return typeof b.id === "string" && typeof b.year === "number" && typeof b.answers === "object" && b.answers !== null && typeof b.cover === "string";
 }
 
+/** Where the pages from 21 on went when "what's real by then" and the page for one line came out. */
+const renumbered = (at: string) => at.replace(/^p(2[1-9]|3\d|40)$/, (_, n) => `p${Math.max(21, Number(n) - (Number(n) < 24 ? 1 : 2))}`);
+
 /** Fill in anything an older or hand-edited book file is missing. */
 export function normalise(b: Book): Book {
   // There were three pages of notes until 23 December. They're all kept, on the one there is now.
@@ -213,7 +217,7 @@ export function normalise(b: Book): Book {
     sealedAt: b.sealedAt ?? null,
     dry: b.dry ?? {},
     crossings: moved(b.crossings ?? {}),
-    at: b.at ?? null,
+    at: b.at && !(b.v >= 2) ? renumbered(b.at) : b.at ?? null,
     timeMs: Number(b.timeMs) || 0,
     sittings: Number(b.sittings) || 1,
     updatedAt: b.updatedAt || new Date().toISOString(),

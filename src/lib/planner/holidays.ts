@@ -1,6 +1,6 @@
 import { str, type Book } from "./book.ts";
 
-// Public holidays, printed on the calendar on pages 28 and 29 (docs/arbor-year.md §5.7). They're worked out here from each
+// Public holidays, printed on the calendar on pages 26 and 27 (docs/arbor-year.md §5.7). They're worked out here from each
 // country's rules, so nothing is looked up and nothing leaves the device. Only the days a whole country has off: not a
 // state's or a province's own. Where one falls on a weekend and is moved, both days are marked.
 

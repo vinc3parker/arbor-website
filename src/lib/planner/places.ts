@@ -1,12 +1,12 @@
 import { CHAPTER_IDS, canSeal, chapterOpen, current, type Book, type ChapterId } from "./book.ts";
-import { AREAS5, CHAPTERS, LITTLE_PARTS, MAP, WEEKDAY, mapRows } from "./content.ts";
-import { cameBefore, five, MONTH_NAMES, goals, heldIn, knownBefore, leaving, listedBefore, livedBefore, months, roomy, values } from "./derive.ts";
+import { AREAS5, CHAPTERS, LITTLE_PARTS, MAP, SCENE, WEEKDAY, mapRows } from "./content.ts";
+import { cameBefore, MONTH_NAMES, goals, heldIn, knownBefore, leaving, listedBefore, livedBefore, months, roomy, values } from "./derive.ts";
 
 // Every place to write in the book, in the order they come (docs/arbor-year.md §3). The pages draw them (book/Pages.tsx),
 // and tapping one brings a slip with what it needs (Fill.tsx).
 
 export const FIRST_PAGE = 3;
-export const LAST_PAGE = 39;
+export const LAST_PAGE = 37;
 
 export interface Place {
   /** What it's called: "month.3". */
@@ -90,46 +90,46 @@ export const PLACES: Place[] = [
   ...[18, 19].flatMap((page) => mapRows(page).map((i): Place => ({ k: `life.${i}`, page, label: MAP[i].name.toLowerCase(), empty: none(`c3.life.${MAP[i].id}`) }))),
   finish("c3", 19),
 
-  // Part IV narrows it: the date, then five of those hopes at most, made real.
-  { k: "date", page: 20, label: "set the date", empty: none("c4.date.myAge", "c4.date.people") },
+  // Part IV pictures it: how old they'll all be, the life it is by then, one ordinary day in it, and a letter back from there.
+  { k: "date", page: 20, label: "how old we’ll all be", empty: none("c4.date.myAge", "c4.date.people") },
   { k: "later", page: 20, label: "what not to leave", empty: none("c4.later") },
-  { k: "five", page: 21, label: "choose my five", empty: (b) => !five(b).length },
-  ...upTo(5, (j): Place => ({ k: `real.${j}`, page: 21, label: j ? `the ${nth[j]}` : "what’s real by then", exists: (b) => !!five(b)[j], empty: cells("c4.five", j, "t") })),
-  ...WEEKDAY.map((w): Place => ({ k: `weekday.${w.id}`, page: 22, label: w.label.toLowerCase(), empty: none(`c4.weekday.${w.id}.text`) })),
-  { k: "glad", page: 22, label: "would I be glad?", empty: none("c4.glad") },
-  { k: "letter", page: 23, label: "the letter", empty: none("c4.letter.body", "c4.letter.place") },
-  { k: "nearly", page: 23, label: "what got in the way", empty: none("c4.letter.nearly") },
-  // The line that sums the part up is the last thing in it, on a page of its own.
-  { k: "sentence", page: 24, label: "in five years", empty: none("c4.sentence"), aside: true, last: true },
-  finish("c4", 24),
+  ...SCENE.map((s): Place => ({ k: `scene.${s.id}`, page: 20, label: s.next, empty: none(`c4.scene.${s.id}`) })),
+  { k: "scene.win", page: 20, label: "why it’s a success", empty: none("c4.scene.win") },
+  ...WEEKDAY.map((w, i): Place => ({ k: `weekday.${w.id}`, page: 21, label: i ? w.label.toLowerCase() : "the Tuesday", empty: none(`c4.weekday.${w.id}.text`) })),
+  { k: "glad", page: 21, label: "would I be glad?", empty: none("c4.glad") },
+  { k: "letter", page: 22, label: "the letter", empty: none("c4.letter.body", "c4.letter.place") },
+  { k: "nearly", page: 22, label: "what got in the way", empty: none("c4.letter.nearly") },
+  // The line that sums the part up is the last thing in it, under the letter.
+  { k: "sentence", page: 22, label: "in five years", empty: none("c4.sentence"), aside: true, last: true },
+  finish("c4", 22),
 
   // Part V: their few words, and then the board, which has no places of its own. It's a canvas, written on by hand.
-  { k: "words", page: 25, label: "my words", empty: none("c5.words") },
-  finish("c5", 27),
+  { k: "words", page: 23, label: "my words", empty: none("c5.words") },
+  finish("c5", 25),
 
-  // Part VI is the year itself: what it already holds and where there's room, then three of the five.
-  ...MONTH_NAMES.map((m, i): Place => ({ k: `held.${i}`, page: i < 6 ? 28 : 29, label: m, empty: (b) => !heldIn(b, i).length && !roomy(b).includes(i) })),
-  { k: "three", page: 30, label: "choose my three", empty: none("c6.three") },
-  ...upTo(3, (i) => ({ k: `mine.${i}`, page: 30, label: i ? `the ${nth[i]}` : "why this year", exists: (b) => i < goals(b).length, empty: cells("c6.plan", i, "why", "start") })),
-  { k: "leave.0", page: 31, label: "leave behind", empty: (b) => !leaving(b)[0]?.t },
-  { k: "leave.1", page: 31, label: "one more", empty: (b) => !leaving(b)[1]?.t },
+  // Part VI is the year itself: what it already holds and where there's room, then three from the map.
+  ...MONTH_NAMES.map((m, i): Place => ({ k: `held.${i}`, page: i < 6 ? 26 : 27, label: m, empty: (b) => !heldIn(b, i).length && !roomy(b).includes(i) })),
+  { k: "three", page: 28, label: "choose my three", empty: none("c6.three") },
+  ...upTo(3, (i) => ({ k: `mine.${i}`, page: 28, label: i ? `the ${nth[i]}` : "why this year", exists: (b) => i < goals(b).length, empty: cells("c6.plan", i, "why", "start") })),
+  { k: "leave.0", page: 29, label: "leave behind", empty: (b) => !leaving(b)[0]?.t },
+  { k: "leave.1", page: 29, label: "one more", empty: (b) => !leaving(b)[1]?.t },
   // What the year is for is the last thing they know, so it's the last thing in the part.
-  { k: "yearFor", page: 31, label: "what the year is for", empty: none("c6.yearFor"), aside: true, last: true },
-  finish("c6", 31),
+  { k: "yearFor", page: 29, label: "what the year is for", empty: none("c6.yearFor"), aside: true, last: true },
+  finish("c6", 29),
 
   // Part VII works back from the end of the year to an ordinary week. Its pages are as they were until they're reviewed.
-  // Each of the three is worked back across pages 32 and 33 in one go. It's asked for once, and can be reached from either page.
-  ...upTo(3, (i) => ({ k: `goal.${i}`, page: 32, label: i ? `the ${nth[i]}` : "work back the first", exists: forGoal(i), empty: cells("c7.plan", i, "dec", "s1", "s0", "week") })),
-  ...upTo(3, (i): Place => ({ k: `goal.${i}`, page: 33, label: `the ${nth[i]}`, aside: true, exists: forGoal(i), empty: cells("c7.plan", i, "dec", "s1", "s0", "week") })),
-  ...upTo(3, (i) => ({ k: `week.${i}`, page: 34, label: i ? `the ${nth[i]}` : "my week", exists: forGoal(i), empty: cells("c7.plan", i, "days") })),
-  ...upTo(3, (i) => ({ k: `stuck.${i}`, page: 34, label: i ? `the ${nth[i]}` : "when it gets hard", exists: forGoal(i), empty: cells("c7.plan", i, "stop", "ill") })),
-  ...upTo(3, (i) => ({ k: `first.${i}`, page: 35, label: `${nth[i]} step`, exists: forGoal(i), empty: cells("c7.first", i, "step", "day", "after") })),
-  { k: "corner", page: 35, label: "in my corner", empty: none("c7.corner.name", "c7.corner.findBy") },
-  { k: "pull", page: 36, label: "pulling apart", empty: none("c7.pull") },
-  { k: "calendar", page: 36, label: "my calendar", empty: () => false },
-  finish("c7", 36),
-  ...["30", "2"].map((x, i): Place => ({ k: `note.${x}`, page: 37 + i, label: "notes", aside: true, empty: none(`notes.${x}`) })),
-  { k: "seal", page: 39, label: "seal the book", empty: (b) => canSeal(b) },
+  // Each of the three is worked back across pages 30 and 31 in one go. It's asked for once, and can be reached from either page.
+  ...upTo(3, (i) => ({ k: `goal.${i}`, page: 30, label: i ? `the ${nth[i]}` : "work back the first", exists: forGoal(i), empty: cells("c7.plan", i, "dec", "s1", "s0", "week") })),
+  ...upTo(3, (i): Place => ({ k: `goal.${i}`, page: 31, label: `the ${nth[i]}`, aside: true, exists: forGoal(i), empty: cells("c7.plan", i, "dec", "s1", "s0", "week") })),
+  ...upTo(3, (i) => ({ k: `week.${i}`, page: 32, label: i ? `the ${nth[i]}` : "my week", exists: forGoal(i), empty: cells("c7.plan", i, "days") })),
+  ...upTo(3, (i) => ({ k: `stuck.${i}`, page: 32, label: i ? `the ${nth[i]}` : "when it gets hard", exists: forGoal(i), empty: cells("c7.plan", i, "stop", "ill") })),
+  ...upTo(3, (i) => ({ k: `first.${i}`, page: 33, label: `${nth[i]} step`, exists: forGoal(i), empty: cells("c7.first", i, "step", "day", "after") })),
+  { k: "corner", page: 33, label: "in my corner", empty: none("c7.corner.name", "c7.corner.findBy") },
+  { k: "pull", page: 34, label: "pulling apart", empty: none("c7.pull") },
+  { k: "calendar", page: 34, label: "my calendar", empty: () => false },
+  finish("c7", 34),
+  ...["30", "2"].map((x, i): Place => ({ k: `note.${x}`, page: 35 + i, label: "notes", aside: true, empty: none(`notes.${x}`) })),
+  { k: "seal", page: 37, label: "seal the book", empty: (b) => canSeal(b) },
 ];
 
 export const placeAt = (k: string | undefined, pages: number[]): Place | undefined => PLACES.find((p) => p.k === k && pages.includes(p.page));
@@ -226,4 +226,4 @@ export function written(b: Book, ch: ChapterId): number {
 }
 
 /** How long each part's pill is, beside the others. Nearly the same, and a bit longer for a part with more questions. */
-export const LENGTHS: Record<ChapterId, number> = { c1: 19, c2: 14.5, c3: 12, c4: 13, c5: 11, c6: 14.25, c7: 14 };
+export const LENGTHS: Record<ChapterId, number> = { c1: 19, c2: 14.5, c3: 12, c4: 14.1, c5: 11, c6: 14.25, c7: 14 };

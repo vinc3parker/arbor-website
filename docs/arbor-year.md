@@ -302,14 +302,32 @@ After the chapter:
 ### 5.4 Chapter III · Five years from now (about 12 min, plus 5 for the letter)
 
 > **26 December, evening: seven parts.** The book now narrows step by step: III My life (everything they hope for, on the
-> eight parts of life), IV Five years from now (five of those at most, made real), V My board (their own few words, and
-> pictures for each), VI This year (the calendar, three of the five, Leave in 2026), VII Working back (to a week). Parts
+> eight parts of life), IV Five years from now (a life that's gone well, one
+> ordinary day in it, a letter back), V My board (their own few words, and
+> pictures for each), VI This year (the calendar, three from the map, Leave in 2026), VII Working back (to a week). Parts
 > III, IV and V are built in that shape, and so is VI. VII still holds the old pages (working back, my week, the
-> hard days, into the year) until each is reviewed. Answers live under their part: `c3.life.<area>`, `c4.five`, `c4.date`, `c5.words`,
+> hard days, into the year) until each is reviewed. Answers live under their part: `c3.life.<area>`, `c4.date`, `c4.scene`, `c5.words`,
 > `c5.board`, `c6.three`, `c6.plan`, `c6.leave`, `c7.plan`, `c7.first`.
 >
-> **Part V, the board.** Page 25 is three or four words that matter to them (their Part II values are offered). Pages
-> 26–27 are one open canvas (`lib/planner/board.ts`, `book/Board.tsx`): each word is a piece, and so is each picture
+> **Part IV, five years from now (rebuilt 26 Dec, Vince).** Pages 20 to 22. There was a page here that narrowed the map to five
+> hopes and asked what's real by then. It's gone: the map says what they hope for and Part VI picks three of them, so it was a
+> middle step that asked the same thing again. What was missing came before the Tuesday: somewhere for it to be.
+>
+> - **How old we'll all be** is one row (page 20), with "What I don't want to leave until later with them" under it. Who each
+>   person is to them isn't asked any more.
+> - **It's gone well** (page 20). "Not perfectly. But I wouldn't swap it." They picture it first ("Shut your eyes for a
+>   minute"), then a line or two each for what their days go on, what they've got time for and what they don't worry about, and
+>   last **"To me, it's a success because…"**, asked with "Would you still say so if nobody ever knew?" One question to a slip.
+> - **An ordinary Tuesday** (page 21) is a day in that life. Each part of it quotes the line it leans on from page 20.
+> - **A letter from me in 2031** (page 22), nine lines, and under it "So in five years, I want to be…", which had a page of its
+>   own. Its slip shows why it's a success to them, and so does the first question when they choose their three (the next
+>   shows what page 15 says they'd do differently).
+>
+> Answers: `c4.scene.<see|days|time|worry|win>`. `c4.five` stays in older books' files, but nothing shows it. Two pages came
+> out, so every page after 21 moved, and an older book's bookmark moves with its page (`BOOK_VERSION` 2).
+>
+> **Part V, the board.** Page 23 is three or four words that matter to them (their Part II values are offered). Pages
+> 24–25 are one open canvas (`lib/planner/board.ts`, `book/Board.tsx`): each word is a piece, and so is each picture
 > (their own photo, or a few words on a coloured tile). Pressing a word adds a picture beside it. Any piece can be
 > dragged anywhere, over the fold too but never across it, resized, turned, and a photo moved and brought closer in its
 > frame. The last piece touched lies on top. The words can be hidden, and then
@@ -443,7 +461,7 @@ the work, and a centre tile for the year ("2027 · This year is for…").
    a print (A4 or A3), your lock screen. Sharing shows the design, never their words or photos.
    **Finish Chapter V.**
 
-> **Part VI, the calendar (26 Dec, Vince).** Pages 28–29, across both. By now they have five hopes and a full board, and
+> **Part VI, the calendar (26 Dec, Vince).** Pages 26–27, across both. By now they have a map, a letter and a full board, and
 > choosing three as if the year were empty would be a guess. So the year comes first, and does two things:
 >
 > - **What it already holds.** They ring the days that are taken and write what's on beside them, six months to a page and
@@ -464,22 +482,22 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 > `c6.room` (months, January = 0), `c6.country`. "Put my dates in my calendar" is on Part VII's last page, once there's a plan
 > to add.
 
-> **Part VI, my three (26 Dec, Vince).** Page 30. The names are already on page 21, so this page only asks what choosing
-> asks:
+> **Part VI, my three (26 Dec, Vince).** Page 28. They choose from the whole map, set out on the slip by part of life, so this page
+> only asks what choosing asks:
 >
 > - **Which matters most.** The slip asks one at a time: "If only one of these moved in 2027, which would you want it to
 >   be?", then the next, then a third if there's room. So the order means something: the first is the one they'd keep if they
->   could only keep one. The ones left over are written at the foot as "These can wait".
-> - **Why this year, and not next?** The only writing on the page. It comes back on "When it gets hard" (page 34),
+>   could only keep one. The rest stay on the map.
+> - **Why this year, and not next?** The only writing on the page. It comes back on "When it gets hard" (page 32),
 >   printed under the goal.
-> - **The month it starts in.** The months they ringed on pages 28 and 29 are offered first, any other behind "Another
+> - **The month it starts in.** The months they ringed on pages 26 and 27 are offered first, any other behind "Another
 >   month". The slip says what's already in that month, and asks if there's room when two start together. The three rows of
 >   months sit under each other, so starting everything in January is there to see. It shows on the slip for working back.
 >
 > What's true by December is asked in Working back, not here. Answers: `c6.three` (in order), `c6.plan.<n>.why`,
 > `c6.plan.<n>.start` (the month's name). They move with their goal when the three change.
 
-> **Part VI, leave and what the year is for (26 Dec, Vince).** Page 31, and the end of the part.
+> **Part VI, leave and what the year is for (26 Dec, Vince).** Page 29, and the end of the part.
 >
 > - **Leave in 2026.** Two at most, where it was three: three starting and three stopping is too much at once. It begins from
 >   their three ("Your three need room. What stays in 2026?"), with what wore them down on page 8 to choose from, or their
@@ -492,10 +510,10 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 >
 > Answers: `c6.leave` (`{ t, gave, instead }`, two rows; the first can be blank), `c6.yearFor`.
 >
-> **Part VII is Working back** from here (pages 32 to 38): the paths, the week and the hard days moved into it as they were, and
+> **Part VII is Working back** from here (pages 30 to 36): the paths, the week and the hard days moved into it as they were, and
 > their answers with them (`c7.plan.<n>.dec`, `.s1`, `.s0`, `.week`, `.days`, `.stop`, `.ill`), because finishing a part dries
 > everything stored under it. Older books are moved across when they open. `c6.plan` keeps only `.why` and `.start`. My week
-> and the hard days share page 34 for now. Not reviewed yet.
+> and the hard days share page 32 for now. Not reviewed yet.
 
 ### 5.7 Chapter VI · Into the year (about 10 min, 6 steps)
 
@@ -533,7 +551,7 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 | Screen (board) | What it does |
 | --- | --- |
 | **Seal your year** (`Close1-Seal`) | A summary row: six chapters, 36 pages, time spent over N sittings. Page 35 at size, with a dashed ring. Beforehand: "Sealing dries the ink on every page and puts today's date on the last one. It takes a second and can't be undone." **Press and hold** for 1.2s while a ring fills; letting go early cancels. The seal drops in and the date appears: "This book is finished · Sealed 5 January 2027". Enter or Space seals from the keyboard. Under reduced motion there's no press animation. Afterwards: "You can still cross a line out and write beside it, and you can always delete your book." |
-| **Your book is finished** (`Close2-Ready`, built 23 Dec, Vince) | Once the seal is on page 39, **Close the book** swings the cover shut and the book comes to the middle, as it was when they signed it, with green wax on its edge. "Your book is finished", how long it took and when it was sealed, and two choices: **Add it to my Arbor account** or **Save it as a PDF**. Nothing is chosen for them, and neither is made to feel like the wrong one. Choosing the PDF sends nothing to Arbor. Someone who saved earlier sees "In your Arbor account" in place of the first choice, and goes on to the next screen. |
+| **Your book is finished** (`Close2-Ready`, built 23 Dec, Vince) | Once the seal is on page 37, **Close the book** swings the cover shut and the book comes to the middle, as it was when they signed it, with green wax on its edge. "Your book is finished", how long it took and when it was sealed, and two choices: **Add it to my Arbor account** or **Save it as a PDF**. Nothing is chosen for them, and neither is made to feel like the wrong one. Choosing the PDF sends nothing to Arbor. Someone who saved earlier sees "In your Arbor account" in place of the first choice, and goes on to the next screen. |
 | **Sign in or sign up** | Arbor's usual sign-in, only after "Add it to my Arbor account". It comes back to this book. |
 | **What your apps can learn** (was `Ch6-S6`; built as a preview 23 Dec) | "Choose what your apps learn. They only learn what's ticked." The book slides aside and a sheet of paper comes out of it: their own lines (`lib/planner/learn.ts`), grouped, each ticked by hand as the boxes in the book are: goals, dates and people, habits, values, what lifts me, what wears me down, what people come to me for. Which start on is in section 11.3. The hard parts are never on the list, not even as something held back. **Share what's ticked**, or **Share nothing** when nothing is; the book is saved either way. Then the book comes back: "It's in your Arbor account". |
 | **Everything else** | Quiet links under the choices, not rows. Built: page 23, the share card, the book file, the shelf; tapping the book opens it. After the PDF they offer to clear the book from this browser, asked twice. The full set (section 8): the PDF; page 23 on its own; the board (Print A4/A3, Phone lock screen); the calendar (only for people without an account). Then **Share that you did it** → the story card, and **Go to your shelf**. |
@@ -544,12 +562,14 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 
 ## 6. The book
 
-### 6.1 Page plan (40 pages)
+### 6.1 Page plan (38 pages)
+
+It has to come back to a multiple of 4 before it can be printed as a booklet: Part VII's review decides which two go.
 
 | Page | Board | Content |
 | --- | --- | --- |
 | 1 | `Book1-Title` | Title: Arbor Planner · My 2027 · their name |
-| 2 | `Page02` | Contents: the seven parts with numerals, titles, what's inside and page numbers (3, 11, 18, 20, 25, 28, 32), Sealed 39, and the begun and sealed dates |
+| 2 | `Page02` | Contents: the seven parts with numerals, titles, what's inside and page numbers (3, 11, 18, 20, 23, 26, 30), Sealed 37, and the begun and sealed dates |
 | 3 | `Book2-PartOpener` | **Part I opens:** the year's name and sentence |
 | 4–5 | `BookMonths1`, `BookMonths2` | Month by month, six per page, each with its photo |
 | 6 | `Book3-Writing` | What I'll remember (month tag, event, why in italics); who mattered |
@@ -565,24 +585,22 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 | 16 | (none yet) | A page of night sky, the same in every book until Part II is finished. Then what they value comes out as stars, and moves into the figure they choose |
 | 17 | (none yet) | Who I've been this year: what the figure means, and their own words from Part II; "Part II written" |
 | 18–19 | (none yet) | **Part III, My life.** The map across both pages: a branch for each of the eight parts of life, four lines to a branch, no dates. "Part III is finished" |
-| 20 | `Page11` | **Part IV opens:** December 2031: how old everyone is, and what I don't want to leave until later |
-| 21 | (none yet) | What's real by then: five of the map's hopes at most, each quoted and made specific |
-| 22 | (none yet) | An ordinary Tuesday, and whether I'd be glad to live it |
-| 23 | `Page14` | A letter from me in 2031 |
-| 24 | (none yet) | "So in five years, I want to be…", written last; "Part IV written" |
-| 25 | (none yet) | **Part V, My board:** a few words that matter |
-| 26–27 | (none yet) | The board, an open canvas; the five-year line; "Part V written" |
-| 28–29 | (none yet) | **Part VI, This year:** what the year already holds, and where there's room |
-| 30 | (none yet) | My three for 2027, from the five: the most important first, why this year, and the month each starts in |
-| 31 | (none yet) | Leave in 2026, what 2027 is for, "Part VI written" |
-| 32–33 | (none yet) | **Part VII, Working back (not yet reviewed):** the three paths, from December back to a week |
-| 34 | (none yet) | My week; when it gets hard |
-| 35–36 | `Page22`, `Page24` | First week; across my life, my dates into my calendar, "Part VII written" |
-| 37–38 | | Notes |
-| 39 | | The seal |
-| 40 | | Back page |
+| 20 | `Page11` | **Part IV opens:** December 2031: how old everyone is, in a row; what I don't want to leave until later; what life's like now it's gone well, and why it's a success to me |
+| 21 | (none yet) | An ordinary Tuesday in that life, and whether I'd be glad to live it |
+| 22 | `Page14` | A letter from me in 2031; "So in five years, I want to be…", written last; "Part IV written" |
+| 23 | (none yet) | **Part V, My board:** a few words that matter |
+| 24–25 | (none yet) | The board, an open canvas; the five-year line; "Part V written" |
+| 26–27 | (none yet) | **Part VI, This year:** what the year already holds, and where there's room |
+| 28 | (none yet) | My three for 2027, from the map: the most important first, why this year, and the month each starts in |
+| 29 | (none yet) | Leave in 2026, what 2027 is for, "Part VI written" |
+| 30–31 | (none yet) | **Part VII, Working back (not yet reviewed):** the three paths, from December back to a week |
+| 32 | (none yet) | My week; when it gets hard |
+| 33–34 | `Page22`, `Page24` | First week; across my life, my dates into my calendar, "Part VII written" |
+| 35–36 | | Notes |
+| 37 | | The seal |
+| 38 | | Back page |
 
-Every page from 6 to 34 has an **empty version** (canvas page "Empty pages"), with ruled lines
+Every page from 6 to 32 has an **empty version** (canvas page "Empty pages"), with ruled lines
 and labels and nothing written.
 
 ### 6.2 Print rules
@@ -590,14 +608,14 @@ and labels and nothing written.
 - A5 trim (148 × 210 mm; 559 × 794 on the canvas), with bleed and safe margins, embedded fonts,
   and a page count that's a multiple of 4. This makes later print-on-demand cost nothing extra.
 - Cream stock `#f6efe0`, near-black ink, Newsreader body at 16px, nothing under 12px, running
-  heads, and page numbers on the outer edge (left on even pages, right on odd), with the book's title beside the left one only. The pages that open a part (3, 11, 18, 20, 25, 28, 32) have a band across the top instead of a running head.
+  heads, and page numbers on the outer edge (left on even pages, right on odd), with the book's title beside the left one only. The pages that open a part (3, 11, 18, 20, 23, 26, 30) have a band across the top instead of a running head.
 - **The band** (`book/Band.tsx`, 24 Dec, Vince) is the same in every book, whatever its cover: a block of the book's brown ink
   to the page's edges, 92px deep, with the part and its title, and the part's picture (section 7) left out of the ink so the paper shows
-  through. Nothing inside the book takes its look from the cover. It always prints with its colour. On page 29 it replaces
+  through. Nothing inside the book takes its look from the cover. It always prints with its colour. On page 27 it replaces
   the running head's space, so that page is full: measure it before adding anything.
 - **Ruled lines** under every answer, in the app and the PDF, so it reads as a notebook.
-- **Page 27 (the board) must be a right-hand (odd) page** so its leaf's back is page 28, with the mirrored
-  tile backs. Any change to the page plan has to keep this true.
+- **The board's second page (25) must be a right-hand (odd) page**, so the board is one spread. So must the map's, the
+  calendar's and the paths': pages come out in twos. Any change to the page plan has to keep this true.
 - "Two pages to a sheet" is offered for home printing.
 
 ### 6.3 Ink, crossings-out and dates
@@ -607,7 +625,7 @@ and labels and nothing written.
   ("The ink dried on 3 January 2027").
 - **Later corrections are crossings-out.** They strike through a line and write beside it, and
   both stay visible in the app and the PDF. This works on a sealed book too.
-- **Sealing** dries every page and dates page 39.
+- **Sealing** dries every page and dates page 37.
 - Measure whether a page is full **on the fixed book layout**, not the screen, so zoom and
   screen size never change how much fits.
 

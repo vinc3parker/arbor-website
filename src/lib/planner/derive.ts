@@ -75,49 +75,10 @@ export const fiveBefore = (b: Book): boolean => {
   return !has(/^c3\.(done|later|now|still|glad)/) && has(/^c3\.(work|become|rest)\./);
 };
 
-/** Something they've done by five years from now, and what they do most weeks to get there: one for each part of life on the map that opens Part IV (pages 22 and 23). */
 /** What they hope for in each part of life, a line each: the map on pages 18 and 19, in the map's order. */
 export const hopes = (b: Book): string[][] => MAP.map((m) => things(current(b, `c3.life.${m.id}`)));
-/** One of the five they want real in five years: a hope from the map, the branch it's on, and what it looks like by then. */
-export interface Real { i: number; hope: string; t?: string }
-export const five = (b: Book): Real[] => rows<Real>(b, "c4.five").filter((r) => r && r.hope).slice(0, 5);
-/** Take a hope into the five, or put it back on the map. What they wrote about it is kept aside, and comes back if they choose it again. */
-export function chooseFive(b: Book, i: number, hope: string): Book {
-  const now = list<Real>(b, "c4.five").filter((r) => r && r.hope);
-  const same = (r: Real) => r.i === i && r.hope === hope;
-  const was = now.find(same);
-  if (!was && now.length >= 5) return b;
-  const kept = list<Real>(b, "c4.fiveAside");
-  const others = kept.filter((r) => !same(r));
-  return was
-    ? set(set(b, "c4.five", now.filter((r) => r !== was)), "c4.fiveAside", was.t?.trim() ? [...others, was] : others)
-    : set(set(b, "c4.five", [...now, kept.find(same) ?? { i, hope }]), "c4.fiveAside", others);
-}
-
-export interface Done { t: string; does: string; part: string; now: string; name: string; hope: string }
-const lower = (t: string) => (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
-/** The five, as what's real by then. Each reads on from "I've". */
-export const doneBy = (b: Book): Done[] => five(b).map((r) => ({
-  t: lower((r.t ?? "").trim().replace(/^(i[’']ve|i have)\s+/i, "")),
-  does: "",
-  part: MAP[r.i]?.tag ?? "",
-  name: MAP[r.i]?.name ?? "",
-  now: "",
-  hope: r.hope,
-}));
-/** One of the five as one of this year's three. It keeps the name it has on the map. */
-export const goalFrom = (d: Done): Goal => ({ title: d.hope, tag: d.part });
-/** Which of the five one of their three came from. */
-export const branchOf = (b: Book, g?: Goal): Done | undefined => (g ? doneBy(b).find((d) => d.hope === g.title) : undefined);
-/** The ones of the five that aren't among their three. They wait, once something's been chosen ahead of them. */
-export function notChosen(b: Book): string[] {
-  const three = goals(b).map((g) => g.title);
-  return three.length ? five(b).map((r) => r.hope).filter((h) => !three.includes(h)) : [];
-}
-/** What they've done by then, to quote: "I've run my own studio". */
-export const doneLines = (b: Book): string[] => doneBy(b).filter((d) => d.t).map((d) => `I’ve ${d.t}`);
-/** What they do most weeks by then, as they'd say it: "I write before work". */
-export const doesLines = (b: Book): string[] => doneBy(b).filter((d) => d.does).map((d) => `I ${d.does}`);
+/** The part of life a goal is from, as the map names it. */
+export const areaOf = (g?: Goal): string => MAP.find((m) => m.tag === g?.tag)?.name ?? "";
 
 /** What they'd want said about them at work. */
 export const saidAtWork = (b: Book): string => (current(b, "c2.room.work") || current(b, "c2.known.work")).trim();
@@ -200,25 +161,12 @@ export function goalOptions(b: Book): Goal[] {
   }
   const w = sentences(str(b, "c4.work.w1"))[0];
   if (w) out.push({ title: w.replace(/[.]$/, ""), tag: "Work" });
-  // What it takes, most weeks, unless they already do it. One without a part of life is asked for one when it's chosen.
-  for (const d of doneBy(b)) {
-    const s = d.now !== "Already" && sentences(d.does)[0];
-    if (s) out.push({ title: s.charAt(0).toUpperCase() + s.slice(1).replace(/[.]$/, ""), tag: d.part });
-  }
   const later = sentences(current(b, "c4.later"))[0];
   if (later) out.push({ title: later.charAt(0).toUpperCase() + later.slice(1).replace(/[.]$/, ""), tag: "People" });
   const seen = new Set<string>();
   return out.filter((g) => !seen.has(g.title) && seen.add(g.title));
 }
 
-/** What a goal is on the way to, if it's something they said they'd have to do most weeks. */
-const leadsTo = (title: string) => {
-  const same = (x: string) => x.toLowerCase().replace(/[.]$/, "");
-  return (d: Done) => !!d.t && !!d.does && same(sentences(d.does)[0] ?? "") === same(title);
-};
-export function goalLeadsTo(b: Book, title: string): string[] {
-  return doneBy(b).filter(leadsTo(title)).map((d) => `I’ve ${d.t}`);
-}
 /** What "choose three" lists: the options, their own, and any of their three made smaller since. */
 export function threeOptions(b: Book): Goal[] {
   const seen = new Set<string>();
@@ -301,7 +249,6 @@ export function notThisYear(b: Book): Goal[] {
 /** Scene candidates for the board, from their 2031 writing. */
 export function sceneOptions(b: Book): Scene[] {
   const out: Scene[] = [];
-  for (const d of doneBy(b)) if (d.t) out.push({ words: shortLabel(d.t), full: `I’ve ${d.t}`, group: "What you’ve done" });
   for (const id of ["morning", "daytime", "evening", "night"])
     for (const s of sentences(str(b, `c4.weekday.${id}.text`))) out.push({ words: shortLabel(s), full: s, group: "Your ordinary weekday" });
   for (const a of AREAS5)
@@ -352,7 +299,7 @@ export function acrossLife(b: Book): LifeRow[] {
   }
   // Never the hard part ("c1.hard."): nothing repeats it outside its own page.
   text.wellbeing.push(...leaving(b).map((l) => l.instead ?? ""), ...littleBetter(b).map((l) => l.t), ...littleWorse(b).map((l) => l.t));
-  for (const d of doneBy(b)) if (d.part) text[TAG_TO_LIFE[d.part]].push(d.t && `I’ve ${d.t}`, d.does && `I ${d.does}`);
+  hopes(b).forEach((h, i) => text[MAP[i].id].push(...h));
   text.connections.push(current(b, "c4.later"));
   text.purpose.push(str(b, "c4.work.w1"), str(b, "c4.work.w2"), saidAtWork(b));
   text.connections.push(...rows<{ name: string; line: string }>(b, "c1.people").map((p) => (p ? `${p.name} ${p.line}` : "")), str(b, "c4.become.people"), str(b, "c7.corner.name"));
@@ -378,7 +325,7 @@ export function quietThisYear(rows: LifeRow[]): string {
   return `${names} ${quiet.length === 1 ? "has" : "have"} little in this year’s plan. That can be the right call; it’s worth a look at a season check-in.`;
 }
 
-// ---------- the calendar, pages 28 and 29
+// ---------- the calendar, pages 26 and 27
 
 /** Something the year already holds: a day, or the first and last of a few. It can be ringed with nothing written by it. */
 export interface Held { date: string; to?: string; label: string }

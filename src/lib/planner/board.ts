@@ -1,7 +1,7 @@
 import { current, list, set, type Book } from "./book.ts";
 import { things } from "./derive.ts";
 
-// The board (Part V, pages 26 and 27): an open canvas across the spread. Their few words are pieces on it, and so is
+// The board (Part V, pages 24 and 25): an open canvas across the spread. Their few words are pieces on it, and so is
 // every picture, so anything can be dragged anywhere. A piece is placed by its middle, on one page or the other, never
 // across the fold, so the printed book doesn't cut a picture in half.
 
@@ -13,7 +13,7 @@ export interface Piece {
   photo?: string;
   text?: string;
   colour?: string;
-  /** The page it's on: 0 is the left (26), 1 the right (27). */
+  /** The page it's on: 0 is the left (24), 1 the right (25). */
   p: 0 | 1;
   x: number;
   y: number;
@@ -78,7 +78,7 @@ export function movePiece(b: Book, id: string, patch: Partial<Piece>): Book {
   return set(b, "c5.board", [...all.filter((p) => p.id !== id), settle({ ...was, ...patch })]);
 }
 
-/** Take a picture off the board. A word stays: it's taken off on page 25. */
+/** Take a picture off the board. A word stays: it's taken off on page 23. */
 export function removePiece(b: Book, id: string): Book {
   const all = pieces(b);
   return all.some((p) => p.id === id && p.kind !== "word") ? set(b, "c5.board", all.filter((p) => p.id !== id)) : b;

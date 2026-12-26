@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from "react";
 
-// A month in small on pages 28 and 29 (docs/arbor-year.md §5.7): its days, the holidays in brown, and a pen ring round what's taken.
+// A month in small on pages 26 and 27 (docs/arbor-year.md §5.7): its days, the holidays in brown, and a pen ring round what's taken.
 
 export const LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
 const COL = 20;
