@@ -837,7 +837,7 @@ function SealSlip({ onSeal }: { onSeal: () => void }) {
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const done = useRef(false);
   if (book.sealedAt) return <Note>Sealed on {longDate(book.sealedAt)}.</Note>;
-  if (!canSeal(book)) return <Note>Come back to this once all six parts are written.</Note>;
+  if (!canSeal(book)) return <Note>Come back to this once all seven parts are written.</Note>;
   const finish = () => { if (!done.current) { done.current = true; onSeal(); } };
   const stop = () => { if (timer.current) clearInterval(timer.current); timer.current = null; if (!done.current) setP(0); };
   const hold = () => {
