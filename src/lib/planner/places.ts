@@ -107,8 +107,9 @@ export const PLACES: Place[] = [
   ...WEEKDAY.map((w, i): Place => ({ k: `weekday.${w.id}`, page: 21, label: i ? w.label.toLowerCase() : "my perfect day", empty: none(`c4.weekday.${w.id}.text`) })),
   // Only a press, and there's nothing to press until some of the day is written.
   { k: "start", page: 21, label: "what could start", empty: (b) => none("c4.start")(b) && WEEKDAY.slice(0, 3).some((w) => !none(`c4.weekday.${w.id}.text`)(b)) },
-  { k: "letter", page: 22, label: "the letter", empty: none("c4.letter.body", "c4.letter.place") },
-  { k: "nearly", page: 22, label: "what got in the way", empty: none("c4.letter.nearly") },
+  { k: "letter", page: 22, label: "the letter", empty: none("c4.letter.body") },
+  { k: "letter.worry", page: 22, label: "no need to worry", empty: none("c4.letter.worry") },
+  { k: "letter.advice", page: 22, label: "my advice", empty: none("c4.letter.advice") },
   // The line that sums the part up is the last thing in it, under the letter.
   { k: "sentence", page: 22, label: "in five years", empty: none("c4.sentence"), aside: true, last: true },
   finish("c4", 22),

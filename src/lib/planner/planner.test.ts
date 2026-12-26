@@ -775,7 +775,7 @@ test("Part IV pictures their life in five years, a day in it, and a letter back 
   assert.deepEqual(CHAPTERS.find((c) => c.id === "c4")!.pages, [20, 22]);
   assert.deepEqual(on(20), ["scene.purpose", "scene.hour", "date", "scene.people", "scene.last", "later"]);
   assert.deepEqual(on(21), ["scene.body", "list", "weekday.morning", "weekday.daytime", "weekday.evening", "weekday.night", "start"]);
-  assert.deepEqual(on(22), ["letter", "nearly", "sentence", "finish.c4"]);
+  assert.deepEqual(on(22), ["letter", "letter.worry", "letter.advice", "sentence", "finish.c4"]);
   // That life is pictured before a day of it is asked for.
   assert.equal(placeAfter(book(), placeAt("list", [21])!)!.k, "weekday.morning");
   assert.equal(PLACES.find((p) => p.k === "sentence")!.last, true);

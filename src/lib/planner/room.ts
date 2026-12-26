@@ -189,9 +189,9 @@ const SPACES: [RegExp, Space][] = [
   [/^c4\.become\.someone\./, { w: 317, size: 16 }],
   [/^c3\.(work|become)\./, { w: 443, n: 2, size: 16 }],
   [/^c4\.rest\./, { w: 443, size: 16 }],
-  [/^c4\.letter\.place$/, { w: 170, size: 15.5 }],
-  [/^c4\.letter\.body$/, { w: 443, n: 9 }],
-  [/^c4\.letter\.nearly$/, { w: 443, n: 3 }],
+  [/^c4\.letter\.body$/, { w: 443, n: 5 }],
+  [/^c4\.letter\.worry$/, { w: 443, n: 2 }],
+  [/^c4\.letter\.advice$/, { w: 443, n: 3 }],
 
   [/^c6\.yearFor$/, { w: 443, n: 2, size: 25, line: 38, most: 110 }], // it's in the middle of the board too
   [/^c6\.honest\.\d\.smaller$/, GOAL],

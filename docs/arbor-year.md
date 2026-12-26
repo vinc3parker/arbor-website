@@ -353,11 +353,15 @@ After the chapter:
 >   "I run most mornings" isn't a morning.
 > - **A ring round the part that could start this year** ends it: morning, daytime or evening, and only a press (`c4.start`).
 >   It's shown again when they choose the first of their three, so the day isn't only a daydream.
-> - **A letter from me in 2031** (page 22), nine lines. Its slip shows what's happened by then, and asks
->   "How did that happen?" Under it is "So in five years, I want to be…", asked with "Would you still say so if nobody ever
->   knew?" When they choose their three, the hopes they said have happened come
->   first in the list, under "In your life in 2031", so it's which part of that life starts this year. If they pressed none and
->   ringed nothing, the first question shows this line instead, and the next what page 15 says they'd do differently.
+> - **A letter from my future self** (page 22, Vince, 26 Dec). Three pieces, each with its first words printed so it reads as one
+>   letter: "Dear Vince, here's what happened." (its slip shows the hopes that have happened by then), "You never needed to worry
+>   about" (shows what wore them down, from page 8) and "My advice, from here:" (shows the part of the day that could start this
+>   year). Only what worked out: what nearly got in the way was a guess about a guess, and page 33 already asks what stops them.
+>   The advice comes back on page 33, for a bad week. It was nine blank lines and one broad question.
+> - Under the letter is "So in five years, I want to be…", asked with "Would you still say so if nobody ever knew?" When they
+>   choose their three, the hopes they said have happened come first in the list, under "In your life in 2031", so it's which
+>   part of that life starts this year. If they pressed none and ringed nothing, the first question shows this line instead, and
+>   the next what page 15 says they'd do differently.
 > - **What they don't want to leave until later comes back in the calendar** (pages 26 and 27), not among the three: "Ask Dad
 >   about his twenties" needs a day, not a year's plan. When they say a month has room, its slip shows the line. They press a
 >   day and tap it, and once it has a day it isn't brought up again (`later` on the date in `c6.dates`).
@@ -371,7 +375,7 @@ After the chapter:
 > can't do now, and the trip I still talk about. Money has no part of its own: the day shows what it's for.
 >
 > Answers: `c4.scene.<purpose|hour|people|last|body>`, `c4.got.<purpose|people|body|list>` (lists of hopes, by the names Part VI
-> knows them by), `c4.weekday.<part>.text` and `c4.start`. `c4.five`, `c4.scene.<got|see|time|worry|days|win>` and `c4.glad` stay in older books' files, but
+> knows them by), `c4.weekday.<part>.text`, `c4.start` and `c4.letter.<body|worry|advice>`. `c4.five`, `c4.letter.<place|nearly>`, `c4.scene.<got|see|time|worry|days|win>` and `c4.glad` stay in older books' files, but
 > nothing shows them. Two pages came
 > out, so every page after 21 moved, and an older book's bookmark moves with its page (`BOOK_VERSION` 2).
 >
@@ -662,7 +666,7 @@ A multiple of 4, so it folds into a booklet. A test holds it to that.
 | 18–19 | (none yet) | **Part III, What I want from life.** The map across both pages: a bubble for each of the eight parts of life, up to three branches on each and two off each of those, no dates. "Part III is finished" |
 | 20 | `Page11` | **Part IV opens:** my life in 2031 if the years go the way I hope: purpose, and people, with how old everyone is and what I don't want to leave until later |
 | 21 | (none yet) | My body and my bucket list, then my perfect normal day, with the part that could start this year ringed |
-| 22 | `Page14` | A letter from me in 2031; "So in five years, I want to be…", written last; "Part IV written" |
+| 22 | `Page14` | A letter from my future self; "So in five years, I want to be…", written last; "Part IV written" |
 | 23 | (none yet) | **Part V, My board:** a few words that matter |
 | 24–25 | (none yet) | The board, an open canvas; the five-year line; "Part V written" |
 | 26–27 | (none yet) | **Part VI, This year:** what the year already holds, and where there's room, with what I didn't want to leave until later given a day |

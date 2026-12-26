@@ -594,16 +594,14 @@ function StartSlip() {
   );
 }
 
-/** A letter back from there. It starts from what's happened by then, so there's something to tell. */
-function LetterSlip() {
+/** A letter back from there, a piece at a time, and only about what worked out. What gets in the way is asked on page 33. */
+function LetterSlip({ at }: { at?: string }) {
   const { book } = useBook();
-  const got = pictured(book).map((g) => g.name).slice(0, 4);
-  return (
-    <>
-      <Say path="c4.letter.place" label="Where are you writing from?" ph="e.g. the kitchen table" />
-      <Say path="c4.letter.body" label="You’re there now. What would you most want to tell yourself today?" told={got.length > 0 && <><Told on="By then, this has happened" lines={got} /><Note>How did that happen?</Note></>} lines={8} ideas={["It worked…", "You can stop…", "Thank you for…"]} />
-    </>
-  );
+  switch (at) {
+    case "worry": return <Say path="c4.letter.worry" label="What did you never need to worry about?" told={<Told on="On page 8 you said this wore you down" lines={things(current(book, "c1.wore.what"))} />} lines={2} />;
+    case "advice": return <Say path="c4.letter.advice" label="You know how well it turned out. What advice would you give yourself now?" told={<Told on="You said this could start this year" lines={[couldStart(book)].filter(Boolean)} />} lines={3} ideas={["Start…", "Don’t wait for…", "Trust…"]} />;
+    default: return <Say path="c4.letter.body" label={`It’s December ${book.year + 4}, and it all worked out. What happened that you’d most want to hear?`} told={<Told on="By then, this has happened" lines={pictured(book).map((g) => g.name).slice(0, 4)} />} lines={5} ideas={["You did it…", "You finally…", "It feels…"]} />;
+  }
 }
 
 const DAY_IDEAS: Record<string, string[]> = {
@@ -831,8 +829,7 @@ function TuesSlip() {
 
 function StopsMeSlip() {
   const { book } = useBook();
-  const nearly = wrote(book, "c4.letter.nearly");
-  return <Say path="c7.stop" label="What usually stops you?" lines={2} told={<>{!isDry(book, "c7.stop") && <Note>In you, not out there.</Note>}{nearly.length ? <Told on="In your letter, this nearly got in the way" lines={nearly} /> : <Told on="On page 12, this kept you from more of what you value" lines={wrote(book, "c2.moreKept")} />}</>} />;
+  return <Say path="c7.stop" label="What usually stops you?" lines={2} told={<>{!isDry(book, "c7.stop") && <Note>In you, not out there.</Note>}<Told on="On page 12, this kept you from more of what you value" lines={wrote(book, "c2.moreKept")} /></>} />;
 }
 
 /** The smallest version of each, decided on a good day. */
@@ -842,7 +839,7 @@ function LeastSlip() {
   if (!three.length) return <NeedsGoal i={0}>{null}</NeedsGoal>;
   return (
     <>
-      <div className="pl-line"><div className="pl-slipfor">On a bad week, what’s the least you’d still do?</div><Note>So small it’s almost silly.</Note></div>
+      <div className="pl-line"><div className="pl-slipfor">On a bad week, what’s the least you’d still do?</div><Note>So small it’s almost silly.</Note><Told on="Your future self’s advice" lines={wrote(book, "c4.letter.advice")} /></div>
       {three.map((g, i) => <Say key={g.title} path={`c7.plan.${i}.least`} label={g.title} />)}
     </>
   );
@@ -1124,8 +1121,7 @@ function Body({ k }: { k: string }) {
     case "around": return <Say path="c4.become.people" label="Who’s around you by then, and what do you bring them?" ph="What they’re like, rather than names" lines={2} />;
     case "inspires": return <Say path="c4.become.inspires" label="Who inspires you, and why?" ph="Someone you know, or someone you don’t" lines={2} />;
     case "rest": { const a = AREAS5[i]; const [q, q2, ph, ph2] = REST_Q[a.id].map((x) => x.replace("2031", String(book.year + 4))); return <><div className="pl-slipfor">{a.label}, {book.year + 4}</div><Say path={`c4.rest.${a.id}.a1`} label={q} ph={ph} lines={2} /><Say path={`c4.rest.${a.id}.a2`} label={q2} ph={ph2} lines={2} /></>; }
-    case "letter": return <LetterSlip />;
-    case "nearly": return <Say path="c4.letter.nearly" label="What nearly got in the way, and how did you get past it?" lines={3} />;
+    case "letter": return <LetterSlip at={at} />;
 
     case "yearFor": return <Head ch="c6" />;
     case "held": return <HeldSlip i={i} />;

@@ -126,7 +126,7 @@ function P2({ b }: { b: Book }) {
     "My months · what I’ll remember · who mattered · what I’m proud of · how I’ve been living · the hard parts · what I learned",
     "Right now, I am · what I value · how I see myself · how others see me · what I’d want said about me",
     "Everything I hope for, across my whole life",
-    `My life in ${b.year + 4} · my perfect normal day · a letter from me in ${b.year + 4}`,
+    `My life in ${b.year + 4} · my perfect normal day · a letter from my future self`,
     "A few words that matter · my board",
     `What it already holds · my three · what I’m leaving in ${b.year - 1} · what ${b.year} is for`,
     "Back from December · an ordinary week · when it gets hard",
@@ -758,19 +758,19 @@ function P21({ b }: { b: Book }) {
   );
 }
 
-/** A letter back from there, and under it the one line the whole part comes down to. */
+/** A letter back from there, begun for them a piece at a time so it reads as one, and under it the line the whole part comes down to. */
 function P22({ b }: { b: Book }) {
+  const piece = (k: string, path: string, start: string) => (
+    <Spot k={k} label={start}><div style={{ fontSize: 18, lineHeight: "26px" }}>{start}</div><Put b={b} path={path} /></Spot>
+  );
   return (
-    <Page b={b} n={22} part="Part IV · Five years from now" gap={6}>
-      <Spot k="letter" label={`A letter from me in ${b.year + 4}`} style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-        <Head title={`A letter from me in ${b.year + 4}`}>What would I most want to hear?</Head>
-        <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}><div style={{ width: 170 }}><Put b={b} path="c4.letter.place" /></div><span style={{ ...ask, lineHeight: "26px" }}>December {b.year + 4}</span></div>
-        <div style={{ fontSize: 19 }}>Dear {b.name || "me"},</div>
-        <Put b={b} path="c4.letter.body" />
-      </Spot>
-      <Spot k="nearly" label="What nearly got in the way"><Ask q="What nearly got in the way, and how I got past it"><Put b={b} path="c4.letter.nearly" /></Ask></Spot>
+    <Page b={b} n={22} part="Part IV · Five years from now" gap={8}>
+      <Head title="A letter from my future self" style={{ marginBottom: 6 }}>Written in December {b.year + 4}, to me now.</Head>
+      {piece("letter", "c4.letter.body", `Dear ${b.name || "me"}, here’s what happened.`)}
+      {piece("letter.worry", "c4.letter.worry", "You never needed to worry about")}
+      {piece("letter.advice", "c4.letter.advice", "My advice, from here:")}
       <div style={{ alignSelf: "flex-end", fontSize: 18, lineHeight: 1.2, fontStyle: "italic" }}>Love, me</div>
-      <Spot k="sentence" label="In five years, I want to be" style={{ margin: "6px 0 10px", textWrap: "balance" }}><Ask q="So in five years, I want to be"><Put b={b} path="c4.sentence" /></Ask></Spot>
+      <Spot k="sentence" label="In five years, I want to be" style={{ margin: "8px 0 10px", textWrap: "balance" }}><Ask q="So in five years, I want to be"><Put b={b} path="c4.sentence" /></Ask></Spot>
       <Written b={b} ch="c4" />
     </Page>
   );
