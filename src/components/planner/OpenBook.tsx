@@ -6,7 +6,7 @@ import { chosenConstellation } from "@/lib/planner/constellations";
 import { CHAPTERS, CHAPTER_BY_ID, type Chapter } from "@/lib/planner/content";
 import { FIRST_PAGE, LAST_PAGE, carryOn, chapterOfPage, emptyOn, lastToWrite, markPage, pageFrom, placeAfter, placeAt, withMark } from "@/lib/planner/places";
 import { BoardInside, BookBlock } from "./Cover";
-import { BookPage } from "./book/Pages";
+import { BookPage, MapAcross } from "./book/Pages";
 import { STARS_MS } from "./book/Sky";
 import { PageCtx, type PageView } from "./book/Spot";
 import { Slip } from "./Fill";
@@ -16,6 +16,12 @@ const PAGE_W = 559;
 
 /** Something on the board or the map is being moved or worked on, so its keys and drags aren't for turning the page. */
 const onBoard = (at: EventTarget | null) => !!(at as Element | null)?.closest?.("[data-piece],[data-boardtool],[data-mapwrite]");
+
+/** For two pages they drag between: whether they're already as far as it goes, each way. */
+const endsOf = (at: EventTarget) => {
+  const pan = (at as Element).closest("[data-pan]");
+  return pan ? { back: pan.scrollLeft < 2, on: pan.scrollLeft > pan.scrollWidth - pan.clientWidth - 2 } : undefined;
+};
 
 /** A page of the book, scaled to whatever it's put in. */
 function FitPage({ children }: { children: ReactNode }) {
@@ -98,7 +104,8 @@ export const InsideCover = ({ book }: { book: Book }) => (
 /** The open book: at its contents, or at a page ("p6"). */
 export const isSpread = (screen: string) => screen === "contents" || !!pageFrom(screen);
 
-/** The map runs across pages 18 and 19, and the paths across 30 and 31, back and forth. On a phone the first page of each holds both. */
+/** The map runs across pages 18 and 19, and the paths across 30 and 31, back and forth. On a phone the first page of each holds both:
+ * the map as it is in the book, to drag across, and the paths one after another. */
 const PAIRS = [[18, 19], [30, 31]];
 const pairOf = (n: number) => PAIRS.find((p) => p.includes(n));
 const onPhone = (n: number) => pairOf(n)?.[0] ?? n;
@@ -151,7 +158,7 @@ export function spreadOf(screen: string, { book, photos, wide, go, fresh, view, 
   };
   if (!n) return { right: leaf(1, "right", <ContentsPage book={book} go={go} fresh={fresh} />) };
   // The contents is where page 2 would be, so opposite page 3 is the title page.
-  const page = (x: number, side: "left" | "right") => leaf(x, side, <PageCtx.Provider value={{ ...view, live: true, narrow: !wide }}>{wide ? <FitPage><BookPage b={book} n={x === 2 ? 1 : x} photos={photos} /></FitPage> : <div className="pl-longpage"><BookPage b={book} n={x} photos={photos} /></div>}</PageCtx.Provider>);
+  const page = (x: number, side: "left" | "right") => leaf(x, side, <PageCtx.Provider value={{ ...view, live: true, narrow: !wide }}>{wide ? <FitPage><BookPage b={book} n={x === 2 ? 1 : x} photos={photos} /></FitPage> : x === 18 ? <MapAcross b={book} /> : <div className="pl-longpage"><BookPage b={book} n={x} photos={photos} /></div>}</PageCtx.Provider>);
   const [l, r] = pagesShown(n, wide);
   return wide ? { left: page(l, "left"), right: page(r, "right") } : { right: page(l, "right") };
 }
@@ -227,11 +234,13 @@ export function OpenBook({ screen, book, photos, wide, go, toShelf, moving, fres
   }, []);
 
   // A swipe turns the page too.
-  const touch = useRef<{ x: number; y: number } | null>(null);
+  const touch = useRef<{ x: number; y: number; ends?: { back: boolean; on: boolean } } | null>(null);
   const lift = (x: number, y: number) => {
     const from = touch.current;
     touch.current = null;
     if (!from || place || moving || Math.abs(x - from.x) < 60 || Math.abs(y - from.y) > Math.abs(x - from.x) / 2) return;
+    // Across two pages, a drag moves over them, and only turns the page from the far end.
+    if (from.ends && !(x < from.x ? from.ends.on : from.ends.back)) return;
     turn(x < from.x ? after(screen, wide) : before(screen, wide));
   };
 
@@ -239,7 +248,7 @@ export function OpenBook({ screen, book, photos, wide, go, toShelf, moving, fres
     <main
       className="pl-spread" id="main" data-moving={moving} data-writing={place ? true : undefined} data-stamped={stamped || undefined}
       onClick={(e) => { if (place && !(e.target as HTMLElement).closest(".pl-slip, .pl-spot")) setOn(undefined); }}
-      onTouchStart={(e) => { touch.current = e.touches.length === 1 && !(e.target as HTMLElement).closest(".pl-slip") && !onBoard(e.target) ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }}
+      onTouchStart={(e) => { touch.current = e.touches.length === 1 && !(e.target as HTMLElement).closest(".pl-slip") && !onBoard(e.target) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, ends: endsOf(e.target) } : null; }}
       onTouchEnd={(e) => lift(e.changedTouches[0].clientX, e.changedTouches[0].clientY)}
     >
       <div className="pl-held">

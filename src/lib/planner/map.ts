@@ -68,13 +68,11 @@ export const MID = 425;
 const TOP = 160;
 const TALL = 530;
 const OUT = { x: [172, 186, 186, 172], w: 110, wide: 128, from: 278, room: 242 };
-/** A phone has the parts one under another, down a line. `from` is where their branches begin. */
-export const PHONE = { x: 66, w: 104, wide: 120, from: 146, top: 88 };
 
 /** Words where they go: `x` is how far they start from the fold, and `y` is the middle of them. */
 export interface Placed { key: string; t: string; struck?: string; h: number; o?: number; x: number; y: number; w: number; tall: number; font: number; one: boolean; line: number }
 export interface Part { i: number; x: number; y: number; w: number; tall: number; items: Placed[]; ends: Record<string, number> }
-export interface Laid { font: number; fits: boolean; parts: Part[]; height: number }
+export interface Laid { font: number; fits: boolean; parts: Part[] }
 
 const LINE = 1.18;
 const struck = (was?: string) => (was ? shorten(was, (t) => t.length <= 16) : undefined);
@@ -86,8 +84,8 @@ function measure(t: string, most: number, font: number) {
   return { w: Math.min(most, Math.ceil((far * font) / 0.985) + 4), tall: rows * font * LINE + 4, one: rows === 1 };
 }
 
-/** Set out some parts of the map, top to bottom. On paper the writing gets smaller until it fits; a phone's page grows. */
-export function layMap(parts: { i: number; all: Hope[] }[], phone?: number, on?: At): Laid {
+/** Set out some parts of the map, top to bottom. The writing gets smaller until it fits. */
+export function layMap(parts: { i: number; all: Hope[] }[], on?: At): Laid {
   const at = (font: number): Laid => {
     const small = Math.max(11.5, font - 1.5);
     const gap = font > 14 ? 9 : 6;
@@ -101,46 +99,44 @@ export function layMap(parts: { i: number; all: Hope[] }[], phone?: number, on?:
         };
         // What branches off it has a line of its own if it can, so a hope gives way to it.
         const widest = Math.max(0, ...h.off.map((o) => words(o, 206, small).w));
-        const own = words(h, phone ? phone - PHONE.from - 16 : h.off.length ? Math.max(96, OUT.room - 28 - widest) : 206, font);
-        const off = h.off.map((o, k) => words(o, phone ? phone - PHONE.from - 34 : Math.max(90, OUT.room - own.w - 28), small, k));
+        const own = words(h, h.off.length ? Math.max(96, OUT.room - 28 - widest) : 206, font);
+        const off = h.off.map((o, k) => words(o, Math.max(90, OUT.room - own.w - 28), small, k));
         const side = off.reduce((sum, o) => sum + o.tall, 0) + Math.max(0, off.length - 1) * 2;
-        return { own, off, side, tall: phone ? own.tall + (off.length ? side + 2 : 0) : Math.max(own.tall, side) };
+        return { own, off, side, tall: Math.max(own.tall, side) };
       });
       const words = rows.reduce((sum, r) => sum + r.tall, 0) + Math.max(0, rows.length - 1) * gap;
-      return { i, rows, words, tall: Math.max(phone ? 48 : 64, words) };
+      return { i, rows, words, tall: Math.max(64, words) };
     });
     const used = set.reduce((sum, p) => sum + p.tall, 0);
-    const air = phone ? 18 : Math.max(6, (TALL - used) / 4);
-    let y = phone ? PHONE.top : TOP + (TALL - used - air * 3) / 2;
+    const air = Math.max(6, (TALL - used) / 4);
+    let y = TOP + (TALL - used - air * 3) / 2;
     const out = set.map((p, n): Part => {
       const mid = y + p.tall / 2;
       y += p.tall + air;
-      const from = phone ? PHONE.from : OUT.from;
       const items: Placed[] = [];
       const ends: Record<string, number> = {};
       let top = mid - p.words / 2;
       for (const { own, off, side, tall } of p.rows) {
-        own.x = from;
-        own.y = phone ? top + own.tall / 2 : top + tall / 2;
+        own.x = OUT.from;
+        own.y = top + tall / 2;
         items.push(own);
-        let down = phone ? top + own.tall + 2 : own.y - side / 2;
-        for (const o of off) { o.x = phone ? from + 18 : from + own.w + 28; o.y = down + o.tall / 2; down += o.tall + 2; items.push(o); }
+        let down = own.y - side / 2;
+        for (const o of off) { o.x = OUT.from + own.w + 28; o.y = down + o.tall / 2; down += o.tall + 2; items.push(o); }
         ends[own.key] = own.x + own.w;
         top += tall + gap;
       }
       const long = MAP[p.i].name.length > 9;
-      return { i: p.i, x: phone ? PHONE.x : OUT.x[n % 4], y: mid, w: phone ? (long ? PHONE.wide : PHONE.w) : long ? OUT.wide : OUT.w, tall: phone ? 44 : 48, items, ends };
+      return { i: p.i, x: OUT.x[n % 4], y: mid, w: long ? OUT.wide : OUT.w, tall: 48, items, ends };
     });
-    return { font, fits: used + 18 <= TALL, parts: out, height: y };
+    return { font, fits: used + 18 <= TALL, parts: out };
   };
-  if (phone) return at(17);
   for (let font = 17; ; font -= 0.5) { const l = at(font); if (l.fits || font <= 12) return l; }
 }
 
-/** The parts down one page, or all eight down a phone. */
+/** The parts down one page. */
 export const partsOn = (pages: number[], rowsOf: (page: number) => number[], b: Book) => pages.flatMap(rowsOf).map((i) => ({ i, all: branches(b, i) }));
 
-/** Letters left for this one, if it said this. The book is paper, so it's the page that decides, on a phone too. */
+/** Letters left for this one, if it said this. The book is paper, so it's the page that decides. */
 export function roomFor(beside: { i: number; all: Hope[] }[], at: At, t: string): number {
   const most = (at.o == null ? LETTERS.hope : LETTERS.off) - t.length;
   return most >= 0 && !layMap(beside.map((p) => (p.i === at.i ? { i: p.i, all: withWords(p.all, at, t) } : p))).fits ? -1 : most;

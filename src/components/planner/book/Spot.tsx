@@ -8,6 +8,8 @@ import { createContext, useContext, type CSSProperties, type MouseEvent, type Re
  */
 export interface PageView {
   narrow?: boolean;
+  /** On a phone, but as the book has it: two whole pages to drag between, drawn at this size (Across.tsx). */
+  across?: number;
   /** In the open book, still or turning. */
   live?: boolean;
   /** The place being written in, and the next empty one. */

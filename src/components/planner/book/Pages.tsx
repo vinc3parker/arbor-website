@@ -18,6 +18,7 @@ import { PageCtx, Spot, LaterSpot } from "./Spot";
 import { chosenConstellation } from "@/lib/planner/constellations";
 import { LAST_PAGE } from "@/lib/planner/places";
 import { NightSky } from "./Sky";
+import { Across } from "./Across";
 import { LifeMap } from "./LifeMap";
 import { wet } from "@/lib/planner/map";
 
@@ -59,12 +60,12 @@ function Head({ title, children, style }: { title: string; children?: ReactNode;
 const ask: CSSProperties = { fontSize: 14.5, lineHeight: 1.3, color: "#6b5a43" };
 
 /** `opens` is the part this page opens, and its title: a band across the top, in place of the running head. */
-function Page({ b, n, part, opens, only, children, gap = 14, pad = "44px 56px 40px 60px", noHead, style }: { b: Book; n: number; part?: string; opens?: [ChapterId, string]; only?: "title" | "picture"; children: ReactNode; gap?: number; pad?: string; noHead?: boolean; style?: CSSProperties }) {
-  const { narrow } = useContext(PageCtx);
+function Page({ b, n, part, opens, only, children, gap = 14, pad = "44px 56px 40px 60px", noHead, style }: { b: Book; n: number; part?: string; opens?: [ChapterId, string]; only?: "title" | "picture" | "neither"; children: ReactNode; gap?: number; pad?: string; noHead?: boolean; style?: CSSProperties }) {
+  const { narrow, across } = useContext(PageCtx);
   const [, right, bottom, left] = (narrow ? "26px 20px 20px 20px" : pad).split(" ");
   return (
     <div className="pl-printpage" style={{ width: narrow ? "100%" : W, height: narrow ? "auto" : H, minHeight: narrow ? "100%" : undefined, padding: opens ? `0 ${right} ${bottom} ${left}` : narrow ? "26px 20px 20px" : pad, background: "#f6efe0", color: "#1f1a14", fontFamily: SERIF, display: "flex", flexDirection: "column", gap, overflow: "hidden", position: "relative", ...style }}>
-      {opens && <Band ch={opens[0]} title={opens[1]} narrow={narrow} only={only} style={{ margin: `0 -${right} ${gap < 10 ? 2 : 8}px -${left}`, padding: `0 ${right} 0 ${left}` }} />}
+      {opens && <Band ch={opens[0]} title={opens[1]} narrow={narrow || !!across} only={only} style={{ margin: `0 -${right} ${gap < 10 ? 2 : 8}px -${left}`, padding: `0 ${right} 0 ${left}` }} />}
       {!noHead && part && (
         <div style={{ display: "flex", justifyContent: "space-between", fontFamily: SANS, fontSize: 12, color: "#5b4a36" }}>
           <span>{part}</span>
@@ -685,16 +686,30 @@ function Ages({ b }: { b: Book }) {
   );
 }
 
-/** Part III is the map of their life, across pages 18 and 19 (LifeMap.tsx). A phone has it all on page 18. Nothing on it has a date. */
+/** Part III is the map of their life, across pages 18 and 19 (LifeMap.tsx). Nothing on it has a date. */
+const MAP_TITLE = "What I want from life";
+const mapSays = (b: Book, live?: boolean) => (live && wet(b) ? "Press one to add something I hope for, then branch off that if I want to." : "What I hope for, in each part of my life.");
+
 function MapPage({ b, n }: { b: Book; n: 18 | 19 }) {
-  const { narrow, live } = useContext(PageCtx);
+  const { live, across } = useContext(PageCtx);
   const left = n === 18;
   return (
-    <Page b={b} n={n} opens={["c3", "What I want from life"]} only={left ? "title" : "picture"} gap={narrow ? 14 : 0} pad="0 56px 40px 60px">
-      {left && <div style={{ width: narrow ? undefined : 330, marginTop: narrow ? 0 : 8, fontSize: 17, lineHeight: 1.35, color: "#5b4a36", textWrap: "balance" }}>{live && wet(b) ? "Press one to add something I hope for, then branch off that if I want to." : "What I hope for, in each part of my life."}</div>}
+    <Page b={b} n={n} opens={["c3", MAP_TITLE]} only={!left ? "picture" : across ? "neither" : "title"} gap={0} pad="0 56px 40px 60px">
+      {left && !across && <div style={{ width: 330, marginTop: 8, fontSize: 17, lineHeight: 1.35, color: "#5b4a36", textWrap: "balance" }}>{mapSays(b, live)}</div>}
       <LifeMap b={b} n={n} />
-      {(!left || narrow) && <div style={narrow ? undefined : { position: "absolute", left: 60, right: 56, top: 700 }}><Written b={b} ch="c3" /></div>}
+      {!left && <div style={{ position: "absolute", left: across ? 92 : 60, right: 56, top: 700 }}><Written b={b} ch="c3" /></div>}
     </Page>
+  );
+}
+
+/** The map on a phone: both pages, to drag between. */
+export function MapAcross({ b }: { b: Book }) {
+  const { live } = useContext(PageCtx);
+  return (
+    <Across head={<><div>Part III</div><h2>{MAP_TITLE}</h2><p>{mapSays(b, live)}</p></>}>
+      <MapPage b={b} n={18} />
+      <MapPage b={b} n={19} />
+    </Across>
   );
 }
 

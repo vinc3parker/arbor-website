@@ -1,11 +1,12 @@
 "use client";
 
-import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { chapterOpen, cross, type Book } from "@/lib/planner/book";
 import { MAP, mapRows } from "@/lib/planner/content";
-import { MID, MOST_HOPES, MOST_OFF, PHONE, branches, kept, layMap, linePath, partsOn, putBranches, roomFor, wet, withWords, type At, type Hope, type Part, type Placed } from "@/lib/planner/map";
+import { MID, MOST_HOPES, MOST_OFF, branches, kept, layMap, linePath, partsOn, putBranches, roomFor, wet, withWords, type At, type Hope, type Part, type Placed } from "@/lib/planner/map";
 import { withMark } from "@/lib/planner/places";
 import { Ctx, Left, keepTo } from "../ui";
+import { bringAcross } from "./Across";
 import { PageCtx } from "./Spot";
 
 // The map across pages 18 and 19 (docs/arbor-year.md, Part III). It has no slip: they press a part of their life, a branch
@@ -20,21 +21,12 @@ interface Writing extends At { was: Hope[]; t: string }
 
 export function LifeMap({ b, n }: { b: Book; n: 18 | 19 }) {
   const ctx = useContext(Ctx);
-  const { narrow, pick } = useContext(PageCtx);
-  const left = n === 18 && !narrow;
+  const { across, pick } = useContext(PageCtx);
+  const left = n === 18;
   const box = useRef<HTMLDivElement>(null);
-  const [wide, setWide] = useState(343);
   const [on, setOn] = useState<Writing>();
   const [near, setNear] = useState<number>(); // the part they last wrote in, whose branches can grow another
   const [full, setFull] = useState<number>();
-
-  useLayoutEffect(() => {
-    if (!narrow) return;
-    const el = box.current!;
-    const o = new ResizeObserver(() => setWide(el.clientWidth));
-    o.observe(el);
-    return () => o.disconnect();
-  }, [narrow]);
 
   // A press anywhere else puts the pen down. One on the map does its own thing.
   const busy = !!on || full != null;
@@ -46,9 +38,8 @@ export function LifeMap({ b, n }: { b: Book; n: 18 | 19 }) {
     return () => document.removeEventListener("click", f, true);
   }, [busy, n]);
 
-  const pages = useMemo(() => (narrow ? [18, 19] : [n]), [narrow, n]);
-  const parts = partsOn(pages, mapRows, b).map((p) => (on?.i === p.i ? { i: p.i, all: withWords(on.was, on, on.t) } : p));
-  const laid = layMap(parts, narrow ? wide : undefined, on);
+  const parts = partsOn([n], mapRows, b).map((p) => (on?.i === p.i ? { i: p.i, all: withWords(on.was, on, on.t) } : p));
+  const laid = layMap(parts, on);
   const x = (out: number) => (left ? W - out : out);
   const d = left ? -1 : 1;
 
@@ -89,25 +80,22 @@ export function LifeMap({ b, n }: { b: Book; n: 18 | 19 }) {
     setFull(p.i);
   };
 
-  const height = narrow ? laid.height + 4 : undefined;
   const side = (out: number): CSSProperties => (left ? { right: out } : { left: out });
+  // On a phone the pages are drawn smaller. What isn't printed on them, but is there to read or press, isn't.
+  const grow = across ? 1 / across : 1;
+  const own = (from: string): CSSProperties => (across ? { transform: `scale(${grow})`, transformOrigin: from } : {});
   return (
-    <div ref={box} data-lifemap={n} style={narrow ? { position: "relative", height, margin: "0 -20px" } : { position: "absolute", inset: 0 }}>
-      <svg width={narrow ? wide : W} height={height ?? 794} aria-hidden="true" fill="none" stroke="#8a4f1c" strokeWidth={1.5} strokeLinecap="round" style={drawn}>
-        {narrow ? <path d={`M${PHONE.x} 40V${laid.parts.at(-1)!.y}`} /> : laid.parts.map((p) => <path key={p.i} d={stem(p, x, d)} />)}
+    <div ref={box} data-lifemap={n} style={{ position: "absolute", inset: 0 }}>
+      <svg width={W} height={794} aria-hidden="true" fill="none" stroke="#8a4f1c" strokeWidth={1.5} strokeLinecap="round" style={drawn}>
+        {laid.parts.map((p) => <path key={p.i} d={stem(p, x, d)} />)}
         {laid.parts.flatMap((p) => p.items.map((it) => {
-          const own = it.o == null;
           const cls = on && it.key === keyOf(on) && !on.was[on.h]?.off[on.o ?? -1] && (on.o != null || !on.was[on.h]) ? "pl-newbranch" : undefined;
-          if (own) { const [a, z] = [p.x + p.w / 2, it.x - 6]; return <path key={it.key} className={cls} pathLength={1} d={curve(x(a), p.y, x(z), it.y, 0.55)} />; }
+          if (it.o == null) { const [a, z] = [p.x + p.w / 2, it.x - 6]; return <path key={it.key} className={cls} pathLength={1} d={curve(x(a), p.y, x(z), it.y, 0.55)} />; }
           const from = p.items.find((q) => q.o == null && q.h === it.h)!;
-          if (narrow) return <path key={it.key} className={cls} pathLength={1} d={`M${from.x + 4} ${from.y + from.tall / 2 - 1}V${it.y - 6}Q${from.x + 4} ${it.y} ${it.x - 5} ${it.y}`} />;
           return <path key={it.key} className={cls} pathLength={1} d={curve(x(p.ends[from.key] + 6), from.y, x(it.x - 5), it.y, 0.6)} />;
         }))}
-        {narrow ? (
-          <><ellipse cx={PHONE.x} cy={36} rx={52} ry={27} fill="#efe4cc" /><text x={PHONE.x} y={42} textAnchor="middle" fontSize={18} fill="#1f1a14" stroke="none">My life</text></>
-        ) : (
-          <><ellipse cx={left ? W : 0} cy={MID} rx={84} ry={43} fill="#efe4cc" /><text x={left ? W - 3 : 3} y={MID + 7} textAnchor={left ? "end" : "start"} fontSize={21} fill="#1f1a14" stroke="none">{left ? "My" : "life"}</text></>
-        )}
+        <ellipse cx={left ? W : 0} cy={MID} rx={84} ry={43} fill="#efe4cc" />
+        <text x={left ? W - 3 : 3} y={MID + 7} textAnchor={left ? "end" : "start"} fontSize={21} fill="#1f1a14" stroke="none">{left ? "My" : "life"}</text>
       </svg>
       {laid.parts.map((p) => {
         const m = MAP[p.i];
@@ -126,7 +114,7 @@ export function LifeMap({ b, n }: { b: Book; n: 18 | 19 }) {
             </div>
             {p.items.map((it) => {
               const at: At = { i: p.i, h: it.h, ...(it.o != null && { o: it.o }) };
-              if (on && keyOf(on) === it.key) return <Write key={it.key} at={at} it={it} on={on} dry={!adds} room={room} type={type} done={done} style={writeAt(it, left, narrow ? wide : undefined)} narrow={narrow} close={() => setOn(undefined)} branch={() => { const now = kept(on.was, on, on.t); setOn({ i: p.i, h: it.h, o: now[it.h].off.length, was: branches(b, p.i), t: "" }); }} />;
+              if (on && keyOf(on) === it.key) return <Write key={it.key} at={at} it={it} on={on} dry={!adds} room={room} type={type} done={done} style={writeAt(it, left, grow)} across={!!across} close={() => setOn(undefined)} branch={() => { const now = kept(on.was, on, on.t); setOn({ i: p.i, h: it.h, o: now[it.h].off.length, was: branches(b, p.i), t: "" }); }} />;
               const words = <>{it.struck && <><s>{it.struck}</s> </>}{it.t}</>;
               const style: CSSProperties = { ...side(it.x), top: it.y - it.tall / 2, width: it.w, fontSize: it.font, textAlign: left ? "right" : "left", whiteSpace: it.one ? "nowrap" : undefined, color: it.o == null ? "#1f1a14" : "#4a3b2a" };
               return open && !locked
@@ -135,10 +123,10 @@ export function LifeMap({ b, n }: { b: Book; n: 18 | 19 }) {
             })}
             {adds && near === p.i && full == null && p.items.filter((it) => it.o == null && all[it.h] && all[it.h].off.length < MOST_OFF && !(on && on.i === p.i && on.h === it.h)).map((it) => {
               const off = all[it.h].off.length;
-              const under = !narrow && off > 0;
-              return <button key={`+${it.key}`} type="button" className="pl-branchoff" aria-label={`Branch off ${it.t}`} style={{ ...side((under ? it.x + it.w / 2 : it.x + it.w + 14) - 15), top: (under ? it.y + it.tall / 2 + 7 : it.y) - 15 }} onClick={() => start({ i: p.i, h: it.h, o: off })} />;
+              const under = off > 0;
+              return <button key={`+${it.key}`} type="button" className="pl-branchoff" aria-label={`Branch off ${it.t}`} style={{ ...side((under ? it.x + it.w / 2 : it.x + it.w + 14) - 15), top: (under ? it.y + it.tall / 2 + 7 : it.y) - 15, ...own("50% 50%") }} onClick={() => start({ i: p.i, h: it.h, o: off })} />;
             })}
-            {full === p.i && <div className="pl-mapnote" role="status" style={{ ...side(narrow ? 8 : p.x - 80), top: p.y + 29, width: narrow ? 150 : 160 }}>{all.length > MOST_HOPES ? "There’s room for three. Press one to change it, or clear it." : "That’s your three. Press one to change it."}</div>}
+            {full === p.i && <div className="pl-mapnote" role="status" style={{ ...side(p.x - 80), top: p.y + 29, width: 160, ...own("50% 0") }}>{all.length > MOST_HOPES ? "There’s room for three. Press one to change it, or clear it." : "That’s your three. Press one to change it."}</div>}
           </div>
         );
       })}
@@ -157,16 +145,20 @@ function stem(p: Part, x: (out: number) => number, d: number): string {
   return `M${x(54)} ${MID + Math.sign(dy) * 33}Q${x(54) + d * 5} ${p.y} ${x(end)} ${p.y}`;
 }
 
-/** The line to write on lies over where the words will be, and stays on the paper. */
-function writeAt(it: Placed, left: boolean, phone?: number): CSSProperties {
-  const w = it.o == null ? (phone ? 208 : 232) : 180;
-  const out = Math.min(it.x, (phone ?? W - 12) - 12 - w);
-  return { [left ? "right" : "left"]: out, top: it.y - 20, width: w };
+/** The line to write on lies over where the words will be, and stays on the paper: near the foot its question goes above it. */
+function writeAt(it: Placed, left: boolean, grow: number): CSSProperties {
+  const w = it.o != null ? 180 : grow > 1 ? 208 : 232;
+  const out = Math.min(it.x, W - 24 - w * grow);
+  const up = it.y + 20 + 170 * grow > 794;
+  return {
+    [left ? "right" : "left"]: out, width: w, ...(up ? { bottom: 794 - it.y - 20, flexDirection: "column-reverse" } : { top: it.y - 20 }),
+    ...(grow > 1 && { transform: `scale(${grow})`, transformOrigin: `${left ? "100%" : "0"} ${up ? "100%" : "0"}` }),
+  };
 }
 
 /** Writing on the end of a branch, with its question under it. */
-function Write({ at, on, dry, room, type, done, branch, close, style, narrow }: {
-  at: At; it: Placed; on: Writing; dry: boolean; room: (t: string) => number; type: (t: string) => void; done: (undo?: boolean) => void; branch: () => void; close: () => void; style: CSSProperties; narrow?: boolean;
+function Write({ at, on, dry, room, type, done, branch, close, style, across }: {
+  at: At; it: Placed; on: Writing; dry: boolean; room: (t: string) => number; type: (t: string) => void; done: (undo?: boolean) => void; branch: () => void; close: () => void; style: CSSProperties; across: boolean;
 }) {
   const el = useRef<HTMLInputElement>(null);
   const byKey = useRef(false); // Tab leaves it; a press is heard by the map
@@ -176,10 +168,21 @@ function Write({ at, on, dry, room, type, done, branch, close, style, narrow }: 
   const own = at.o == null;
   const q = dry ? "Write it again, beside the old one" : own ? m.q : "Anything in particular?";
   const blank = !on.t.trim();
-  useLayoutEffect(() => { const i = el.current!; i.focus({ preventScroll: !narrow }); i.setSelectionRange(i.value.length, i.value.length); }, [narrow]);
+  useLayoutEffect(() => { const i = el.current!; i.focus({ preventScroll: true }); i.setSelectionRange(i.value.length, i.value.length); }, []);
+  // On a phone the pages slide to it, and once the keyboard is up the screen moves to keep it in sight.
+  useEffect(() => {
+    if (!across) return;
+    const box = el.current!.parentElement!;
+    bringAcross(box, box.closest("[role=group]")?.querySelector(".pl-part"));
+    const v = window.visualViewport;
+    const lift = () => { const over = box.getBoundingClientRect().bottom + 12 - (v ? v.offsetTop + v.height : window.innerHeight); if (over > 0) window.scrollBy({ top: over }); };
+    lift();
+    v?.addEventListener("resize", lift);
+    return () => v?.removeEventListener("resize", lift);
+  }, [across]);
   return (
     <div
-      className="pl-mapwrite" data-mapwrite style={{ ...style, fontFamily: SERIF }}
+      className="pl-mapwrite" data-mapwrite data-up={style.flexDirection ? true : undefined} style={{ ...style, fontFamily: SERIF }}
       onBlur={(e) => { if (byKey.current && !e.currentTarget.contains(e.relatedTarget)) close(); }}
       onKeyDown={(e) => {
         byKey.current = e.key === "Tab";
