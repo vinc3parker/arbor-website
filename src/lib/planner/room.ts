@@ -118,7 +118,8 @@ export const PERSON: Space = { w: 205 };
 /** A branch of the five-year map: what they've done in one part of life, and under it what that takes most weeks. */
 export const BRANCH: Space = { w: 400, n: 4, size: 16.5, line: 25 };
 export const TWIG: Space = { w: 407, n: 2, size: 17, line: 26, most: 110 };
-export const LEAVE: Space = { w: 214, size: 16 };
+/** Something they're leaving in the year behind them, on page 31. */
+export const LEAVE: Space = { w: 435, size: 20 };
 /** One of the things they could do this year, on page 24's list. */
 /** "Most weeks, I'll" on page 25, under the week it sits in. */
 /** A stop on the way back from one of their three: December, September, March, then an ordinary week. Two to a page. */
@@ -185,10 +186,11 @@ const SPACES: [RegExp, Space][] = [
 
   [/^c6\.yearFor$/, { w: 443, n: 2, size: 25, line: 38, most: 110 }], // it's in the middle of the board too
   [/^c6\.honest\.\d\.smaller$/, GOAL],
-  [/^c6\.leave\./, LEAVE],
-  [/^c6\.plan\.\d\.(dec|s0|s1|week)$/, STOP],
+  [/^c6\.leave\.\d\.t$/, LEAVE],
+  [/^c6\.leave\./, { w: 321, size: 16.5 }],
+  [/^c7\.plan\.\d\.(dec|s0|s1|week)$/, STOP],
   [/^c6\.plan\.\d\.why$/, { w: 407, n: 2, size: 16, line: 23, most: 130 }],
-  [/^c6\.plan\./, { w: 307, size: 15.5 }],
+  [/^c7\.plan\./, { w: 307, size: 15.5 }],
 
   [/^c6\.(work|scenes)\.\d\.words$/, TILE],
 

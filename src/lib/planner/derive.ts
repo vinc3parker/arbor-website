@@ -153,7 +153,9 @@ export function withoutHardParts(b: Book): Book {
   const crossings = Object.fromEntries(Object.entries(b.crossings).filter(([k]) => !HARD_PARTS.test(k)));
   return { ...b, answers, crossings };
 }
-export const leaving = (b: Book) => rows<{ t: string; instead: string }>(b, "c6.leave");
+/** What they're leaving behind: what it is, what it gave them, and what will do that instead. The first can be blank and the second not. */
+export type Leaving = { t: string; gave?: string; instead?: string };
+export const leaving = (b: Book): Leaving[] => rows<Leaving>(b, "c6.leave").slice(0, 2).map((l) => ({ ...l, t: l?.t ?? "" }));
 
 /** The last word of the year the book is for: the year behind it. */
 export const pastYear = (b: Book) => b.year - 1;
@@ -242,14 +244,14 @@ export const NUDGES = ["Something to finish", "to start", "to learn", "someone t
 
 /** What a goal has reached by each season check-in, the last being December: what they wrote on page 24. */
 export const milestones = (b: Book, season: number): string[] =>
-  goals(b).map((_, i) => current(b, `c6.plan.${i}.${season < 2 ? `s${season}` : "dec"}`).trim()).filter(Boolean);
+  goals(b).map((_, i) => current(b, `c7.plan.${i}.${season < 2 ? `s${season}` : "dec"}`).trim()).filter(Boolean);
 
 /** What was written for a goal they've taken out, kept in case they choose it again. Its place in each path is "#". */
 interface Aside { title: string; answers: Record<string, unknown>; crossings: Book["crossings"] }
 
 /**
  * Change their three. A goal's plan, sureness and first step are stored by its
- * place (c6.plan.0…), so they all move
+ * place (c6.plan.0…, c7.plan.0…), so they all move
  * with the goal. A goal taken out has its writing kept aside, and gets it back
  * if it's chosen again.
  */
@@ -265,7 +267,7 @@ export function chooseThree(b: Book, next: Goal[]): Book {
   const move = <V>(from: Record<string, V>, aside: "answers" | "crossings"): Record<string, V> => {
     const to: Record<string, V> = {};
     for (const [path, v] of Object.entries(from)) {
-      const m = /^(c6\.plan|c6\.honest|c7\.first)\.(\d+)\.(.+)$/.exec(path);
+      const m = /^(c6\.plan|c7\.plan|c6\.honest|c7\.first)\.(\d+)\.(.+)$/.exec(path);
       const title = m ? before[Number(m[2])] : undefined;
       if (!m || title === undefined) to[path] = v;
       else if (place(title) >= 0) to[`${m[1]}.${place(title)}.${m[3]}`] = v;
@@ -349,7 +351,7 @@ export function acrossLife(b: Book): LifeRow[] {
     if (f) felt[id] = f;
   }
   // Never the hard part ("c1.hard."): nothing repeats it outside its own page.
-  text.wellbeing.push(...leaving(b).map((l) => l.instead), ...littleBetter(b).map((l) => l.t), ...littleWorse(b).map((l) => l.t));
+  text.wellbeing.push(...leaving(b).map((l) => l.instead ?? ""), ...littleBetter(b).map((l) => l.t), ...littleWorse(b).map((l) => l.t));
   for (const d of doneBy(b)) if (d.part) text[TAG_TO_LIFE[d.part]].push(d.t && `I’ve ${d.t}`, d.does && `I ${d.does}`);
   text.connections.push(current(b, "c4.later"));
   text.purpose.push(str(b, "c4.work.w1"), str(b, "c4.work.w2"), saidAtWork(b));

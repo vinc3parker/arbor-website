@@ -20,8 +20,8 @@ export const CHAPTERS: Chapter[] = [
   { id: "c3", num: "III", title: "My life", short: "My life", mins: 8, pages: [18, 19], part: "Part III · My life" },
   { id: "c4", num: "IV", title: "Five years from now", short: "Five years on", mins: 14, pages: [20, 24], part: "Part IV · Five years from now" },
   { id: "c5", num: "V", title: "My board", short: "My board", mins: 12, pages: [25, 27], part: "Part V · My board" },
-  { id: "c6", num: "VI", title: "This year", short: "This year", mins: 22, pages: [28, 34], part: "Part VI · This year" },
-  { id: "c7", num: "VII", title: "Into the year", short: "Into the year", mins: 10, pages: [35, 38], part: "Part VII · Into the year" },
+  { id: "c6", num: "VI", title: "This year", short: "This year", mins: 15, pages: [28, 31], part: "Part VI · This year" },
+  { id: "c7", num: "VII", title: "Working back", short: "Working back", mins: 17, pages: [32, 38], part: "Part VII · Working back" },
 ];
 
 export const CHAPTER_BY_ID = Object.fromEntries(CHAPTERS.map((c) => [c.id, c])) as Record<ChapterId, Chapter>;

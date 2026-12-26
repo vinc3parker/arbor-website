@@ -109,19 +109,20 @@ export const PLACES: Place[] = [
 
   // Part VI is the year itself: what it already holds and where there's room, then three of the five.
   ...MONTH_NAMES.map((m, i): Place => ({ k: `held.${i}`, page: i < 6 ? 28 : 29, label: m, empty: (b) => !heldIn(b, i).length && !roomy(b).includes(i) })),
-  // The rest of it, and Part VII, as they stand until they're reviewed.
   { k: "three", page: 30, label: "choose my three", empty: none("c6.three") },
   ...upTo(3, (i) => ({ k: `mine.${i}`, page: 30, label: i ? `the ${nth[i]}` : "why this year", exists: (b) => i < goals(b).length, empty: cells("c6.plan", i, "why", "start") })),
-  { k: "leave", page: 31, label: "leave behind", empty: (b) => !leaving(b).length },
-  ...upTo(3, (i) => ({ k: `week.${i}`, page: 31, label: i ? `the ${nth[i]}` : "my week", exists: forGoal(i), empty: cells("c6.plan", i, "days") })),
-  // Each of the three is worked back across pages 32 and 33 in one go. It's asked for once, and can be reached from either page.
-  ...upTo(3, (i) => ({ k: `goal.${i}`, page: 32, label: i ? `the ${nth[i]}` : "work back the first", exists: forGoal(i), empty: cells("c6.plan", i, "dec", "s1", "s0", "week") })),
-  ...upTo(3, (i): Place => ({ k: `goal.${i}`, page: 33, label: `the ${nth[i]}`, aside: true, exists: forGoal(i), empty: cells("c6.plan", i, "dec", "s1", "s0", "week") })),
-  ...upTo(3, (i) => ({ k: `stuck.${i}`, page: 34, label: i ? `the ${nth[i]}` : "when it gets hard", exists: forGoal(i), empty: cells("c6.plan", i, "stop", "ill") })),
-  // What the year is for is the last thing they know, so it's the last thing on the part's last page.
-  { k: "yearFor", page: 34, label: "this year is for", empty: none("c6.yearFor"), aside: true, last: true },
-  finish("c6", 34),
+  { k: "leave.0", page: 31, label: "leave behind", empty: (b) => !leaving(b)[0]?.t },
+  { k: "leave.1", page: 31, label: "one more", empty: (b) => !leaving(b)[1]?.t },
+  // What the year is for is the last thing they know, so it's the last thing in the part.
+  { k: "yearFor", page: 31, label: "what the year is for", empty: none("c6.yearFor"), aside: true, last: true },
+  finish("c6", 31),
 
+  // Part VII works back from the end of the year to an ordinary week. Its pages are as they were until they're reviewed.
+  // Each of the three is worked back across pages 32 and 33 in one go. It's asked for once, and can be reached from either page.
+  ...upTo(3, (i) => ({ k: `goal.${i}`, page: 32, label: i ? `the ${nth[i]}` : "work back the first", exists: forGoal(i), empty: cells("c7.plan", i, "dec", "s1", "s0", "week") })),
+  ...upTo(3, (i): Place => ({ k: `goal.${i}`, page: 33, label: `the ${nth[i]}`, aside: true, exists: forGoal(i), empty: cells("c7.plan", i, "dec", "s1", "s0", "week") })),
+  ...upTo(3, (i) => ({ k: `week.${i}`, page: 34, label: i ? `the ${nth[i]}` : "my week", exists: forGoal(i), empty: cells("c7.plan", i, "days") })),
+  ...upTo(3, (i) => ({ k: `stuck.${i}`, page: 34, label: i ? `the ${nth[i]}` : "when it gets hard", exists: forGoal(i), empty: cells("c7.plan", i, "stop", "ill") })),
   ...upTo(3, (i) => ({ k: `first.${i}`, page: 35, label: `${nth[i]} step`, exists: forGoal(i), empty: cells("c7.first", i, "step", "day", "after") })),
   { k: "corner", page: 35, label: "in my corner", empty: none("c7.corner.name", "c7.corner.findBy") },
   { k: "pull", page: 36, label: "pulling apart", empty: none("c7.pull") },
@@ -225,4 +226,4 @@ export function written(b: Book, ch: ChapterId): number {
 }
 
 /** How long each part's pill is, beside the others. Nearly the same, and a bit longer for a part with more questions. */
-export const LENGTHS: Record<ChapterId, number> = { c1: 19, c2: 14.5, c3: 12, c4: 13, c5: 11, c6: 16, c7: 11.5 };
+export const LENGTHS: Record<ChapterId, number> = { c1: 19, c2: 14.5, c3: 12, c4: 13, c5: 11, c6: 14.25, c7: 14 };

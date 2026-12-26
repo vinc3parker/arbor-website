@@ -327,6 +327,11 @@ button.pl-mark:hover i { filter: brightness(1.12); }
 .pl-days [data-on="end"] b { background: var(--rust); color: var(--page); border-radius: 8px; }
 .pl-days > button:hover[data-on="end"] b { background: #7a4417; }
 .pl-days > button:focus-visible { outline: 2px solid var(--rust); outline-offset: 0; }
+.pl-sofar { margin: 2px 0 0; }
+.pl-sofar > div { display: flex; gap: 14px; padding: 8px 0; border-top: 1px solid rgba(60, 45, 30, 0.14); }
+.pl-sofar dt { flex: none; width: 104px; font-size: 12.5px; line-height: 22px; color: var(--ink-3); }
+.pl-sofar dd { margin: 0; min-width: 0; font-family: var(--font-newsreader), Newsreader, Georgia, serif; font-size: 16px; line-height: 22px; overflow-wrap: anywhere; }
+.pl-sofar dd span { display: block; }
 .pl-asking { min-height: 2.4em; text-wrap: balance; }
 .pl-choice { all: unset; box-sizing: border-box; display: flex; gap: 12px; width: 100%; min-height: 58px; padding: 9px 0 10px; border-top: 1px solid rgba(60, 45, 30, 0.14); cursor: pointer; font-family: var(--font-newsreader), Newsreader, Georgia, serif; }
 .pl-choice b { flex: none; width: 14px; font-weight: 400; font-size: 19px; line-height: 24px; color: var(--rust); }

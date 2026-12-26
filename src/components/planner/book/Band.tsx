@@ -54,7 +54,18 @@ const days = <>
   <path d="M473 36C462 33 450 38 450 47C450 56 460 60 468 58C477 56 481 48 477 41C475 37 470 34 463 35" fill="none" stroke={PAPER} strokeWidth={1.8} strokeLinecap="round" />
 </>;
 
-const PICTURE: Record<ChapterId, ReactNode> = { c1: ring, c2: stars, c3: stones, c4: hills, c6: days, c5: tiles, c7: days };
+/** VII. Three ways back from the end of the year, a stop at a time. */
+const back = <>
+  {[20, 46, 72].map((y, i) => (
+    <g key={y}>
+      <path d={`M350 ${y + (i - 1) * 5}C400 ${y + 6} 460 ${y - 6} 530 ${y}`} fill="none" stroke={PAPER} strokeWidth={1.6} opacity={0.6} strokeLinecap="round" />
+      {[384, 432, 480].map((x, j) => <circle key={x} cx={x} cy={y + [2.6, 1, -1.4][j]} r={4} opacity={0.6 + j * 0.15} />)}
+      <circle cx={530} cy={y} r={7.5} />
+    </g>
+  ))}
+</>;
+
+const PICTURE: Record<ChapterId, ReactNode> = { c1: ring, c2: stars, c3: stones, c4: hills, c6: days, c5: tiles, c7: back };
 
 /** A part that opens across two pages has its name on the left one and its picture on the right: `only` says which this is. */
 export function Band({ ch, title, narrow, style, only }: { ch: ChapterId; title: string; narrow?: boolean; style?: CSSProperties; only?: "title" | "picture" }) {

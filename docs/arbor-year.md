@@ -304,9 +304,9 @@ After the chapter:
 > **26 December, evening: seven parts.** The book now narrows step by step: III My life (everything they hope for, on the
 > eight parts of life), IV Five years from now (five of those at most, made real), V My board (their own few words, and
 > pictures for each), VI This year (the calendar, three of the five, Leave in 2026), VII Working back (to a week). Parts
-> III, IV and V are built in that shape, and so are the calendar that opens VI and the three after it. The rest of VI, and VII, still hold the old
-> pages (my three, my week, working back, into the year) until each is reviewed. Answers live under their part: `c3.life.<area>`, `c4.five`, `c4.date`, `c5.words`,
-> `c5.board`, `c6.three`, `c6.plan`, `c7.first`.
+> III, IV and V are built in that shape, and so is VI. VII still holds the old pages (working back, my week, the
+> hard days, into the year) until each is reviewed. Answers live under their part: `c3.life.<area>`, `c4.five`, `c4.date`, `c5.words`,
+> `c5.board`, `c6.three`, `c6.plan`, `c6.leave`, `c7.plan`, `c7.first`.
 >
 > **Part V, the board.** Page 25 is three or four words that matter to them (their Part II values are offered). Pages
 > 26–27 are one open canvas (`lib/planner/board.ts`, `book/Board.tsx`): each word is a piece, and so is each picture
@@ -479,6 +479,24 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 > What's true by December is asked in Working back, not here. Answers: `c6.three` (in order), `c6.plan.<n>.why`,
 > `c6.plan.<n>.start` (the month's name). They move with their goal when the three change.
 
+> **Part VI, leave and what the year is for (26 Dec, Vince).** Page 31, and the end of the part.
+>
+> - **Leave in 2026.** Two at most, where it was three: three starting and three stopping is too much at once. It begins from
+>   their three ("Your three need room. What stays in 2026?"), with what wore them down on page 8 to choose from, or their
+>   own. It's crossed out on the page as they choose it.
+> - **What did it give you?** The question that makes this more than a resolution. People keep doing it because it does
+>   something for them, so **"So instead, you'll…"** comes straight after, with one hint: something that gives you the same, and
+>   costs you less.
+> - **2027 is for.** The biggest writing on the page, and the last thing in the part. The slip shows their three, what they're
+>   leaving and what page 10 says the year taught them, so they're summing up. It's on the fridge sheet too.
+>
+> Answers: `c6.leave` (`{ t, gave, instead }`, two rows; the first can be blank), `c6.yearFor`.
+>
+> **Part VII is Working back** from here (pages 32 to 38): the paths, the week and the hard days moved into it as they were, and
+> their answers with them (`c7.plan.<n>.dec`, `.s1`, `.s0`, `.week`, `.days`, `.stop`, `.ill`), because finishing a part dries
+> everything stored under it. Older books are moved across when they open. `c6.plan` keeps only `.why` and `.start`. My week
+> and the hard days share page 34 for now. Not reviewed yet.
+
 ### 5.7 Chapter VI · Into the year (about 10 min, 6 steps)
 
 1. **First steps** (`Ch6-S1`). One tab per goal. Each gets a first step (under an hour), a day in
@@ -531,7 +549,7 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 | Page | Board | Content |
 | --- | --- | --- |
 | 1 | `Book1-Title` | Title: Arbor Planner · My 2027 · their name |
-| 2 | `Page02` | Contents: the seven parts with numerals, titles, what's inside and page numbers (3, 11, 18, 20, 25, 28, 35), Sealed 39, and the begun and sealed dates |
+| 2 | `Page02` | Contents: the seven parts with numerals, titles, what's inside and page numbers (3, 11, 18, 20, 25, 28, 32), Sealed 39, and the begun and sealed dates |
 | 3 | `Book2-PartOpener` | **Part I opens:** the year's name and sentence |
 | 4–5 | `BookMonths1`, `BookMonths2` | Month by month, six per page, each with its photo |
 | 6 | `Book3-Writing` | What I'll remember (month tag, event, why in italics); who mattered |
@@ -556,10 +574,10 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 | 26–27 | (none yet) | The board, an open canvas; the five-year line; "Part V written" |
 | 28–29 | (none yet) | **Part VI, This year:** what the year already holds, and where there's room |
 | 30 | (none yet) | My three for 2027, from the five: the most important first, why this year, and the month each starts in |
-| 31 | (none yet) | Leave in 2026, and my week **(from here on, not yet reviewed in this order)** |
-| 32–33 | (none yet) | The three paths, from December back to a week |
-| 34 | (none yet) | When it gets hard; "So this year is for"; "Part VI written" |
-| 35–36 | `Page22`, `Page24` | **Part VII, Into the year (to be split):** first week; across my life, my dates into my calendar, "Part VII written" |
+| 31 | (none yet) | Leave in 2026, what 2027 is for, "Part VI written" |
+| 32–33 | (none yet) | **Part VII, Working back (not yet reviewed):** the three paths, from December back to a week |
+| 34 | (none yet) | My week; when it gets hard |
+| 35–36 | `Page22`, `Page24` | First week; across my life, my dates into my calendar, "Part VII written" |
 | 37–38 | | Notes |
 | 39 | | The seal |
 | 40 | | Back page |
@@ -572,7 +590,7 @@ and labels and nothing written.
 - A5 trim (148 × 210 mm; 559 × 794 on the canvas), with bleed and safe margins, embedded fonts,
   and a page count that's a multiple of 4. This makes later print-on-demand cost nothing extra.
 - Cream stock `#f6efe0`, near-black ink, Newsreader body at 16px, nothing under 12px, running
-  heads, and page numbers on the outer edge (left on even pages, right on odd), with the book's title beside the left one only. The pages that open a part (3, 11, 18, 20, 25, 28, 35) have a band across the top instead of a running head.
+  heads, and page numbers on the outer edge (left on even pages, right on odd), with the book's title beside the left one only. The pages that open a part (3, 11, 18, 20, 25, 28, 32) have a band across the top instead of a running head.
 - **The band** (`book/Band.tsx`, 24 Dec, Vince) is the same in every book, whatever its cover: a block of the book's brown ink
   to the page's edges, 92px deep, with the part and its title, and the part's picture (section 7) left out of the ink so the paper shows
   through. Nothing inside the book takes its look from the cover. It always prints with its colour. On page 29 it replaces
