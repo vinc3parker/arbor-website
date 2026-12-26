@@ -23,7 +23,7 @@ export function useAcross(page: "left" | "right" | undefined) {
     ref: el,
     ...(page && {
       "data-pan": true,
-      onPointerDown: (e: PointerEvent) => { held.current = e.pointerType === "mouse" && e.button === 0 && !(e.target as Element).closest("input, .pl-slip") ? { x: e.clientX, from: el.current!.scrollLeft, moved: false } : null; },
+      onPointerDown: (e: PointerEvent) => { held.current = e.pointerType === "mouse" && e.button === 0 && !(e.target as Element).closest("input, .pl-slip, [data-piece][data-on], [data-boardtool]") ? { x: e.clientX, from: el.current!.scrollLeft, moved: false } : null; },
       onPointerMove: (e: PointerEvent) => {
         const h = held.current;
         if (!h || !(e.buttons & 1) || (!h.moved && Math.abs(e.clientX - h.x) < 5)) return;
@@ -56,4 +56,39 @@ export function bringAcross(box: Element, beside?: Element | null) {
   if (to - from > p.width - 24) [from, to] = [a.left, a.right];
   const by = from < p.left + 12 ? from - p.left - 12 : to > p.right - 12 ? to - p.right + 12 : 0;
   if (by) pan.scrollBy({ left: by, behavior: calm() ? "instant" : "smooth" });
+}
+
+/** How much bigger than it's drawn on the page something has to be, to be its own size on the screen. */
+export const growOf = (el: HTMLElement) => Math.max(1, el.offsetWidth / el.getBoundingClientRect().width);
+
+/** Keeps a box above a phone's keyboard, moving the screen up under it if it has to. */
+export function overKeyboard(box: Element): () => void {
+  const v = window.visualViewport;
+  const lift = () => { const over = box.getBoundingClientRect().bottom + 12 - (v ? v.offsetTop + v.height : window.innerHeight); if (over > 0) window.scrollBy({ top: over }); };
+  lift();
+  v?.addEventListener("resize", lift);
+  return () => v?.removeEventListener("resize", lift);
+}
+
+/** While something's being carried, holding it near the side of the screen slides the book on, so it can go over the fold. */
+export function slideAtEdge(from: Element, moved: () => void): { at: (x: number) => void; stop: () => void } {
+  const pan = from.closest("[data-pan]");
+  const near = 44;
+  let by = 0;
+  let frame = 0;
+  const step = () => {
+    const was = pan!.scrollLeft;
+    pan!.scrollLeft += by;
+    if (pan!.scrollLeft !== was) moved();
+    frame = by ? requestAnimationFrame(step) : 0;
+  };
+  return {
+    at: (x) => {
+      if (!pan) return;
+      const r = pan.getBoundingClientRect();
+      by = x < r.left + near ? -Math.ceil((r.left + near - x) / 5) : x > r.right - near ? Math.ceil((x - r.right + near) / 5) : 0;
+      if (by && !frame) frame = requestAnimationFrame(step);
+    },
+    stop: () => { by = 0; cancelAnimationFrame(frame); },
+  };
 }

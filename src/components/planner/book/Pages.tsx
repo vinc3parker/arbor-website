@@ -1078,10 +1078,9 @@ function WordsPage({ b }: { b: Book }) {
 
 /** The board, across pages 24 and 25: an open canvas (book/Board.tsx). Under it, the line Part IV ended on, and where the part is finished. */
 function BoardPage({ b, n, photos }: { b: Book; n: 24 | 25; photos: Record<string, string> }) {
-  const { narrow } = useContext(PageCtx);
   const line = current(b, "c4.sentence");
   // The foot is the same on both pages, under where the pieces go, so the board reads as one sheet.
-  const foot: CSSProperties = narrow ? {} : { position: "absolute", left: 60, right: 56, bottom: 68, height: 52, display: "flex", flexDirection: "column", justifyContent: "flex-end" };
+  const foot: CSSProperties = { position: "absolute", left: 60, right: 56, bottom: 68, height: 52, display: "flex", flexDirection: "column", justifyContent: "flex-end" };
   return (
     <Page b={b} n={n} part={n === 24 ? "Part V · My board" : undefined} gap={10}>
       <BoardCanvas b={b} page={n === 24 ? 0 : 1} photos={photos} />

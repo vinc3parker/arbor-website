@@ -180,7 +180,8 @@ export function PlannerApp() {
       const [held, closed] = [s === "ready" && isSpread(was) && placeOf(".pl-held"), was === "ready" && s === "contents" && placeOf(".pl-finished")];
       // Leaving two pages they were close up on, it's the one in sight that turns.
       const side = sideInSight();
-      const left = side ? (side === ".pl-held" ? "p19" : "p18") : was;
+      const n = side && pageFrom(was);
+      const left = n ? `p${n - (n % 2) + (side === ".pl-held" ? 1 : 0)}` : was;
       setMove(calm() ? null
         : turns ? { id: Date.now(), kind: "turn", first: back ? s : left, then: back ? left : s, back, from: (side && placeOf(side)) ?? undefined }
         : held ? { id: Date.now(), kind: "close", at: was, from: held }

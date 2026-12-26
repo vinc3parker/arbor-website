@@ -4,10 +4,14 @@ import { useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExtern
 import { chapterOpen, set, type Book } from "@/lib/planner/book";
 import { BOARD, COLOURS, addBy, addTo, boardWords, frameFor, movePiece, pieces, reach, removePiece, settle, wordsHidden, type Piece } from "@/lib/planner/board";
 import { Ctx } from "../ui";
+import { bringAcross, growOf, overKeyboard, slideAtEdge } from "./across";
 import { PageCtx } from "./Spot";
 
 // The board's canvas, one page of it. Both pages of the spread share what's picked up and where it is while it's being
 // dragged, so a picture can be carried over the fold from one page to the other.
+//
+// On a phone the board is close up, and a drag slides the book. So a piece is pressed first to pick it up, and only then
+// does dragging move it. Held near the side of the screen, it takes the book along (across.ts).
 
 interface Hold { sel: string | null; pan: boolean; live: { id: string; patch: Partial<Piece> } | null }
 let hold: Hold = { sel: null, pan: false, live: null };
@@ -96,19 +100,31 @@ function Adds({ put, to }: { put: (b: Book, piece: Pick<Piece, "id" | "kind"> & 
 }
 
 /** What can be done to the piece that's picked up. It lies flat under the piece, however the piece is turned. */
-function Tools({ b, p }: { b: Book; p: Piece }) {
+function Tools({ b, p, grow }: { b: Book; p: Piece; grow: number }) {
   const ctx = useContext(Ctx)!;
-  const { pan } = useHold();
+  const { pan, live } = useHold();
+  const { across } = useContext(PageCtx);
+  const box = useRef<HTMLDivElement>(null);
   const words = useRef<HTMLInputElement>(null);
   const fresh = p.kind === "note" && !p.text;
   useEffect(() => { if (fresh) words.current?.focus({ preventScroll: true }); }, [fresh, p.id]);
+  // On a phone the book slides so what can be done to it is in sight, wherever it's put down.
+  const still = !live;
+  useEffect(() => { if (across && still) bringAcross(box.current!, document.querySelector(`[data-piece="${p.id}"]`)); }, [across, still, grow, p.id, p.p, p.x]);
+  useEffect(() => { if (across && p.kind === "note") return overKeyboard(box.current!); }, [across, p.id, p.kind]);
   const change = (patch: Partial<Piece>) => ctx.update((was) => movePiece(was, p.id, patch));
   const out = () => { ctx.update((was) => removePiece(was, p.id)); say({ sel: null }); };
-  const far = reach(p) + 34;
-  // Under the piece, unless that would cover the foot of the page.
-  const under = p.y + far < BOARD.bottom - 60;
+  const far = reach(p) + 34 * grow;
+  // Under the piece, unless that would cover the foot of the page. Over it if there's no room above either.
+  const tall = (p.kind === "note" ? 190 : 110) * grow;
+  const under = p.y + far < Math.min(BOARD.bottom - 60, BOARD.h - 8 - tall);
+  const over = !under && p.y - far - tall < 8;
+  const half = 146 * grow + 12;
   return (
-    <div className="pl-boardtools pl-noprint" data-boardtool style={{ left: Math.min(BOARD.w - 166, Math.max(166, p.x)), top: under ? p.y + far : undefined, bottom: under ? undefined : BOARD.h - (p.y - far) }}>
+    <div
+      ref={box} className="pl-boardtools pl-noprint" data-boardtool
+      style={{ left: Math.min(BOARD.w - half, Math.max(half, p.x)), top: under ? p.y + far : undefined, bottom: under ? undefined : over ? BOARD.h - BOARD.bottom : BOARD.h - (p.y - far), transform: grow > 1 ? `scale(${grow})` : undefined, transformOrigin: under ? "50% 0" : "50% 100%" }}
+    >
       {p.kind === "word" && <Adds put={(was, piece) => addBy(was, p.i ?? 0, piece)} to={boardWords(b)[p.i ?? 0] ?? "this"} />}
       {p.kind === "photo" && (
         <>
@@ -132,7 +148,7 @@ function Tools({ b, p }: { b: Book; p: Piece }) {
 /** One page of the board. `page` is 0 for the left and 1 for the right. */
 export function BoardCanvas({ b, page, photos }: { b: Book; page: 0 | 1; photos: Record<string, string> }) {
   const ctx = useContext(Ctx);
-  const { narrow, pick } = useContext(PageCtx);
+  const { across, pick } = useContext(PageCtx);
   const { sel, pan, live } = useHold();
   const open = !!ctx && !!pick && !b.sealedAt && !b.dry.c5 && chapterOpen(b, "c5");
   const words = boardWords(b);
@@ -157,23 +173,22 @@ export function BoardCanvas({ b, page, photos }: { b: Book; page: 0 | 1; photos:
     if (holding && (!document.activeElement || document.activeElement === document.body)) document.querySelector<HTMLElement>(`[data-piece="${holding}"]`)?.focus({ preventScroll: true });
   }, [holding]);
 
-  // On a phone the page is as wide as the screen, so the canvas is drawn at its own size and scaled to fit.
+  // Close up on a phone the page is drawn smaller, but what's there to press or read keeps its own size.
   const box = useRef<HTMLDivElement>(null);
-  const [fit, setFit] = useState(1);
+  const [grow, setGrow] = useState(1);
   useLayoutEffect(() => {
-    if (!narrow || !box.current) return;
-    const el = box.current;
-    const f = () => setFit(el.clientWidth / BOARD.w);
-    f();
-    const o = new ResizeObserver(f);
-    o.observe(el);
+    if (!across) return;
+    const el = box.current!;
+    const o = new ResizeObserver(() => setGrow(growOf(el)));
+    o.observe(el.closest(".pl-fit") ?? el);
     return () => o.disconnect();
-  }, [narrow]);
+  }, [across]);
+  const bigger: CSSProperties = grow > 1 ? { transform: `scale(${grow})` } : {};
 
   const commit = (id: string) => { const l = hold.live; say({ live: null }); if (l?.id === id) ctx!.update((was) => movePiece(was, id, l.patch)); };
 
   const drag = (e: ReactPointerEvent, p: Piece) => {
-    if (!open || e.button > 0) return;
+    if (!open || e.button > 0 || (across && sel !== p.id)) return;
     e.preventDefault();
     (e.currentTarget as HTMLElement).focus({ preventScroll: true });
     const from = pageAt(e.clientX, e.clientY, p.p);
@@ -182,16 +197,21 @@ export function BoardCanvas({ b, page, photos }: { b: Book; page: 0 | 1; photos:
     if (!from) return;
     const [sx, sy] = [e.clientX, e.clientY];
     let moved = false;
-    follow((m) => {
+    let last: PointerEvent | undefined;
+    const slide = across && !inFrame ? slideAtEdge(e.currentTarget, () => last && put(last)) : undefined;
+    const put = (m: PointerEvent) => {
       if (!moved && Math.hypot(m.clientX - sx, m.clientY - sy) < 4) return;
       moved = true;
+      last = m;
+      slide?.at(m.clientX);
       const at = inFrame ? pageAt(m.clientX, m.clientY, p.p) : pageAt(m.clientX, m.clientY);
       if (!at) return;
       if (inFrame) {
         const k = 100 / Math.max(1, (p.zoom ?? 1) - 0.6);
         say({ live: { id: p.id, patch: { ox: (p.ox ?? 50) - ((at.x - from.x) / p.w) * k, oy: (p.oy ?? 50) - ((at.y - from.y) / p.h) * k } } });
       } else say({ live: { id: p.id, patch: { p: at.p, x: at.x - (from.x - p.x), y: at.y - (from.y - p.y) } } });
-    }, () => commit(p.id));
+    };
+    follow(put, () => { slide?.stop(); commit(p.id); });
   };
 
   /** From the middle of the piece to the pointer, as the piece sees it: turned back to upright. */
@@ -235,43 +255,43 @@ export function BoardCanvas({ b, page, photos }: { b: Book; page: 0 | 1; photos:
 
   const name = (p: Piece) => (p.kind === "word" ? `${words[p.i ?? 0]}, one of my words` : p.kind === "photo" ? "A photo" : p.text ? `“${p.text}”` : "A few words");
   const layer = (
-    <div data-board={page} style={{ position: "absolute", left: 0, top: 0, width: BOARD.w, height: BOARD.h, pointerEvents: "none", ...(narrow ? { transform: `scale(${fit})`, transformOrigin: "0 0" } : {}) }}>
+    <div ref={box} data-board={page} style={{ position: "absolute", left: 0, top: 0, width: BOARD.w, height: BOARD.h, pointerEvents: "none" }}>
       {here.map((p, z) => {
         const on = picked?.id === p.id;
         return (
           <div
             key={p.id} data-piece={p.id} className="pl-piece" data-on={on || undefined} data-open={open || undefined}
-            {...(open ? { role: "button", tabIndex: 0, "aria-label": `${name(p)}. Drag it, or move it with the arrow keys.`, "aria-pressed": on } : {})}
+            {...(open ? { role: "button", tabIndex: 0, "aria-label": `${name(p)}. ${across && !on ? "Press it to pick it up" : "Drag it, or move it with the arrow keys"}.`, "aria-pressed": on } : {})}
             onPointerDown={(e) => drag(e, p)} onKeyDown={(e) => keys(e, p)}
-            style={{ position: "absolute", left: p.x, top: p.y, width: p.kind === "word" ? "max-content" : p.w, height: p.h, transform: `translate(-50%,-50%) rotate(${p.r}deg)`, zIndex: on ? 500 : z + 1, pointerEvents: open ? "auto" : "none", touchAction: "none", cursor: open ? (on && pan && p.kind === "photo" ? "move" : "grab") : undefined }}
+            onClick={open && across && !on ? () => say({ sel: p.id, pan: false }) : undefined}
+            style={{ position: "absolute", left: p.x, top: p.y, width: p.kind === "word" ? "max-content" : p.w, height: p.h, transform: `translate(-50%,-50%) rotate(${p.r}deg)`, zIndex: on ? 500 : z + 1, pointerEvents: open ? "auto" : "none", touchAction: across && !on ? undefined : "none", cursor: open ? (on && pan && p.kind === "photo" ? "move" : "grab") : undefined }}
           >
             <Face p={p} word={words[p.i ?? 0]} url={p.photo ? photos[p.photo] : undefined} />
             {on && (
               <>
-                <span className="pl-boardturn pl-noprint" aria-hidden="true" onPointerDown={(e) => handle(e, p, "turn")} />
-                <span className="pl-boardsize pl-noprint" aria-hidden="true" onPointerDown={(e) => handle(e, p, "size")} />
+                <span className="pl-boardturn pl-noprint" aria-hidden="true" style={bigger} onPointerDown={(e) => handle(e, p, "turn")} />
+                <span className="pl-boardsize pl-noprint" aria-hidden="true" style={bigger} onPointerDown={(e) => handle(e, p, "size")} />
               </>
             )}
           </div>
         );
       })}
-      {picked && <Tools b={b} p={picked} />}
+      {picked && <Tools b={b} p={picked} grow={grow} />}
     </div>
   );
   const none = open && !all.some((p) => p.kind !== "word");
-  // With the words hidden there's nothing to press for a picture, so the ways to add one move up here. On a phone each
-  // page has its own, as a piece can't be carried from one to the other.
-  const adds = hidden && (page === 1 || narrow);
+  // With the words hidden there's nothing to press for a picture, so the ways to add one move up here.
+  const adds = hidden && page === 1;
   return (
     <>
-      {open && words.length > 0 && (page === 1 || adds) && (
-        <div className="pl-boardbar pl-noprint" data-narrow={narrow || undefined}>
+      {open && words.length > 0 && page === 1 && (
+        <div className="pl-boardbar pl-noprint" style={{ ...bigger, transformOrigin: "100% 0", maxWidth: 443 / grow }}>
           {adds && <Adds put={(was, piece) => addTo(was, page, piece)} />}
-          {page === 1 && <button type="button" className="pl-chip" onClick={() => { say({ sel: null }); ctx!.update((was) => set(was, "c5.wordsHidden", hidden ? undefined : true)); }}>{hidden ? "Show my words" : "Hide my words"}</button>}
+          <button type="button" className="pl-chip" onClick={() => { say({ sel: null }); ctx!.update((was) => set(was, "c5.wordsHidden", hidden ? undefined : true)); }}>{hidden ? "Show my words" : "Hide my words"}</button>
         </div>
       )}
-      {narrow ? <div ref={box} style={{ position: "relative", width: "100%", height: BOARD.h * fit, overflow: "hidden" }}>{layer}</div> : layer}
-      {open && page === 0 && ((none && !hidden) || !words.length) && <div className="pl-noprint" style={{ fontSize: 14.5, lineHeight: 1.3, color: "#6b5a43", position: narrow ? "static" : "absolute", left: 60, right: 56, top: 70 }}>{words.length ? "Press a word to add pictures to it. Then drag anything anywhere." : "Your words come first, on page 25."}</div>}
+      {layer}
+      {open && page === 0 && ((none && !hidden) || !words.length) && <div className="pl-noprint" style={{ fontSize: 14.5 * grow, lineHeight: 1.3, color: "#6b5a43", position: "absolute", left: 60, right: 56, top: 70 }}>{!words.length ? "Your words come first, on page 23." : across ? "Press a word to add pictures to it. Press anything to pick it up, then drag it anywhere." : "Press a word to add pictures to it. Then drag anything anywhere."}</div>}
     </>
   );
 }

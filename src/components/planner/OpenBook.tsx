@@ -17,6 +17,8 @@ const PAGE_W = 559;
 
 /** Something on the board or the map is being moved or worked on, so its keys and drags aren't for turning the page. */
 const onBoard = (at: EventTarget | null) => !!(at as Element | null)?.closest?.("[data-piece],[data-boardtool],[data-mapwrite]");
+/** Close up on a phone, a piece only moves once it's been picked up, so a drag over any other is for the book. */
+const isHeld = (at: EventTarget) => !!(at as Element).closest("[data-piece][data-on],[data-boardtool],[data-mapwrite]");
 
 /** A page of the book, scaled to whatever it's put in. */
 function FitPage({ children }: { children: ReactNode }) {
@@ -99,8 +101,8 @@ export const InsideCover = ({ book }: { book: Book }) => (
 /** The open book: at its contents, or at a page ("p6"). */
 export const isSpread = (screen: string) => screen === "contents" || !!pageFrom(screen);
 
-/** The map is drawn across pages 18 and 19, so a phone has both of them too, close up, to drag between (book/across.ts). */
-const isAcross = (n?: number) => n === 18 || n === 19;
+/** The map is drawn across pages 18 and 19, and the board across 24 and 25, so a phone has both of each too, close up, to drag between (book/across.ts). */
+const isAcross = (n?: number) => !!n && [18, 19, 24, 25].includes(n);
 /** The paths run across 30 and 31, back and forth. On a phone the first of them holds both. */
 const PATHS = [30, 31];
 const onPhone = (n: number) => (PATHS.includes(n) ? PATHS[0] : n);
@@ -150,8 +152,8 @@ export function spreadOf(screen: string, { book, photos, wide, go, fresh, view, 
         {shows && (here || !go
           ? <span className="pl-mark" data-side={side} data-here={here || undefined} {...(here && go ? { role: "img", "aria-label": "Your bookmark" } : {})}><i /></span>
           : <button type="button" className="pl-mark" data-side={side} aria-label={`Go to your bookmark, page ${mark}`} onClick={() => go(`p${mark}`)}><i /></button>)}
-        {moving && (across ? x === 19 : side === "right") && after(screen, wide) && <span className="pl-corner" data-side="on"><Curl /></span>}
-        {moving && (across ? x === 18 : side === "left" || !wide) && before(screen, wide) && <span className="pl-corner" data-side="back"><Curl /></span>}
+        {moving && (across ? x % 2 === 1 : side === "right") && after(screen, wide) && <span className="pl-corner" data-side="on"><Curl /></span>}
+        {moving && (across ? x % 2 === 0 : side === "left" || !wide) && before(screen, wide) && <span className="pl-corner" data-side="back"><Curl /></span>}
       </div>
     );
   };
@@ -221,7 +223,7 @@ export function OpenBook({ screen, book, photos, wide, go, toShelf, moving, fres
   const toSeal = () => { setOn(undefined); if (!shown.includes(LAST_PAGE)) go(`p${LAST_PAGE}`); else document.querySelector<HTMLElement>(".pl-press")?.focus({ preventScroll: true }); };
 
   const across = !wide && isAcross(n);
-  const pan = useAcross(!across ? undefined : n === 18 ? "left" : "right");
+  const pan = useAcross(!across ? undefined : n! % 2 ? "right" : "left");
 
   const keys = useRef<(e: KeyboardEvent) => void>(null);
   useEffect(() => {
@@ -252,7 +254,7 @@ export function OpenBook({ screen, book, photos, wide, go, toShelf, moving, fres
     <main
       {...pan} className="pl-spread" id="main" data-moving={moving} data-writing={place ? true : undefined} data-stamped={stamped || undefined}
       onClick={(e) => { if (place && !(e.target as HTMLElement).closest(".pl-slip, .pl-spot")) setOn(undefined); }}
-      onTouchStart={(e) => { touch.current = e.touches.length === 1 && !(e.target as HTMLElement).closest(".pl-slip") && !onBoard(e.target) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, ends: endsOf(e.target) } : null; }}
+      onTouchStart={(e) => { touch.current = e.touches.length === 1 && !(e.target as HTMLElement).closest(".pl-slip") && !(across ? isHeld(e.target) : onBoard(e.target)) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, ends: endsOf(e.target) } : null; }}
       onTouchEnd={(e) => lift(e.changedTouches[0].clientX, e.changedTouches[0].clientY)}
     >
       <div className="pl-held">

@@ -6,7 +6,7 @@ import { MAP, mapRows } from "@/lib/planner/content";
 import { MID, MOST_HOPES, MOST_OFF, branches, kept, layMap, linePath, partsOn, putBranches, roomFor, wet, withWords, type At, type Hope, type Part, type Placed } from "@/lib/planner/map";
 import { withMark } from "@/lib/planner/places";
 import { Ctx, Left, keepTo } from "../ui";
-import { bringAcross } from "./across";
+import { bringAcross, growOf, overKeyboard } from "./across";
 import { PageCtx } from "./Spot";
 
 // The map across pages 18 and 19 (docs/arbor-year.md, Part III). It has no slip: they press a part of their life, a branch
@@ -47,7 +47,7 @@ export function LifeMap({ b, n }: { b: Book; n: 18 | 19 }) {
   const open = !!ctx && !!pick;
   const locked = open && !chapterOpen(b, "c3");
   const adds = open && !locked && wet(b);
-  const size = () => { const el = box.current!; if (across) setGrow(Math.max(1, el.offsetWidth / el.getBoundingClientRect().width)); };
+  const size = () => { if (across) setGrow(growOf(box.current!)); };
   const start = (at: At) => {
     size();
     const was = branches(b, at.i);
@@ -177,11 +177,7 @@ function Write({ at, on, dry, room, type, done, branch, close, style, across }: 
     if (!across) return;
     const box = el.current!.parentElement!;
     bringAcross(box, box.closest("[role=group]")?.querySelector(".pl-part"));
-    const v = window.visualViewport;
-    const lift = () => { const over = box.getBoundingClientRect().bottom + 12 - (v ? v.offsetTop + v.height : window.innerHeight); if (over > 0) window.scrollBy({ top: over }); };
-    lift();
-    v?.addEventListener("resize", lift);
-    return () => v?.removeEventListener("resize", lift);
+    return overKeyboard(box);
   }, [across]);
   return (
     <div
