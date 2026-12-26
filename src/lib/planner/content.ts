@@ -92,18 +92,33 @@ export const VALUE_ROWS = [
 ];
 export const VALUES = VALUE_ROWS.flat();
 
-/** The life the Tuesday is in, pictured before the day is written: what it says on the page, and on the button that goes to it. */
-export const SCENE = [
-  { id: "see", label: "Where I am, and who’s with me", next: "where I am" },
-  { id: "time", label: "What I finally have time for", next: "my time" },
-  { id: "worry", label: "What I’ve stopped worrying about", next: "my worries" },
+/**
+ * The life in five years, a part at a time (pages 20 and 21). Each starts from what they hope for on the map: which parts of
+ * it, and how many of those hopes they can say have happened.
+ */
+export const THEN = [
+  { id: "purpose", name: "Purpose", from: ["purpose"], most: 2 },
+  { id: "people", name: "People", from: ["connections"], most: 2 },
+  { id: "body", name: "Body", from: ["health", "wellbeing"], most: 2 },
+  { id: "list", name: "Bucket list", from: ["adventure", "growth", "finance", "organisation"], most: 3 },
 ] as const;
+export type ThenId = (typeof THEN)[number]["id"];
+
+/** What's asked about them, and on the button that goes to it. The second about each is closer in, and the day is built from both. */
+export const SCENE = [
+  { id: "purpose", label: "What I get up to do each day, and who it’s for", next: "my purpose" },
+  { id: "hour", label: "The best hour of it this week", next: "the best hour" },
+  { id: "people", label: "How things are with the people I love", next: "my people" },
+  { id: "last", label: "The last thing we did together", next: "the last time" },
+  { id: "body", label: "How I look after it", next: "my body" },
+] as const;
+export type SceneId = (typeof SCENE)[number]["id"];
 
 export const WEEKDAY = [
-  { id: "morning", label: "Morning", q: "How do you wake up? What’s the first good thing in your day?" },
-  { id: "daytime", label: "Daytime", q: "What fills the day? What part of it do you enjoy?" },
-  { id: "evening", label: "Evening", q: "What do you look forward to once the day’s done?" },
-  { id: "night", label: "Night", q: "How do you feel as you go to sleep?" },
+  { id: "morning", label: "Morning", q: "You wake up. Where are you, and what happens first?" },
+  { id: "daytime", label: "Daytime", q: "It’s eleven o’clock. What are you in the middle of?" },
+  { id: "evening", label: "Evening", q: "It’s seven. Who’s there, and what’s going on?" },
+  { id: "night", label: "Night", q: "The light’s off. What are you glad about?" },
 ];
 
 export const WORK_Q = {

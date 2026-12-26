@@ -1,7 +1,6 @@
 import { CHAPTER_IDS, canSeal, chapterOpen, current, type Book, type ChapterId } from "./book.ts";
-import { AREAS5, CHAPTERS, LITTLE_PARTS, MAP, SCENE, WEEKDAY, mapRows } from "./content.ts";
+import { AREAS5, CHAPTERS, LITTLE_PARTS, MAP, SCENE, WEEKDAY, mapRows, type SceneId } from "./content.ts";
 import { cameBefore, MONTH_NAMES, goals, heldIn, knownBefore, leaving, listedBefore, livedBefore, months, roomy, startsAt, stopPath, stops, values, type Stop } from "./derive.ts";
-import { mapped } from "./map.ts";
 
 // Every place to write in the book, in the order they come (docs/arbor-year.md §3). The pages draw them (book/Pages.tsx),
 // and tapping one brings a slip with what it needs (Fill.tsx).
@@ -36,6 +35,8 @@ const forGoal = (i: number) => (b: Book) => i === 0 || i < goals(b).length;
 /** A stop on one of the paths across pages 30 and 31. */
 const onPath = (i: number, s: Stop, page: number, label: string, here: (b: Book) => boolean = () => true): Place =>
   ({ k: `${s}.${i}`, page, label, exists: (b) => forGoal(i)(b) && stops(b, i).includes(s) && here(b), empty: none(stopPath(i, s)) });
+
+const scene = (page: number, ...ids: SceneId[]): Place[] => ids.map((id) => ({ k: `scene.${id}`, page, label: SCENE.find((s) => s.id === id)!.next, empty: none(`c4.scene.${id}`) }));
 
 const now = (b: Book) => !listedBefore(b);
 const since = (b: Book) => !cameBefore(b);
@@ -96,12 +97,16 @@ export const PLACES: Place[] = [
   finish("c3", 19),
 
   // Part IV pictures it: how old they'll all be, the life it is by then, one ordinary day in it, and a letter back from there.
+  // Each part of that life, from what they do to one hour of it, and then a day made from all of them.
+  ...scene(20, "purpose", "hour"),
   { k: "date", page: 20, label: "how old we’ll all be", empty: none("c4.date.myAge", "c4.date.people") },
+  ...scene(20, "people", "last"),
   { k: "later", page: 20, label: "what not to leave", empty: none("c4.later") },
-  // Hopes from the map, so there's a life to be in before they're asked where they are. With nothing on it, there's nothing to choose.
-  { k: "got", page: 20, label: "what’s happened", empty: (b) => mapped(b) && none("c4.scene.got")(b) },
-  ...SCENE.map((s): Place => ({ k: `scene.${s.id}`, page: 20, label: s.next, empty: none(`c4.scene.${s.id}`) })),
-  ...WEEKDAY.map((w, i): Place => ({ k: `weekday.${w.id}`, page: 21, label: i ? w.label.toLowerCase() : "the Tuesday", empty: none(`c4.weekday.${w.id}.text`) })),
+  ...scene(21, "body"),
+  { k: "list", page: 21, label: "my bucket list", empty: none("c4.got.list") },
+  ...WEEKDAY.map((w, i): Place => ({ k: `weekday.${w.id}`, page: 21, label: i ? w.label.toLowerCase() : "my perfect day", empty: none(`c4.weekday.${w.id}.text`) })),
+  // Only a press, and there's nothing to press until some of the day is written.
+  { k: "start", page: 21, label: "what could start", empty: (b) => none("c4.start")(b) && WEEKDAY.slice(0, 3).some((w) => !none(`c4.weekday.${w.id}.text`)(b)) },
   { k: "letter", page: 22, label: "the letter", empty: none("c4.letter.body", "c4.letter.place") },
   { k: "nearly", page: 22, label: "what got in the way", empty: none("c4.letter.nearly") },
   // The line that sums the part up is the last thing in it, under the letter.

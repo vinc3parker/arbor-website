@@ -294,6 +294,12 @@ export interface Held {
 
 export const held = (b: Book): Held[] => list<Held>(b, "c6.dates").filter((d) => !!d?.date).map((d) => ({ ...d, label: d.label ?? "" }));
 
+/** The part of the day in five years that they ringed because it could start this year (page 21), as they wrote it. */
+export const couldStart = (b: Book): string => {
+  const at = str(b, "c4.start");
+  return ["morning", "daytime", "evening"].includes(at) ? current(b, `c4.weekday.${at}.text`).trim() : "";
+};
+
 /** What they didn't want to leave until later, until it has a day in the year. */
 export const waiting = (b: Book): string => (held(b).some((d) => d.later) ? "" : current(b, "c4.later").trim());
 

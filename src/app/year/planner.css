@@ -394,10 +394,19 @@ button.pl-branch { cursor: text; border-radius: 2px; }
 .pl-offs > div .pl-hope { font-size: 16px; }
 .pl-offs > div .pl-hope:not([disabled]):not(:hover) { color: var(--ink-2); }
 .pl-slip[data-side="foot"] .pl-offs > div::before { top: 21px; }
+/* A part of the day to ring: its name, and what they wrote for it. */
+.pl-daypart { all: unset; box-sizing: border-box; display: flex; gap: 12px; width: 100%; padding: 10px 0; cursor: pointer; border-top: 1px solid rgba(60, 45, 30, 0.14); font-family: var(--font-newsreader), Newsreader, Georgia, serif; font-size: 17px; line-height: 24px; }
+.pl-daypart > span { flex: none; width: 86px; padding-left: 7px; }
+.pl-daypart i { position: relative; display: inline-block; font-style: normal; }
+.pl-daypart em { flex: 1; min-width: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+.pl-daypart:hover i, .pl-daypart:hover em { color: var(--rust); }
+.pl-slip .pl-daypart:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; border-radius: 2px; }
 .pl-slip .pl-hope:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; border-radius: 2px; }
 .pl-slip[data-side="foot"] .pl-hope { padding: 9px 0; }
 .pl-slip[data-side="foot"] .pl-area > span { line-height: 42px; }
-.pl-slip .pl-area.pl-gots { border-top: 0; margin-bottom: -10px; }
+.pl-slip .pl-area.pl-gots { border-top: 0; margin-bottom: -12px; }
+.pl-slip .pl-told:has(+ .pl-gots) { margin-bottom: -8px; }
+.pl-slip:not([data-side="foot"]) .pl-gots ~ div .pl-area { padding: 2px 0; }
 .pl-slip .pl-area.pl-gots > span { line-height: 18px; padding-top: 4px; text-wrap: balance; }
 .pl-slip[data-side="foot"] .pl-area.pl-gots > span { padding-top: 12px; }
 /* something they said earlier, above the line that leans on it */

@@ -1,5 +1,5 @@
 import { current, isDry, list, set, type Book } from "./book.ts";
-import { MAP } from "./content.ts";
+import { MAP, THEN, type ThenId } from "./content.ts";
 import { lay, shorten } from "./room.ts";
 
 // The map on pages 18 and 19 (docs/arbor-year.md, Part III): what they hope for in each part of life, up to three to a
@@ -61,19 +61,16 @@ export interface Choice { title: string; label: string; off: Choice[] }
 export const choices = (b: Book, i: number): Choice[] =>
   branches(b, i).map((h) => ({ title: h.t, label: h.t, off: h.off.map((o) => ({ title: `${h.t}: ${o.t}`, label: o.t, off: [] })) }));
 
-/** How many of them can have happened in the life they picture on page 20. Any more and it's the whole map again. */
-export const MOST_GOT = 4;
-/** One of those: `name` is what it's called on the page, and `i` the part of life it's from, or -1 if it's gone from the map. */
+/** A hope that's happened in the life they picture on pages 20 and 21: `name` is what it's called on the page. `i` is the part of life it's from, or -1 if it isn't on the map. */
 export interface Got { title: string; name: string; i: number }
-export function pictured(b: Book): Got[] {
+export const gotPath = (id: ThenId): string => `c4.got.${id}`;
+export function pictured(b: Book, id?: ThenId): Got[] {
   const every = MAP.flatMap((_, i) => choices(b, i).flatMap((h) => [h, ...h.off]).map((h) => ({ ...h, i })));
-  return list<string>(b, "c4.scene.got").slice(0, MOST_GOT).map((title) => {
+  return THEN.filter((t) => !id || t.id === id).flatMap((t) => list<string>(b, gotPath(t.id)).slice(0, t.most)).map((title) => {
     const on = every.find((h) => h.title === title);
     return { title, name: title.length <= LETTERS.hope ? title : on?.label ?? title, i: on?.i ?? -1 };
   });
 }
-/** Whether there's anything on the map to choose from. */
-export const mapped = (b: Book): boolean => MAP.some((_, i) => choices(b, i).length > 0);
 
 // ---------- where it all goes
 

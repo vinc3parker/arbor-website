@@ -338,21 +338,26 @@ After the chapter:
 > hopes and asked what's real by then. It's gone: the map says what they hope for and Part VI picks three of them, so it was a
 > middle step that asked the same thing again. What was missing came before the Tuesday: somewhere for it to be.
 >
-> - **How old we'll all be** is one row (page 20), with "What I don't want to leave until later with them" under it. Who each
->   person is to them isn't asked any more.
-> - **My life in 2031** (page 20). "If the next five years go the way I hope." It starts from the map (Vince, 26 Dec): "It's
->   December 2031, and it went the way you hoped. Which of these have happened?" They ring up to four, and the page shows them
->   in bubbles. It's a press each and nothing to write, which is what the page of five hopes got wrong. Then where I am and
->   who's with me, asked with those four in sight ("So you're there, in December 2031"), what I finally have time for and what
->   I've stopped worrying about. One question to a slip. It was headed "It's gone well" until 26 Dec: Vince found it wasn't
->   clear what had gone well, or what to write. The page has to say it's imagined, not only the slip.
-> - **An ordinary Tuesday** (page 21) is a day in that life. Each part of it quotes the line it leans on from page 20, and
->   the daytime quotes the work they said has happened, or hope for on the map.
-> - **A letter from me in 2031** (page 22), nine lines. Its slip shows what they've stopped worrying about by then, and asks
+> - **My life in 2031** (pages 20 and 21, Vince, 26 Dec). "If the next five years go the way I hope." One walk, from wide to
+>   close: purpose, people, body and the bucket list, and then one day made out of them. The first question about each part is
+>   the wide one, and the next goes closer in: what I get up to do each day and who it's for, then the best hour of it this
+>   week; how things are with the people I love, then the last thing we did together; how I look after my body.
+> - **Each part starts from the map.** Its slip offers that part's hopes to press if they've happened by then, up to two, and
+>   the page shows them in bubbles beside the part's name. The bucket list takes three, ticked, from the rest of the map
+>   (experiences, growth, money and home) or something of their own. A press each, with nothing to write. Every part of the map
+>   is in one of the four (`THEN` in `content.ts`).
+> - **How old we'll all be** is one row under People, with "What I don't want to leave until later with them" at its end.
+> - **My perfect normal day** (page 21). "A Tuesday, with nothing special on." Each part asks about one moment ("It's eleven
+>   o'clock. What are you in the middle of?") and shows what it's made from: the morning, their body; the daytime, their
+>   purpose and its best hour; the evening, their people and the last time together. The answers are shown and never pasted in:
+>   "I run most mornings" isn't a morning.
+> - **A ring round the part that could start this year** ends it: morning, daytime or evening, and only a press (`c4.start`).
+>   It's shown again when they choose the first of their three, so the day isn't only a daydream.
+> - **A letter from me in 2031** (page 22), nine lines. Its slip shows what's happened by then, and asks
 >   "How did that happen?" Under it is "So in five years, I want to be…", asked with "Would you still say so if nobody ever
->   knew?" When they choose their three, the hopes they pictured on page 20
->   come first in the list, under "In your life in 2031", so it's which part of that life starts this year. If they pictured
->   none, the first question shows this line instead, and the next what page 15 says they'd do differently.
+>   knew?" When they choose their three, the hopes they said have happened come
+>   first in the list, under "In your life in 2031", so it's which part of that life starts this year. If they pressed none and
+>   ringed nothing, the first question shows this line instead, and the next what page 15 says they'd do differently.
 > - **What they don't want to leave until later comes back in the calendar** (pages 26 and 27), not among the three: "Ask Dad
 >   about his twenties" needs a day, not a year's plan. When they say a month has room, its slip shows the line. They press a
 >   day and tap it, and once it has a day it isn't brought up again (`later` on the date in `c6.dates`).
@@ -361,7 +366,12 @@ After the chapter:
 > makes that a good life, to me" (its answer came out the same as the part's last line, which took its nudge) and "Would I be
 > glad to live this day?" (the page already asks for one they'd be glad of, and the answer never came back).
 >
-> Answers: `c4.scene.<got|see|time|worry>`; `got` is a list of hopes by the names Part VI knows them by. `c4.five`, `c4.scene.days`, `c4.scene.win` and `c4.glad` stay in older books' files, but
+> **Also cut 26 Dec:** "Where I am, and who's with me" (the morning asks it now), "What I finally have time for" and "What I've
+> stopped worrying about" (the new questions get at both), and two from the sketch that nothing used again: what I can do that I
+> can't do now, and the trip I still talk about. Money has no part of its own: the day shows what it's for.
+>
+> Answers: `c4.scene.<purpose|hour|people|last|body>`, `c4.got.<purpose|people|body|list>` (lists of hopes, by the names Part VI
+> knows them by), `c4.weekday.<part>.text` and `c4.start`. `c4.five`, `c4.scene.<got|see|time|worry|days|win>` and `c4.glad` stay in older books' files, but
 > nothing shows them. Two pages came
 > out, so every page after 21 moved, and an older book's bookmark moves with its page (`BOOK_VERSION` 2).
 >
@@ -650,8 +660,8 @@ A multiple of 4, so it folds into a booklet. A test holds it to that.
 | 16 | (none yet) | A page of night sky, the same in every book until Part II is finished. Then what they value comes out as stars, and moves into the figure they choose |
 | 17 | (none yet) | Who I've been this year: what the figure means, and their own words from Part II; "Part II written" |
 | 18–19 | (none yet) | **Part III, What I want from life.** The map across both pages: a bubble for each of the eight parts of life, up to three branches on each and two off each of those, no dates. "Part III is finished" |
-| 20 | `Page11` | **Part IV opens:** December 2031: how old everyone is, in a row; what I don't want to leave until later; my life in 2031 if the years go the way I hope, from up to four hopes on the map |
-| 21 | (none yet) | An ordinary Tuesday in that life |
+| 20 | `Page11` | **Part IV opens:** my life in 2031 if the years go the way I hope: purpose, and people, with how old everyone is and what I don't want to leave until later |
+| 21 | (none yet) | My body and my bucket list, then my perfect normal day, with the part that could start this year ringed |
 | 22 | `Page14` | A letter from me in 2031; "So in five years, I want to be…", written last; "Part IV written" |
 | 23 | (none yet) | **Part V, My board:** a few words that matter |
 | 24–25 | (none yet) | The board, an open canvas; the five-year line; "Part V written" |

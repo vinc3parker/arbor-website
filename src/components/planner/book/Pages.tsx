@@ -1,6 +1,6 @@
 import { Fragment, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { canSeal, current, list, longDate, rows, str, type Book, type ChapterId } from "@/lib/planner/book";
-import { AREAS5, ASKS, CHAPTERS, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, NOW, VALUE_ROWS, SCENE, WEEKDAY } from "@/lib/planner/content";
+import { AREAS5, ASKS, CHAPTERS, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, NOW, VALUE_ROWS, SCENE, THEN, WEEKDAY, type SceneId, type ThenId } from "@/lib/planner/content";
 import {
   aboutMe, areaOf, cameBefore, knownBefore, MONTH_NAMES, MONTH_SHORT, capital, goals, heldDays, heldIn, leaving, listedBefore, livedBefore, moreOf, months, pastYear, roomy,
   remembered, startsAt, startsIn, stopPath, stops, things, values, type Stop,
@@ -10,7 +10,7 @@ import { MOST_WORDS, boardWords } from "@/lib/planner/board";
 import { BoardCanvas } from "./Board";
 import { seasonMonths } from "@/lib/planner/dates";
 import { countryOf, holidays } from "@/lib/planner/holidays";
-import { BUBBLE, HELD, LEAVE, STOP, MONTH, beside, bubbled, clip, cut, heldLine, linesOf, monthWide, sized, spaceIn, type Space } from "@/lib/planner/room";
+import { BUBBLE, HELD, LEAVE, STOP, MONTH, TICKED, beside, bubbled, clip, cut, heldLine, linesOf, monthWide, sized, spaceIn, type Space } from "@/lib/planner/room";
 import { pictured } from "@/lib/planner/map";
 import { YearRing } from "../YearRing";
 import { Band } from "./Band";
@@ -126,7 +126,7 @@ function P2({ b }: { b: Book }) {
     "My months · what I’ll remember · who mattered · what I’m proud of · how I’ve been living · the hard parts · what I learned",
     "Right now, I am · what I value · how I see myself · how others see me · what I’d want said about me",
     "Everything I hope for, across my whole life",
-    `My life in ${b.year + 4} · an ordinary Tuesday · a letter from me in ${b.year + 4}`,
+    `My life in ${b.year + 4} · my perfect normal day · a letter from me in ${b.year + 4}`,
     "A few words that matter · my board",
     `What it already holds · my three · what I’m leaving in ${b.year - 1} · what ${b.year} is for`,
     "Back from December · an ordinary week · when it gets hard",
@@ -634,33 +634,41 @@ function P17({ b }: { b: Book }) {
 
 const drawn: CSSProperties = { position: "absolute", left: 0, top: 0, pointerEvents: "none" };
 
-/** The few hopes from the map that have happened by then, in bubbles, as they are there. With none, it's lines to write them on. */
-function Happened({ b }: { b: Book }) {
+/** A part of the life they're picturing, with the hopes from the map that have happened by then beside its name. */
+function Then({ b, id }: { b: Book; id: ThenId }) {
   const { narrow } = useContext(PageCtx);
-  const got = pictured(b);
-  const line = <div style={{ height: 27, borderBottom: "1px solid rgba(60,45,30,.24)" }} />;
+  const got = id === "list" ? [] : pictured(b, id);
+  const size = narrow ? 15.5 : bubbled(got.map((g) => g.name), 345);
   return (
-    <Spot k="got" label="What’s happened by then, from my map">
-      <Ask q="What’s happened by then, from my map">
-        <div style={{ minHeight: narrow ? undefined : 66, display: got.length ? "flex" : undefined, flexWrap: "wrap", alignContent: "flex-start", gap: `7px ${BUBBLE.gap}px`, paddingTop: got.length ? 4 : 0 }}>
-          {got.map((g) => <span key={g.title} style={{ boxSizing: "border-box", maxWidth: "100%", padding: `0 ${BUBBLE.pad}px`, border: "1.4px solid #8a4f1c", borderRadius: 999, fontSize: narrow ? 16.5 : bubbled(got.map((x) => x.name)), lineHeight: "24px", fontStyle: "italic", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{g.name}</span>)}
-          {!got.length && <>{line}{line}</>}
-        </div>
-      </Ask>
-    </Spot>
+    <div style={{ display: "flex", flexWrap: narrow ? "wrap" : undefined, alignItems: "center", gap: `5px ${BUBBLE.gap}px`, minHeight: 28 }}>
+      <span style={{ flex: "none", marginRight: 6, fontSize: 21, lineHeight: "28px", color: "#8a4f1c" }}>{THEN.find((t) => t.id === id)!.name}</span>
+      {got.map((g) => <span key={g.title} style={{ boxSizing: "border-box", minWidth: 0, maxWidth: "100%", padding: `0 ${BUBBLE.pad}px`, border: "1.4px solid #8a4f1c", borderRadius: 999, fontSize: size, lineHeight: "22px", fontStyle: "italic", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{g.name}</span>)}
+    </div>
   );
 }
 
-/** Part IV opens on the life they're picturing: how old they'll all be, then where they are if the years go the way they hope. The Tuesday on the page opposite is a day in it. */
+const sceneLine = (b: Book, id: SceneId) => <Line1 b={b} k={`scene.${id}`} path={`c4.scene.${id}`} q={SCENE.find((s) => s.id === id)!.label} />;
+/** A part's name and the first thing asked about it, which open together. */
+const thenAsks = (b: Book, id: ThenId & SceneId) => {
+  const q = SCENE.find((s) => s.id === id)!.label;
+  return <Spot k={`scene.${id}`} label={q}><Then b={b} id={id} /><Ask q={q}><Put b={b} path={`c4.scene.${id}`} /></Ask></Spot>;
+};
+
+/** Part IV opens on the life they're picturing, if the years go the way they hope. Each part of it is asked about twice, the second time closer in, and the page opposite makes a day of it. */
 function ScenePage({ b }: { b: Book }) {
   return (
     <Page b={b} n={20} opens={["c4", "Five years from now"]} gap={0} pad="0 60px 40px 64px">
-      <Ages b={b} />
-      <div style={{ marginTop: 12 }}><Line1 b={b} k="later" path="c4.later" q="What I don’t want to leave until later with them" /></div>
-      <Head title={`My life in ${b.year + 4}`} style={{ margin: "24px 0 10px" }}>If the next five years go the way I hope.</Head>
-      <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
-        <Happened b={b} />
-        {SCENE.map((s) => <Line1 key={s.id} b={b} k={`scene.${s.id}`} path={`c4.scene.${s.id}`} q={s.label} />)}
+      <Head title={`My life in ${b.year + 4}`} style={{ margin: "12px 0 14px" }}>If the next five years go the way I hope.</Head>
+      <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+        {thenAsks(b, "purpose")}
+        {sceneLine(b, "hour")}
+        <div style={{ marginTop: 10 }}>
+          <Spot k="scene.people" label="People" pen={false}><Then b={b} id="people" /></Spot>
+          <Ages b={b} />
+        </div>
+        {sceneLine(b, "people")}
+        {sceneLine(b, "last")}
+        <Line1 b={b} k="later" path="c4.later" q="What I don’t want to leave until later with them" />
       </div>
     </Page>
   );
@@ -689,9 +697,8 @@ function Ages({ b }: { b: Book }) {
   const all = [{ name: "Me", age: str(b, "c4.date.myAge") }, ...[0, 1, 2, 3].map((i) => ({ name: people[i]?.name?.trim() ?? "", age: people[i]?.name ? people[i].age : "" }))];
   const line = "1px solid rgba(60,45,30,.3)";
   return (
-    <Spot k="date" label="How old we’ll all be" style={{ marginTop: 14 }}>
-      <Head title={`December ${b.year + 4}`} />
-      <div style={{ display: "grid", gridTemplateColumns: `repeat(${narrow ? 3 : 5}, minmax(0, 1fr))`, gap: narrow ? "10px 16px" : "0 14px", marginTop: 8 }}>
+    <Spot k="date" label="How old we’ll all be" style={{ marginTop: 6 }}>
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(${narrow ? 3 : 5}, minmax(0, 1fr))`, gap: narrow ? "10px 16px" : "0 14px" }}>
         {all.map((p, i) => (
           <div key={i} style={{ minWidth: 0 }}>
             <div style={{ height: 34, borderBottom: line, fontSize: 29, lineHeight: "33px" }}>{Number(p.age) ? Number(p.age) + 5 : ""}</div>
@@ -716,16 +723,37 @@ function MapPage({ b, n }: { b: Book; n: 18 | 19 }) {
   );
 }
 
+/** What they've ticked off by then, three lines of it. */
+function Ticked({ b }: { b: Book }) {
+  const { narrow } = useContext(PageCtx);
+  const got = pictured(b, "list");
+  return [0, 1, 2].map((i) => (
+    <div key={i} style={{ display: "flex", gap: 10 }}>
+      <svg viewBox="0 0 24 24" width={19} height={19} aria-hidden="true" fill="none" style={{ flex: "none", marginTop: 3 }}><rect x="2.5" y="4.5" width="17" height="17" rx="1.5" stroke="rgba(60,45,30,.55)" strokeWidth="1.4" />{got[i] && <path d="M6 12.6c1.9 1.5 3 3 4.1 5.2C12.7 11.9 16.4 6.6 22 2.6" stroke="#8a4f1c" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />}</svg>
+      <div style={{ flex: 1, minWidth: 0 }}><Lines w={narrow ? 280 : TICKED.w} text={got[i]?.title} /></div>
+    </div>
+  ));
+}
+
+/** The rest of that life, and then one day of it. The part of the day that could start this year is ringed. */
 function P21({ b }: { b: Book }) {
+  const { narrow } = useContext(PageCtx);
+  const start = str(b, "c4.start");
+  const [was] = useState(start);
   return (
-    <Page b={b} n={21} part="Part IV · Five years from now" gap={14}>
-      <Head title="An ordinary Tuesday">In that life. One I’d be glad to wake up to, not a holiday.</Head>
-      {WEEKDAY.map((w) => (
-        <Spot key={w.id} k={`weekday.${w.id}`} label={w.label} style={{ display: "flex", gap: 10, marginTop: 14 }}>
-          <span style={{ width: 66, flex: "none", fontSize: 16.5, lineHeight: "26px" }}>{w.label}</span>
-          <div style={{ flex: 1, minWidth: 0 }}><Put b={b} path={`c4.weekday.${w.id}.text`} /></div>
-        </Spot>
-      ))}
+    <Page b={b} n={21} part="Part IV · Five years from now" gap={10}>
+      {thenAsks(b, "body")}
+      <Spot k="list" label="What I’ve ticked off my bucket list"><Then b={b} id="list" /><Ticked b={b} /></Spot>
+      <div style={{ marginTop: 8, borderTop: "1px solid rgba(60,45,30,.2)", paddingTop: 10, display: "flex", flexDirection: "column", gap: narrow ? 12 : 6 }}>
+        <Head title="My perfect normal day">A Tuesday, with nothing special on.</Head>
+        {WEEKDAY.map((w) => (
+          <Spot key={w.id} k={`weekday.${w.id}`} label={w.label} style={{ display: "flex", gap: 10 }}>
+            <span style={{ width: 66, flex: "none", fontSize: 16.5, lineHeight: "26px" }}><span style={{ position: "relative", display: "inline-block" }}>{w.label}{start === w.id && <NameRing fresh={was !== start} by={7} style={{ top: -1 }} />}</span></span>
+            <div style={{ flex: 1, minWidth: 0 }}><Put b={b} path={`c4.weekday.${w.id}.text`} /></div>
+          </Spot>
+        ))}
+        <Spot k="start" label="The part that could start this year" style={{ padding: narrow ? "10px 0" : "3px 0" }}><div style={ask}>A ring round the part that could start this year.</div></Spot>
+      </div>
     </Page>
   );
 }

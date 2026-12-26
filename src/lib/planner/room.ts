@@ -111,16 +111,16 @@ export function beside(was: string, now: string, s: Space): [string, string] {
   return [shorten(was, (t) => toEdge(`${t} ${kept}`, s) >= 0), kept];
 }
 
-/** A few names in bubbles, side by side: the biggest writing that keeps them to two rows. */
-export const BUBBLE = { w: 435, pad: 12, gap: 8 };
-export function bubbled(names: string[]): number {
-  const all = [16.5, 15, 13.5, 12];
-  const rows = (font: number) => names.reduce(([n, x], t) => {
-    const w = (lay(t, Infinity).most * font) / 0.985 + BUBBLE.pad * 2 + 3;
-    return x && x + BUBBLE.gap + w > BUBBLE.w ? [n + 1, w] : [n, x ? x + BUBBLE.gap + w : w];
-  }, [1, 0])[0];
-  return all.find((font) => rows(font) <= 2) ?? all.at(-1)!;
+/** A few names in bubbles on one row, `w` wide: the biggest writing that keeps them on it. */
+export const BUBBLE = { pad: 10, gap: 7 };
+export function bubbled(names: string[], w: number): number {
+  const all = [14.5, 13.5, 12.5, 11.5, 10.5];
+  const wideAt = (font: number) => names.reduce((x, t) => x + (lay(t, Infinity).most * font) / 0.985 + BUBBLE.pad * 2 + 3, BUBBLE.gap * (names.length - 1));
+  return all.find((font) => wideAt(font) <= w) ?? all.at(-1)!;
 }
+
+/** Something ticked off the bucket list, beside its box. */
+export const TICKED: Space = { w: 410, most: 80 };
 
 // ---------- the spaces
 
@@ -179,10 +179,11 @@ const SPACES: [RegExp, Space][] = [
   [/^c2\.known\.how$/, { w: 443, n: 3, most: 160 }], // it can become a goal
   [/^c2\.known\./, { w: 443, n: 3, size: 20, line: 32, most: 240 }],
 
-  [/^c4\.scene\.see$/, { w: 435, n: 3 }],
+  [/^c4\.scene\.purpose$/, { w: 435, n: 3 }],
   [/^c4\.scene\./, { w: 435, n: 2 }],
   [/^c4\.sentence$/, { w: 443, n: 2, size: 24, line: 36, most: 240 }],
-  [/^c4\.weekday\./, { w: 367, n: 4 }],
+  [/^c4\.weekday\.night\./, { w: 367, n: 2 }],
+  [/^c4\.weekday\./, { w: 367, n: 3 }],
   [/^c4\.later$/, { w: 435, most: 160 }], // it can become a goal
   [/^c4\.become\.kind$/, { w: 443, size: 16 }],
   [/^c4\.become\.someone\./, { w: 317, size: 16 }],

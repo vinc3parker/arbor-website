@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bookYear, canSeal, chapterOpen, CHAPTER_IDS, cross, current, dryChapter, isBook, isDry, list, newBook, normalise, rows, seal, set, timeLabel, type Book } from "./book.ts";
-import { CHAPTERS, COVER_NAMES, COVERS, MAP } from "./content.ts";
-import { LETTERS, MOST_HOPES, MOST_OFF, branches, choices, kept, layMap, linePath, mapped, pictured, putBranches, roomFor, type Hope } from "./map.ts";
+import { CHAPTERS, COVER_NAMES, COVERS, MAP, THEN } from "./content.ts";
+import { LETTERS, MOST_HOPES, MOST_OFF, branches, choices, kept, layMap, linePath, pictured, putBranches, roomFor, type Hope } from "./map.ts";
 import { bookletSides } from "./booklet.ts";
 import { coverArt, daylight } from "./covers.ts";
 import { icsFile, nextWeekday, shortDay, plannerDates, seasonDates, seasonMonths } from "./dates.ts";
 import { BOARD, addBy, addTo, boardWords, frameFor, movePiece, pieces, removePiece, wordsHidden, wordsLeft } from "./board.ts";
-import { waiting, held, leaving, areaOf, milestones, strengths, aboutMe, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, roomy, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, startsAt, stopPath, stops, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts } from "./derive.ts";
+import { couldStart, waiting, held, leaving, areaOf, milestones, strengths, aboutMe, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, roomy, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, startsAt, stopPath, stops, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts } from "./derive.ts";
 import { isHeic } from "./heic.ts";
 import { learnable } from "./learn.ts";
-import { beside, bubbled, clip, forDay, heldLeft, heldLine, left, leftAt, spaceFor, spaceIn, take } from "./room.ts";
+import { BUBBLE, lay, beside, bubbled, clip, forDay, heldLeft, heldLine, left, leftAt, spaceFor, spaceIn, take } from "./room.ts";
 import { countryFrom, countryOf, easter, holidays } from "./holidays.ts";
 import { LAST_PAGE, lastToWrite, LENGTHS, PLACES, carryOn, chapterOfPage, emptyOn, locked, markPage, pageFrom, finishes, headLeft, placeAfter, placeAt, waits, withMark, written } from "./places.ts";
 
@@ -773,24 +773,34 @@ test("the whole map fits its page however much is on it, with nothing over anyth
 test("Part IV pictures their life in five years, a day in it, and a letter back that ends on one line", () => {
   const on = (n: number) => PLACES.filter((p) => p.page === n).map((p) => p.k);
   assert.deepEqual(CHAPTERS.find((c) => c.id === "c4")!.pages, [20, 22]);
-  assert.deepEqual(on(20), ["date", "later", "got", "scene.see", "scene.time", "scene.worry"]);
-  assert.deepEqual(on(21), ["weekday.morning", "weekday.daytime", "weekday.evening", "weekday.night"]);
+  assert.deepEqual(on(20), ["scene.purpose", "scene.hour", "date", "scene.people", "scene.last", "later"]);
+  assert.deepEqual(on(21), ["scene.body", "list", "weekday.morning", "weekday.daytime", "weekday.evening", "weekday.night", "start"]);
   assert.deepEqual(on(22), ["letter", "nearly", "sentence", "finish.c4"]);
-  // The scene is set before the day is asked for.
-  assert.equal(placeAfter(book(), placeAt("scene.worry", [20])!)!.k, "weekday.morning");
+  // That life is pictured before a day of it is asked for.
+  assert.equal(placeAfter(book(), placeAt("list", [21])!)!.k, "weekday.morning");
   assert.equal(PLACES.find((p) => p.k === "sentence")!.last, true);
-  for (const k of ["see", "time", "worry"]) assert.equal(spaceIn(book(), `c4.scene.${k}`).w, 435);
+  for (const k of ["purpose", "hour", "people", "last"]) assert.equal(spaceIn(book(), `c4.scene.${k}`).w, 435);
 });
-test("the life they picture starts from up to four hopes on their map", () => {
+test("each part of the life they picture starts from hopes on their map, and the day from both", () => {
   const b = book({ "c3.life.health": "Running\n\tSub-18 5k", "c3.life.purpose": "Arbor as my living" });
-  assert.deepEqual([mapped(b), mapped(book()), pictured(b)], [true, false, []]);
-  // Nothing to choose from, so nothing to wait for.
-  assert.deepEqual([placeAt("got", [20])!.empty(b), placeAt("got", [20])!.empty(book())], [true, false]);
-  const got = set(b, "c4.scene.got", ["Arbor as my living", "Running: Sub-18 5k", "Not on it now", "a", "b"]);
-  assert.deepEqual(pictured(got).map((g) => [g.name, g.i < 0]), [["Arbor as my living", false], ["Running: Sub-18 5k", false], ["Not on it now", true], ["a", true]]);
-  // Four of ordinary length are full size, and four as long as they come still keep to two rows.
-  assert.equal(bubbled(["Arbor as my living", "Know Dad’s stories", "Own the place I live", "A home friends drop in on"]), 16.5);
-  assert.ok(bubbled(Array(4).fill("Still be surfing when I am sixty")) >= 13.5);
+  assert.deepEqual(pictured(b), []);
+  const got = set(set(b, "c4.got.body", ["Running: Sub-18 5k", "Not on it now", "One too many"]), "c4.got.list", ["Swim in the sea in January"]);
+  assert.deepEqual(pictured(got).map((g) => [g.name, g.i < 0]), [["Running: Sub-18 5k", false], ["Not on it now", true], ["Swim in the sea in January", true]]);
+  assert.deepEqual([pictured(got, "body").length, pictured(got, "purpose").length], [2, 0]);
+  // Every part of the map is in one of the four, so any hope can have happened.
+  assert.deepEqual(THEN.flatMap((t) => [...t.from]).sort(), MAP.map((m) => m.id).sort());
+  // Two of ordinary length are full size beside the part's name.
+  assert.equal(bubbled(["Know Dad’s stories", "A home friends drop in on"], 345), 14.5);
+  // Two as long as a hope can be still go on whole.
+  const long = "Still be surfing when I am sixty";
+  assert.equal(long.length, LETTERS.hope);
+  assert.ok(lay(long, Infinity).most * bubbled([long, long], 345) * 2 / 0.985 + 4 * BUBBLE.pad + 6 + BUBBLE.gap <= 345);
+});
+test("one part of that day can start this year, and comes back when they choose their three", () => {
+  const start = placeAt("start", [21])!;
+  const b = book({ "c4.weekday.morning.text": "A run by the river" });
+  assert.deepEqual([start.empty(book()), start.empty(b), start.empty(set(b, "c4.start", "morning"))], [false, true, false]);
+  assert.deepEqual([couldStart(b), couldStart(set(b, "c4.start", "morning")), couldStart(set(b, "c4.start", "evening"))], ["", "A run by the river", ""]);
 });
 test("what they didn't want to leave until later waits for a day in the year, and then it's let go", () => {
   const b = book({ "c4.later": "Ask Dad about his twenties while I still can", "c6.dates": [{ date: "2027-04-03", label: "Mum’s birthday" }] });
