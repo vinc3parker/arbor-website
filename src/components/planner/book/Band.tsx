@@ -56,13 +56,16 @@ const days = <>
 
 const PICTURE: Record<ChapterId, ReactNode> = { c1: ring, c2: stars, c3: hills, c4: stones, c5: tiles, c6: days };
 
-export function Band({ ch, title, narrow, style }: { ch: ChapterId; title: string; narrow?: boolean; style?: CSSProperties }) {
+/** A part that opens across two pages has its name on the left one and its picture on the right: `only` says which this is. */
+export function Band({ ch, title, narrow, style, only }: { ch: ChapterId; title: string; narrow?: boolean; style?: CSSProperties; only?: "title" | "picture" }) {
   // On a phone the picture slides off the edge a little, further where the title is long, so it stays clear of the words.
   return (
     <div className="pl-band" style={{ position: "relative", height: BAND_H, flex: "none", overflow: "hidden", background: INK, color: PAPER, display: "flex", flexDirection: "column", justifyContent: "center", gap: 3, ...style }}>
-      <svg aria-hidden="true" viewBox={`0 0 ${W} ${BAND_H}`} width={W} height={BAND_H} fill={PAPER} style={{ position: "absolute", top: 0, right: narrow ? (ch === "c1" ? -86 : -52) : 0 }}>{PICTURE[ch]}</svg>
-      <div style={{ position: "relative", fontSize: 17, lineHeight: 1.25 }}>Part {CHAPTERS.find((c) => c.id === ch)!.num}</div>
-      <div style={{ position: "relative", fontSize: narrow ? 28 : 34, lineHeight: 1.1 }}>{title}</div>
+      {only !== "title" && <svg aria-hidden="true" viewBox={`0 0 ${W} ${BAND_H}`} width={W} height={BAND_H} fill={PAPER} style={{ position: "absolute", top: 0, right: narrow ? (ch === "c1" ? -86 : -52) : 0 }}>{PICTURE[ch]}</svg>}
+      {only !== "picture" && <>
+        <div style={{ position: "relative", fontSize: 17, lineHeight: 1.25 }}>Part {CHAPTERS.find((c) => c.id === ch)!.num}</div>
+        <div style={{ position: "relative", fontSize: narrow ? 28 : 34, lineHeight: 1.1 }}>{title}</div>
+      </>}
     </div>
   );
 }

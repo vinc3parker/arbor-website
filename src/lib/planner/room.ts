@@ -121,7 +121,8 @@ export const TWIG: Space = { w: 288, n: 1, size: 15.5, line: 24, most: 70 };
 export const LEAVE: Space = { w: 214, size: 16 };
 /** One of the things they could do this year, on page 24's list. */
 /** "Most weeks, I'll" on page 25, under the week it sits in. */
-export const WEEK: Space = { w: 307, n: 2, size: 15.5, line: 24 };
+/** A stop on the way back from one of their three: December, September, March, then an ordinary week. Two to a page. */
+export const STOP: Space = { w: 205, n: 3, size: 15.5, line: 23, most: 90 };
 export const COULD: Space = { w: 403, size: 16.5, line: 24 };
 /** A month's lines are shorter with a photo beside them. */
 export const MONTH: Space = { w: 347, n: 4, size: 15.5, line: 21 };
@@ -172,8 +173,8 @@ const SPACES: [RegExp, Space][] = [
   [/^c3\.sentence$/, { w: 435, n: 4, size: 27, line: 42, most: 240 }],
   [/^c3\.weekday\./, { w: 367, n: 4 }],
   [/^c3\.later$/, { w: 443, n: 3, most: 160 }], // it can become a goal
-  [/^c3\.done\.\d\.t$/, BRANCH],
-  [/^c3\.done\.\d\.does$/, TWIG], // and so can this
+  [/^c4\.map\.\d\.t$/, BRANCH],
+  [/^c4\.map\.\d\.does$/, TWIG], // it can become a goal
   [/^c3\.become\.kind$/, { w: 443, size: 16 }],
   [/^c3\.become\.someone\./, { w: 317, size: 16 }],
   [/^c3\.(work|become)\./, { w: 443, n: 2, size: 16 }],
@@ -182,11 +183,10 @@ const SPACES: [RegExp, Space][] = [
   [/^c3\.letter\.body$/, { w: 443, n: 12 }],
   [/^c3\.letter\.nearly$/, { w: 443, n: 2 }],
 
-  [/^c4\.yearFor$/, { w: 435, n: 3, size: 25, line: 38, most: 120 }], // it's in the middle of the board too
+  [/^c4\.yearFor$/, { w: 443, n: 2, size: 25, line: 38, most: 110 }], // it's in the middle of the board too
   [/^c4\.honest\.\d\.smaller$/, GOAL],
   [/^c4\.leave\./, LEAVE],
-  [/^c4\.plan\.\d\.week$/, WEEK],
-  [/^c4\.plan\.\d\.dec$/, { w: 420, n: 2, size: 16.5, line: 25 }],
+  [/^c4\.plan\.\d\.(dec|s0|s1|week)$/, STOP],
   [/^c4\.plan\./, { w: 307, size: 15.5 }],
 
   [/^c5\.(work|scenes)\.\d\.words$/, TILE],

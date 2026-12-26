@@ -75,17 +75,21 @@ export const fiveBefore = (b: Book): boolean => {
   return !has(/^c3\.(done|later|now|still|glad)/) && has(/^c3\.(work|become|rest)\./);
 };
 
-/** Something they've done by five years from now, and what they do most weeks to get there: one for each part of life on the map (pages 20 and 21). */
+/** Something they've done by five years from now, and what they do most weeks to get there: one for each part of life on the map that opens Part IV (pages 22 and 23). */
 export interface Done { t: string; does: string; part: string; now: string; name: string }
 const lower = (t: string) => (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
 /** All eight, in the map's order, with blanks for the parts they've left empty. They read on from "I've" and "Most weeks, I". */
 export const doneBy = (b: Book): Done[] => MAP.map((m, i) => ({
-  t: lower(current(b, `c3.done.${i}.t`).trim().replace(/^(i[’']ve|i have)\s+/i, "")),
-  does: lower(current(b, `c3.done.${i}.does`).trim().replace(/^i\s+/i, "")),
+  t: lower(current(b, `c4.map.${i}.t`).trim().replace(/^(i[’']ve|i have)\s+/i, "")),
+  does: lower(current(b, `c4.map.${i}.does`).trim().replace(/^i\s+/i, "")),
   part: m.tag,
   name: m.name,
-  now: str(b, `c3.now.${i}`),
+  now: "",
 }));
+/** A branch of the map as one of this year's three. It's called by what it takes most weeks, if they wrote that, or by the thing itself. */
+export const goalFrom = (d: Done): Goal => { const t = (sentences(d.does)[0] ?? d.does).replace(/[.]$/, "") || d.t; return { title: t.charAt(0).toUpperCase() + t.slice(1), tag: d.part }; };
+/** The branch one of their three was ringed from. Each part of life has one branch, so its part of life says which. */
+export const branchOf = (b: Book, g?: Goal): Done | undefined => (g ? doneBy(b).find((d) => d.part === g.tag && !!d.t) : undefined);
 /** What they've done by then, to quote: "I've run my own studio". */
 export const doneLines = (b: Book): string[] => doneBy(b).filter((d) => d.t).map((d) => `I’ve ${d.t}`);
 /** What they do most weeks by then, as they'd say it: "I write before work". */

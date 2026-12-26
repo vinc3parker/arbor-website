@@ -45,8 +45,10 @@ what carries over.
 
 ## 2. Principles
 
-1. **Reflection first, life areas last.** The planner isn't built around the apps. The eight
-   areas are a lens at the very end (Chapter VI, step 4), and the app guides appear only there.
+1. **Reflection first, life areas when they look forward.** The planner isn't built around the apps. Parts I to
+   III never mention the eight areas: nobody remembers a year, or pictures a day, by category. They first appear as
+   the branches of the five-year map that opens Part IV (changed 26 Dec, Vince: seeing the whole of a life helps
+   when planning it), in plain words with no app names. The app guides still appear only at the very end.
 2. **Arbor's own.** No other planner's or creator's names, layouts, section titles or imagery.
    Never name another planner or creator in the product or its marketing. No sealed-letter
    or magic-school look, nothing that reads as Harry Potter. Covers, constellations and marks
@@ -299,6 +301,11 @@ After the chapter:
 
 ### 5.4 Chapter III · Five years from now (about 12 min, plus 5 for the letter)
 
+**Changed 26 Dec (Vince): Part III is now the picture alone**, four pages: the opener (18), the date and who's there
+(19), an ordinary Tuesday (20) and the letter (21). Nothing in it is a goal. "What I've done by then" and "what that
+takes most weeks" moved to the map that opens Part IV, so the Tuesday is written before any goals and describes a day
+they'd want, not a tour of what they've achieved. The notes below from 24 Dec describe the questions as they were.
+
 Rebuilt 24 Dec (Vince): it works backwards, from what they've done, to what that takes most weeks, to the day it adds up to.
 It was 36 things to fill in and is now about 25. "The kind of person who gets there" means what they do, never what they're
 like: "write before work" can start in January, and "calm" can't.
@@ -329,6 +336,32 @@ Gone: the page about work, with its four multiple-choice questions; the five par
 people around me; and who inspires me. Books that answered any of those keep the old pages 19 to 21.
 
 ### 5.5 Chapter IV · This year (about 14 min, 4 pages)
+
+**Rebuilt again 26 Dec (Vince), as "Working back", six pages (22 to 27).** The 25 Dec version below read as forms: the
+same label and line three times on every page. This one is built from objects, each growing out of the last.
+
+1. **The five-year map (22–23).** A spread, with the part's band across the top. "December 2031, me, aged N" sits on the
+   fold, and the eight parts of life branch from it: Health, Mind, People and Growth on the left; Purpose, Money,
+   Experiences and Organisation on the right. Each branch has "by then, I've…" and "so most weeks, I…". Any can stay
+   empty. They ring the ones they'd still want if nobody ever knew. Kept as `c4.map` (rows in the order of `MAP` in
+   content.ts) and `c4.still`.
+2. **Working back (24–25).** A spread. They choose three branches at most (`c4.three`; a goal is called by its "most
+   weeks" line, or by the thing itself, and keeps its part of life, so nothing asks which part it belongs to). Each is
+   a path across both pages that starts at the right with their own words from the map and is filled in going left:
+   by December (`dec`), by September (`s1`), by March (`s0`), most weeks (`week`). The two season stops go into the
+   calendar file with the check-ins.
+3. **Leave in 2026, and my week (26).** What stays behind and what goes in its place; then one week drawn as a grid,
+   a row for each of the three with its days ringed (`days`), so a crowded day shows.
+4. **When it gets hard (27).** For each: what could stop me (`stop`) and "when it does, I'll" (`ill`). Then **"So this
+   year is for"** (`c4.yearFor`), written last and on the last page, because that's when they know; then the finish box.
+
+Gone on 26 Dec: the list of "what I could do in 2027" (the map is the wide look); "Do I do it now?"; "It matters
+because" (the path starts from the 2031 line, which is the reason); "How sure am I, out of 10" and the smaller version;
+"If I miss two weeks". The fridge sheet is now the year's line, the three and the week grid.
+
+Still to build: on a phone the map and the paths stack as a list; pressing a branch should zoom the page in to it.
+
+The 25 Dec notes, kept for the reasoning:
 
 Rebuilt 25 Dec (Vince). It was a summary page first, then two years out, a list, plans and the hard days: the three
 goals were printed four times, nothing had a finish line, and nothing sat in the year or the week. Now each page is one
@@ -460,20 +493,19 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 | 16 | (none yet) | A page of night sky, the same in every book until Part II is finished. Then what they value comes out as stars, and moves into the figure they choose |
 | 17 | (none yet) | Who I've been this year: what the figure means, and their own words from Part II; "Part II written" |
 | 18 | `Page11` | **Part III opens:** "In five years, I want to be…", written December 2026 for December 2031 |
-| 19 | `Book4-FiveYears` | December 2031: ages, what I don't want to leave until later, and the three things I'll have done |
-| 20 | (none yet) | Someone who's done that: what I do most weeks for each, and whether I do it now |
-| 21 | (none yet) | An ordinary Tuesday, and whether I'd be glad to live it |
-| 22 | `Page14` | A letter from me in 2031; "Part III written · read it again in 2031" |
-| 23 | `Book5-ThisYear` | **Part IV opens:** this year is for (written last); what I could do in 2027, sixteen lines with a line of nudges, three ringed |
-| 24 | `Page16` | My three: by December it's true that, by March, by September, it matters because |
-| 25 | `Page16a-Plans` | Leave in 2026 (struck through, with "Instead, I'll…"); my week: most weeks I'll, and the days ringed in columns |
-| 26 | `Page16b-Hard` | When it gets hard: what could stop me, the "When…, I'll…" plan, if I miss two weeks, I'm doing it because, how sure; "Part IV written" |
-| 27 | `Page17` | **Part V:** my board, with photo credits |
-| 28 | `Page18` | The back of the board, mirrored left to right so each back sits behind its tile; "Part V written" |
-| 29 | `Page19` | **Part VI:** my first week (with tick boxes); in my corner |
-| 30 | `Page20` | My year at a glance: twelve months, dated items with coloured dots (first steps, season check-ins, birthdays, dates), ruled lines |
-| 31 | `Page21` | Across my life: eight parts, weights, ★, "Quiet this year", "Pulling against each other"; "Part VI written" |
-| 32–34 | `Notes` | Notes: three ruled pages. Anything written in a 32-page book is kept on the first. The book went from 32 pages to 36 on 24 Dec to give the constellation its own two; a booklet has to be a multiple of four, so the other two are notes until the calendar and the year as a tree are ready (roadmap). |
+| 19 | `Book4-FiveYears` | December 2031: how old everyone is, and what I don't want to leave until later |
+| 20 | (none yet) | An ordinary Tuesday, and whether I'd be glad to live it |
+| 21 | `Page14` | A letter from me in 2031; "Part III written" |
+| 22–23 | (none yet) | **Part IV opens:** the five-year map across both pages, eight parts of life branching from "me, December 2031" |
+| 24–25 | (none yet) | Working back: three paths across both pages, from the map's line back through December, September and March to most weeks |
+| 26 | `Page16a-Plans` | Leave in 2026 (struck through, with what goes in its place); my week as a grid, days ringed |
+| 27 | `Page16b-Hard` | When it gets hard: what could stop me, when it does I'll; "So this year is for"; "Part IV written" |
+| 28 | `Page17` | **Part V:** my board, with photo credits |
+| 29 | `Page18` | The back of the board, mirrored left to right so each back sits behind its tile; "Part V written" |
+| 30 | `Page19` | **Part VI:** my first week (with tick boxes); in my corner |
+| 31 | `Page20` | My year at a glance: twelve months, dated items with coloured dots |
+| 32 | `Page21` | Across my life: eight parts, weights, ★, "Quiet this year", "Pulling against each other"; "Part VI written" |
+| 33–34 | `Page22` | Notes (two pages since 26 Dec, so the book stays 36) |
 | 35 | `Book6-Sealed` | Sealed: the seal, the date, "Six parts · thirty-six pages", "Open it again at each season check-in." |
 | 36 | `Page24` | Back page: the Arbor mark, "An hour with your year, written in your own words.", the edition, cover, author, address, and "The writing in this book belongs to the person who wrote it. Nothing in it is shared or printed without their say." |
 
