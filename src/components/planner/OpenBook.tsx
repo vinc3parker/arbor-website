@@ -187,7 +187,7 @@ export function OpenBook({ screen, book, photos, wide, go, toShelf, moving, fres
   const n = pageFrom(screen);
   // The place they're writing in. It can be on the next page while that page is still turning.
   const [on, setOn] = useState<string>();
-  // The seal comes down on the page as they let go.
+  // The seal comes down on the page as they let go, and closing the book is next.
   const [stamped, setStamped] = useState(false);
   const shown = n ? placesShown(n, wide) : [];
   // The night sky can be tapped to finish Part II, which on a phone is on the page after it.
@@ -206,7 +206,10 @@ export function OpenBook({ screen, book, photos, wide, go, toShelf, moving, fres
     setOn(undefined);
     document.querySelector<HTMLElement>(`[data-spot="${on}"] > button`)?.focus({ preventScroll: true });
   };
-  const { left, right } = spreadOf(screen, { book, photos, wide, go: turn, fresh, view: { on: place?.k, next: emptyOn(book, shown)?.k, pick: setOn } });
+  const { left, right } = spreadOf(screen, { book, photos, wide, go: turn, fresh, view: { on: place?.k, next: emptyOn(book, shown)?.k, pick: setOn, close: () => turn("ready"),
+    seal: () => { setStamped(true); onSeal(); requestAnimationFrame(() => document.querySelector<HTMLElement>(".pl-onpage")?.focus({ preventScroll: true })); } } });
+  // The seal is on the page, not on a slip.
+  const toSeal = () => { setOn(undefined); if (!shown.includes(LAST_PAGE)) go(`p${LAST_PAGE}`); else document.querySelector<HTMLElement>(".pl-press")?.focus({ preventScroll: true }); };
 
   const keys = useRef<(e: KeyboardEvent) => void>(null);
   useEffect(() => {
@@ -250,9 +253,9 @@ export function OpenBook({ screen, book, photos, wide, go, toShelf, moving, fres
         {place && !moving && (
           <Slip place={place} wide={wide} acts={{
             // The board has no slip: it's made on the page. So their words lead to it, not past it to the finish box.
-            next: place?.k === "words" ? { label: "On to my board", go: () => { setOn(undefined); go("p24"); } } : next && { label: next.k.startsWith("finish.") || next.k === "seal" ? next.label.charAt(0).toUpperCase() + next.label.slice(1) : `Next: ${next.label}`, go: () => { if (next.last) update((b) => withMark(b, lastToWrite(chapterOfPage(next.page)!))); setOn(next.k); if (!shown.includes(next.page)) go(`p${next.page}`); } },
-            finish: (ch) => { onFinish(ch); if (ch === "c1" || ch === "c2") setOn(undefined); }, seal: () => { setStamped(true); onSeal(); }, close,
-            toWriting: () => turn(`p${carryOn(book) ?? CHAPTERS.find((c) => !book.dry[c.id])?.pages[0] ?? LAST_PAGE}`), toContents: () => turn("contents"), toReady: () => turn("ready"),
+            next: place?.k === "words" ? { label: "On to my board", go: () => { setOn(undefined); go("p24"); } } : next?.k === "seal" ? { label: "Seal the book", go: toSeal } : next && { label: next.k.startsWith("finish.") ? next.label.charAt(0).toUpperCase() + next.label.slice(1) : `Next: ${next.label}`, go: () => { if (next.last) update((b) => withMark(b, lastToWrite(chapterOfPage(next.page)!))); setOn(next.k); if (!shown.includes(next.page)) go(`p${next.page}`); } },
+            finish: (ch) => { onFinish(ch); if (ch === "c1" || ch === "c2") setOn(undefined); }, close,
+            toWriting: () => turn(`p${carryOn(book) ?? CHAPTERS.find((c) => !book.dry[c.id])?.pages[0] ?? LAST_PAGE}`), toContents: () => turn("contents"), toSeal,
           }} />
         )}
       </div>

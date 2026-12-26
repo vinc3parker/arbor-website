@@ -12,7 +12,7 @@ type PlannerEvent =
   | { name: "planner_step"; params: { step: string } }
   | { name: "planner_chapter"; params: { chapter: string } }
   | { name: "planner_sealed" }
-  | { name: "planner_output"; params: { output: "pdf" | "page19" | "calendar" | "share" | "book_file" } };
+  | { name: "planner_output"; params: { output: "pdf" | "booklet" | "page19" | "calendar" | "share" | "book_file" } };
 
 export function track(e: PlannerEvent): void {
   // Only once they've said yes to being counted.

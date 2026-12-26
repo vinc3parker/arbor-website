@@ -47,7 +47,7 @@ async function shapeOf(file: File): Promise<{ w: number; h: number }> {
 
 function Face({ p, word, url }: { p: Piece; word?: string; url?: string }) {
   if (p.kind === "word") return <div style={{ fontFamily: SERIF, fontSize: p.h * 0.8, lineHeight: `${p.h}px`, whiteSpace: "nowrap", padding: "0 6px" }}>{word}</div>;
-  const frame: CSSProperties = { position: "absolute", inset: 0, overflow: "hidden", borderRadius: 2, boxShadow: "0 0 0 1px rgba(60,35,15,.12), 0 1px 2px rgba(60,35,15,.22), 0 6px 12px -6px rgba(60,35,15,.4)" };
+  const frame: CSSProperties = { position: "absolute", inset: 0, overflow: "hidden", borderRadius: 2, boxShadow: "0 0 0 1px rgba(60,35,15,.12), var(--lift, 0 1px 2px rgba(60,35,15,.22), 0 6px 12px -6px rgba(60,35,15,.4))" };
   if (p.kind === "photo") {
     const at = `${p.ox ?? 50}% ${p.oy ?? 50}%`;
     return (

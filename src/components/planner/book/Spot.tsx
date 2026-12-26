@@ -14,6 +14,9 @@ export interface PageView {
   on?: string;
   next?: string;
   pick?: (k: string) => void;
+  /** On the last page: seal the book, and then close it. */
+  seal?: () => void;
+  close?: () => void;
 }
 export const PageCtx = createContext<PageView>({});
 

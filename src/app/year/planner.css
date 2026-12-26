@@ -103,7 +103,7 @@
 .pl-sign { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 12px; width: 100%; max-width: 600px; }
 .pl-sign > * { animation: pl-arrive 420ms ease 1100ms backwards; }
 .pl-sign .pl-btn--main { padding: 0 32px; }
-.pl-sign .pl-hint { flex-basis: 100%; max-width: none; text-align: center; }
+.pl-sign .pl-hint { flex-basis: 100%; max-width: none; text-align: center; text-wrap: balance; }
 @media (min-width: 680px) { .pl-picks { gap: clamp(36px, 6vw, 96px); } }
 @media (max-width: 679px) { .pl-sign .pl-btn { flex: 1; padding: 0 12px; white-space: nowrap; } }
 @keyframes pl-arrive { from { opacity: 0; translate: 0 8px; } }
@@ -112,7 +112,7 @@
 .pl-endwords { text-align: center; text-wrap: balance; }
 .pl-endwords p { margin: 14px 0 0; font-size: 15px; line-height: 1.5; color: var(--text-2); animation: pl-arrive 420ms ease 320ms backwards; }
 .pl .pl-endwords h1:focus-visible { outline: none; }
-.pl-finished { all: unset; box-sizing: border-box; --w: clamp(150px, min(60vw, 46svh - 90px), 380px); position: relative; z-index: 1; width: var(--w); font-size: calc(var(--w) / 13); cursor: pointer; }
+.pl-finished { all: unset; box-sizing: border-box; --w: clamp(150px, min(60vw, 46svh - 118px), 360px); position: relative; z-index: 1; width: var(--w); font-size: calc(var(--w) / 13); cursor: pointer; }
 .pl-finished:disabled { cursor: default; }
 @media (hover: hover) { .pl-finished:not(:disabled):hover .pl-pickcover { transform: translateY(-2%); } }
 .pl .pl-finished:focus-visible { outline: 2px solid var(--amber); outline-offset: 12px; }
@@ -126,8 +126,9 @@
 .pl-extrarow { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 26px; }
 .pl-extrarow .pl-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
 .pl-extrarow .pl-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 759px) { .pl-extrarow { flex-direction: column; margin-top: 4px; } .pl-extrarow .pl-link { min-height: 50px; justify-content: space-between; border-top: 1px solid var(--line); } }
 @keyframes pl-stamp { from { opacity: 0; scale: 1.7; } 60% { opacity: 1; scale: 0.96; } }
-.pl-spread[data-stamped] [data-spot="seal"] { animation: pl-stamp 460ms cubic-bezier(0.3, 0.7, 0.3, 1); }
+.pl-spread[data-stamped] .pl-sealed { animation: pl-stamp 460ms cubic-bezier(0.3, 0.7, 0.3, 1); }
 /* the list, on its own sheet of paper */
 .pl-learn { position: relative; box-sizing: border-box; width: 100%; max-width: 480px; padding: 26px 24px 14px; display: flex; flex-direction: column; gap: 22px; background: var(--page); color: var(--ink); border-radius: 3px; box-shadow: 0 2px 4px rgba(12, 6, 3, 0.3), 0 24px 50px -18px rgba(12, 6, 3, 0.75); animation: pl-sheetout 700ms cubic-bezier(0.3, 0.8, 0.25, 1) 160ms backwards; }
 @keyframes pl-sheetout { from { opacity: 0; transform: translateX(-46%) scale(0.72); } 35% { opacity: 1; } }
@@ -278,7 +279,7 @@ button.pl-mark:hover i { filter: brightness(1.12); }
 .pl-notice { justify-self: center; box-sizing: border-box; max-width: 88%; padding: 12px 20px 13px; background: #f3e2c3; border-radius: 2px; rotate: -1.1deg; box-shadow: 0 0 0 1px rgba(90, 55, 20, 0.1), 0 1px 2px rgba(90, 55, 20, 0.2), 0 9px 18px -8px rgba(90, 55, 20, 0.45); }
 .pl-later > button { all: unset; position: absolute; inset: 0 -10px; cursor: default; border-radius: 4px; -webkit-tap-highlight-color: transparent; }
 .pl-later > button:focus-visible { outline: 2px solid var(--rust); outline-offset: 0; }
-.pl-spot[data-spot="seal"] > button { inset: -8px; border-radius: 50%; }
+
 .pl-spot > button:focus-visible { outline: 2px solid var(--rust); outline-offset: 0; }
 .pl-pen { position: absolute; top: 4px; right: -19px; width: 18px; height: 18px; fill: none; stroke: var(--rust); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 @media (min-width: 760px) { .pl-pen { right: -20px; width: 18px; height: 18px; } }
@@ -388,7 +389,13 @@ button.pl-mark:hover i { filter: brightness(1.12); }
 .pl-btn.pl-slipbtn { height: 48px; background: var(--ink); color: var(--page); }
 .pl-btn--ghost.pl-slipbtn { align-self: flex-start; background: none; border-color: rgba(60, 45, 30, 0.35); color: var(--ink); }
 .pl-btn--ghost.pl-slipbtn:hover { background: rgba(60, 45, 30, 0.06); }
-.pl-wax { all: unset; cursor: pointer; align-self: center; width: 168px; height: 168px; border-radius: 50%; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pl-press { all: unset; box-sizing: border-box; display: block; width: 210px; height: 210px; padding: 7px; border-radius: 50%; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; background: conic-gradient(#4f6e55 var(--held, 0deg), rgba(60, 45, 30, 0.14) 0); }
+.pl-press > span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--page); color: var(--ink); font-size: 20px; transition: background-color 160ms ease; }
+.pl-press:hover > span { background: #f1e7d3; }
+.pl .pl-press:focus-visible { outline: 2px solid var(--rust); outline-offset: 5px; }
+.pl-btn.pl-onpage { flex: none; height: 48px; margin-top: 26px; padding: 0 24px; background: var(--ink); color: var(--page); font-family: var(--font-poppins), Poppins, system-ui, sans-serif; white-space: nowrap; }
+.pl-btn.pl-onpage:hover { background: #33291f; }
+.pl .pl-onpage:focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
 .pl-wax span { width: 148px; height: 148px; border-radius: 50%; display: grid; place-items: center; background: #fffaf0; font-family: var(--font-newsreader), Newsreader, serif; font-size: 18px; }
 .pl-night { color: var(--text); }
 .pl-slip[data-night] { background: #18202c; }
@@ -433,21 +440,54 @@ button.pl-mark:hover i { filter: brightness(1.12); }
 @keyframes pl-tw { 0%, 100% { opacity: 1; } 18% { opacity: .82; } 37% { opacity: .62; } 55% { opacity: .9; } 74% { opacity: .55; } }
 @media print { .pl-tw { animation: none !important; } }
 
-/* print: the book only, at true A5 (559px is 148mm at 96dpi) */
+/* The print view: every page small, side by side, as it will come out. */
+.pl-how { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 30px; max-width: 1180px; margin: 0 auto; padding: 18px 24px 0; font-size: 14.5px; line-height: 1.5; color: var(--text-2); }
+.pl-how p { margin: 0; }
+.pl-as { display: flex; padding: 3px; border: 1px solid rgba(240, 226, 200, 0.28); border-radius: 12px; }
+.pl-as button { all: unset; box-sizing: border-box; height: 40px; padding: 0 18px; border-radius: 9px; line-height: 40px; font-size: 14px; color: var(--text); white-space: nowrap; cursor: pointer; }
+.pl-as button:hover { background: rgba(240, 226, 200, 0.08); }
+.pl-as button[aria-pressed="true"] { background: var(--cream); color: #241a15; font-weight: 500; }
+.pl .pl-as button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.pl-one { display: flex; justify-content: center; padding: 20px 12px 48px; }
+.pl-sheets { --z: 0.3703; display: grid; grid-template-columns: repeat(auto-fill, 207px); justify-content: center; gap: 22px; max-width: 1180px; margin: 0 auto; padding: 20px 24px 56px; }
+.pl-sheets[data-as="booklet"] { grid-template-columns: repeat(auto-fill, 414px); gap: 26px 40px; }
+.pl-sheets .pl-readerpage { zoom: var(--z); }
+.pl-sheets figure { margin: 0; }
+.pl-sheets figcaption { margin-top: 9px; font-size: 13px; color: var(--text-2); }
+.pl-side { position: relative; display: flex; width: 1118px; }
+.pl-side::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 2px dashed rgba(60, 45, 30, 0.35); }
+.pl-phoneonly { display: none; }
+@media (max-width: 759px) {
+  .pl-phoneonly { display: inline; }
+  .pl-widestonly.pl-link, .pl-as { display: none; }
+  .pl-how { padding: 16px 16px 0; }
+  .pl-sheets { --z: 0.29; grid-template-columns: repeat(2, 162px); gap: 14px; padding: 18px 12px 48px; }
+  .pl-sheets[data-as="booklet"] { grid-template-columns: 324px; }
+}
+
+/* print: the book only, at true A5 (559px is 148mm at 96dpi). The booklet's sheets are A4 on their side (BookReader). */
 @page { size: 148mm 210mm; margin: 0; }
 @media print {
   html, body { background: #fff !important; }
   .pl { background: none !important; min-height: 0; }
-  .pl-noprint { display: none !important; }
-  .pl-band, .pl-nightpage { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .pl-printpage { break-after: page; box-shadow: none !important; margin: 0 !important; }
-  .pl-readerpage { zoom: 1 !important; box-shadow: none !important; }
-  .pl main { padding: 0 !important; gap: 0 !important; }
+  .pl-noprint, .pl-side::after { display: none !important; }
+  /* Ruled lines, rings and the cover are all drawn as backgrounds, which browsers leave out unless they're told. */
+  .pl-printpage, .pl-printpage * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* Mac's Preview prints a blurred shadow as a solid box. */
+  .pl-printpage { --lift: 0 1px 0 rgba(60, 35, 15, 0.2); }
+  .pl-printpage { width: 100% !important; height: 209.9mm !important; box-shadow: none !important; margin: 0 !important; }
+  .pl-readerpage { zoom: 1 !important; box-shadow: none !important; break-after: page; break-inside: avoid; }
+  .pl-sheets > :last-child, .pl-sheets > :last-child .pl-readerpage, .pl-one > .pl-readerpage { break-after: auto; }
+  .pl main { display: block; max-width: none; margin: 0; padding: 0 !important; }
+  .pl-side { width: 100%; }
+  .pl-side > * { flex: 1 1 0; min-width: 0; }
+  /* On paper of their own the pages needn't be printed cream. */
+  .pl-side .pl-printpage:not(.pl-inkpage, .pl-nightpage), .pl-one .pl-printpage { background: #fff !important; }
 }
 @media (prefers-reduced-motion: reduce) { .pl * { transition: none !important; animation: none !important; } }
 
 /* Printing: keep the hard parts out of a copy other people may see. */
-.pl-leaveout { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; margin: 6px auto 0; width: fit-content; max-width: calc(100% - 32px); font-size: 14.5px; cursor: pointer; }
+.pl-leaveout { display: flex; align-items: center; gap: 10px; min-height: 44px; white-space: nowrap; cursor: pointer; }
 .pl-leaveout input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: #8a4f1c; cursor: pointer; }
 
 /* The moments they'll remember, beside their months on the year's ring. */

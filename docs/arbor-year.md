@@ -1,7 +1,7 @@
 # Arbor Planner
 
 A free, reflective year planner at **arborapps.co/year**. You sit down for about an hour,
-in six chapters you can spread across sittings. You look back at the year behind you, see who
+in seven parts you can spread across sittings. You look back at the year behind you, see who
 you are now, picture an ordinary day five years from now, and work back to what this year is
 for. As you write, you fill a real book, **"My 2027"**: 36 A5 pages in your own words, which
 you seal at the end and keep on your shelf. Only on the last steps is your writing sorted
@@ -176,7 +176,7 @@ resumes at the start of Chapter IV**, never on the dream (section 10).
 | --- | --- |
 | **/year landing** (`Landing`) | "2027 is yours to write." and one button on the left, the three books on the right (cut back 22 Dec, Vince; the line says what you get, never how long it takes; on a phone the books sit between them). The books are only on show here, held like a hand of cards with the left one at the bottom and the right one on top; each lifts under the pointer (22 Dec, Vince: nobody realised they were choosing). "Start My 2027" fades the words and the fan spreads across the screen into Pick your book, as one movement (`handoff.ts`); someone with this year's book already begun goes straight back to it. The chapters, the research and where the writing is kept are said inside, where they matter. |
 | **Pick your book** (`PickBook`) | The three books side by side under "Pick your book", with none picked for them. Pick one and the other two tip and drop off the screen, it comes to the middle, and a paper label floats down on to the cover, where they write their name (22 Dec, Vince). **Begin My 2027** starts the book; **Change book** brings the other two back up. One line says the cover is theirs for the year once they begin. This replaced the carousel and the separate "cover locks" screen (22 Dec, Vince). |
-| **Contents** (`Contents`) | The six chapters as the book's contents: the map of the hour. |
+| **Contents** (`Contents`) | The seven parts as the book's contents: the map of the hour. |
 
 
 ### 5.2 Chapter I · The year behind you (about 12 min, 10 steps)
@@ -574,12 +574,13 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 
 | Screen (board) | What it does |
 | --- | --- |
-| **Seal your year** (`Close1-Seal`) | A summary row: six chapters, 36 pages, time spent over N sittings. Page 35 at size, with a dashed ring. Beforehand: "Sealing dries the ink on every page and puts today's date on the last one. It takes a second and can't be undone." **Press and hold** for 1.2s while a ring fills; letting go early cancels. The seal drops in and the date appears: "This book is finished · Sealed 5 January 2027". Enter or Space seals from the keyboard. Under reduced motion there's no press animation. Afterwards: "You can still cross a line out and write beside it, and you can always delete your book." |
-| **Your book is finished** (`Close2-Ready`, built 23 Dec, Vince) | Once the seal is on page 35, **Close the book** swings the cover shut and the book comes to the middle, as it was when they signed it, with green wax on its edge. "Your book is finished", how long it took and when it was sealed, and two choices: **Add it to my Arbor account** or **Save it as a PDF**. Nothing is chosen for them, and neither is made to feel like the wrong one. Choosing the PDF sends nothing to Arbor. Someone who saved earlier sees "In your Arbor account" in place of the first choice, and goes on to the next screen. |
+| **The last page** (page 35, reviewed 26 Dec, Vince) | "2027 is for" and their own line from page 29, with the seal under it. The seal is pressed **on the page**, not on a slip: held for 1.2s while a ring fills, letting go early takes it back, and Enter or Space seals from the keyboard. Before: "This finishes the book, and can't be undone. You can still read it, and cross lines out." After: the wax and the date, "Open it again in March, September and December, and see where you said you'd be", and **Close the book**. Finishing the last part turns straight to this page. Under reduced motion nothing moves. |
+| **Your book is finished** (built 23 Dec, changed 26 Dec, Vince) | **Close the book** swings the cover shut and the book comes to the middle, as it was when they signed it, with green wax on its edge. "Your book is finished", and how long it took. One button, **Save it as a PDF**, and why: "So far it's only in this browser, and some clear a site you haven't opened for a week. A PDF is yours to keep." (Safari does, section 9.1, and the last page has just asked them back in March.) Once saving to Arbor is built, **Add it to my Arbor account** stands beside it and neither is made to feel like the wrong one; until then only `?account` on a development server shows it. |
 | **Sign in or sign up** | Arbor's usual sign-in, only after "Add it to my Arbor account". It comes back to this book. |
 | **What your apps can learn** (was `Ch6-S6`; built as a preview 23 Dec) | "Choose what your apps learn. They only learn what's ticked." The book slides aside and a sheet of paper comes out of it: their own lines (`lib/planner/learn.ts`), grouped, each ticked by hand as the boxes in the book are: goals, dates and people, habits, values, what lifts me, what wears me down, what people come to me for. Which start on is in section 11.3. The hard parts are never on the list, not even as something held back. **Share what's ticked**, or **Share nothing** when nothing is; the book is saved either way. Then the book comes back: "It's in your Arbor account". |
-| **Everything else** | Quiet links under the choices, not rows. Built: page 23, the share card, the book file, the shelf; tapping the book opens it. After the PDF they offer to clear the book from this browser, asked twice. The full set (section 8): the PDF; page 23 on its own; the board (Print A4/A3, Phone lock screen); the calendar (only for people without an account). Then **Share that you did it** → the story card, and **Go to your shelf**. |
-| **Share: Instagram story** (`ShareCard`) | 9:16. "I sat down and wrote my 2027." Their sealed book on the table; a bookplate of the effort (time spent, chapters 6 of 6, pages written, the letter from future them, the date sealed); "Make yours · arborapps.co/year". **None of their writing.** |
+| **Everything else** | Quiet links under the button, and they stay there: print it as a booklet, print my week for the fridge, share that I did it, my shelf. Tapping the book opens it. Downloading the book file and deleting the book are on the shelf. Not built: the board on its own (print, phone lock screen). |
+| **Saving and printing** (`/year/book`, 26 Dec, Vince) | All 36 pages, small, as they'll come out. **A PDF to keep**: A5, in order, on cream. **A booklet to fold**: two pages to a side of A4, 9 sheets, in the order that comes right when the pile is folded (`lib/planner/booklet.ts`), on white, with pages 18 and 19 whole in the middle. Page 1 is the cover they chose and page 36 its cloth; in the open book page 1 is still the title page, opposite page 3. "Leave out the hard parts" when there are any. A phone has the PDF only. |
+| **Share: Instagram story** (`ShareCard`) | 9:16. "I sat down and wrote my 2027." Their sealed book on the table; a bookplate of the effort (time spent, parts 7 of 7, pages written, the letter from future them, the date sealed); "Make yours · arborapps.co/year". **None of their writing.** |
 | **Your shelf** (`Close4-Shelf`) | Their books on a softly lit ledge, the sealed one with its seal, and a dashed "My 2028, new covers next December". The selected book has Open / Download / Delete. There is no "start another" for a year they already have a book for. Footnote: deleting removes it everywhere we keep it; sealing never stops deleting. |
 
 ---
@@ -622,7 +623,7 @@ A multiple of 4, so it folds into a booklet. A test holds it to that.
 | 33 | (none yet) | When it gets hard; someone who'll ask; my dates into my calendar, "Part VII written" |
 | 34 | | Notes |
 | 35 | | The seal |
-| 36 | | Back page |
+| 36 | | The back cover, in print only |
 
 Every page from 6 to 32 has an **empty version** (canvas page "Empty pages"), with ruled lines
 and labels and nothing written.
@@ -1054,7 +1055,7 @@ taking priority. The design is now much bigger than the quiz:
 - [x] The share card, drawn on the device as a 1080 × 1350 PNG with safe fields only
 - [x] "Download my book file" and opening one again
 - [x] Take it further: "Tell me" toggles, kept with the book. Nothing is sent yet.
-- [x] Analytics events: `planner_start`, `planner_step`, `planner_chapter`, `planner_sealed`, `planner_output`, `planner_tell_me`. Never any content.
+- [x] Analytics events: `planner_start`, `planner_step`, `planner_chapter`, `planner_sealed`, `planner_output`. Never any content.
 - [x] Phones first, and three columns at 1100px and wider (section 3.1); focus rings; reduced motion
 - [x] Privacy policy section rewritten for the Planner (20 Dec, `src/content/legal.ts` §3; website only, so no consent bump)
 - [ ] The `[check]` claims verified or softened (the evidence list in §10.4, the photo library; Safari storage is done, 23 Dec)

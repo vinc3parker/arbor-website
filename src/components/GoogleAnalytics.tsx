@@ -67,7 +67,7 @@ function AskPanel({ answered }: { answered: "yes" | "no" | null }) {
       ref={panel}
       tabIndex={-1}
       aria-labelledby="visit-count-heading"
-      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 rounded-2xl border border-line bg-bg p-5 text-fg shadow-[0_12px_32px_rgb(104_96_82/0.18)] sm:right-auto sm:w-96"
+      className="print:hidden fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 rounded-2xl border border-line bg-bg p-5 text-fg shadow-[0_12px_32px_rgb(104_96_82/0.18)] sm:right-auto sm:w-96"
     >
       <h2 id="visit-count-heading" className="type-label">
         Can we count your visits?

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bookYear, canSeal, chapterOpen, CHAPTER_IDS, cross, current, dryChapter, isBook, isDry, list, newBook, normalise, rows, seal, set, timeLabel, type Book } from "./book.ts";
 import { CHAPTERS, COVER_NAMES, COVERS, MAP } from "./content.ts";
+import { bookletSides } from "./booklet.ts";
 import { coverArt, daylight } from "./covers.ts";
 import { icsFile, nextWeekday, shortDay, plannerDates, seasonDates, seasonMonths } from "./dates.ts";
 import { BOARD, addBy, addTo, boardWords, frameFor, movePiece, pieces, removePiece, wordsHidden, wordsLeft } from "./board.ts";
@@ -451,8 +452,17 @@ test("writing beside a crossed-out line always shows whole, and some of the old 
   assert.ok(old.length > 3 && left(`${old} ${line}`, s) >= 0, old);
 });
 
-test("the book folds into a booklet", () => {
-  assert.equal((LAST_PAGE + 1) % 4, 0);
+test("the book folds into a booklet: every page once, facing the right one, and the life map whole in the middle", () => {
+  const n = LAST_PAGE + 1;
+  assert.equal(n % 4, 0);
+  const sides = bookletSides(n);
+  assert.equal(sides.length, n / 2);
+  assert.deepEqual(sides.slice(0, 4), [[36, 1], [2, 35], [34, 3], [4, 33]]);
+  assert.deepEqual(sides.at(-1), [18, 19]);
+  assert.deepEqual(sides.flat().sort((a, b) => a - b), Array.from({ length: n }, (_, i) => i + 1));
+  // Flipped on the short edge, what's behind each page is the one before or after it. Even pages stay on the left.
+  for (let i = 0; i < sides.length; i += 2) { assert.equal(sides[i + 1][0], sides[i][1] + 1); assert.equal(sides[i + 1][1], sides[i][0] - 1); }
+  assert.ok(sides.every(([l, r]) => l % 2 === 0 && r % 2 === 1));
 });
 
 test("the calendar opens Part VI: a place for every month, what it holds, and whether there's room", () => {

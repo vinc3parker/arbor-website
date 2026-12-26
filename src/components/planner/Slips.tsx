@@ -2,7 +2,7 @@
 
 import { Fragment, createContext, useContext, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { canSeal, current, isDry, list, longDate, set, str, type Book, type ChapterId } from "@/lib/planner/book";
+import { current, isDry, list, longDate, set, str, type Book, type ChapterId } from "@/lib/planner/book";
 import { track } from "@/lib/planner/analytics";
 import { AREAS5, ASKS, CHAPTER_BY_ID, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, MAP, NOW, REST_Q, WEEKDAY, WORK_Q, mapRows } from "@/lib/planner/content";
 import { icsFile, plannerDates, seasonMonths, shortDay } from "@/lib/planner/dates";
@@ -985,37 +985,13 @@ function FinishSlip({ ch }: { ch: ChapterId }) {
   );
 }
 
-function SealSlip({ onSeal }: { onSeal: () => void }) {
-  const { book } = useBook();
-  const [p, setP] = useState(0);
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
-  const done = useRef(false);
-  if (book.sealedAt) return <Note>Sealed on {longDate(book.sealedAt)}.</Note>;
-  if (!canSeal(book)) return <Note>Come back to this once all seven parts are written.</Note>;
-  const finish = () => { if (!done.current) { done.current = true; onSeal(); } };
-  const stop = () => { if (timer.current) clearInterval(timer.current); timer.current = null; if (!done.current) setP(0); };
-  const hold = () => {
-    if (timer.current) return;
-    const t0 = Date.now();
-    timer.current = setInterval(() => { const v = Math.min(1, (Date.now() - t0) / 1200); setP(v); if (v >= 1) { stop(); finish(); } }, 30);
-  };
-  return (
-    <>
-      <button type="button" className="pl-wax" aria-label="Press and hold to seal your book, or press Enter" style={{ background: `conic-gradient(#4f6e55 ${p * 360}deg, rgba(60,45,30,.14) 0)` }} onPointerDown={hold} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={(e) => e.preventDefault()} onClick={(e) => { if (e.detail === 0) finish(); }}>
-        <span>Press and hold</span>
-      </button>
-      <Note>Sealing finishes the book and can’t be undone. You can still read it, and cross lines out.</Note>
-    </>
-  );
-}
-
 // ---------- which slip goes with which place
 
-export function SlipBody(p: { k: string; onSeal: () => void }) {
+export function SlipBody(p: { k: string }) {
   return <OnePen><Body {...p} /></OnePen>;
 }
 
-function Body({ k, onSeal }: { k: string; onSeal: () => void }) {
+function Body({ k }: { k: string }) {
   const { book } = useBook();
   const [kind, at] = k.split(".");
   const i = Number(at);
@@ -1087,6 +1063,6 @@ function Body({ k, onSeal }: { k: string; onSeal: () => void }) {
 
     case "note": return <Say path={`notes.${at}`} label="Notes" lines={8} />;
     case "finish": return <FinishSlip ch={at as ChapterId} />;
-    default: return <SealSlip onSeal={onSeal} />;
+    default: return null;
   }
 }

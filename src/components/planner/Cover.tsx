@@ -80,3 +80,14 @@ export const BookBlock = ({ cover }: { cover: CoverId }) => <div className={styl
 
 /** The inside of the front board: endpaper, with the cloth turned in around it. */
 export const BoardInside = ({ cover, children }: { cover: CoverId; children?: ReactNode }) => <div className={styles.inside} style={ground(cover)}>{children}</div>;
+
+/** The cover in print: the front board alone, to the edges of page 1, and the same cloth on the back. */
+export const PrintedCover = ({ book }: { book: { cover: CoverId; year: number; name: string } }) => <div className={`pl-printpage pl-inkpage ${styles.printed}`}><Cover cover={book.cover} year={book.year} name={book.name} width={559} bare style={{ height: 794 }} /></div>;
+
+export const PrintedBack = ({ cover }: { cover: CoverId }) => (
+  <div className={`pl-printpage pl-inkpage ${styles.printed}`} style={{ fontSize: 43 }}>
+    <div className={`${styles.board} ${styles.backboard}`} data-bare style={ground(cover)} />
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <div className={styles.imprint}><img src="/brand/arbor_mark_reverse.png" alt="Arbor" /><span>arborapps.co/year</span></div>
+  </div>
+);

@@ -2,19 +2,19 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
-  bookYear, chaptersWritten, dryChapter, longDate, newBook, seal, type Book, type ChapterId, type CoverId,
+  bookYear, canSeal, chaptersWritten, dryChapter, longDate, newBook, seal, type Book, type ChapterId, type CoverId,
 } from "@/lib/planner/book";
 import { CHAPTER_BY_ID, COVERS } from "@/lib/planner/content";
-import { carryOn, pageFrom, withMark } from "@/lib/planner/places";
+import { LAST_PAGE, carryOn, pageFrom, withMark } from "@/lib/planner/places";
 import { track } from "@/lib/planner/analytics";
-import { deleteBook, getPhoto, importBook, listBooks, photoIds, putBook, putPhoto, shrink } from "@/lib/planner/store";
+import { deleteBook, exportBook, getPhoto, importBook, listBooks, photoIds, putBook, putPhoto, shrink } from "@/lib/planner/store";
 import { Cover, tagSize } from "./Cover";
 import { BookMove, placeOf, type Move } from "./BookMove";
 import { Ending } from "./Ending";
 import { OpenBook, isSpread, spreadAt } from "./OpenBook";
 import { TopBar } from "./Shell";
 import { backTo, calm, getFan, setFan, spotOf, type Spot } from "./handoff";
-import { Ctx, useObjectUrls } from "./ui";
+import { Ctx, useObjectUrls, download } from "./ui";
 
 // Arbor Planner (docs/arbor-year.md): the book kept on this device, and the
 // screens around it. Screens: shelf, pick, contents, a page of the book
@@ -211,7 +211,7 @@ export function PlannerApp() {
     setTimeout(flush, 0);
     finished.current = ch;
     if (ch === "c1" || ch === "c2") { setDrawing(ch); go(DRAWN_ON[ch]); }
-    else go("contents");
+    else go(canSeal(latest.current!) ? `p${LAST_PAGE}` : "contents");
   };
   const sealIt = () => {
     update((b) => seal(b));
@@ -242,8 +242,6 @@ export function PlannerApp() {
 
   const moving = move && <BookMove key={move.id} book={book} move={move} photos={photos} wide={wide} onDone={() => setMove(null)} />;
   const toShelf = () => { flush(); setBook(null); latest.current = null; listBooks().then(setShelf); setScreen("shelf"); writeUrl(null, null, true); };
-  // Nothing may save it again once it's gone.
-  const clear = async () => { if (saveTimer.current) clearTimeout(saveTimer.current); latest.current = null; await deleteBook(book); window.location.replace("/year"); };
   if (isSpread(screen)) {
     return (
       <div className="pl" data-ring={drawing === "c1" ? (move ? "wait" : "draw") : undefined} data-sky={drawing === "c2" ? (move ? "wait" : "draw") : undefined}>
@@ -259,7 +257,7 @@ export function PlannerApp() {
     <div className="pl">
       <a href="#main" className="pl-sr">Skip to your book</a>
       <TopBar book={book} note={savedNote} onHome={home} />
-      <Ending book={book} landing={!!move} onOpen={() => go("contents")} onShelf={toShelf} onClear={clear} />
+      <Ending book={book} landing={!!move} onOpen={() => go("contents")} onShelf={toShelf} />
       {moving}
     </div>
   );
@@ -374,6 +372,7 @@ function Shelf({ books, onOpen, onNew, onChange }: { books: Book[]; onOpen: (b: 
   const [confirm, setConfirm] = useState<string | null>(null);
   const mine = thisYears(books);
   const year = bookYear(new Date());
+  const keep = async (b: Book) => { download(await exportBook(b), `arbor-${b.year}-${b.id.slice(0, 8)}.arbor.json`); track({ name: "planner_output", params: { output: "book_file" } }); };
   return (
     <div className="pl">
       <TopBar />
@@ -385,14 +384,17 @@ function Shelf({ books, onOpen, onNew, onChange }: { books: Book[]; onOpen: (b: 
               <button type="button" onClick={() => onOpen(b)} style={{ all: "unset", cursor: "pointer" }} aria-label={`Open ${b.title}${b.name ? `, ${b.name}` : ""}`}>
                 <Cover cover={b.cover} year={b.year} name={b.name} width={120} />
               </button>
-              <span style={{ fontSize: 12.5, color: "var(--text-2)" }}>{b.sealedAt ? `Sealed ${longDate(b.sealedAt)}` : `${chaptersWritten(b)} of 6 chapters`}</span>
+              <span style={{ fontSize: 12.5, color: "var(--text-2)" }}>{b.sealedAt ? `Sealed ${longDate(b.sealedAt)}` : `${chaptersWritten(b)} of 7 parts`}</span>
               {confirm === b.id ? (
                 <span style={{ display: "flex", gap: 10, fontSize: 12 }}>
                   <button type="button" className="pl-link pl-link--light" onClick={async () => { await deleteBook(b); onChange(books.filter((x) => x.id !== b.id)); setConfirm(null); }}>Delete for good</button>
                   <button type="button" className="pl-link" style={{ color: "var(--text-3)" }} onClick={() => setConfirm(null)}>Keep it</button>
                 </span>
               ) : (
-                <button type="button" className="pl-link" style={{ color: "var(--text-3)", fontWeight: 400, fontSize: 12 }} onClick={() => setConfirm(b.id)}>Delete</button>
+                <span style={{ display: "flex", gap: 14 }}>
+                  <button type="button" className="pl-link pl-link--light" style={{ minHeight: 44, fontWeight: 400, fontSize: 12 }} aria-label={`Download ${b.title}`} onClick={() => keep(b)}>Download</button>
+                  <button type="button" className="pl-link" style={{ minHeight: 44, color: "var(--text-3)", fontWeight: 400, fontSize: 12 }} aria-label={`Delete ${b.title}`} onClick={() => setConfirm(b.id)}>Delete</button>
+                </span>
               )}
             </div>
           ))}
@@ -422,7 +424,7 @@ function Shelf({ books, onOpen, onNew, onChange }: { books: Book[]; onOpen: (b: 
           }} />
         </label>
         {err && <p className="pl-hint" role="alert">{err}</p>}
-        <p className="pl-hint">Clearing your browser’s data clears your shelf too. Download a book file from a finished book to keep a copy.</p>
+        <p className="pl-hint">Clearing your browser’s data clears your shelf too. A book you’ve downloaded can be opened here again, in any browser.</p>
       </main>
     </div>
   );

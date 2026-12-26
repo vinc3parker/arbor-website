@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { str, type Book, type ChapterId } from "@/lib/planner/book";
+import { canSeal, str, type Book, type ChapterId } from "@/lib/planner/book";
 import { CHAPTER_BY_ID } from "@/lib/planner/content";
 import { finishes, locked, withMark, type Place } from "@/lib/planner/places";
 import { SlipBody } from "./Slips";
@@ -14,10 +14,10 @@ export interface SlipActs {
   /** On to the next place, turning the page if that's where it is. */
   next?: { label: string; go: () => void };
   finish: (ch: ChapterId) => void;
-  seal: () => void;
   toWriting: () => void;
   toContents: () => void;
-  toReady: () => void;
+  /** The last page, once every part is written. */
+  toSeal: () => void;
   close: () => void;
 }
 
@@ -79,8 +79,7 @@ export function Slip({ place, wide, acts }: { place: Place; wide: boolean; acts:
   const main = first ? { label: "Carry on writing", go: acts.toWriting }
     : done ? { label: `Finish Part ${CHAPTER_BY_ID[done].num}`, go: () => acts.finish(done) }
     : sky ? (str(book, "mark.c2") ? { label: "That was me", go: acts.close } : undefined)
-    : ending && book.dry[ending] ? { label: "Back to contents", go: acts.toContents }
-    : k === "seal" ? (book.sealedAt ? { label: "Close the book", go: acts.toReady } : undefined)
+    : ending && book.dry[ending] ? (canSeal(book) ? { label: "On to the last page", go: acts.toSeal } : { label: "Back to contents", go: acts.toContents })
     : acts.next;
 
   return (
@@ -89,11 +88,11 @@ export function Slip({ place, wide, acts }: { place: Place; wide: boolean; acts:
       onKeyDown={(e) => { if (e.key === "Escape") acts.close(); else if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && main && !ending && !done) { e.preventDefault(); main.go(); } }}
     >
       {first ? <p className="pl-slipnote">You can write this once “{CHAPTER_BY_ID[first].part.split(" · ")[1]}” is finished. Have a look around as much as you like.</p> : (
-        <Ctx.Provider value={writing}><SlipBody key={k} k={k} onSeal={acts.seal} /></Ctx.Provider>
+        <Ctx.Provider value={writing}><SlipBody key={k} k={k} /></Ctx.Provider>
       )}
       <div className="pl-slipfoot">
         {sky && main ? <span /> : <button type="button" className={sky ? "pl-link pl-link--light" : "pl-link"} onClick={acts.close}>{sky || (ending && !book.dry[ending]) ? "Not yet" : "Done"}</button>}
-        {main && <button type="button" autoFocus={k === "seal"} className="pl-btn" onClick={main.go}>{main.label}</button>}
+        {main && <button type="button" className="pl-btn" onClick={main.go}>{main.label}</button>}
       </div>
     </div>
   );

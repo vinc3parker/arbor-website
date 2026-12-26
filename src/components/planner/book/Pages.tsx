@@ -1,6 +1,6 @@
-import { Fragment, useContext, useState, type CSSProperties, type ReactNode } from "react";
-import { current, list, longDate, rows, str, type Book, type ChapterId } from "@/lib/planner/book";
-import { AREAS5, ASKS, CHAPTERS, COVER_NAMES, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, MAP, NOW, VALUE_ROWS, SCENE, WEEKDAY, mapRows } from "@/lib/planner/content";
+import { Fragment, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { canSeal, current, list, longDate, rows, str, type Book, type ChapterId } from "@/lib/planner/book";
+import { AREAS5, ASKS, CHAPTERS, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, MAP, NOW, VALUE_ROWS, SCENE, WEEKDAY, mapRows } from "@/lib/planner/content";
 import {
   aboutMe, areaOf, cameBefore, hopes, knownBefore, MONTH_NAMES, MONTH_SHORT, capital, goals, heldDays, heldIn, leaving, listedBefore, livedBefore, moreOf, months, pastYear, roomy,
   remembered, startsAt, startsIn, stopPath, stops, things, values, type Stop,
@@ -1051,6 +1051,21 @@ function WeekPage({ b }: { b: Book }) {
   );
 }
 
+/** The least they'll do, a line for each of the three. */
+function Least({ b }: { b: Book }) {
+  return (
+    <>
+      <div style={{ fontSize: 18, lineHeight: 1.3, marginBottom: 2 }}>On a bad week, the least I’ll do</div>
+      {[0, 1, 2].map((i) => (
+        <div key={i} style={{ display: "flex", gap: 10 }}>
+          <span style={{ flex: "none", width: 13, fontSize: 16.5, lineHeight: "26px", color: "#8a4f1c" }}>{i + 1}</span>
+          <div style={{ flex: 1, minWidth: 0 }}><Put b={b} path={`c7.plan.${i}.least`} /></div>
+        </div>
+      ))}
+    </>
+  );
+}
+
 /** What they'll do when the week doesn't go like that, and the end of the part. */
 function HardDays({ b }: { b: Book }) {
   const proud = aboutMe(b)[0];
@@ -1060,13 +1075,7 @@ function HardDays({ b }: { b: Book }) {
       <Spot k="stop" label="What usually stops me"><Ask q="What usually stops me"><Put b={b} path="c7.stop" /></Ask></Spot>
       <Spot k="sign" label="The first sign of it" style={{ marginTop: 14 }}><Ask q="The first sign of it"><Put b={b} path="c7.sign" /></Ask></Spot>
       <Spot k="least" label="On a bad week, the least I’ll do" style={{ marginTop: 24 }}>
-        <div style={{ fontSize: 18, lineHeight: 1.3, marginBottom: 2 }}>On a bad week, the least I’ll do</div>
-        {[0, 1, 2].map((i) => (
-          <div key={i} style={{ display: "flex", gap: 10 }}>
-            <span style={{ flex: "none", width: 13, fontSize: 16.5, lineHeight: "26px", color: "#8a4f1c" }}>{i + 1}</span>
-            <div style={{ flex: 1, minWidth: 0 }}><Put b={b} path={`c7.plan.${i}.least`} /></div>
-          </div>
-        ))}
+        <Least b={b} />
       </Spot>
       <Spot k="who" label="Someone who’ll ask how it’s going" style={{ marginTop: 24 }}>
         <div style={{ fontSize: 18, lineHeight: 1.3 }}>Someone who’ll ask how it’s going</div>
@@ -1079,7 +1088,7 @@ function HardDays({ b }: { b: Book }) {
   );
 }
 
-/** The sheet for the fridge: what the year is for, their three, and where each goes in a week. It's printed on its own, not bound in. */
+/** The sheet for the fridge: what the year is for, their three, where each goes in a week, and the least they'll do on a bad one. It's printed on its own, not bound in. */
 function Fridge({ b }: { b: Book }) {
   return (
     <Page b={b} n={0} noHead gap={14} pad="52px 56px 40px 60px">
@@ -1091,6 +1100,7 @@ function Fridge({ b }: { b: Book }) {
         </div>
       ))}
       <div style={{ marginTop: 10 }}><Week b={b} h={58} /></div>
+      <div style={{ marginTop: 6 }}><Least b={b} /></div>
     </Page>
   );
 }
@@ -1137,34 +1147,64 @@ function Notes({ b, n, k }: { b: Book; n: number; k: string }) {
   );
 }
 
+/** The seal: pressed and held where it goes on the page. It fills round as it's held, and letting go early takes it back. */
+function Press({ onSeal }: { onSeal?: () => void }) {
+  const [held, setHeld] = useState(0);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const stop = () => { if (timer.current) clearInterval(timer.current); timer.current = null; setHeld(0); };
+  useEffect(() => () => { if (timer.current) clearInterval(timer.current); }, []);
+  const hold = () => {
+    if (timer.current || !onSeal) return;
+    const t0 = Date.now();
+    timer.current = setInterval(() => { const v = Math.min(1, (Date.now() - t0) / 1200); setHeld(v); if (v >= 1) { stop(); onSeal(); } }, 30);
+  };
+  return (
+    <button type="button" className="pl-press" aria-label="Press and hold to seal your book, or press Enter" style={{ "--held": `${held * 360}deg` } as CSSProperties} onPointerDown={hold} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={(e) => e.preventDefault()} onClick={(e) => { if (e.detail === 0) onSeal?.(); }}>
+      <span>Press and hold</span>
+    </button>
+  );
+}
+
+/** The last page: what the year is for, in their words, and the seal under it. In the open book it's sealed and closed from here. */
 function P35({ b }: { b: Book }) {
+  const { narrow, live, seal, close } = useContext(PageCtx);
+  const isFor = current(b, "c6.yearFor").trim();
+  const [size, line] = narrow ? [28, 34] : sized(isFor, { w: 420, n: 3, size: 33, line: 41 });
+  const round: CSSProperties = { marginTop: narrow ? 30 : 44, flex: "none", width: 210, height: 210, borderRadius: "50%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" };
+  const under: CSSProperties = { fontSize: 18, lineHeight: 1.5, marginTop: narrow ? 26 : 34, maxWidth: 370, textWrap: "balance" };
+  const again = <div style={under}>Open it again in March, September and December, and see where you said you’d be.</div>;
   return (
-    <Page b={b} n={35} noHead gap={16} pad="96px 60px 40px" style={{ alignItems: "center", textAlign: "center" }}>
-      <div style={{ fontSize: 30, lineHeight: 1.2 }}>{b.sealedAt ? "This book is finished" : `The last page of ${b.title}`}</div>
-      <Spot k="seal" label={b.sealedAt ? "The seal" : `Seal ${b.title}`} style={{ marginTop: 44, width: 210, height: 210, borderRadius: "50%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", ...(b.sealedAt ? { background: "radial-gradient(circle at 35% 30%,#4f6e55,#2f4a35 55%,#1d3024)", color: "#efe2c4", boxShadow: "inset 0 0 0 5px rgba(239,226,196,.25)" } : { border: "1px dashed rgba(60,45,30,.4)" }) }}>
-        {b.sealedAt ? <><div style={{ fontSize: 15 }}>Sealed</div><div style={{ fontSize: 34, lineHeight: 1.15 }}>{b.year}</div><div style={{ fontSize: 14, fontStyle: "italic" }}>{longDate(b.sealedAt)}</div></> : <span style={{ ...ask, fontSize: 17 }}>Seal here</span>}
-      </Spot>
-      <div style={{ fontSize: 18, lineHeight: 1.5, marginTop: 34, maxWidth: 360, textWrap: "balance" }}>Open it again in March, September and December.</div>
+    <Page b={b} n={35} noHead gap={0} pad="104px 60px 40px" style={{ alignItems: "center", textAlign: "center" }}>
+      {isFor ? (
+        <>
+          <div style={{ fontSize: 19, lineHeight: 1.3, color: "#7a6850" }}>{b.year} is for</div>
+          <div style={{ fontSize: size, lineHeight: `${line}px`, fontStyle: "italic", marginTop: 6, maxWidth: 420, textWrap: "balance", overflowWrap: "anywhere" }}>{isFor}</div>
+        </>
+      ) : <div style={{ fontSize: 30, lineHeight: 1.2, textWrap: "balance" }}>{b.sealedAt ? "This book is finished" : `The last page of ${b.title}`}</div>}
+      {b.sealedAt ? (
+        <>
+          <div className="pl-sealed" style={{ ...round, background: "radial-gradient(circle at 35% 30%,#4f6e55,#2f4a35 55%,#1d3024)", color: "#efe2c4", boxShadow: "inset 0 0 0 5px rgba(239,226,196,.25)" }}>
+            <div style={{ fontSize: 15 }}>Sealed</div><div style={{ fontSize: 34, lineHeight: 1.15 }}>{b.year}</div><div style={{ fontSize: 14, fontStyle: "italic" }}>{longDate(b.sealedAt)}</div>
+          </div>
+          {again}
+          {live && <button type="button" className="pl-btn pl-onpage" onClick={close}>Close the book</button>}
+        </>
+      ) : live && canSeal(b) ? (
+        <>
+          <div style={{ marginTop: round.marginTop }}><Press onSeal={seal} /></div>
+          <div style={{ ...under, fontSize: 17, color: "#5b4a36" }}>This finishes the book, and can’t be undone. You can still read it, and cross lines out.</div>
+        </>
+      ) : (
+        <>
+          <div style={{ ...round, border: "1px dashed rgba(60,45,30,.4)" }}><span style={{ ...ask, fontSize: 17 }}>Seal here</span></div>
+          {live ? <div style={{ ...under, fontSize: 17, color: "#5b4a36" }}>Come back to this once all seven parts are written.</div> : again}
+        </>
+      )}
     </Page>
   );
 }
 
-function P36({ b }: { b: Book }) {
-  const cover = COVER_NAMES[b.cover];
-  return (
-    <Page b={b} n={36} noHead gap={14} pad="40px 56px 40px 60px" style={{ justifyContent: "flex-end", textAlign: "center", alignItems: "center" }}>
-      <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 10, alignItems: "center" }}>
-        <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 18 }}>Arbor</div>
-        <p style={{ margin: 0, fontSize: 16, fontStyle: "italic" }}>An hour with your year, written in your own words.</p>
-        <p style={{ margin: 0, ...tag }}>{b.title} · first edition · {cover} · {b.name}</p>
-        <p style={{ margin: 0, ...tag }}>arborapps.co/year</p>
-        <p style={{ margin: "14px 0 0", fontSize: 12, lineHeight: 1.5, color: "#5b4a36", maxWidth: 340 }}>The writing in this book belongs to the person who wrote it. Nothing in it is shared or printed without their say.</p>
-      </div>
-    </Page>
-  );
-}
-
-/** One page of the book by number. `photos` maps photo ids to object URLs. */
+/** One page of the book by number, 1 to 35, or 0 for the fridge sheet. In print, page 1 is the cover and 36 the back of it (BookReader) `photos` maps photo ids to object URLs. */
 export function BookPage({ b, n, photos = {} }: { b: Book; n: number; photos?: Record<string, string> }) {
   switch (n) {
     case 1: return <P1 b={b} />;
@@ -1202,7 +1242,6 @@ export function BookPage({ b, n, photos = {} }: { b: Book; n: number; photos?: R
     case 32: return <WeekPage b={b} />;
     case 33: return <HardDays b={b} />;
     case 34: return <Notes b={b} n={34} k="30" />;
-    case 35: return <P35 b={b} />;
-    default: return <P36 b={b} />;
+    default: return <P35 b={b} />;
   }
 }

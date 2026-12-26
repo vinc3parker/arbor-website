@@ -4,16 +4,29 @@ import { useEffect, useMemo, useState } from "react";
 import type { Book } from "@/lib/planner/book";
 import { withoutHardParts, wroteHardParts } from "@/lib/planner/derive";
 import { getBook, getPhoto, photoIds } from "@/lib/planner/store";
+import { bookletSides } from "@/lib/planner/booklet";
 import { BookPage, PAGE_COUNT } from "./book/Pages";
+import { PrintedBack, PrintedCover } from "./Cover";
 import { useObjectUrls } from "./ui";
 
-// The reader and print view: /year/book?b=<id>[&page=23]. Every page at its
-// true A5 size, so printing (or "Save as PDF") gives the real book.
+// The print view: /year/book?b=<id>[&as=booklet | &page=23 | &page=fridge]. As a PDF it's the 36 pages at their true A5
+// size, in order. As a booklet they're two to a side of A4, in the order that comes right once the pile is folded.
+
+type As = "pdf" | "booklet";
+const TITLE: Record<As, string> = { pdf: "A PDF to keep", booklet: "A booklet to fold" };
+
+/** A page as it's printed: the cover they chose is page 1, and its cloth goes round the back. */
+function Printed({ book, n, photos }: { book: Book; n: number; photos: Record<string, string> }) {
+  if (n === 1) return <PrintedCover book={book} />;
+  if (n === PAGE_COUNT) return <PrintedBack cover={book.cover} />;
+  return <BookPage b={book} n={n} photos={photos} />;
+}
 
 export function BookReader() {
   const [book, setBook] = useState<Book | null | undefined>(undefined);
   const [only, setOnly] = useState<number | null>(null);
   const [zoom, setZoom] = useState(1);
+  const [as, setAs] = useState<As>("pdf");
   const [leaveOut, setLeaveOut] = useState(false);
 
   useEffect(() => {
@@ -25,6 +38,7 @@ export function BookReader() {
       .catch(() => null)
       .then((b) => {
         if (p >= 0 && p <= PAGE_COUNT) setOnly(p);
+        if (u.searchParams.get("as") === "booklet") setAs("booklet");
         f();
         setBook(b);
       });
@@ -43,33 +57,44 @@ export function BookReader() {
       </div>
     );
 
-  const pages = only !== null ? [only] : Array.from({ length: PAGE_COUNT }, (_, i) => i + 1);
   const shown = leaveOut ? withoutHardParts(book) : book;
+  const page = (n: number) => <Printed key={n} book={shown} n={n} photos={photos} />;
+  const folded = only === null && as === "booklet";
   return (
-    <div className="pl">
+    <div className="pl" data-print={folded ? "booklet" : "pages"}>
+      {/* The paper's size can't depend on anything but the sheet, so the booklet brings its own. */}
+      {folded && <style>{"@page { size: 297mm 210mm; margin: 0; }"}</style>}
       <header className="pl-top pl-noprint">
         <a href={`/year/write?b=${book.id}`} className="pl-brand">Back to {book.title}</a>
-        <span className="pl-readernote">{only === 0 ? "For the fridge" : only ? `Page ${only}` : `${PAGE_COUNT} pages · A5`}</span>
         <button type="button" className="pl-btn pl-btn--main pl-btn--small" style={{ marginLeft: "auto", whiteSpace: "nowrap", flex: "none" }} onClick={() => window.print()}>
-          {only !== null ? "Print this page" : "Print or save PDF"}
+          {only !== null ? "Print this page" : folded ? "Print the booklet" : "Save the PDF"}
         </button>
       </header>
-      <p className="pl-hint pl-noprint" style={{ textAlign: "center", margin: "14px auto 0", padding: "0 16px" }}>
-        In the print window, choose A5 paper (or “Save as PDF”), no margins, and turn off headers and footers.
-      </p>
-      {only === null && wroteHardParts(book) && (
-        <label className="pl-leaveout pl-noprint">
-          <input type="checkbox" checked={leaveOut} onChange={(e) => setLeaveOut(e.target.checked)} />
-          Leave out the hard parts, on pages 9 and 13
-        </label>
-      )}
-      <main style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 24, padding: "20px 12px 48px" }}>
-        {pages.map((n) => (
-          <div key={n} className="pl-readerpage" style={{ zoom } as React.CSSProperties}>
-            <BookPage b={shown} n={n} photos={photos} />
+      <div className="pl-how pl-noprint">
+        {only === null && (
+          <div className="pl-as" role="group" aria-label="How you’d like it">
+            {(["pdf", "booklet"] as const).map((x) => <button key={x} type="button" aria-pressed={as === x} onClick={() => setAs(x)}>{TITLE[x]}</button>)}
           </div>
-        ))}
-      </main>
+        )}
+        <p>{only !== null ? "It prints at A5, half a sheet of A4." : folded ? `${PAGE_COUNT / 4} sheets of A4. Print on both sides, flipped on the short edge, then fold the pile in half.` : <>In the print window, choose Save as PDF<span className="pl-phoneonly">, or share it to keep it</span>.</>}</p>
+        {only === null && wroteHardParts(book) && (
+          <label className="pl-leaveout">
+            <input type="checkbox" checked={leaveOut} onChange={(e) => setLeaveOut(e.target.checked)} />
+            Leave out the hard parts
+          </label>
+        )}
+      </div>
+      {only !== null ? <main className="pl-one"><div className="pl-readerpage" style={{ zoom } as React.CSSProperties}>{page(only)}</div></main>
+        : folded ? (
+          <main className="pl-sheets" data-as="booklet">
+            {bookletSides(PAGE_COUNT).map(([l, r], i) => (
+              <figure key={l}>
+                <div className="pl-readerpage pl-side">{page(l)}{page(r)}</div>
+                <figcaption className="pl-noprint">Sheet {Math.floor(i / 2) + 1}, {i % 2 ? "back" : "front"}</figcaption>
+              </figure>
+            ))}
+          </main>
+        ) : <main className="pl-sheets" data-as="pdf">{Array.from({ length: PAGE_COUNT }, (_, i) => <div key={i} className="pl-readerpage">{page(i + 1)}</div>)}</main>}
     </div>
   );
 }
