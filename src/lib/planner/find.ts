@@ -22,8 +22,16 @@ export interface Found {
 
 const LITTLE = new Set("a an the of at in on to for with and or but my mine me i i’m i'm our ours us we your you his her their is are be been being am was it its that this than then so some someone more most every each own up out off by from into about as not don’t don't".split(" "));
 
+/** The answers page 23 offers that are ideas, not things: what a photo of one would be of. Everything else is looked for as it's written. */
+const SEEN_AS: Record<string, string> = {
+  "work i care about": "creative workspace", "being there": "friends hug", "being outdoors": "hiking mountains", "making things": "craft hands", "making a difference": "volunteers helping",
+  security: "cosy home", independence: "solo travel", love: "couple love", ambition: "climbing summit", fairness: "team hands together", honesty: "friends talking", fun: "friends laughing", courage: "climbing mountain", craft: "craftsman workshop", growth: "sprout soil", home: "cosy living room",
+};
+
 /** What to look for, from something they've written: "Sunday lunch at mine" is looked for as "sunday lunch". Fewer words each time, in case there's nothing. */
 export function searches(text: string): string[] {
+  const as = SEEN_AS[text.trim().toLowerCase()];
+  if (as) return [as, as.split(" ")[0]].filter((x, i, l) => l.indexOf(x) === i);
   const all = text.toLowerCase().replace(/[^\p{L}\p{N}’' -]+/gu, " ").split(/\s+/).filter(Boolean);
   const told = all.filter((w) => !LITTLE.has(w));
   const words = told.length ? told : all;

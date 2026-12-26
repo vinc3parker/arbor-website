@@ -1009,6 +1009,7 @@ test("photos are looked for in plain words, and only ever fetched from where the
   assert.deepEqual(searches("Sunday lunch at mine"), ["sunday lunch", "lunch"]);
   assert.deepEqual(searches("The two of us, somewhere warm"), ["two somewhere warm", "two somewhere", "warm"]);
   assert.deepEqual([searches("Family"), searches("us"), searches("  !? "), searches("é".repeat(300))[0].length], [["family"], ["us"], [], 100]);
+  assert.deepEqual([searches("Work I care about")[0], searches(" security ")[0], searches("Growth")], ["creative workspace", "cosy home", ["sprout soil", "sprout"]]);
   const url = new URL(searchUrl("k&y", "a b&c=d", 2));
   assert.deepEqual([url.host, url.searchParams.get("key"), url.searchParams.get("q"), url.searchParams.get("safesearch")], ["pixabay.com", "k&y", "a b&c=d", "true"]);
   const hit = { id: 7, webformatURL: "https://pixabay.com/get/abc_640.jpg", largeImageURL: "https://pixabay.com/get/abc_1280.jpg", webformatWidth: 640, webformatHeight: 427, tags: "family, beach, sea, sun" };

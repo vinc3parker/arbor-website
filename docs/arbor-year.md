@@ -397,8 +397,8 @@ After the chapter:
 > of the board and no "doing the work" tiles.
 >
 > **The photo search** is Pixabay's (26 Dec; Pexels has stopped giving out keys, and Unsplash's photos must be loaded from its own
-> site, so they can't be kept in a book). `lib/planner/find.ts` is the only file that knows whose it is. `year/photos` asks for the
-> photos with the key, `PIXABAY_API_KEY`, and `year/photos/file` passes on the one they choose, so a copy is kept with the book.
+> site, so they can't be kept in a book). `lib/planner/find.ts` is the only file that knows whose it is. An answer of ours that's an idea
+> ("Security") is looked for as something you could photograph ("cosy home"). `year/photos` asks for the photos with the key, `PIXABAY_API_KEY`, and `year/photos/file` passes on the one they choose, so a copy is kept with the book.
 > Its terms: remember a search for 24 hours, no linking to its files for good, say where the photos are from. Without a key the
 > search isn't shown, and the other ways still work.
 
