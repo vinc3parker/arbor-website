@@ -312,7 +312,8 @@ After the chapter:
 > 26–27 are one open canvas (`lib/planner/board.ts`, `book/Board.tsx`): each word is a piece, and so is each picture
 > (their own photo, or a few words on a coloured tile). Pressing a word adds a picture beside it. Any piece can be
 > dragged anywhere, over the fold too but never across it, resized, turned, and a photo moved and brought closer in its
-> frame. The last piece touched lies on top. The words can be hidden. There is no back of the board and no "doing the
+> frame. The last piece touched lies on top. The words can be hidden, and then
+> pictures are added from the top of the page instead. There is no back of the board and no "doing the
 > work" tiles. A photo search (Pexels) is agreed but not built: it needs an API key, a server route and credits.
 
 **Changed 26 Dec (Vince): Part III is now the picture alone**, four pages: the opener (18), the date and who's there

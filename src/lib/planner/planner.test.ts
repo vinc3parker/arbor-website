@@ -4,7 +4,7 @@ import { bookYear, canSeal, chapterOpen, CHAPTER_IDS, cross, current, dryChapter
 import { CHAPTERS, COVER_NAMES, COVERS, MAP } from "./content.ts";
 import { coverArt, daylight } from "./covers.ts";
 import { icsFile, nextWeekday, plannerDates, seasonDates, seasonMonths } from "./dates.ts";
-import { BOARD, addBy, boardWords, frameFor, movePiece, pieces, removePiece, wordsHidden, wordsLeft } from "./board.ts";
+import { BOARD, addBy, addTo, boardWords, frameFor, movePiece, pieces, removePiece, wordsHidden, wordsLeft } from "./board.ts";
 import { branchOf, chooseFive, doneBy, five, hopes, doneLines, goalFrom, milestones, strengths, aboutMe, acrossLife, addIdea, cameBefore, chooseThree, goalOptions, goals, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, quietThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts } from "./derive.ts";
 import { isHeic } from "./heic.ts";
 import { learnable } from "./learn.ts";
@@ -680,12 +680,14 @@ test("Part IV narrows the map to five at most, each said as what's real by then"
   assert.deepEqual(doneLines(b), ["I’ve got it paying the rent", "I’ve run one abroad"]);
   assert.deepEqual(doneBy(b).map((d) => [d.hope, d.name, d.part])[1], ["Run a marathon", "Health", "Moving"]);
   assert.ok(placeAt("real.2", [21])!.empty(b) && !placeAt("real.0", [21])!.empty(b));
-  // Pressing a hope takes it in or puts it back, and what was written about it goes with it.
+  // Pressing a hope takes it in or puts it back, and what was written about it is kept aside.
   b = chooseFive(b, 0, "Arbor as my living");
   assert.deepEqual(five(b).map((r) => r.hope), ["Run a marathon", "Know Dad’s stories"]);
   assert.equal(five(b)[0].t, "Run one abroad");
   b = chooseFive(chooseFive(chooseFive(b, 0, "Work with people I like"), 2, "A family of my own"), 0, "Arbor as my living");
   assert.equal(five(b).length, 5);
+  assert.equal(five(b).at(-1)!.t, "I've got it paying the rent", "what they wrote comes back with it");
+  assert.equal(b.answers["c4.fiveAside"], undefined);
   assert.equal(five(chooseFive(b, 5, "Own the place I live")).length, 5, "five at most");
   assert.equal(spaceIn(b, "c4.five.0.t").n, 2);
   assert.ok(sceneOptions(book(LIFE5)).some((x) => x.full === "I’ve got it paying the rent"));
@@ -731,6 +733,10 @@ test("Part V is a few words and an open board: every word and picture is a piece
   const word = pieces(b).find((p) => p.kind === "word" && p.i === 2)!;
   assert.equal(pic.p, 1);
   assert.ok(Math.hypot(pic.x - word.x, pic.y - word.y) < 200);
+  // With the words hidden, a picture goes straight onto a page, whole.
+  const loose = pieces(addTo(b, 1, { id: "k9", kind: "photo", photo: "p-9", w: 170, h: 120 })).at(-1)!;
+  assert.equal(loose.p, 1);
+  assert.ok(loose.x > 85 && loose.x < BOARD.w - 85 && loose.y > BOARD.top && loose.y < BOARD.bottom);
   // Moved, turned and cropped; the last one touched is on top, and nothing leaves its page or sits across the fold.
   b = movePiece(b, "word-0", { p: 1, x: 900, y: -50, r: 365, h: 400 });
   const top = pieces(b).at(-1)!;

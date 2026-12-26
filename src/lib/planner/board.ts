@@ -87,10 +87,15 @@ export function removePiece(b: Book, id: string): Book {
 /** Around a word, where each new picture lands: below it first, then round. */
 const ROUND: [number, number][] = [[-70, 110], [90, 120], [150, -30], [-150, -20], [10, -120], [0, 200]];
 
+type NewPiece = Pick<Piece, "id" | "kind"> & Partial<Piece>;
+
 /** Add a picture beside one of their words. It lands by the word, and they move it from there. */
-export function addBy(b: Book, word: number, piece: Pick<Piece, "id" | "kind"> & Partial<Piece>): Book {
+export const addBy = (b: Book, word: number, piece: NewPiece): Book => addNear(b, pieces(b).find((p) => p.kind === "word" && p.i === word) ?? wordPiece(0), piece);
+/** Add a picture to a page without going through a word, for when the words are hidden. It lands around the middle. */
+export const addTo = (b: Book, page: 0 | 1, piece: NewPiece): Book => addNear(b, { p: page, x: BOARD.w / 2, y: (BOARD.top + BOARD.bottom) / 2 }, piece);
+
+function addNear(b: Book, by: Pick<Piece, "p" | "x" | "y">, piece: NewPiece): Book {
   const all = pieces(b);
-  const by = all.find((p) => p.kind === "word" && p.i === word) ?? wordPiece(0);
   const [dx, dy] = ROUND[all.filter((p) => p.kind !== "word").length % ROUND.length];
   const next = settle({ w: 150, h: 110, r: 0, ...piece, p: by.p, x: by.x + dx, y: by.y + dy });
   // It lands whole on the page. After that it can hang off an edge if they want it to.

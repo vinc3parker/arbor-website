@@ -81,12 +81,17 @@ export const hopes = (b: Book): string[][] => MAP.map((m) => things(current(b, `
 /** One of the five they want real in five years: a hope from the map, the branch it's on, and what it looks like by then. */
 export interface Real { i: number; hope: string; t?: string }
 export const five = (b: Book): Real[] => rows<Real>(b, "c4.five").filter((r) => r && r.hope).slice(0, 5);
-/** Take a hope into the five, or put it back on the map. What they wrote about it goes with it. */
+/** Take a hope into the five, or put it back on the map. What they wrote about it is kept aside, and comes back if they choose it again. */
 export function chooseFive(b: Book, i: number, hope: string): Book {
   const now = list<Real>(b, "c4.five").filter((r) => r && r.hope);
-  const at = now.findIndex((r) => r.i === i && r.hope === hope);
-  if (at < 0 && now.length >= 5) return b;
-  return set(b, "c4.five", at < 0 ? [...now, { i, hope }] : now.filter((_, j) => j !== at));
+  const same = (r: Real) => r.i === i && r.hope === hope;
+  const was = now.find(same);
+  if (!was && now.length >= 5) return b;
+  const kept = list<Real>(b, "c4.fiveAside");
+  const others = kept.filter((r) => !same(r));
+  return was
+    ? set(set(b, "c4.five", now.filter((r) => r !== was)), "c4.fiveAside", was.t?.trim() ? [...others, was] : others)
+    : set(set(b, "c4.five", [...now, kept.find(same) ?? { i, hope }]), "c4.fiveAside", others);
 }
 
 export interface Done { t: string; does: string; part: string; now: string; name: string; hope: string }

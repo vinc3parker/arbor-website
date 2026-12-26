@@ -982,11 +982,11 @@ function WordsPage({ b }: { b: Book }) {
   const words = boardWords(b);
   return (
     <Opener b={b} n={25} ch="c5" title="My board" big={<Spot k="words" label="My words"><Head title="A few words that matter">Three or four. One word each, for what I want my life to hold.</Head></Spot>}>
-      <div style={{ display: "flex", flexDirection: "column", marginTop: 26 }}>
+      <Spot k="words" pen={false} label="My words" style={{ display: "flex", flexDirection: "column", marginTop: 26 }}>
         {Array.from({ length: MOST_WORDS }, (_, i) => (
           <div key={i} style={{ height: 96, display: "flex", alignItems: "flex-end", paddingBottom: 10, borderBottom: "1px solid rgba(60,45,30,.26)", fontSize: 46, lineHeight: 1 }}>{words[i]}</div>
         ))}
-      </div>
+      </Spot>
       <div style={{ ...ask, marginTop: 6 }}>Each word has a place on my board, over the page.</div>
     </Opener>
   );

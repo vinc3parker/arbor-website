@@ -14,6 +14,9 @@ import { useBook } from "./ui";
 
 const PAGE_W = 559;
 
+/** Something on the board is being moved or worked on, so its keys and drags aren't for turning the page. */
+const onBoard = (at: EventTarget | null) => !!(at as Element | null)?.closest?.("[data-piece],[data-boardtool]");
+
 /** A page of the book, scaled to whatever it's put in. */
 function FitPage({ children }: { children: ReactNode }) {
   const el = useRef<HTMLDivElement>(null);
@@ -202,7 +205,7 @@ export function OpenBook({ screen, book, photos, wide, go, toShelf, moving, fres
   const keys = useRef<(e: KeyboardEvent) => void>(null);
   useEffect(() => {
     keys.current = (e) => {
-      if (place || moving || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (place || moving || e.metaKey || e.ctrlKey || e.altKey || onBoard(e.target)) return;
       if (e.key === "ArrowRight") turn(after(screen, wide));
       if (e.key === "ArrowLeft") turn(before(screen, wide));
     };
@@ -226,7 +229,7 @@ export function OpenBook({ screen, book, photos, wide, go, toShelf, moving, fres
     <main
       className="pl-spread" id="main" data-moving={moving} data-writing={place ? true : undefined} data-stamped={stamped || undefined}
       onClick={(e) => { if (place && !(e.target as HTMLElement).closest(".pl-slip, .pl-spot")) setOn(undefined); }}
-      onTouchStart={(e) => { touch.current = e.touches.length === 1 && !(e.target as HTMLElement).closest(".pl-slip") ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }}
+      onTouchStart={(e) => { touch.current = e.touches.length === 1 && !(e.target as HTMLElement).closest(".pl-slip") && !onBoard(e.target) ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }}
       onTouchEnd={(e) => lift(e.changedTouches[0].clientX, e.changedTouches[0].clientY)}
     >
       <div className="pl-held">

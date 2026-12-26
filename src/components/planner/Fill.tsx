@@ -69,8 +69,9 @@ export function Slip({ place, wide, acts }: { place: Place; wide: boolean; acts:
   }, [k, wide]);
 
   useLayoutEffect(() => {
-    // The first line, or in a list, the next empty one.
-    const ink = el.current!.querySelector<HTMLTextAreaElement>("[data-start] > textarea.pl-ink") ?? el.current!.querySelector<HTMLTextAreaElement>("textarea.pl-ink");
+    // The first line, or in a list or among the ages, the next empty one.
+    const boxes = [...el.current!.querySelectorAll<HTMLInputElement>(".pl-ages input.pl-ink")];
+    const ink = el.current!.querySelector<HTMLTextAreaElement>("[data-start] > textarea.pl-ink") ?? el.current!.querySelector<HTMLTextAreaElement>("textarea.pl-ink") ?? boxes.find((x) => !x.value) ?? boxes[0];
     if (ink) { ink.focus({ preventScroll: true }); ink.setSelectionRange(ink.value.length, ink.value.length); } else el.current!.focus({ preventScroll: true });
     el.current!.scrollTop = 0;
   }, [k]);

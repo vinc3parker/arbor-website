@@ -2,7 +2,7 @@
 
 import { useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { chapterOpen, set, type Book } from "@/lib/planner/book";
-import { BOARD, COLOURS, addBy, boardWords, frameFor, movePiece, pieces, reach, removePiece, settle, wordsHidden, type Piece } from "@/lib/planner/board";
+import { BOARD, COLOURS, addBy, addTo, boardWords, frameFor, movePiece, pieces, reach, removePiece, settle, wordsHidden, type Piece } from "@/lib/planner/board";
 import { Ctx } from "../ui";
 import { PageCtx } from "./Spot";
 
@@ -65,15 +65,10 @@ function Face({ p, word, url }: { p: Piece; word?: string; url?: string }) {
   );
 }
 
-/** What can be done to the piece that's picked up. It lies flat under the piece, however the piece is turned. */
-function Tools({ b, p }: { b: Book; p: Piece }) {
+/** Add their own photo, or a few words on a tile. `put` says where it lands. */
+function Adds({ put, to }: { put: (b: Book, piece: Pick<Piece, "id" | "kind"> & Partial<Piece>) => Book; to?: string }) {
   const ctx = useContext(Ctx)!;
-  const { pan } = useHold();
   const [busy, setBusy] = useState<"" | "opening" | "bad">("");
-  const words = useRef<HTMLInputElement>(null);
-  const fresh = p.kind === "note" && !p.text;
-  useEffect(() => { if (fresh) words.current?.focus({ preventScroll: true }); }, [fresh, p.id]);
-  const change = (patch: Partial<Piece>) => ctx.update((was) => movePiece(was, p.id, patch));
   const addPhoto = async (input: HTMLInputElement) => {
     const f = input.files?.[0];
     if (!f) return;
@@ -81,29 +76,40 @@ function Tools({ b, p }: { b: Book; p: Piece }) {
     try {
       const [shape, photo] = await Promise.all([shapeOf(f), ctx.addPhoto(f)]);
       const id = newId();
-      ctx.update((was) => addBy(was, p.i ?? 0, { id, kind: "photo", photo, ...shape }));
+      ctx.update((was) => put(was, { id, kind: "photo", photo, ...shape }));
       say({ sel: id, pan: false });
       setBusy("");
     } catch { setBusy("bad"); }
     input.value = "";
   };
-  const addNote = () => { const id = newId(); ctx.update((was) => addBy(was, p.i ?? 0, { id, kind: "note", text: "", colour: "paper", w: 130, h: 96 })); say({ sel: id, pan: false }); };
+  const addNote = () => { const id = newId(); ctx.update((was) => put(was, { id, kind: "note", text: "", colour: "paper", w: 130, h: 96 })); say({ sel: id, pan: false }); };
+  return (
+    <>
+      <label className="pl-chip" aria-busy={busy === "opening"}>
+        {busy === "opening" ? "Adding your photo" : to ? `Add a photo to ${to}` : "Add a photo"}
+        <input type="file" accept="image/*,.heic,.heif" disabled={busy === "opening"} className="pl-sr" onChange={(e) => addPhoto(e.currentTarget)} />
+      </label>
+      <button type="button" className="pl-chip" onClick={addNote}>Add a few words</button>
+      {busy === "bad" && <p className="pl-slipnote" role="alert" style={{ flexBasis: "100%", margin: 0 }}>That photo wouldn’t open. Try another, or a screenshot of it.</p>}
+    </>
+  );
+}
+
+/** What can be done to the piece that's picked up. It lies flat under the piece, however the piece is turned. */
+function Tools({ b, p }: { b: Book; p: Piece }) {
+  const ctx = useContext(Ctx)!;
+  const { pan } = useHold();
+  const words = useRef<HTMLInputElement>(null);
+  const fresh = p.kind === "note" && !p.text;
+  useEffect(() => { if (fresh) words.current?.focus({ preventScroll: true }); }, [fresh, p.id]);
+  const change = (patch: Partial<Piece>) => ctx.update((was) => movePiece(was, p.id, patch));
   const out = () => { ctx.update((was) => removePiece(was, p.id)); say({ sel: null }); };
   const far = reach(p) + 34;
   // Under the piece, unless that would cover the foot of the page.
   const under = p.y + far < BOARD.bottom - 60;
   return (
     <div className="pl-boardtools pl-noprint" data-boardtool style={{ left: Math.min(BOARD.w - 166, Math.max(166, p.x)), top: under ? p.y + far : undefined, bottom: under ? undefined : BOARD.h - (p.y - far) }}>
-      {p.kind === "word" && (
-        <>
-          <label className="pl-chip" aria-busy={busy === "opening"}>
-            {busy === "opening" ? "Adding your photo" : `Add a photo to ${boardWords(b)[p.i ?? 0] ?? "this"}`}
-            <input type="file" accept="image/*,.heic,.heif" disabled={busy === "opening"} className="pl-sr" onChange={(e) => addPhoto(e.currentTarget)} />
-          </label>
-          <button type="button" className="pl-chip" onClick={addNote}>Add a few words</button>
-          {busy === "bad" && <p className="pl-slipnote" role="alert" style={{ flexBasis: "100%", margin: 0 }}>That photo wouldn’t open. Try another, or a screenshot of it.</p>}
-        </>
-      )}
+      {p.kind === "word" && <Adds put={(was, piece) => addBy(was, p.i ?? 0, piece)} to={boardWords(b)[p.i ?? 0] ?? "this"} />}
       {p.kind === "photo" && (
         <>
           <label className="pl-boardzoom">Closer<input type="range" min={1} max={4} step={0.05} value={p.zoom ?? 1} onChange={(e) => change({ zoom: Number(e.currentTarget.value) })} /></label>
@@ -144,6 +150,12 @@ export function BoardCanvas({ b, page, photos }: { b: Book; page: 0 | 1; photos:
     window.addEventListener("keydown", esc);
     return () => { window.removeEventListener("pointerdown", away); window.removeEventListener("keydown", esc); };
   }, [picked]);
+
+  // Carried over the fold, a piece is drawn afresh on the other page. It takes the keyboard with it, unless they're typing.
+  const holding = picked?.id;
+  useEffect(() => {
+    if (holding && (!document.activeElement || document.activeElement === document.body)) document.querySelector<HTMLElement>(`[data-piece="${holding}"]`)?.focus({ preventScroll: true });
+  }, [holding]);
 
   // On a phone the page is as wide as the screen, so the canvas is drawn at its own size and scaled to fit.
   const box = useRef<HTMLDivElement>(null);
@@ -247,13 +259,19 @@ export function BoardCanvas({ b, page, photos }: { b: Book; page: 0 | 1; photos:
     </div>
   );
   const none = open && !all.some((p) => p.kind !== "word");
+  // With the words hidden there's nothing to press for a picture, so the ways to add one move up here. On a phone each
+  // page has its own, as a piece can't be carried from one to the other.
+  const adds = hidden && (page === 1 || narrow);
   return (
     <>
-      {narrow ? <div ref={box} style={{ position: "relative", width: "100%", height: BOARD.h * fit, overflow: "hidden" }}>{layer}</div> : layer}
-      {open && page === 0 && (none || !words.length) && <div className="pl-noprint" style={{ fontSize: 14.5, lineHeight: 1.3, color: "#6b5a43", position: narrow ? "static" : "absolute", left: 60, right: 56, top: 70 }}>{words.length ? "Press a word to add pictures to it. Then drag anything anywhere." : "Your words come first, on page 25."}</div>}
-      {open && page === 1 && words.length > 0 && (
-        <button type="button" className="pl-chip pl-boardswitch pl-noprint" onClick={() => { say({ sel: null }); ctx!.update((was) => set(was, "c5.wordsHidden", hidden ? undefined : true)); }}>{hidden ? "Show my words" : "Hide my words"}</button>
+      {open && words.length > 0 && (page === 1 || adds) && (
+        <div className="pl-boardbar pl-noprint" data-narrow={narrow || undefined}>
+          {adds && <Adds put={(was, piece) => addTo(was, page, piece)} />}
+          {page === 1 && <button type="button" className="pl-chip" onClick={() => { say({ sel: null }); ctx!.update((was) => set(was, "c5.wordsHidden", hidden ? undefined : true)); }}>{hidden ? "Show my words" : "Hide my words"}</button>}
+        </div>
       )}
+      {narrow ? <div ref={box} style={{ position: "relative", width: "100%", height: BOARD.h * fit, overflow: "hidden" }}>{layer}</div> : layer}
+      {open && page === 0 && ((none && !hidden) || !words.length) && <div className="pl-noprint" style={{ fontSize: 14.5, lineHeight: 1.3, color: "#6b5a43", position: narrow ? "static" : "absolute", left: 60, right: 56, top: 70 }}>{words.length ? "Press a word to add pictures to it. Then drag anything anywhere." : "Your words come first, on page 25."}</div>}
     </>
   );
 }
