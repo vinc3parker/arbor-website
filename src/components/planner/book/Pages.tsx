@@ -1,12 +1,12 @@
 import { Fragment, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { canSeal, current, list, longDate, rows, str, type Book, type ChapterId } from "@/lib/planner/book";
-import { AREAS5, ASKS, CHAPTERS, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, NOW, VALUE_ROWS, SCENE, THEN, WEEKDAY, type SceneId, type ThenId } from "@/lib/planner/content";
+import { AREAS5, ASKS, CHAPTERS, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, NOW, VALUE_ROWS, SCENE, SEE, THEN, WEEKDAY, type SceneId, type ThenId } from "@/lib/planner/content";
 import {
   aboutMe, areaOf, cameBefore, knownBefore, MONTH_NAMES, MONTH_SHORT, capital, goals, heldDays, heldIn, leaving, listedBefore, livedBefore, moreOf, months, pastYear, roomy,
   remembered, startsAt, startsIn, stopPath, stops, things, values, type Stop,
 } from "@/lib/planner/derive";
 import { waits } from "@/lib/planner/places";
-import { MOST_WORDS, boardWords } from "@/lib/planner/board";
+import { gathered, seePath } from "@/lib/planner/board";
 import { BoardCanvas } from "./Board";
 import { seasonMonths } from "@/lib/planner/dates";
 import { countryOf, holidays } from "@/lib/planner/holidays";
@@ -127,7 +127,7 @@ function P2({ b }: { b: Book }) {
     "Right now, I am · what I value · how I see myself · how others see me · what I’d want said about me",
     "Everything I hope for, across my whole life",
     `My life in ${b.year + 4} · my perfect normal day · a letter from my future self`,
-    "A few words that matter · my board",
+    "What I want to see every day · my board",
     `What it already holds · my three · what I’m leaving in ${b.year - 1} · what ${b.year} is for`,
     "Back from December · an ordinary week · when it gets hard",
   ];
@@ -1103,17 +1103,18 @@ function Fridge({ b }: { b: Book }) {
   );
 }
 
-/** Part V opens on their few words: what the board is hung on. Each one becomes a piece of the board, over the page. */
-function WordsPage({ b }: { b: Book }) {
-  const words = boardWords(b);
+/** Part V opens on what they want to look at every day, a part of life at a time. All of it is on the board already, over the page. */
+function SeePage({ b }: { b: Book }) {
   return (
-    <Opener b={b} n={23} ch="c5" title="My board" big={<Spot k="words" label="My words"><Head title="A few words that matter">Three or four. One word each, for what I want my life to hold.</Head></Spot>}>
-      <Spot k="words" pen={false} label="My words" style={{ display: "flex", flexDirection: "column", marginTop: 26 }}>
-        {Array.from({ length: MOST_WORDS }, (_, i) => (
-          <div key={i} style={{ height: 96, display: "flex", alignItems: "flex-end", paddingBottom: 10, borderBottom: "1px solid rgba(60,45,30,.26)", fontSize: 46, lineHeight: 1 }}>{words[i]}</div>
+    <Opener b={b} n={23} ch="c5" title="My board" big={<Head title="What I want to see every day" style={{ marginTop: 6 }}>Everything that goes on my board, over the page.</Head>}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 13 }}>
+        {SEE.map((s) => (
+          <Spot key={s.id} k={`see.${s.id}`} label={s.name}>
+            <div style={{ fontSize: 19, lineHeight: "26px", color: "#8a4f1c" }}>{s.name}</div>
+            <Lines {...spaceIn(b, seePath(s.id))} text={gathered(b, s.id).join(" · ")} />
+          </Spot>
         ))}
-      </Spot>
-      <div style={{ ...ask, marginTop: 6 }}>Each word has a place on my board, over the page.</div>
+      </div>
     </Opener>
   );
 }
@@ -1121,16 +1122,10 @@ function WordsPage({ b }: { b: Book }) {
 /** The board, across pages 24 and 25: an open canvas (book/Board.tsx). Under it, the line Part IV ended on, and where the part is finished. */
 function BoardPage({ b, n, photos }: { b: Book; n: 24 | 25; photos: Record<string, string> }) {
   const line = current(b, "c4.sentence");
-  // The foot is the same on both pages, under where the pieces go, so the board reads as one sheet.
-  const foot: CSSProperties = { position: "absolute", left: 60, right: 56, bottom: 68, height: 52, display: "flex", flexDirection: "column", justifyContent: "flex-end" };
   return (
     <Page b={b} n={n} part={n === 24 ? "Part V · My board" : undefined} gap={10}>
-      <BoardCanvas b={b} page={n === 24 ? 0 : 1} photos={photos} />
-      <div style={foot}>
-        {n === 24
-          ? line && <div style={{ fontSize: 15.5, lineHeight: 1.35, fontStyle: "italic", color: "#5b4a36", overflowWrap: "anywhere" }}>In five years, I want to be {line}</div>
-          : <Written b={b} ch="c5" top={0} />}
-      </div>
+      <BoardCanvas b={b} page={n === 24 ? 0 : 1} photos={photos} foot={line && <div style={{ fontSize: 15.5, lineHeight: 1.35, fontStyle: "italic", color: "#5b4a36", overflowWrap: "anywhere" }}>In five years, I want to be {line}</div>} />
+      {n === 25 && <div style={{ position: "absolute", left: 60, right: 56, bottom: 68, height: 52, display: "flex", flexDirection: "column", justifyContent: "flex-end" }}><Written b={b} ch="c5" top={0} /></div>}
     </Page>
   );
 }
@@ -1227,7 +1222,7 @@ export function BookPage({ b, n, photos = {} }: { b: Book; n: number; photos?: R
     case 20: return <ScenePage b={b} />;
     case 21: return <P21 b={b} />;
     case 22: return <P22 b={b} />;
-    case 23: return <WordsPage b={b} />;
+    case 23: return <SeePage b={b} />;
     case 24: return <BoardPage b={b} n={24} photos={photos} />;
     case 25: return <BoardPage b={b} n={25} photos={photos} />;
     case 26: return <CalendarPage b={b} n={26} />;

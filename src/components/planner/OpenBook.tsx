@@ -269,7 +269,7 @@ export function OpenBook({ screen, book, photos, wide, go, toShelf, moving, fres
         {place && !moving && (
           <Slip place={place} wide={wide} acts={{
             // The board has no slip: it's made on the page. So their words lead to it, not past it to the finish box.
-            next: place?.k === "words" ? { label: "On to my board", go: () => { setOn(undefined); go("p24"); } } : next?.k === "seal" ? { label: "Seal the book", go: toSeal } : next && { label: next.k.startsWith("finish.") ? next.label.charAt(0).toUpperCase() + next.label.slice(1) : `Next: ${next.label}`, go: () => { if (next.last) update((b) => withMark(b, lastToWrite(chapterOfPage(next.page)!))); setOn(next.k); if (!shown.includes(next.page)) go(`p${next.page}`); } },
+            next: place?.k === "see.reminders" ? { label: "On to my board", go: () => { setOn(undefined); go("p24"); } } : next?.k === "seal" ? { label: "Seal the book", go: toSeal } : next && { label: next.k.startsWith("finish.") ? next.label.charAt(0).toUpperCase() + next.label.slice(1) : `Next: ${next.label}`, go: () => { if (next.last) update((b) => withMark(b, lastToWrite(chapterOfPage(next.page)!))); setOn(next.k); if (!shown.includes(next.page)) go(`p${next.page}`); } },
             finish: (ch) => { onFinish(ch); if (ch === "c1" || ch === "c2") setOn(undefined); }, close,
             toWriting: () => turn(`p${carryOn(book) ?? CHAPTERS.find((c) => !book.dry[c.id])?.pages[0] ?? LAST_PAGE}`), toContents: () => turn("contents"), toSeal,
           }} />

@@ -6,7 +6,7 @@ import { LETTERS, MOST_HOPES, MOST_OFF, branches, choices, kept, layMap, linePat
 import { bookletSides } from "./booklet.ts";
 import { coverArt, daylight } from "./covers.ts";
 import { icsFile, nextWeekday, shortDay, plannerDates, seasonDates, seasonMonths } from "./dates.ts";
-import { BOARD, addBy, addTo, boardWords, frameFor, movePiece, pieces, removePiece, wordsHidden, wordsLeft } from "./board.ts";
+import { BOARD, addPieces, changePiece, couldSee, frameFor, gather, gathered, layOut, letGo, movePiece, pieces, putBack, removePiece, seeLeft, tileSize, type Piece } from "./board.ts";
 import { couldStart, waiting, held, leaving, areaOf, milestones, strengths, aboutMe, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, roomy, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, startsAt, stopPath, stops, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts } from "./derive.ts";
 import { isHeic } from "./heic.ts";
 import { learnable } from "./learn.ts";
@@ -902,38 +902,80 @@ test("two things to leave at most, each with what it gave them", () => {
   assert.ok(placeAt("leave.0", [29])!.empty(b) && !placeAt("leave.1", [29])!.empty(b));
 });
 
-test("Part V is a few words and an open board: every word and picture is a piece that can go anywhere", () => {
-  let b = book({ "c5.words": "Body\nMind\nFreedom\nLife\nA fifth" });
-  assert.deepEqual(boardWords(b), ["Body", "Mind", "Freedom", "Life"]);
-  assert.ok(wordsLeft("Body\nMind") > 0 && wordsLeft("a\nb\nc\nd\ne") < 0 && wordsLeft("Extraordinarily long") < 0);
-  // Each word starts in a corner of its own, two to a page, before anything is saved.
-  assert.deepEqual(pieces(b).map((p) => [p.kind, p.p]), [["word", 0], ["word", 0], ["word", 1], ["word", 1]]);
-  assert.equal(b.answers["c5.board"], undefined);
-  // A picture lands by its word, on the word's page.
-  b = addBy(b, 2, { id: "k1", kind: "photo", photo: "p-1", w: 170, h: 120 });
-  const pic = pieces(b).find((p) => p.id === "k1")!;
-  const word = pieces(b).find((p) => p.kind === "word" && p.i === 2)!;
-  assert.equal(pic.p, 1);
-  assert.ok(Math.hypot(pic.x - word.x, pic.y - word.y) < 200);
-  // With the words hidden, a picture goes straight onto a page, whole.
-  const loose = pieces(addTo(b, 1, { id: "k9", kind: "photo", photo: "p-9", w: 170, h: 120 })).at(-1)!;
-  assert.equal(loose.p, 1);
-  assert.ok(loose.x > 85 && loose.x < BOARD.w - 85 && loose.y > BOARD.top && loose.y < BOARD.bottom);
-  // Moved, turned and cropped; the last one touched is on top, and nothing leaves its page or sits across the fold.
-  b = movePiece(b, "word-0", { p: 1, x: 900, y: -50, r: 365, h: 400 });
-  const top = pieces(b).at(-1)!;
-  assert.deepEqual([top.id, top.p, top.x, top.y, top.r, top.h], ["word-0", 1, BOARD.right, BOARD.top, 5, 96]);
-  b = movePiece(b, "k1", { zoom: 9, ox: -20, w: 5 });
-  assert.deepEqual([pieces(b).at(-1)!.zoom, pieces(b).at(-1)!.ox, pieces(b).at(-1)!.w], [4, 0, 44]);
-  assert.deepEqual(frameFor(4000, 3000), { w: 170, h: 128 });
-  // A picture comes off; a word only goes when it's taken off page 23, and its pictures stay.
-  assert.equal(removePiece(b, "word-0"), b);
-  assert.equal(pieces(set(b, "c5.words", "Body")).filter((p) => p.kind === "word").length, 1);
-  assert.equal(pieces(set(b, "c5.words", "Body")).filter((p) => p.kind === "photo").length, 1);
-  assert.equal(pieces(removePiece(b, "k1")).length, 4);
-  assert.ok(!wordsHidden(b) && wordsHidden(set(b, "c5.wordsHidden", true)));
+const SEEN = {
+  "c5.see.people": ["Dad telling stories", "Sunday lunch at mine", "The two of us, somewhere warm", "Friends dropping in"],
+  "c5.see.purpose": ["Arbor as my living", "Two people I like working with", "Someone using it and smiling"],
+  "c5.see.day": ["A run by the river", "Coffee on the way back", "Lunch outside", "Phones in the other room"],
+  "c5.see.body": ["Run a marathon", "Sub-18 5k", "In bed by half ten"],
+  "c5.see.list": ["A month in Japan", "The northern lights", "The whole coast path", "My own front door"],
+  "c5.see.reminders": ["Money was never the problem", "Don’t wait for more time", "A quiet head most days", "Ring Dad"],
+};
+const edges = (p: Piece) => [p.x - p.w / 2, p.y - p.h / 2, p.x + p.w / 2, p.y + p.h / 2];
+
+test("what they gather on page 23 is offered from Part IV, and is on the board already", () => {
+  let b = book({ "c4.letter.advice": "Ring Dad on Sunday. Don’t wait for more time.", "c4.weekday.morning.text": "Up early, then a run by the river and coffee on the way back.", "c4.date.people": [{ name: "Dad", rel: "" }] });
+  assert.deepEqual(couldSee(b, "reminders"), ["Ring Dad on Sunday", "Don’t wait for more time"]);
+  assert.ok(couldSee(b, "people").includes("Dad") && couldSee(b, "day").some((t) => /run by the river/.test(t)));
+  assert.deepEqual(pieces(b), []);
+  b = gather(gather(gather(b, "people", " Dad "), "people", "Dad"), "reminders", "Ring Dad on Sunday");
+  assert.deepEqual([gathered(b, "people"), pieces(b).map((p) => p.text), b.answers["c5.board"]], [["Dad"], ["Dad", "Ring Dad on Sunday"], undefined]);
+  assert.ok(seeLeft(b, "people", "x".repeat(60)) < 0 && gather(b, "people", "x".repeat(60)) === b);
+  assert.deepEqual(pieces(letGo(b, "people", "Dad")).map((p) => p.text), ["Ring Dad on Sunday"]);
   const on = (n: number) => PLACES.filter((p) => p.page === n).map((p) => p.k);
-  assert.deepEqual([on(23), on(24), on(25)], [["words"], [], ["finish.c5"]]);
+  assert.deepEqual([on(23), on(24), on(25)], [["people", "purpose", "day", "body", "list", "reminders"].map((k) => `see.${k}`), [], ["finish.c5"]]);
+});
+
+test("the board is laid out for them, however many there are: on its page, nothing over anything else", () => {
+  const photos = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `k${i}`, kind: "photo" as const, photo: `p-${i}`, ...frameFor([4000, 3000, 1000][i % 3], [3000, 4000, 1000][i % 3]) }));
+  for (const n of [0, 1, 6, 18, 38]) {
+    const all = pieces(addPieces(book(SEEN), photos(n)));
+    assert.equal(all.length, 22 + n);
+    for (const pg of [0, 1]) {
+      const on = all.filter((p) => p.p === pg).map(edges);
+      for (const [i, a] of on.entries()) {
+        assert.ok(a[0] >= 30 && a[2] <= 530 && a[1] >= 72 && a[3] <= 672, `${n}: ${a}`);
+        for (const c of on.slice(i + 1)) assert.ok(a[2] <= c[0] + 1 || c[2] <= a[0] + 1 || a[3] <= c[1] + 1 || c[3] <= a[1] + 1, `${n} overlap`);
+      }
+    }
+    for (const p of all) if (p.kind === "note") assert.ok(tileSize(p.text!, p.w, p.h) >= (n > 20 ? 8 : 11), `${n}: ${p.text}`);
+  }
+  assert.equal(pieces(book({ "c5.see.people": ["Dad"] }))[0].h, 230);
+});
+
+test("once they've placed something by hand, nothing on the board moves unless they ask", () => {
+  let b = book(SEEN);
+  const id = (t: string) => pieces(b).find((p) => p.text === t)!.id;
+  const at = (x: Book) => new Map(pieces(x).map((p) => [p.id, [p.p, p.x, p.y, p.w, p.h, p.r].join()]));
+  // A photo in a tile keeps the tile's place, and its words.
+  const was = at(b);
+  b = changePiece(b, id("Ring Dad"), { kind: "photo", photo: "p-1", a: 0.75 });
+  assert.deepEqual(at(b), was);
+  // Moved, turned, cropped; the last one touched is on top, and nothing leaves its page.
+  b = movePiece(b, id("Lunch outside"), { p: 1, x: 900, y: -50, r: 365 });
+  const top = pieces(b).at(-1)!;
+  assert.deepEqual([top.text, top.p, top.x, top.y, top.r], ["Lunch outside", 1, BOARD.right, BOARD.top, 5]);
+  const placed = at(b);
+  const more = gather(addPieces(b, [{ id: "k1", kind: "photo", photo: "p-2", ...frameFor(4000, 3000) }]), "body", "Surfing");
+  assert.equal(pieces(more).length, 24);
+  for (const [k, v] of placed) assert.equal(at(more).get(k), v);
+  assert.deepEqual([pieces(changePiece(more, "k1", { zoom: 9, ox: -20 })).find((p) => p.id === "k1")!].map((p) => [p.zoom, p.ox]), [[4, 0]]);
+  // Laid out again if they ask, and put back if they'd rather.
+  const tidy = layOut(more);
+  assert.notDeepEqual(at(tidy), at(more));
+  assert.deepEqual(pieces(layOut(tidy)), pieces(tidy));
+  assert.deepEqual(at(putBack(tidy, more)), at(more));
+  // Off the board is off page 23. Let go on page 23, it's off the board, unless there's a photo in it.
+  const off = removePiece(b, id("Sub-18 5k"));
+  assert.ok(!gathered(off, "body").includes("Sub-18 5k") && pieces(off).length === 21);
+  assert.equal(pieces(letGo(b, "day", "Lunch outside")).length, 21);
+  assert.equal(pieces(letGo(b, "reminders", "Ring Dad")).length, 22);
+});
+
+test("a board from before keeps its photos and tiles where they were", () => {
+  const old = [{ id: "word-0", kind: "word", i: 0, p: 0, x: 90, y: 90, w: 0, h: 34, r: 0 }, { id: "k1", kind: "photo", photo: "p-1", p: 0, x: 200, y: 300, w: 170, h: 120, r: 4 }, { id: "k2", kind: "note", text: "Slow mornings", colour: "sage", p: 1, x: 300, y: 200, w: 130, h: 96, r: 0 }];
+  const b = book({ "c5.words": "Body\nMind", "c5.board": old });
+  assert.deepEqual(pieces(b), old.slice(1));
+  assert.deepEqual(pieces(gather(b, "people", "Dad")).slice(0, 2), old.slice(1));
 });
 
 test("what they'll have reached by each season check-in goes into the calendar with it", () => {

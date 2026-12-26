@@ -303,10 +303,10 @@ After the chapter:
 
 > **26 December, evening: seven parts.** The book now narrows step by step: III What I want from life (everything they hope for, on the
 > eight parts of life), IV Five years from now (my life in 2031, one
-> ordinary day in it, a letter back), V My board (their own few words, and
-> pictures for each), VI This year (the calendar, three from the map, Leave in 2026), VII Working back (to a week). Parts
+> ordinary day in it, a letter back), V My board (twenty things or more to see
+> every day, and their photos), VI This year (the calendar, three from the map, Leave in 2026), VII Working back (to a week). Parts
 > III, IV and V are built in that shape, and so is VI. VII still holds the old pages (working back, my week, the
-> hard days, into the year) until each is reviewed. Answers live under their part: `c3.life.<area>`, `c4.date`, `c4.scene`, `c5.words`,
+> hard days, into the year) until each is reviewed. Answers live under their part: `c3.life.<area>`, `c4.date`, `c4.scene`, `c5.see.<part>`,
 > `c5.board`, `c6.three`, `c6.plan`, `c6.leave`, `c7.plan`, `c7.first`.
 >
 > **Part III, what I want from life (rebuilt 26 Dec, Vince).** Pages 18 and 19, one map across both. It was called My life, with
@@ -379,12 +379,16 @@ After the chapter:
 > nothing shows them. Two pages came
 > out, so every page after 21 moved, and an older book's bookmark moves with its page (`BOOK_VERSION` 2).
 >
-> **Part V, the board.** Page 23 is three or four words that matter to them (their Part II values are offered). Pages
-> 24–25 are one open canvas (`lib/planner/board.ts`, `book/Board.tsx`): each word is a piece, and so is each picture
-> (their own photo, or a few words on a coloured tile). Pressing a word adds a picture beside it. Any piece can be
-> dragged anywhere, over the fold too but never across it, resized, turned, and a photo moved and brought closer in its
-> frame. The last piece touched lies on top. The words can be hidden, and then
-> pictures are added from the top of the page instead. On a phone it's the open book close up, as the map is (Vince, 26 Dec).
+> **Part V, the board (rebuilt 26 Dec, Vince: "a lot more than just 8 photos").** Page 23 is "What I want to see every
+> day": people, purpose, my day, body, bucket list and reminders, as many in each as its lines hold (`c5.see.<part>`). Each
+> slip offers what they've already written in Parts III and IV (`couldSee`), and takes their own. Pages 24–25 are one open
+> collage (`lib/planner/board.ts`, `book/Board.tsx`), never blank: everything gathered is on it already as a tile of its
+> own words. Press a tile to put a photo in its frame, or leave it as words. "Add photos" takes many at once. Until they
+> place something by hand the board lays itself out again as things come and go (`c5.laid`); after that nothing moves
+> unless they press "Lay it out for me", which can be put back. Any piece can be dragged anywhere, over the fold too but
+> never across it, resized, turned, and a photo moved and brought closer in its frame. The last piece touched lies on top.
+> Taking a tile off takes it off page 23. The few big words (`c5.words`) are gone; an older board keeps its photos and
+> tiles where they were. On a phone it's the open book close up, as the map is (Vince, 26 Dec).
 > A drag there slides the book, so a piece is pressed first to pick it up, and then dragging moves it. Held at the side of the
 > screen, it takes the book along and over the fold. There is no back of the board and no "doing the
 > work" tiles. A photo search (Pexels) is agreed but not built: it needs an API key, a server route and credits.
@@ -667,8 +671,8 @@ A multiple of 4, so it folds into a booklet. A test holds it to that.
 | 20 | `Page11` | **Part IV opens:** my life in 2031 if the years go the way I hope: purpose, and people, with how old everyone is and what I don't want to leave until later |
 | 21 | (none yet) | My body and my bucket list, then my perfect normal day, with the part that could start this year ringed |
 | 22 | `Page14` | A letter from my future self; "So in five years, I want to be…", written last; "Part IV written" |
-| 23 | (none yet) | **Part V, My board:** a few words that matter |
-| 24–25 | (none yet) | The board, an open canvas; the five-year line; "Part V written" |
+| 23 | (none yet) | **Part V, My board:** what I want to see every day, by part of life |
+| 24–25 | (none yet) | The board, a collage across both pages; the five-year line; "Part V written" |
 | 26–27 | (none yet) | **Part VI, This year:** what the year already holds, and where there's room, with what I didn't want to leave until later given a day |
 | 28 | (none yet) | My three for 2027, from the map: the most important first, why this year, and the month each starts in |
 | 29 | (none yet) | Leave in 2026, what 2027 is for, "Part VI written" |
