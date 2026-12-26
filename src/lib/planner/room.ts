@@ -111,6 +111,17 @@ export function beside(was: string, now: string, s: Space): [string, string] {
   return [shorten(was, (t) => toEdge(`${t} ${kept}`, s) >= 0), kept];
 }
 
+/** A few names in bubbles, side by side: the biggest writing that keeps them to two rows. */
+export const BUBBLE = { w: 435, pad: 12, gap: 8 };
+export function bubbled(names: string[]): number {
+  const all = [16.5, 15, 13.5, 12];
+  const rows = (font: number) => names.reduce(([n, x], t) => {
+    const w = (lay(t, Infinity).most * font) / 0.985 + BUBBLE.pad * 2 + 3;
+    return x && x + BUBBLE.gap + w > BUBBLE.w ? [n + 1, w] : [n, x ? x + BUBBLE.gap + w : w];
+  }, [1, 0])[0];
+  return all.find((font) => rows(font) <= 2) ?? all.at(-1)!;
+}
+
 // ---------- the spaces
 
 export const GOAL: Space = { w: 310, size: 18 };
@@ -168,8 +179,8 @@ const SPACES: [RegExp, Space][] = [
   [/^c2\.known\.how$/, { w: 443, n: 3, most: 160 }], // it can become a goal
   [/^c2\.known\./, { w: 443, n: 3, size: 20, line: 32, most: 240 }],
 
-  [/^c4\.scene\.see$/, { w: 435, n: 4 }],
-  [/^c4\.scene\./, { w: 435, n: 3 }],
+  [/^c4\.scene\.see$/, { w: 435, n: 3 }],
+  [/^c4\.scene\./, { w: 435, n: 2 }],
   [/^c4\.sentence$/, { w: 443, n: 2, size: 24, line: 36, most: 240 }],
   [/^c4\.weekday\./, { w: 367, n: 4 }],
   [/^c4\.later$/, { w: 435, most: 160 }], // it can become a goal

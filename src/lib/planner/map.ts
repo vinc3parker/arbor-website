@@ -1,4 +1,4 @@
-import { current, isDry, set, type Book } from "./book.ts";
+import { current, isDry, list, set, type Book } from "./book.ts";
 import { MAP } from "./content.ts";
 import { lay, shorten } from "./room.ts";
 
@@ -60,6 +60,20 @@ export function kept(was: Hope[], at: At, t: string): Hope[] {
 export interface Choice { title: string; label: string; off: Choice[] }
 export const choices = (b: Book, i: number): Choice[] =>
   branches(b, i).map((h) => ({ title: h.t, label: h.t, off: h.off.map((o) => ({ title: `${h.t}: ${o.t}`, label: o.t, off: [] })) }));
+
+/** How many of them can have happened in the life they picture on page 20. Any more and it's the whole map again. */
+export const MOST_GOT = 4;
+/** One of those: `name` is what it's called on the page, and `i` the part of life it's from, or -1 if it's gone from the map. */
+export interface Got { title: string; name: string; i: number }
+export function pictured(b: Book): Got[] {
+  const every = MAP.flatMap((_, i) => choices(b, i).flatMap((h) => [h, ...h.off]).map((h) => ({ ...h, i })));
+  return list<string>(b, "c4.scene.got").slice(0, MOST_GOT).map((title) => {
+    const on = every.find((h) => h.title === title);
+    return { title, name: title.length <= LETTERS.hope ? title : on?.label ?? title, i: on?.i ?? -1 };
+  });
+}
+/** Whether there's anything on the map to choose from. */
+export const mapped = (b: Book): boolean => MAP.some((_, i) => choices(b, i).length > 0);
 
 // ---------- where it all goes
 

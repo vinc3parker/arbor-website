@@ -1,6 +1,7 @@
 import { CHAPTER_IDS, canSeal, chapterOpen, current, type Book, type ChapterId } from "./book.ts";
 import { AREAS5, CHAPTERS, LITTLE_PARTS, MAP, SCENE, WEEKDAY, mapRows } from "./content.ts";
 import { cameBefore, MONTH_NAMES, goals, heldIn, knownBefore, leaving, listedBefore, livedBefore, months, roomy, startsAt, stopPath, stops, values, type Stop } from "./derive.ts";
+import { mapped } from "./map.ts";
 
 // Every place to write in the book, in the order they come (docs/arbor-year.md §3). The pages draw them (book/Pages.tsx),
 // and tapping one brings a slip with what it needs (Fill.tsx).
@@ -97,6 +98,8 @@ export const PLACES: Place[] = [
   // Part IV pictures it: how old they'll all be, the life it is by then, one ordinary day in it, and a letter back from there.
   { k: "date", page: 20, label: "how old we’ll all be", empty: none("c4.date.myAge", "c4.date.people") },
   { k: "later", page: 20, label: "what not to leave", empty: none("c4.later") },
+  // Hopes from the map, so there's a life to be in before they're asked where they are. With nothing on it, there's nothing to choose.
+  { k: "got", page: 20, label: "what’s happened", empty: (b) => mapped(b) && none("c4.scene.got")(b) },
   ...SCENE.map((s): Place => ({ k: `scene.${s.id}`, page: 20, label: s.next, empty: none(`c4.scene.${s.id}`) })),
   ...WEEKDAY.map((w, i): Place => ({ k: `weekday.${w.id}`, page: 21, label: i ? w.label.toLowerCase() : "the Tuesday", empty: none(`c4.weekday.${w.id}.text`) })),
   { k: "letter", page: 22, label: "the letter", empty: none("c4.letter.body", "c4.letter.place") },

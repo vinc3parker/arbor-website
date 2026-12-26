@@ -10,7 +10,8 @@ import { MOST_WORDS, boardWords } from "@/lib/planner/board";
 import { BoardCanvas } from "./Board";
 import { seasonMonths } from "@/lib/planner/dates";
 import { countryOf, holidays } from "@/lib/planner/holidays";
-import { HELD, LEAVE, STOP, MONTH, beside, clip, cut, heldLine, linesOf, monthWide, sized, spaceIn, type Space } from "@/lib/planner/room";
+import { BUBBLE, HELD, LEAVE, STOP, MONTH, beside, bubbled, clip, cut, heldLine, linesOf, monthWide, sized, spaceIn, type Space } from "@/lib/planner/room";
+import { pictured } from "@/lib/planner/map";
 import { YearRing } from "../YearRing";
 import { Band } from "./Band";
 import { GRID_W, LETTERS, MonthGrid, NameRing } from "./Calendar";
@@ -633,14 +634,32 @@ function P17({ b }: { b: Book }) {
 
 const drawn: CSSProperties = { position: "absolute", left: 0, top: 0, pointerEvents: "none" };
 
+/** The few hopes from the map that have happened by then, in bubbles, as they are there. With none, it's lines to write them on. */
+function Happened({ b }: { b: Book }) {
+  const { narrow } = useContext(PageCtx);
+  const got = pictured(b);
+  const line = <div style={{ height: 27, borderBottom: "1px solid rgba(60,45,30,.24)" }} />;
+  return (
+    <Spot k="got" label="What’s happened by then, from my map">
+      <Ask q="What’s happened by then, from my map">
+        <div style={{ minHeight: narrow ? undefined : 66, display: got.length ? "flex" : undefined, flexWrap: "wrap", alignContent: "flex-start", gap: `7px ${BUBBLE.gap}px`, paddingTop: got.length ? 4 : 0 }}>
+          {got.map((g) => <span key={g.title} style={{ boxSizing: "border-box", maxWidth: "100%", padding: `0 ${BUBBLE.pad}px`, border: "1.4px solid #8a4f1c", borderRadius: 999, fontSize: narrow ? 16.5 : bubbled(got.map((x) => x.name)), lineHeight: "24px", fontStyle: "italic", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{g.name}</span>)}
+          {!got.length && <>{line}{line}</>}
+        </div>
+      </Ask>
+    </Spot>
+  );
+}
+
 /** Part IV opens on the life they're picturing: how old they'll all be, then where they are if the years go the way they hope. The Tuesday on the page opposite is a day in it. */
 function ScenePage({ b }: { b: Book }) {
   return (
     <Page b={b} n={20} opens={["c4", "Five years from now"]} gap={0} pad="0 60px 40px 64px">
       <Ages b={b} />
       <div style={{ marginTop: 12 }}><Line1 b={b} k="later" path="c4.later" q="What I don’t want to leave until later with them" /></div>
-      <Head title={`My life in ${b.year + 4}`} style={{ margin: "26px 0 12px" }}>If the next five years go the way I hope.</Head>
-      <div style={{ display: "flex", flexDirection: "column", gap: 13 }}>
+      <Head title={`My life in ${b.year + 4}`} style={{ margin: "24px 0 10px" }}>If the next five years go the way I hope.</Head>
+      <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
+        <Happened b={b} />
         {SCENE.map((s) => <Line1 key={s.id} b={b} k={`scene.${s.id}`} path={`c4.scene.${s.id}`} q={s.label} />)}
       </div>
     </Page>

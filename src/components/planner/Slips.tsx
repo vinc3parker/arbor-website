@@ -12,7 +12,7 @@ import {
   shortLabel, startsIn, stopPath, stops, things, valueOptions, values, waiting, withMoment, type Goal, type Held, type Leaving, type Month, type Remembered, type Stop,
 } from "@/lib/planner/derive";
 import { MOST_WORDS, wordsLeft } from "@/lib/planner/board";
-import { choices, type Choice } from "@/lib/planner/map";
+import { MOST_GOT, choices, pictured, type Choice } from "@/lib/planner/map";
 import { PLACES, chapterOfPage, finishes, headLeft } from "@/lib/planner/places";
 import { HELD, LEAVE, PERSON, VALUE, clip, forDay, heldLeft, left, leftAt, spaceFor, type Space } from "@/lib/planner/room";
 import { LETTERS, NameRing, daysIn, lead } from "./book/Calendar";
@@ -475,22 +475,83 @@ function LaterSlip() {
   );
 }
 
+const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+
+/** The whole map to choose from, a part of life to a row. Any they've chosen that aren't on it any more come last, so they can be put back. */
+interface Area { name: string; tag: string; from: Choice[] }
+function mapAreas(b: Book, chosen: string[]): Area[] {
+  const areas: Area[] = [...mapRows(18), ...mapRows(19)].map((i) => ({ name: MAP[i].name, tag: MAP[i].tag, from: choices(b, i) })).filter((a) => a.from.length);
+  const every = new Set(areas.flatMap((a) => a.from.flatMap((h) => [h, ...h.off])).map((h) => h.title));
+  const gone = chosen.filter((t) => !every.has(t));
+  return gone.length ? [...areas, { name: "Also", tag: "", from: gone.map((t) => ({ title: t, label: t, off: [] })) }] : areas;
+}
+const NoMap = () => <Note>These come from your map. Write a hope or two on pages 18 and 19 first.</Note>;
+
+function MapRows({ areas, one }: { areas: Area[]; one: (h: Choice, tag: string) => ReactNode }) {
+  return (
+    <div>
+      {areas.map((a) => (
+        <div key={a.name} className="pl-area">
+          <span>{a.name}</span>
+          <div role="group" aria-label={a.name}>
+            {a.from.map((h) => (h.off.length ? <div key={h.title} className="pl-offs">{one(h, a.tag)}<div>{h.off.map((x) => one(x, a.tag))}</div></div> : one(h, a.tag)))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Which of their hopes have happened in the life they're picturing. Only a press each: it's what they'll picture it from. */
+function GotSlip() {
+  const { book, update } = useBook();
+  const got = pictured(book);
+  const [was] = useState(() => new Set(got.map((g) => g.title)));
+  if (isDry(book, "c4.scene.got")) return <div className="pl-line"><span className="pl-flabel">What’s happened by then</span>{got.map((g) => <div key={g.title} className="pl-dry">{g.title}</div>)}</div>;
+  const areas = mapAreas(book, got.map((g) => g.title));
+  if (!areas.length) return <NoMap />;
+  const full = got.length >= MOST_GOT;
+  const press = (title: string) => update((b) => { const now = pictured(b).map((g) => g.title); return set(b, "c4.scene.got", now.includes(title) ? now.filter((t) => t !== title) : [...now, title].slice(0, MOST_GOT)); });
+  return (
+    <>
+      <div className="pl-line">
+        <div className="pl-slipfor" style={{ textWrap: "balance" }}>It’s December {book.year + 4}, and it went the way you hoped. Which of these have happened?</div>
+        <p className="pl-slipnote" aria-live="polite">{full ? `That’s ${COUNT[MOST_GOT]}. Press one to take it out.` : got.length ? `Up to ${COUNT[MOST_GOT]}. ${MOST_GOT - got.length} left.` : `Up to ${COUNT[MOST_GOT]}, the ones you’d most like to be living.`}</p>
+      </div>
+      <MapRows areas={areas} one={(h) => {
+        const on = got.some((g) => g.title === h.title);
+        return <button key={h.title} type="button" className="pl-hope" aria-label={h.title === h.label ? undefined : h.title} aria-pressed={on} disabled={!on && full} onClick={() => press(h.title)}><i>{h.label}{on && <NameRing fresh={!was.has(h.title)} style={{ height: "calc(100% + 5px)" }} />}</i></button>;
+      }} />
+    </>
+  );
+}
+
 /** The life they're picturing, a question at a time, so there's somewhere for the Tuesday to be. */
 function SceneSlip({ at }: { at: string }) {
   const { book } = useBook();
   const path = `c4.scene.${at}`;
   switch (at) {
-    case "see": return <Say path={path} label={`Imagine it’s December ${book.year + 4}, and the last five years went the way you hoped. Where are you, and who’s with you?`} told={<Note>Not perfect. Just a life you wouldn’t swap.</Note>} lines={3} ideas={["I’m in…", "I’m with…", "Outside…"]} />;
+    case "see": {
+      const got = pictured(book).map((g) => g.name);
+      const ideas = ["I’m in…", "I’m with…", "Outside…"];
+      return got.length
+        ? <Say path={path} label={`So you’re there, in December ${book.year + 4}. Where are you, and who’s with you?`} told={<Told on="By now, these have happened" lines={got} />} lines={3} ideas={ideas} />
+        : <Say path={path} label={`Imagine it’s December ${book.year + 4}, and the last five years went the way you hoped. Where are you, and who’s with you?`} told={<Note>Not perfect. Just a life you wouldn’t swap.</Note>} lines={3} ideas={ideas} />;
+    }
     case "time": return <Say path={path} label="What do you finally have time for?" lines={2} ideas={["Long…", "Seeing…", "Doing nothing…"]} />;
     default: return <Say path={path} label="What have you stopped worrying about?" told={<Told on="On page 8 you said this wore you down" lines={things(current(book, "c1.wore.what"))} />} lines={2} />;
   }
 }
 
-/** What each part of the day leans on: the page opposite, and for the daytime what they hope for in their work, from the map. */
+/** What each part of the day leans on: the page opposite, and for the daytime the work they said has happened, or hope for on the map. */
 function leansOn(b: Book, at: string): [string, string[]] {
   switch (at) {
     case "morning": return ["You pictured", wrote(b, "c4.scene.see")];
-    case "daytime": return ["On your map, for work", choices(b, MAP.findIndex((m) => m.id === "purpose")).map((h) => h.title)];
+    case "daytime": {
+      const work = MAP.findIndex((m) => m.id === "purpose");
+      const got = pictured(b).filter((g) => g.i === work).map((g) => g.name);
+      return got.length ? ["By then, this has happened", got] : ["On your map, for work", choices(b, work).map((h) => h.title)];
+    }
     case "evening": return ["You said you finally have time for", wrote(b, "c4.scene.time")];
     default: return ["You’ve stopped worrying about", wrote(b, "c4.scene.worry")];
   }
@@ -538,8 +599,6 @@ function WorkSlip() {
 
 // ---------- Part VI
 
-const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
-
 /**
  * Their three for this year, from the whole map, a part of life to a row. They're asked for one at a time, so the first is
  * the one that matters most.
@@ -549,16 +608,17 @@ function ThreeSlip() {
   const three = goals(book);
   const [was] = useState(() => new Set(three.map((g) => g.title)));
   if (isDry(book, "c6.three")) return <div className="pl-line"><span className="pl-flabel">Your three</span>{three.map((g) => <div key={g.title} className="pl-dry">{g.title}</div>)}</div>;
-  // In the order the map has them. One that isn't on it any more is still among their three, so it can be put back.
-  const areas = [...mapRows(18), ...mapRows(19)].map((i) => ({ name: MAP[i].name as string, tag: MAP[i].tag as string, from: choices(book, i) })).filter((a) => a.from.length);
-  const every = areas.flatMap((a) => a.from.flatMap((h) => [h, ...h.off]));
-  const gone = three.filter((g) => !every.some((h) => h.title === g.title));
-  if (gone.length) areas.push({ name: "Also", tag: "", from: gone.map((g) => ({ title: g.title, label: g.title, off: [] })) });
-  if (!areas.length) return <Note>These come from your map. Write a hope or two on pages 18 and 19 first.</Note>;
+  const map = mapAreas(book, three.map((g) => g.title));
+  if (!map.length) return <NoMap />;
+  const every = map.flatMap((a) => a.from.flatMap((h) => [h, ...h.off]));
+  // The ones they pictured by then come first, so it's which part of that life starts this year. The rest of the map is under them.
+  const got = pictured(book).filter((g) => every.some((h) => h.title === g.title));
+  const isGot = (h: Choice) => got.some((g) => g.title === h.title);
+  const areas = map.map((a) => ({ ...a, from: a.from.flatMap((h) => { const off = h.off.filter((o) => !isGot(o)); return isGot(h) ? off.map((o) => ({ ...o, label: o.title })) : [{ ...h, off }]; }) })).filter((a) => a.from.length);
   const at = (title: string) => three.findIndex((g) => g.title === title);
   const rooms = roomy(book).length;
   const five = wrote(book, "c4.sentence");
-  const rest = new Set([...every, ...gone].map((h) => h.title)).size - three.length;
+  const rest = new Set(every.map((h) => h.title)).size - three.length;
   const full = three.length >= 3 || (!rest && three.length > 0);
   const ask = full ? `That’s your ${COUNT[three.length]}.${rest ? " The rest stay on your map." : ""}`
     : [`If only one of these moved in ${book.year}, which would you want it to be?`, "And after that, which would you pick next?", `A third, if there’s room.${rooms ? ` You ringed ${COUNT[rooms]} ${rooms > 1 ? "months that have" : "month that has"} some.` : ""}`][three.length];
@@ -570,18 +630,15 @@ function ThreeSlip() {
   return (
     <>
       <div className="pl-slipfor pl-asking" aria-live="polite">{ask}</div>
-      {/* One at a time, so the map has the room. */}
-      {!full && (three.length || !five.length ? <Told on="On page 15 you said you’d do this differently" lines={wrote(book, "c2.known.how")} /> : <Told on="In five years, you said you want to be" lines={five} />)}
-      <div>
-        {areas.map((a) => (
-          <div key={a.name} className="pl-area">
-            <span>{a.name}</span>
-            <div role="group" aria-label={a.name}>
-              {a.from.map((h) => (h.off.length ? <div key={h.title} className="pl-offs">{one(h, a.tag)}<div>{h.off.map((x) => one(x, a.tag))}</div></div> : one(h, a.tag)))}
-            </div>
-          </div>
-        ))}
-      </div>
+      {/* What they pictured says it best. Without it, a line they wrote, one at a time so the map has the room. */}
+      {!full && !got.length && (three.length || !five.length ? <Told on="On page 15 you said you’d do this differently" lines={wrote(book, "c2.known.how")} /> : <Told on="In five years, you said you want to be" lines={five} />)}
+      {got.length > 0 && (
+        <div className="pl-area pl-gots">
+          <span>In your life in {book.year + 4}</span>
+          <div role="group" aria-label={`In your life in ${book.year + 4}`}>{got.map((g) => one({ title: g.title, label: g.name, off: [] }, MAP[g.i]?.tag ?? ""))}</div>
+        </div>
+      )}
+      <MapRows areas={areas} one={one} />
     </>
   );
 }
@@ -1023,6 +1080,7 @@ function Body({ k }: { k: string }) {
     case "sentence": return <Head ch="c4" />;
     case "date": return <DateSlip />;
     case "later": return <LaterSlip />;
+    case "got": return <GotSlip />;
     case "scene": return <SceneSlip at={at} />;
     case "weekday": return <TuesdaySlip at={at} />;
     case "was": return <Say path={`c4.weekday.${at}.text`} label={WEEKDAY.find((w) => w.id === at)!.q} lines={4} ideas={TUESDAY[at]} />;

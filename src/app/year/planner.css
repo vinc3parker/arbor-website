@@ -397,6 +397,9 @@ button.pl-branch { cursor: text; border-radius: 2px; }
 .pl-slip .pl-hope:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; border-radius: 2px; }
 .pl-slip[data-side="foot"] .pl-hope { padding: 9px 0; }
 .pl-slip[data-side="foot"] .pl-area > span { line-height: 42px; }
+.pl-slip .pl-area.pl-gots { border-top: 0; margin-bottom: -10px; }
+.pl-slip .pl-area.pl-gots > span { line-height: 18px; padding-top: 4px; text-wrap: balance; }
+.pl-slip[data-side="foot"] .pl-area.pl-gots > span { padding-top: 12px; }
 /* something they said earlier, above the line that leans on it */
 .pl-told em { display: block; text-wrap: balance; margin-top: 1px; font-family: var(--font-newsreader), Newsreader, Georgia, serif; font-size: 17px; line-height: 23px; color: var(--ink); overflow-wrap: anywhere; }
 .pl-held-one { display: flex; align-items: baseline; gap: 12px; }
