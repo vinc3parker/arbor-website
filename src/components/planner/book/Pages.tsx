@@ -128,7 +128,7 @@ function P2({ b }: { b: Book }) {
     "Everything I hope for, across my whole life",
     `My life in ${b.year + 4} · my perfect normal day · a letter from my future self`,
     "The four things I value most · my board",
-    `What it already holds · my three non-negotiables · what I’m leaving in ${b.year - 1} · what ${b.year} is for`,
+    `What it already holds · my three non-negotiables · what I’m leaving in ${b.year - 1}`,
     "Back from December · an ordinary week · when it gets hard",
   ];
   return (
@@ -264,17 +264,6 @@ function Ask({ q, children, style }: { q: ReactNode; children: ReactNode; style?
 function Two({ children, gap = "8px 15px" }: { children: ReactNode; gap?: string }) {
   const { narrow } = useContext(PageCtx);
   return <div style={{ display: "grid", gridTemplateColumns: narrow ? "minmax(0,1fr)" : "minmax(0,1fr) minmax(0,1fr)", gap }}>{children}</div>;
-}
-
-/** A short prompt with its line beside it, or under it on a phone. */
-function Row({ q, children, w = 118 }: { q: ReactNode; children: ReactNode; w?: number }) {
-  const { narrow } = useContext(PageCtx);
-  return (
-    <div style={{ display: "flex", flexDirection: narrow ? "column" : "row", gap: narrow ? 0 : 8 }}>
-      <span style={{ ...ask, flex: "none", width: narrow ? undefined : w, lineHeight: narrow ? 1.3 : "26px", whiteSpace: narrow ? undefined : "nowrap" }}>{q}</span>
-      <div style={{ flex: 1, minWidth: 0 }}>{children}</div>
-    </div>
-  );
 }
 
 /** Printed choices, with a ring drawn round theirs. */
@@ -994,33 +983,25 @@ function LeftBehind({ b, i }: { b: Book; i: number }) {
   const t = leaving(b)[i]?.t ?? "";
   const [was] = useState(t);
   return (
-    <Spot k={`leave.${i}`} label={t || "Something to leave behind"} style={{ marginTop: i ? 20 : 10 }}>
-      <div style={{ display: "flex", alignItems: "flex-end", minHeight: 36, paddingBottom: 4, borderBottom: "1.5px solid #8a4f1c", fontSize: narrow ? 20 : sized(t, LEAVE)[0], lineHeight: 1.25, fontStyle: "italic", color: "#4d3f30" }}>
+    <Spot k={`leave.${i}`} label={t || "Something to leave behind"} style={{ marginTop: i ? 30 : 18 }}>
+      <div style={{ display: "flex", alignItems: "flex-end", minHeight: 46, paddingBottom: 5, borderBottom: "1.5px solid #8a4f1c", fontSize: narrow ? 24 : sized(t, { ...LEAVE, size: 28 })[0], lineHeight: 1.25, fontStyle: "italic", color: "#4d3f30" }}>
         {t && <span style={{ position: "relative", display: "inline-block", overflowWrap: "anywhere", textDecoration: narrow ? "line-through #8a4f1c" : undefined }}>
           {narrow ? t : clip(t, LEAVE)}
           {!narrow && <svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true" key={t} className={was === t ? undefined : "pl-inked"} style={{ position: "absolute", left: -4, top: 0, width: "calc(100% + 8px)", height: "100%", overflow: "visible" }}><path d="M0 14C18 11 34 15.5 52 12.5C70 10 84 14 100 11.5" fill="none" stroke="#8a4f1c" strokeWidth={1.7} strokeLinecap="round" vectorEffect="non-scaling-stroke" /></svg>}
         </span>}
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 3, paddingTop: 4 }}>
-        <Row q="What it gave me" w={114}><Put b={b} path={`c6.leave.${i}.gave`} /></Row>
-        <Row q="So instead, I’ll" w={114}><Put b={b} path={`c6.leave.${i}.instead`} /></Row>
-      </div>
+      {([["gave", "What it gave me"], ["instead", "So instead, I’ll"]] as const).map(([k, q]) => <div key={k} style={{ marginTop: 18 }}><div style={{ ...ask, fontSize: 16 }}>{q}</div><Put b={b} path={`c6.leave.${i}.${k}`} /></div>)}
     </Spot>
   );
 }
 
 /** Part VI ends here: what makes room for their three, then the whole year in a line. */
 function LeavePage({ b }: { b: Book }) {
-  const { narrow } = useContext(PageCtx);
   return (
     <Page b={b} n={31} part="Part VI · This year" gap={0}>
       <Head title={`Leave in ${b.year - 1}`} style={{ marginTop: 8 }}>One thing, to make room for my three.</Head>
       <LeftBehind b={b} i={0} />
       {leaving(b)[1]?.t && <LeftBehind b={b} i={1} />}
-      <Spot k="yearFor" label={`${b.year} is for`} style={{ margin: narrow ? "56px 0 40px" : leaving(b)[1]?.t ? "44px 0 24px" : "96px 0 24px" }}>
-        <div style={{ fontSize: 33, lineHeight: 1.2 }}>{b.year} is for</div>
-        <Put b={b} path="c6.yearFor" {...(narrow && { size: 22 })} />
-      </Spot>
       <Written b={b} ch="c6" />
     </Page>
   );
@@ -1088,13 +1069,11 @@ function HardDays({ b }: { b: Book }) {
   );
 }
 
-/** The sheet for the fridge: what the year is for, their three, where each goes in a week, and the least they'll do on a bad one. It's printed on its own, not bound in. */
+/** The sheet for the fridge: their three, where each goes in a week, and the least they'll do on a bad one. It's printed on its own, not bound in. */
 function Fridge({ b }: { b: Book }) {
   return (
     <Page b={b} n={0} noHead gap={14} pad="52px 56px 40px 60px">
-      <div style={{ fontSize: 17, color: "#7a6850" }}>{b.year} is for</div>
-      <Put b={b} path="c6.yearFor" />
-      <div style={{ ...rule, paddingTop: 10, fontSize: 17, color: "#7a6850" }}>My three non-negotiables</div>
+      <div style={{ fontSize: 25, lineHeight: "32px" }}>My three non-negotiables for {b.year}</div>
       {[0, 1, 2].map((i) => (
         <div key={i} style={i ? { ...rule, paddingTop: 10 } : undefined}>
           <div style={{ display: "flex" }}><GoalLine b={b} i={i} size={21} /></div>
@@ -1183,22 +1162,15 @@ function Press({ onSeal }: { onSeal?: () => void }) {
   );
 }
 
-/** The last page: what the year is for, in their words, and the seal under it. In the open book it's sealed and closed from here. */
+/** The last page, and the seal on it. In the open book it's sealed and closed from here. */
 function SealPage({ b }: { b: Book }) {
   const { narrow, live, seal, close } = useContext(PageCtx);
-  const isFor = current(b, "c6.yearFor").trim();
-  const [size, line] = narrow ? [28, 34] : sized(isFor, { w: 420, n: 3, size: 33, line: 41 });
   const round: CSSProperties = { marginTop: narrow ? 30 : 44, flex: "none", width: 210, height: 210, borderRadius: "50%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" };
   const under: CSSProperties = { fontSize: 18, lineHeight: 1.5, marginTop: narrow ? 26 : 34, maxWidth: 370, textWrap: "balance" };
   const again = <div style={under}>Open it again in March, September and December, and see where you said you’d be.</div>;
   return (
     <Page b={b} n={39} noHead gap={0} pad="104px 60px 40px" style={{ alignItems: "center", textAlign: "center" }}>
-      {isFor ? (
-        <>
-          <div style={{ fontSize: 19, lineHeight: 1.3, color: "#7a6850" }}>{b.year} is for</div>
-          <div style={{ fontSize: size, lineHeight: `${line}px`, fontStyle: "italic", marginTop: 6, maxWidth: 420, textWrap: "balance", overflowWrap: "anywhere" }}>{isFor}</div>
-        </>
-      ) : <div style={{ fontSize: 30, lineHeight: 1.2, textWrap: "balance" }}>{b.sealedAt ? "This book is finished" : `The last page of ${b.title}`}</div>}
+      <div style={{ fontSize: 30, lineHeight: 1.2, textWrap: "balance" }}>{b.sealedAt ? "This book is finished" : `The last page of ${b.title}`}</div>
       {b.sealedAt ? (
         <>
           <div className="pl-sealed" style={{ ...round, background: "radial-gradient(circle at 35% 30%,#4f6e55,#2f4a35 55%,#1d3024)", color: "#efe2c4", boxShadow: "inset 0 0 0 5px rgba(239,226,196,.25)" }}>

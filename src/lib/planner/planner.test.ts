@@ -113,7 +113,7 @@ test("every place to write is on a page of its own chapter, and Next goes throug
   // A place can be on two pages (a first step is on the one its month is on), but only once on each.
   assert.equal(new Set(PLACES.map((p) => `${p.k}@${p.page}`)).size, PLACES.length);
   for (const c of CHAPTERS) assert.equal(chapterOfPage(placeAt(`finish.${c.id}`, [c.pages[1]])!.page), c.id);
-  const full = book({ "c1.name.title": "The quiet year", "c2.portrait": "calm", "c4.sentence": "home", "c6.yearFor": "rest", "c2.values": ["Family", "Calm", "Craft"], "c6.three": [{ title: "Run a 10k", tag: "Moving" }] });
+  const full = book({ "c1.name.title": "The quiet year", "c2.portrait": "calm", "c4.sentence": "home", "c2.values": ["Family", "Calm", "Craft"], "c6.three": [{ title: "Run a 10k", tag: "Moving" }] });
   const way = [placeAt("month.0", [4])!];
   for (let p = placeAfter(full, way[0]); p; p = placeAfter(full, p)) way.push(p);
   // The paths go back and forth, but only across the two pages that are open.
@@ -166,7 +166,7 @@ test("the line that heads a part waits until its last page is reached", () => {
   b = withMark(b, 10);
   assert.equal(waits(b, "name"), false);
   assert.equal(emptyOn(b, [2, 3])!.k, "name");
-  assert.equal(waits(b, "yearFor"), true);
+  assert.equal(waits(b, "sentence"), true);
   assert.equal(waits(b, "month.0"), false);
   // One already written, or in a part that's finished, never shuts.
   assert.equal(waits(book({ "c4.sentence": "calm" }), "sentence"), false);
@@ -397,7 +397,7 @@ test("chapters open in order, but never shut someone out of their own writing", 
   assert.equal(open(b), "c1");
   b = dryChapter(b, "c1", DEC);
   assert.equal(open(b), "c1 c2");
-  assert.equal(open({ ...b, answers: { "c6.yearFor": "slowing down" } }), "c1 c2 c6");
+  assert.equal(open({ ...b, answers: { "c6.plan.0.why": "slowing down" } }), "c1 c2 c6");
   assert.equal(canSeal(b), false);
   for (const c of CHAPTER_IDS) b = dryChapter(b, c, DEC);
   assert.equal(canSeal(b), true);
@@ -690,7 +690,7 @@ test("apps are only offered their own lines, plans ticked and who they are not, 
   const b = book({
     "c1.hard.what": "SECRET one", "c2.self.judge": "SECRET two", "c2.self.judgeHead": "SECRET three", "c2.self.well": "SECRET four", "c2.self.notice": "SECRET five", "c2.others.who": "SECRET six", "c2.others.thank": "SECRET six", "c2.others.tease": "SECRET six", "c2.others.hidden": "SECRET six", "c2.others.said": "SECRET six",
     "c1.months": [{ text: "SECRET seven" }], "c2.known.how": "SECRET eight", "c2.room.close": "SECRET eight", "c2.room.when": "SECRET eight", "c4.rest.moving.a1": "SECRET nine", "c4.done": [{ t: "SECRET nine", does: "SECRET nine" }], "c4.later": "SECRET nine", "notes.30": "SECRET ten",
-    "c6.yearFor": "making room", "c6.three": [RUN, READ], "c6.own": [RUN, CLIENTS], "c6.plan.0.dec": "I ran the Hoka 10k", "c6.leave": [{ t: "SECRET eleven", instead: "I'll read" }],
+    "c6.three": [RUN, READ], "c6.own": [RUN, CLIENTS], "c6.plan.0.dec": "I ran the Hoka 10k", "c6.leave": [{ t: "SECRET eleven", instead: "I'll read" }],
     "c6.dates": [{ date: "2027-03-14", label: "Mum's birthday" }, { date: "2027-05-28", to: "2027-05-31", label: "Barcelona" }, { date: "2027-06-01", label: "" }], "c6.room": [3], "c7.corner.name": "Joe",
     "c2.values": ["Calm"], "c1.lifted.what": "walks\nmusic", "c1.wore.what": "late work, because I can't say no", "c2.others.come": "a plan",
   });
@@ -841,7 +841,7 @@ test("a bookmark from before two pages came out of Part IV stays with its page",
   const once = normalise({ ...book(), v: 1, at: "p31" });
   assert.equal(normalise(once).at, "p31", "it's only moved the once");
 });
-test("Part VI ends on what makes room and what the year is for, and Part VII works back to a week and the hard days", () => {
+test("Part VI ends on what makes room, and Part VII works back to a week and the hard days", () => {
   // A hope becomes a goal with the name it has on the map, and keeps its part of life.
   const b = chooseThree(book(LIFE5), [WORK, DAD]);
   assert.deepEqual([...goals(b), undefined].map(areaOf), ["Purpose", "People", ""]);
@@ -852,12 +852,9 @@ test("Part VI ends on what makes room and what the year is for, and Part VII wor
   assert.deepEqual(on(31), ["leave.0", "finish.c6"]);
   assert.ok(placeAt("leave.1", [31])!.exists!(book({ "c6.leave": [{ t: "late nights" }, { t: "one more episode" }] })));
   assert.deepEqual([on(34), on(35)], [["week.0", "week.1", "keep", "tues"], ["stop", "sign", "least", "who", "finish.c7"]]);
-  // What the year is for is written last, on the part's last page.
-  const head = PLACES.find((p) => p.k === "yearFor")!;
-  assert.deepEqual([head.page, head.last], [31, true]);
-  assert.ok(waits(b, "yearFor"));
-  assert.ok(!waits(withMark(["c1", "c2", "c3", "c4", "c5"].reduce((x, c) => dryChapter(x, c as "c1", DEC), b), 31), "yearFor"));
-  assert.equal(placeAfter(b, placeAt("leave.0", [31])!)!.k, "yearFor");
+  // "2027 is for" is gone (Vince, 26 Dec), so leaving something is the last thing in the part.
+  assert.ok(!PLACES.some((p) => p.last && chapterOfPage(p.page) === "c6"));
+  assert.equal(placeAfter(b, placeAt("leave.0", [31])!)!.k, "finish.c6");
   assert.ok(placeAt("week.1", [34])!.empty(b) && !placeAt("week.1", [34])!.empty(set(b, "c7.plan.1.days", ["Sun"])));
 });
 

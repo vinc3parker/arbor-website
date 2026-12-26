@@ -797,6 +797,7 @@ function LeaveSlip({ i }: { i: number }) {
         {!isDry(book, p) && (
           <>
             {!i && three.length > 0 && <Numbered lines={three.map((g, j) => { const m = str(book, `c6.plan.${j}.start`); return m ? `${g.title}, from ${m}` : g.title; })} />}
+            {!i && <Told on={`${last} taught you`} lines={["1", "2"].map((n) => current(book, `c1.taught.${n}`).trim()).filter(Boolean).slice(0, 1)} />}
             {!i && worse.length > 0 && <Note>On page 8 you said {worse.length > 1 ? "these" : "this"} wore you down.</Note>}
             {(worse.length > 0 || one?.t) && <Chips label={`What stays in ${last}`} options={[...new Set([...worse, ...(one?.t ? [one.t] : [])])]} value={one?.t ?? ""} onChange={(v) => choose(v as string)} />}
             {!one?.t && <AddOwn label="Something else to leave" ph={worse.length ? "Something else" : "e.g. scrolling in bed"} space={LEAVE} onAdd={choose} />}
@@ -816,21 +817,6 @@ function LeaveSlip({ i }: { i: number }) {
 
 /** Something about each of their three, numbered as on page 30. */
 const Numbered = ({ lines }: { lines: string[] }) => <ol className="pl-numbered">{lines.map((x, j) => <li key={j}><b>{j + 1}</b><span>{x}</span></li>)}</ol>;
-
-/** What the year is for, with what they've said will be true by the end of it in front of them. */
-function YearForSlip() {
-  const { book } = useBook();
-  const past = pastYear(book);
-  const three = goals(book);
-  const by = three.map((g, i) => current(book, stopPath(i, "dec")).trim() || g.title);
-  return (
-    <>
-      {by.length > 0 && <div className="pl-line"><span className="pl-flabel">By December {book.year}</span><Numbered lines={by} /></div>}
-      <Told on={`${past} taught you`} lines={["1", "2"].map((n) => current(book, `c1.taught.${n}`).trim()).filter(Boolean).slice(0, 1)} />
-      <Say path="c6.yearFor" label={`${by.length > 1 ? "Put those together. " : ""}In a few words, what is ${book.year} for?`} ideas={["getting…", "making time for…", "finishing what…"]} />
-    </>
-  );
-}
 
 /** Some places are about one of their three. */
 function NeedsGoal({ i, children }: { i: number; children: ReactNode }) {
@@ -1202,7 +1188,6 @@ function Title({ ch }: { ch: ChapterId }) {
   if (ch === "c1") return <><Say path="c1.name.title" label={`If ${past} had a name, what would it be?`} ideas={["The year of…", "The year I…", "The quiet year"]} /><Say path="c1.name.sentence" label={`And ${past} in one sentence?`} lines={2} /></>;
   if (ch === "c2") return <><Say path="c2.portrait" label="Right now, I am…" lines={3} ideas={["good at…", "learning to…", "tired of…", "ready for…"]} /><Said on="You see yourself" says="like this:" lines={[...wrote(book, "c2.self.wellSays"), ...aboutMe(book)]} /><Said on="Side by side," says="you noticed" lines={wrote(book, "c2.self.notice")} /><Said on={theirName(book, "Someone close to you")} says="would thank you for" lines={wrote(book, "c2.others.thank")} /><Said on={theirName(book, "They")} says="said" lines={wrote(book, "c2.others.said")} /></>;
   if (ch === "c4") return <Say path="c4.sentence" label="So in five years, you want to be…" told={<Note>Would you still say so if nobody ever knew?</Note>} lines={2} ideas={["someone who…", "living…", "free to…"]} />;
-  if (ch === "c6") return <YearForSlip />;
   return null;
 }
 
@@ -1219,7 +1204,7 @@ function FinishSlip({ ch }: { ch: ChapterId }) {
   return (
     <>
       {ch === "c7" && <><div className="pl-slipfor">That’s the year, worked back.</div><YearDates /></>}
-      {head ? <Note>One thing left: {ch === "c1" ? `give ${pastYear(book)} a name` : `“${{ c2: "Right now, I am", c4: "In five years, I want to be", c6: "This year is for" }[ch as "c2"]}…”`}, {ch === "c1" || ch === "c2" ? "at the front of this part" : "just above"}.</Note> : <InkNote num={num} />}
+      {head ? <Note>One thing left: {ch === "c1" ? `give ${pastYear(book)} a name` : `“${{ c2: "Right now, I am", c4: "In five years, I want to be" }[ch as "c2"]}…”`}, {ch === "c1" || ch === "c2" ? "at the front of this part" : "just above"}.</Note> : <InkNote num={num} />}
     </>
   );
 }
@@ -1283,7 +1268,6 @@ function Body({ k }: { k: string }) {
     case "rest": { const a = AREAS5[i]; const [q, q2, ph, ph2] = REST_Q[a.id].map((x) => x.replace("2031", String(book.year + 4))); return <><div className="pl-slipfor">{a.label}, {book.year + 4}</div><Say path={`c4.rest.${a.id}.a1`} label={q} ph={ph} lines={2} /><Say path={`c4.rest.${a.id}.a2`} label={q2} ph={ph2} lines={2} /></>; }
     case "letter": return <LetterSlip at={at} />;
 
-    case "yearFor": return <Head ch="c6" />;
     case "born": return <BornSlip />;
     case "held": return <HeldSlip i={i} />;
     case "three": return <PickSlip i={0} />;

@@ -144,8 +144,6 @@ export const PLACES: Place[] = [
   { k: "leave.0", page: 31, label: "what goes", empty: (b) => !leaving(b)[0]?.t },
   // It was two at most until the evening of 26 December. A second one is kept where there is one.
   { k: "leave.1", page: 31, label: "one more", exists: (b) => !!leaving(b)[1]?.t, empty: () => false },
-  // What the year is for is the last thing they know, so it's the last thing in the part.
-  { k: "yearFor", page: 31, label: "what 2027 is for", name: (b) => `what ${b.year} is for`, empty: none("c6.yearFor"), aside: true, last: true },
   finish("c6", 31),
 
   // Part VII works back: each of the three from the December they've written to its first step, then the week they come down to, then the hard days.

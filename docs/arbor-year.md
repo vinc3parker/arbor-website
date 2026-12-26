@@ -34,7 +34,7 @@ what carries over.
 
 **In their hands**
 - **The book, My 2027.** 40 A5 pages, as a PDF to keep or print. It's the hero of the product.
-- **A sheet for the fridge**: what the year is for, their three, and each one's week.
+- **A sheet for the fridge**: their three non-negotiables, and each one's week.
 - **The board**, a 3×3 grid of ordinary days, as a book page, a print (A4/A3) and a phone lock screen.
 - **Their dates in their own calendar:** first steps, the seasons, and
   the birthdays and dates they added.
@@ -596,7 +596,7 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 > Answers: `c6.three` (in order, `{ title, tag, four? }`, `four` being the place of the value, or -1 for none), `c6.plan.<n>.dec`,
 > `.why` and `.start` (the month's name). They move with their goal when the three change.
 
-> **Part VI, leave and what the year is for (26 Dec, Vince; pared back that night).** Page 31, and the end of the part.
+> **Part VI, what goes (26 Dec, Vince; pared back that night).** Page 31, and the end of the part.
 >
 > - **Leave in 2026.** One thing, about their three: "What has to go, to make room for these?", with the three and their months above it, and
 >   what wore them down on page 8 to choose from, or their own. It was two at most, and three before that. An older book that has
@@ -604,11 +604,12 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 > - **What did it give you?** The question that makes this more than a resolution. People keep doing it because it does
 >   something for them, so **"So instead, you'll…"** comes straight after, with one hint: something that gives you the same, and
 >   costs you less.
-> - **2027 is for.** One line of 34 letters in the biggest writing on the page, and the last thing in the part. The slip has their three
->   December lines and what page 10 says the year taught them, so they're summing up and not starting again. The December lines
->   aren't printed here: they're on the page opposite. It's on the fridge sheet and the last page too.
 >
-> Answers: `c6.leave` (`{ t, gave, instead }`), `c6.yearFor`.
+> **"2027 is for" is gone (Vince).** It was a third way of saying the year after the three and what goes, so it went from this page,
+> the fridge sheet, the last page and what the apps get. What page 10 says the year taught them now comes back above "What has to go?".
+> A line written in an older book is kept with it, and shown nowhere.
+>
+> Answers: `c6.leave` (`{ t, gave, instead }`).
 >
 > Part VII's answers are kept under `c7.` rather than here, because finishing a part dries everything stored under it. `c6.plan`
 > keeps only `.dec`, `.why` and `.start`.
@@ -674,7 +675,7 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 
 | Screen (board) | What it does |
 | --- | --- |
-| **The last page** (page 39, reviewed 26 Dec, Vince) | "2027 is for" and their own line from page 31, with the seal under it. The seal is pressed **on the page**, not on a slip: held for 1.2s while a ring fills, letting go early takes it back, and Enter or Space seals from the keyboard. Before: "This finishes the book, and can't be undone. You can still read it, and cross lines out." After: the wax and the date, "Open it again in March, September and December, and see where you said you'd be", and **Close the book**. Finishing the last part turns straight to this page. Under reduced motion nothing moves. |
+| **The last page** (page 39, reviewed 26 Dec, Vince) | "The last page of My 2027", with the seal under it. The seal is pressed **on the page**, not on a slip: held for 1.2s while a ring fills, letting go early takes it back, and Enter or Space seals from the keyboard. Before: "This finishes the book, and can't be undone. You can still read it, and cross lines out." After: the wax and the date, "Open it again in March, September and December, and see where you said you'd be", and **Close the book**. Finishing the last part turns straight to this page. Under reduced motion nothing moves. |
 | **Your book is finished** (built 23 Dec, changed 26 Dec, Vince) | **Close the book** swings the cover shut and the book comes to the middle, as it was when they signed it, with green wax on its edge. "Your book is finished", and how long it took. One button, **Save it as a PDF**, and why: "So far it's only in this browser, and some clear a site you haven't opened for a week. A PDF is yours to keep." (Safari does, section 9.1, and the last page has just asked them back in March.) Once saving to Arbor is built, **Add it to my Arbor account** stands beside it and neither is made to feel like the wrong one; until then only `?account` on a development server shows it. |
 | **Sign in or sign up** | Arbor's usual sign-in, only after "Add it to my Arbor account". It comes back to this book. |
 | **What your apps can learn** (was `Ch6-S6`; built as a preview 23 Dec) | "Choose what your apps learn. They only learn what's ticked." The book slides aside and a sheet of paper comes out of it: their own lines (`lib/planner/learn.ts`), grouped, each ticked by hand as the boxes in the book are: goals, dates and people, habits, values, what lifts me, what wears me down, what people come to me for. Which start on is in section 11.3. The hard parts are never on the list, not even as something held back. **Share what's ticked**, or **Share nothing** when nothing is; the book is saved either way. Then the book comes back: "It's in your Arbor account". |
@@ -718,7 +719,7 @@ with two more pages of notes to keep the count.
 | 24–25 | (none yet) | The board, a collage across both pages, a quarter for each of the four; the five-year line; "Part V written" |
 | 26–29 | (none yet) | **Part VI, This year:** what the year already holds, three months to a page, with a mark on each day that's taken |
 | 30 | (none yet) | My three non-negotiables for 2027: what's true of each by December, why 2027 is the year, and the month it starts in |
-| 31 | (none yet) | Leave in 2026, what 2027 is for, "Part VI written" |
+| 31 | (none yet) | Leave in 2026, "Part VI written" |
 | 32–33 | (none yet) | **Part VII, Working back:** the three paths, from December back to the first step |
 | 34 | (none yet) | An ordinary week in 2027, and whether I could keep it up |
 | 35 | (none yet) | When it gets hard; someone who'll ask; my dates into my calendar, "Part VII written" |
@@ -1028,7 +1029,7 @@ raw writing and Core keeps information.
 | 11 | **Who's in your corner**: the person, what they'll ask for, when they'll tell them | A person linked to the goals as a supporter (`check_in`, `come_with`, `tell_honestly`, `just_know`) | **Kith only.** Arbor never contacts the person |
 | 12 | **The check-in wish** | A wish for check-ins, saved on each goal | **Each area's app runs its own check-ins and reviews.** With no app installed for that area, they wait; Thrive doesn't stand in |
 | 13 | ~~The June reset~~ | **Dropped** (20 Dec): the planner no longer has one | None |
-| 14 | **This year is for…** | The year plan entry (`type: plan`, `kind: year_plan`): the line, the range, the three goal ids | Thrive's card; any app's guide can mention it |
+| 14 | **This year is for…** (gone from the book, 26 Dec; this needs another line) | The year plan entry (`type: plan`, `kind: year_plan`): the line, the range, the three goal ids | Thrive's card; any app's guide can mention it |
 | 15 | **A work goal** | Linked to their existing work group or role; if it's new, offered as a project | Telos, Grove; Thrive for when |
 | 16 | **The December 2028 lines** | Longer-term goals in their areas, on the **next few years** horizon; this year's goals link to the one they move towards | The long view (below) |
 | 17 | **Not this year** | Goals marked **later**, not dropped. They come back in next year's planner, or when a chapter of life they're waiting for begins (a later goal can wait for a chapter). Not tied to June | The long view (below) |
