@@ -935,7 +935,8 @@ the moment.
 - **New launch order (Vince, 26 Dec):** Arbor Planner Sat 26 Dec 2026, then Aevo and Arbor Grove
   together on Fri 15 Jan 2027. Planned after that, two weeks apart: Thrive 29 Jan, Salus 12 Feb,
   Nura 26 Feb, Telos 12 Mar, Wend 26 Mar, Kith 9 Apr, Sage 23 Apr. This replaces Thrive's 12 Jan
-  date above. Still to confirm with Vince: whether 26 Dec closes the 3 or 17 Jan decision.
+  date above. Vince confirmed that 26 Dec settles the 3 or 17 Jan decision, so there's nothing
+  left to decide on 28 Dec.
 
 ---
 
@@ -983,7 +984,7 @@ page. They are the tested save contract with Core, to be reshaped when the accou
     migration (section 11.2).
 11. **Thrive overlap**: keep "Arbor Planner" (the yearly sit-down) and Thrive (day to day)
     clearly different if Thrive takes on check-ins (main session).
-12. **Launch date**: 3 Jan or 17 Jan, decided on Mon 28 Dec against the test in section 12.
+12. ~~Launch date~~ **Decided (Vince, 26 Dec):** 26 December 2026 (section 12).
 13. ~~Monthly check-ins~~ **Decided (Vince, 19 Dec):** monthly check-ins belong to the apps. The
     planner has no check-in flow, no monthly calendar dates and no check-ins page; the book
     keeps the season dates and its notes pages.
