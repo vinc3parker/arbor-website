@@ -5,7 +5,7 @@ import { CHAPTERS, COVER_NAMES, COVERS, MAP } from "./content.ts";
 import { coverArt, daylight } from "./covers.ts";
 import { icsFile, nextWeekday, plannerDates, seasonDates, seasonMonths } from "./dates.ts";
 import { BOARD, addBy, addTo, boardWords, frameFor, movePiece, pieces, removePiece, wordsHidden, wordsLeft } from "./board.ts";
-import { branchOf, chooseFive, doneBy, five, hopes, doneLines, goalFrom, milestones, strengths, aboutMe, acrossLife, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, roomy, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, quietThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts } from "./derive.ts";
+import { notChosen, branchOf, chooseFive, doneBy, five, hopes, doneLines, goalFrom, milestones, strengths, aboutMe, acrossLife, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, roomy, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, quietThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts } from "./derive.ts";
 import { isHeic } from "./heic.ts";
 import { learnable } from "./learn.ts";
 import { beside, clip, heldLeft, heldLine, left, leftAt, spaceFor, spaceIn, take } from "./room.ts";
@@ -740,7 +740,7 @@ test("Part VI works back: three of the five as paths, room for them, a week, the
   assert.equal(branchOf(b, undefined), undefined);
 
   const on = (n: number) => PLACES.filter((p) => p.page === n && !p.aside && (!p.exists || p.exists(b))).map((p) => p.k);
-  assert.deepEqual(on(30), ["three"]);
+  assert.deepEqual(on(30), ["three", "mine.0", "mine.1"]);
   assert.deepEqual(on(32), ["goal.0", "goal.1"]);
   assert.deepEqual(on(33), []); // the paths cross both pages, and are asked for once
   assert.ok(placeAt("goal.1", [33]));
@@ -756,6 +756,28 @@ test("Part VI works back: three of the five as paths, room for them, a week, the
   assert.ok(placeAt("goal.0", [32])!.empty(b) && !placeAt("goal.0", [32])!.empty(set(b, "c6.plan.0.dec", "three in the store")));
   assert.ok(placeAt("week.1", [31])!.empty(b) && !placeAt("week.1", [31])!.empty(set(b, "c6.plan.1.days", ["Sun"])));
   for (const k of ["dec", "s1", "s0", "week"]) assert.equal(spaceIn(b, `c6.plan.0.${k}`).w, 205);
+});
+
+test("each of the three has why it's this year and when it starts, and both go with it when the three change", () => {
+  const [work, run, dad] = doneBy(book(LIFE5)).map(goalFrom);
+  const none = book(LIFE5);
+  assert.deepEqual(notChosen(none), [], "nothing waits before they've chosen");
+  // Nothing's asked about a goal they haven't chosen.
+  assert.equal(placeAfter(none, placeAt("three", [30])!)!.k, "leave");
+  let b = chooseThree(none, [work, run]);
+  assert.ok(!notChosen(b).includes(work.title) && notChosen(b).includes(dad.title));
+  assert.equal(placeAfter(b, placeAt("three", [30])!)!.k, "mine.0");
+  assert.equal(placeAfter(b, placeAt("mine.1", [30])!)!.k, "leave");
+  assert.ok(placeAt("mine.1", [30])!.empty(b));
+  b = set(set(b, "c6.plan.1.why", "The half gets me halfway"), "c6.plan.1.start", "January");
+  assert.ok(!placeAt("mine.1", [30])!.empty(b));
+  // Taking the first out moves the second up, with its own reason and month.
+  const up = chooseThree(b, [run]);
+  assert.deepEqual([up.answers["c6.plan.0.why"], up.answers["c6.plan.0.start"], up.answers["c6.plan.1.why"]], ["The half gets me halfway", "January", undefined]);
+  // Taken out and chosen again, it gets them back.
+  const again = chooseThree(chooseThree(b, [work]), [work, dad, run]);
+  assert.deepEqual([again.answers["c6.plan.2.why"], again.answers["c6.plan.2.start"], again.answers["c6.plan.1.start"]], ["The half gets me halfway", "January", undefined]);
+  assert.deepEqual([spaceIn(b, "c6.plan.0.why").n, spaceIn(b, "c6.plan.0.stop").w], [2, 307]);
 });
 
 test("Part V is a few words and an open board: every word and picture is a piece that can go anywhere", () => {

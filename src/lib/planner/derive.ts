@@ -109,6 +109,11 @@ export const doneBy = (b: Book): Done[] => five(b).map((r) => ({
 export const goalFrom = (d: Done): Goal => ({ title: d.hope, tag: d.part });
 /** Which of the five one of their three came from. */
 export const branchOf = (b: Book, g?: Goal): Done | undefined => (g ? doneBy(b).find((d) => d.hope === g.title) : undefined);
+/** The ones of the five that aren't among their three. They wait, once something's been chosen ahead of them. */
+export function notChosen(b: Book): string[] {
+  const three = goals(b).map((g) => g.title);
+  return three.length ? five(b).map((r) => r.hope).filter((h) => !three.includes(h)) : [];
+}
 /** What they've done by then, to quote: "I've run my own studio". */
 export const doneLines = (b: Book): string[] => doneBy(b).filter((d) => d.t).map((d) => `I’ve ${d.t}`);
 /** What they do most weeks by then, as they'd say it: "I write before work". */

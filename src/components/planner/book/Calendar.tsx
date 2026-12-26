@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 
 // A month in small on pages 28 and 29 (docs/arbor-year.md §5.7): its days, the holidays in brown, and a pen ring round what's taken.
 
@@ -44,9 +44,9 @@ export function MonthGrid({ year, month, off, taken }: { year: number; month: nu
   );
 }
 
-/** A ring round a word, as wide as the word is. */
-export const NameRing = ({ fresh }: { fresh?: boolean }) => (
-  <svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true" className={fresh ? "pl-inked" : undefined} style={{ position: "absolute", left: -9, top: -3, width: "calc(100% + 18px)", height: 28, overflow: "visible" }}>
+/** A ring round a word, as wide as the word is and `by` more on each side. */
+export const NameRing = ({ fresh, by = 9, style }: { fresh?: boolean; by?: number; style?: CSSProperties }) => (
+  <svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true" className={fresh ? "pl-inked" : undefined} style={{ position: "absolute", left: -by, top: -3, width: `calc(100% + ${by * 2}px)`, height: 28, overflow: "visible", ...style }}>
     <path d="M16 5C38 0 72 0 90 6C104 13 97 24 72 26C44 29 12 27 4 19C-3 11 8 4 30 2" fill="none" stroke="#8a4f1c" strokeWidth={1.5} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
   </svg>
 );

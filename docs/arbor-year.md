@@ -304,7 +304,7 @@ After the chapter:
 > **26 December, evening: seven parts.** The book now narrows step by step: III My life (everything they hope for, on the
 > eight parts of life), IV Five years from now (five of those at most, made real), V My board (their own few words, and
 > pictures for each), VI This year (the calendar, three of the five, Leave in 2026), VII Working back (to a week). Parts
-> III, IV and V are built in that shape, and so is the calendar that opens VI. The rest of VI, and VII, still hold the old
+> III, IV and V are built in that shape, and so are the calendar that opens VI and the three after it. The rest of VI, and VII, still hold the old
 > pages (my three, my week, working back, into the year) until each is reviewed. Answers live under their part: `c3.life.<area>`, `c4.five`, `c4.date`, `c5.words`,
 > `c5.board`, `c6.three`, `c6.plan`, `c7.first`.
 >
@@ -464,6 +464,21 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 > `c6.room` (months, January = 0), `c6.country`. "Put my dates in my calendar" is on Part VII's last page, once there's a plan
 > to add.
 
+> **Part VI, my three (26 Dec, Vince).** Page 30. The names are already on page 21, so this page only asks what choosing
+> asks:
+>
+> - **Which matters most.** The slip asks one at a time: "If only one of these moved in 2027, which would you want it to
+>   be?", then the next, then a third if there's room. So the order means something: the first is the one they'd keep if they
+>   could only keep one. The ones left over are written at the foot as "These can wait".
+> - **Why this year, and not next?** The only writing on the page. It comes back on "When it gets hard" (page 34),
+>   printed under the goal.
+> - **The month it starts in.** The months they ringed on pages 28 and 29 are offered first, any other behind "Another
+>   month". The slip says what's already in that month, and asks if there's room when two start together. The three rows of
+>   months sit under each other, so starting everything in January is there to see. It shows on the slip for working back.
+>
+> What's true by December is asked in Working back, not here. Answers: `c6.three` (in order), `c6.plan.<n>.why`,
+> `c6.plan.<n>.start` (the month's name). They move with their goal when the three change.
+
 ### 5.7 Chapter VI · Into the year (about 10 min, 6 steps)
 
 1. **First steps** (`Ch6-S1`). One tab per goal. Each gets a first step (under an hour), a day in
@@ -540,8 +555,8 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 | 25 | (none yet) | **Part V, My board:** a few words that matter |
 | 26–27 | (none yet) | The board, an open canvas; the five-year line; "Part V written" |
 | 28–29 | (none yet) | **Part VI, This year:** what the year already holds, and where there's room |
-| 30 | (none yet) | My three for 2027, chosen from the five **(from here on, not yet reviewed in this order)** |
-| 31 | (none yet) | Leave in 2026, and my week |
+| 30 | (none yet) | My three for 2027, from the five: the most important first, why this year, and the month each starts in |
+| 31 | (none yet) | Leave in 2026, and my week **(from here on, not yet reviewed in this order)** |
 | 32–33 | (none yet) | The three paths, from December back to a week |
 | 34 | (none yet) | When it gets hard; "So this year is for"; "Part VI written" |
 | 35–36 | `Page22`, `Page24` | **Part VII, Into the year (to be split):** first week; across my life, my dates into my calendar, "Part VII written" |

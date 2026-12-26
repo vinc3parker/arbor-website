@@ -327,6 +327,16 @@ button.pl-mark:hover i { filter: brightness(1.12); }
 .pl-days [data-on="end"] b { background: var(--rust); color: var(--page); border-radius: 8px; }
 .pl-days > button:hover[data-on="end"] b { background: #7a4417; }
 .pl-days > button:focus-visible { outline: 2px solid var(--rust); outline-offset: 0; }
+.pl-asking { min-height: 2.4em; text-wrap: balance; }
+.pl-choice { all: unset; box-sizing: border-box; display: flex; gap: 12px; width: 100%; min-height: 58px; padding: 9px 0 10px; border-top: 1px solid rgba(60, 45, 30, 0.14); cursor: pointer; font-family: var(--font-newsreader), Newsreader, Georgia, serif; }
+.pl-choice b { flex: none; width: 14px; font-weight: 400; font-size: 19px; line-height: 24px; color: var(--rust); }
+.pl-choice > span { min-width: 0; font-size: 13px; line-height: 18px; }
+.pl-choice i { position: relative; display: inline-block; max-width: 100%; font-style: normal; font-size: 18px; line-height: 24px; overflow-wrap: anywhere; }
+.pl-choice em { display: block; margin-top: 2px; font-family: var(--font-poppins), Poppins, system-ui, sans-serif; font-style: normal; font-size: 13px; line-height: 18px; color: var(--ink-3); }
+.pl-choice:hover:not([disabled]) i { color: var(--rust); }
+.pl-choice[disabled] { cursor: default; }
+.pl-choice[disabled] i { color: var(--ink-3); }
+.pl-slip .pl-choice:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; border-radius: 2px; }
 .pl-held-one { display: flex; align-items: baseline; gap: 12px; }
 .pl-held-one > button:first-child { all: unset; flex: 1; min-width: 0; cursor: pointer; padding: 5px 0; border-radius: 3px; font-family: var(--font-newsreader), Newsreader, Georgia, serif; font-style: italic; font-size: 17px; line-height: 24px; overflow-wrap: anywhere; }
 .pl-held-one > button:first-child:hover { text-decoration: underline; text-decoration-color: rgba(138, 79, 28, 0.5); text-underline-offset: 4px; }

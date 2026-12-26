@@ -187,6 +187,7 @@ const SPACES: [RegExp, Space][] = [
   [/^c6\.honest\.\d\.smaller$/, GOAL],
   [/^c6\.leave\./, LEAVE],
   [/^c6\.plan\.\d\.(dec|s0|s1|week)$/, STOP],
+  [/^c6\.plan\.\d\.why$/, { w: 407, n: 2, size: 16, line: 23, most: 130 }],
   [/^c6\.plan\./, { w: 307, size: 15.5 }],
 
   [/^c6\.(work|scenes)\.\d\.words$/, TILE],

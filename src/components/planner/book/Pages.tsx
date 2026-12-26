@@ -3,7 +3,7 @@ import { current, list, longDate, rows, str, type Book, type ChapterId } from "@
 import { AREAS5, ASKS, CHAPTERS, COVER_NAMES, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, MAP, NOW, VALUE_ROWS, WEEKDAY, mapRows } from "@/lib/planner/content";
 import {
   cameBefore, five, hopes, knownBefore, MONTH_NAMES, MONTH_SHORT, acrossLife, branchOf, capital, goals, heldDays, heldIn, leaving, listedBefore, livedBefore, moreOf, months, pastYear, roomy,
-  remembered, things, values,
+  notChosen, remembered, things, values,
 } from "@/lib/planner/derive";
 import { waits } from "@/lib/planner/places";
 import { MOST_WORDS, boardWords } from "@/lib/planner/board";
@@ -655,21 +655,25 @@ function P18({ b }: { b: Book }) {
   );
 }
 
-/** The map, narrowed down: five of its hopes at most. Each has the hope itself as its heading, and under it what's real by then. */
-function FivePage({ b }: { b: Book }) {
-  const all = five(b);
-  const row = (j: number, part: string, hope: ReactNode, under: ReactNode) => (
+/** One of the few they've chosen: its number, its name on a line with the part of life it's from, and what they write under it. */
+function Chosen({ n, name, part, children }: { n: number; name: ReactNode; part?: string; children: ReactNode }) {
+  return (
     <div style={{ display: "flex", gap: 14 }}>
-      <span aria-hidden="true" style={{ flex: "none", width: 22, fontSize: 34, lineHeight: "40px", color: "#8a4f1c" }}>{j + 1}</span>
+      <span aria-hidden="true" style={{ flex: "none", width: 22, fontSize: 34, lineHeight: "40px", color: "#8a4f1c" }}>{n}</span>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 12, height: 40, paddingBottom: 5, borderBottom: "1.5px solid #8a4f1c" }}>
-          <span style={{ minWidth: 0, fontSize: 21, lineHeight: 1.15, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{hope}</span>
+          <span style={{ minWidth: 0, fontSize: 21, lineHeight: 1.15, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{name}</span>
           <span style={{ flex: "none", fontFamily: SANS, fontSize: 12, lineHeight: "18px", color: "#8a4f1c" }}>{part}</span>
         </div>
-        <div style={{ paddingTop: 3 }}>{under}</div>
+        <div style={{ paddingTop: 3 }}>{children}</div>
       </div>
     </div>
   );
+}
+
+/** The map, narrowed down: five of its hopes at most. Each has the hope itself as its heading, and under it what's real by then. */
+function FivePage({ b }: { b: Book }) {
+  const all = five(b);
   return (
     <Page b={b} n={21} part="Part IV · Five years from now" gap={14}>
       <Spot k="five" label="Choose five from my map"><Head title="What’s real by then">Five at most, from my map. Something I could photograph.</Head></Spot>
@@ -678,9 +682,9 @@ function FivePage({ b }: { b: Book }) {
         {[0, 1, 2, 3, 4].map((j) => {
           const r = all[j];
           return r ? (
-            <Spot key={j} k={`real.${j}`} label={`${r.hope}: what’s real by ${b.year + 4}`}>{row(j, MAP[r.i]?.name ?? "", r.hope, <Put b={b} path={`c4.five.${j}.t`} />)}</Spot>
+            <Spot key={j} k={`real.${j}`} label={`${r.hope}: what’s real by ${b.year + 4}`}><Chosen n={j + 1} part={MAP[r.i]?.name} name={r.hope}><Put b={b} path={`c4.five.${j}.t`} /></Chosen></Spot>
           ) : (
-            <Spot key={j} k="five" pen={false} label="Choose five from my map">{row(j, "", <span style={{ ...ask, fontSize: 14.5 }}>{j === all.length ? "One from my map" : ""}</span>, <Lines n={TWIG.n} w={TWIG.w} size={TWIG.size} line={TWIG.line} />)}</Spot>
+            <Spot key={j} k="five" pen={false} label="Choose five from my map"><Chosen n={j + 1} name={<span style={{ ...ask, fontSize: 14.5 }}>{j === all.length ? "One from my map" : ""}</span>}><Lines n={TWIG.n} w={TWIG.w} size={TWIG.size} line={TWIG.line} /></Chosen></Spot>
           );
         })}
       </div>
@@ -876,21 +880,46 @@ function CalendarPage({ b, n }: { b: Book; n: 28 | 29 }) {
   );
 }
 
-/** Their three for the year: three of the five, at most. */
-function ThreePage({ b }: { b: Book }) {
-  const three = goals(b);
+/** The year along one line, with the month something starts in ringed. */
+function StartsIn({ month }: { month: string }) {
+  const { narrow } = useContext(PageCtx);
+  const [was] = useState(month);
   return (
-    <Page b={b} n={30} part="Part VI · This year" gap={16}>
-      <Spot k="three" label="Choose my three from the five"><Head title={`My three for ${b.year}`}>Three of my five, at most. The other two wait.</Head></Spot>
+    <div style={{ display: narrow ? undefined : "flex", alignItems: "center", marginTop: 9 }}>
+      <span style={{ ...ask, display: "block", width: 42, flex: "none", lineHeight: "20px" }}>Starts</span>
+      <div style={{ flex: 1, display: "grid", gridTemplateColumns: `repeat(${narrow ? 6 : 12}, 1fr)`, textAlign: "center", fontFamily: SANS, fontSize: narrow ? 13 : 11.5, lineHeight: narrow ? "30px" : "24px", color: "#5b4a36" }}>
+        {MONTH_SHORT.map((m, i) => (
+          <span key={m}><span style={{ position: "relative", display: "inline-block" }}>{m}{month === MONTH_NAMES[i] && <NameRing fresh={was !== month} by={narrow ? 8 : 4.5} style={{ top: narrow ? 2 : 1, height: narrow ? 26 : 22 }} />}</span></span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Their three for the year, from the five: the one that matters most first, why it's this year, and the month it starts in. */
+function ThreePage({ b }: { b: Book }) {
+  const { narrow } = useContext(PageCtx);
+  const three = goals(b);
+  const waiting = notChosen(b).join(", ");
+  return (
+    <Page b={b} n={30} part="Part VI · This year" gap={0}>
+      <Spot k="three" label="Choose my three from the five" style={{ marginTop: 8 }}><Head title={`My three for ${b.year}`}>From my five. First, the one I’d keep if I could only keep one.</Head></Spot>
       {[0, 1, 2].map((i) => {
-        const from = branchOf(b, three[i]);
+        const g = three[i];
         return (
-          <div key={i} style={{ ...rule, paddingTop: 10 }}>
-            <div style={{ display: "flex" }}><GoalLine b={b} i={i} w={410} /></div>
-            <div style={{ ...ask, paddingLeft: 22, minHeight: 22 }}>{from?.t ? `By ${b.year + 4}, I’ve ${from.t}` : ""}</div>
-          </div>
+          <Spot key={i} k={g ? `mine.${i}` : "three"} pen={!!g} label={g ? `${g.title}: why this year, and when it starts` : "Choose my three from the five"} style={{ marginTop: i ? 26 : 16 }}>
+            <Chosen n={i + 1} name={capital(g?.title)} part={branchOf(b, g)?.name}>
+              <div style={{ ...ask, lineHeight: "20px" }}>Why this year, and not next?</div>
+              <Put b={b} path={`c6.plan.${i}.why`} />
+              <StartsIn month={g ? str(b, `c6.plan.${i}.start`) : ""} key={g?.title} />
+            </Chosen>
+          </Spot>
         );
       })}
+      <div style={{ ...rule, marginTop: 24, paddingTop: 10, display: narrow ? undefined : "flex", gap: 14 }}>
+        <span style={{ ...ask, flex: "none", lineHeight: "22px" }}>These can wait</span>
+        <div style={{ fontSize: 16, lineHeight: "22px", fontStyle: "italic", overflowWrap: "anywhere" }}>{narrow ? waiting : cut(waiting, 335, 16, 3)}</div>
+      </div>
     </Page>
   );
 }
@@ -994,12 +1023,14 @@ function MakeRoom({ b }: { b: Book }) {
 }
 
 function HardDays({ b }: { b: Book }) {
+  const { narrow } = useContext(PageCtx);
   return (
     <Page b={b} n={34} part="Part VI · This year" gap={10}>
       <Head title="When it gets hard">Missing a week doesn’t undo it.</Head>
       {[0, 1, 2].map((i) => (
         <Spot key={i} k={`stuck.${i}`} label={`When ${goals(b)[i]?.title ?? `my ${ORDER[i].toLowerCase()}`} gets hard`} style={rule}>
           <div style={{ display: "flex" }}><GoalLine b={b} i={i} size={18} /></div>
+          {current(b, `c6.plan.${i}.why`) && <Row q="Why this year" w={128}><div style={{ ...ask, fontStyle: "italic", lineHeight: narrow ? 1.3 : "24px" }}>{narrow ? current(b, `c6.plan.${i}.why`) : cut(current(b, `c6.plan.${i}.why`), 300, 14.5, 1)}</div></Row>}
           <Row q="What could stop me" w={128}><Put b={b} path={`c6.plan.${i}.stop`} /></Row>
           <Row q="When it does, I’ll" w={128}><Put b={b} path={`c6.plan.${i}.ill`} /></Row>
         </Spot>

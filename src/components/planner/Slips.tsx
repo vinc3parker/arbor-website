@@ -8,13 +8,13 @@ import { AREAS5, ASKS, CHAPTER_BY_ID, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, 
 import { icsFile, plannerDates, seasonMonths } from "@/lib/planner/dates";
 import { COUNTRIES, countryOf, holidays } from "@/lib/planner/holidays";
 import {
-  LIFE, MONTH_NAMES, MONTH_SHORT, aboutMe, acrossLife, addIdea, branchOf, capital, chooseFive, chooseThree, doneBy, doneLines, five, goalFrom, goals, held, heldDays, heldIn, hopes, knownBefore, leaving, littleWorse, months, moreOf, pastYear, remembered, roomy, saidAtWork, saidOfMe, sentences,
+  LIFE, MONTH_NAMES, MONTH_SHORT, aboutMe, acrossLife, addIdea, branchOf, capital, chooseFive, chooseThree, doneBy, doneLines, five, goalFrom, goals, held, heldDays, heldIn, hopes, knownBefore, leaving, littleWorse, months, moreOf, notChosen, pastYear, remembered, roomy, saidAtWork, saidOfMe, sentences,
   shortLabel, things, valueOptions, values, withMoment, type Held, type Month, type Remembered,
 } from "@/lib/planner/derive";
 import { MOST_WORDS, wordsLeft } from "@/lib/planner/board";
 import { PLACES, chapterOfPage, finishes, headLeft } from "@/lib/planner/places";
 import { HELD, LEAVE, PERSON, VALUE, clip, heldLeft, left, leftAt, spaceFor, type Space } from "@/lib/planner/room";
-import { LETTERS, daysIn, lead } from "./book/Calendar";
+import { LETTERS, NameRing, daysIn, lead } from "./book/Calendar";
 import { ConstellationMark } from "./ConstellationMark";
 import { Chips, DryLine, Ink, Left, download, keepTo, useBook } from "./ui";
 
@@ -562,22 +562,71 @@ function WorkSlip() {
 
 // ---------- Part IV
 
-/** Their three for this year are three of the five. Each keeps the name it has on the map. */
+const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+
+/** Their three for this year, from the five. They're asked for one at a time, so the first is the one that matters most. */
 function ThreeSlip() {
   const { book, update } = useBook();
   const three = goals(book);
+  const [was] = useState(() => new Set(three.map((g) => g.title)));
   if (isDry(book, "c6.three")) return <div className="pl-line"><span className="pl-flabel">Your three</span>{three.map((g) => <div key={g.title} className="pl-dry">{g.title}</div>)}</div>;
   const all = doneBy(book);
   if (!all.length) return <Note>These come from your five. Choose those on page 21 first.</Note>;
   const at = (hope: string) => three.findIndex((g) => g.title === hope);
+  const rooms = roomy(book).length;
+  const waiting = notChosen(book).length;
+  const full = three.length >= 3 || !waiting && three.length > 0;
+  const ask = full ? `That’s your ${COUNT[three.length]}.${waiting ? ` The other ${waiting > 1 ? `${COUNT[waiting]} ` : ""}can wait.` : ""}`
+    : [`If only one of these moved in ${book.year}, which would you want it to be?`, "And after that, which would you pick next?", `A third, if there’s room.${rooms ? ` You ringed ${COUNT[rooms]} ${rooms > 1 ? "months that have" : "month that has"} some.` : ""}`][three.length];
   return (
-    <div className="pl-line">
-      <span className="pl-flabel">{three.length < 3 ? `Which of these is ${book.year} for? Three at most.` : "That’s your three."}</span>
-      <div className="pl-goals" role="group" aria-label="Your five">
-        {all.map((d) => <button key={d.hope} type="button" className="pl-chip" aria-pressed={at(d.hope) >= 0} disabled={at(d.hope) < 0 && three.length >= 3} onClick={() => update((b) => chooseThree(b, at(d.hope) >= 0 ? goals(b).filter((g) => g.title !== d.hope) : [...goals(b), goalFrom(d)]))}>{at(d.hope) >= 0 ? `${at(d.hope) + 1}  ` : ""}{d.hope}</button>)}
+    <>
+      <div className="pl-line">
+        <div className="pl-slipfor pl-asking" id="three-q" aria-live="polite">{ask}</div>
+        <div role="group" aria-labelledby="three-q">
+          {all.map((d) => {
+            const n = at(d.hope);
+            return (
+              <button key={d.hope} type="button" className="pl-choice" aria-pressed={n >= 0} disabled={n < 0 && three.length >= 3} onClick={() => update((b) => { const now = goals(b); return chooseThree(b, now.some((g) => g.title === d.hope) ? now.filter((g) => g.title !== d.hope) : [...now, goalFrom(d)]); })}>
+                <b>{n >= 0 ? n + 1 : ""}</b>
+                <span><i>{d.hope}{n >= 0 && <NameRing fresh={!was.has(d.hope)} style={{ height: "calc(100% + 5px)" }} />}</i>{d.t && <em>By {book.year + 4}, I’ve {d.t}</em>}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
-      <Note>The others are five years away. They’ll still be there when the book opens again in March.</Note>
-    </div>
+      {!full && <Said on="On page 15" says="you said you’d do this differently:" lines={wrote(book, "c2.known.how")} />}
+    </>
+  );
+}
+
+/** One of their three: why it can't wait a year, and the month it starts in. The months they gave room to come first. */
+function MineSlip({ i }: { i: number }) {
+  const { book, update } = useBook();
+  const [more, setMore] = useState(false);
+  const three = goals(book);
+  const path = `c6.plan.${i}.start`;
+  const start = str(book, path);
+  const rooms = roomy(book).map((m) => MONTH_NAMES[m]);
+  const every = more || !rooms.length || (!!start && !rooms.includes(start));
+  const dry = isDry(book, path);
+  const from = branchOf(book, three[i]);
+  const too = start ? three.find((_, j) => j !== i && str(book, `c6.plan.${j}.start`) === start) : undefined;
+  const on = start ? heldIn(book, MONTH_NAMES.indexOf(start)).map((d) => `${heldDays(d)} ${d.label}`.trim()) : [];
+  return (
+    <NeedsGoal i={i}>
+      {from?.t && <Note>By {book.year + 4}, I’ve {from.t}</Note>}
+      <Say path={`c6.plan.${i}.why`} label="Why this year, and not next?" lines={2} ideas={["I keep saying…", "By next year…", "It can’t wait, because…"]} />
+      <div className="pl-line">
+        <span className="pl-flabel">When does it start?{!dry && !every && ` You said there’s room in ${rooms.length > 1 ? "these" : "this one"}.`}</span>
+        {dry ? <div className="pl-dry">{start}</div> : (
+          <>
+            <Chips label="The month it starts in" options={every ? MONTH_NAMES : rooms} value={start} onChange={(v) => update((b) => set(b, path, v))} />
+            {!every && <button type="button" className="pl-link" style={{ alignSelf: "flex-start", padding: "6px 0" }} onClick={() => setMore(true)}>Another month</button>}
+            <p className="pl-slipnote" aria-live="polite" style={{ minHeight: "1.5em" }}>{!start ? "" : too ? `${too.title} starts in ${start} too. Is there room for both?` : on.length ? `Already in ${start}: ${on.join(", ")}.` : `Nothing’s in ${start} yet.`}</p>
+          </>
+        )}
+      </div>
+    </NeedsGoal>
   );
 }
 
@@ -619,6 +668,7 @@ function GoalSlip({ i }: { i: number }) {
   return (
     <NeedsGoal i={i}>
       <Said on={`By ${book.year + 4}:`} says="" lines={from?.t ? [`I’ve ${from.t}`] : []} />
+      {str(book, p("start")) && <Note>It starts in {str(book, p("start"))}.</Note>}
       <Say path={p("dec")} label={`So by December ${book.year}, what’s true?`} lines={2} ideas={["I’ve…", "I can…", "It’s normal that…"]} />
       <Say path={p("s1")} label={`For that, by ${second} you’ve…`} lines={2} />
       <Say path={p("s0")} label={`And for that, by ${first} you’ve…`} lines={2} ph="A first version, or a count" />
@@ -651,6 +701,7 @@ function StuckSlip({ i }: { i: number }) {
       <Said on="On page 13" says="you noticed" lines={wrote(book, "c2.self.notice")} />
       <Said on="In your letter," says="you said this nearly got in the way:" lines={wrote(book, "c4.letter.nearly")} />
       <Say path={p("ill")} label="When it does, you’ll…" ideas={["do ten minutes", "put my shoes on", "message…"]} />
+      <Said on="On page 7" says="you said this about yourself:" lines={aboutMe(book).slice(0, 1)} />
     </NeedsGoal>
   );
 }
@@ -991,6 +1042,7 @@ function Body({ k, onSeal }: { k: string; onSeal: () => void }) {
     case "yearFor": return <Head ch="c6" />;
     case "held": return <HeldSlip i={i} />;
     case "three": return <ThreeSlip />;
+    case "mine": return <MineSlip key={i} i={i} />;
     case "leave": return <LeaveSlip />;
     case "goal": return <GoalSlip i={i} />;
     case "week": return <WeekSlip i={i} />;

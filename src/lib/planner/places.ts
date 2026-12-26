@@ -111,6 +111,7 @@ export const PLACES: Place[] = [
   ...MONTH_NAMES.map((m, i): Place => ({ k: `held.${i}`, page: i < 6 ? 28 : 29, label: m, empty: (b) => !heldIn(b, i).length && !roomy(b).includes(i) })),
   // The rest of it, and Part VII, as they stand until they're reviewed.
   { k: "three", page: 30, label: "choose my three", empty: none("c6.three") },
+  ...upTo(3, (i) => ({ k: `mine.${i}`, page: 30, label: i ? `the ${nth[i]}` : "why this year", exists: (b) => i < goals(b).length, empty: cells("c6.plan", i, "why", "start") })),
   { k: "leave", page: 31, label: "leave behind", empty: (b) => !leaving(b).length },
   ...upTo(3, (i) => ({ k: `week.${i}`, page: 31, label: i ? `the ${nth[i]}` : "my week", exists: forGoal(i), empty: cells("c6.plan", i, "days") })),
   // Each of the three is worked back across pages 32 and 33 in one go. It's asked for once, and can be reached from either page.
