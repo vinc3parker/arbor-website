@@ -9,7 +9,7 @@ import { BookPage, PAGE_COUNT } from "./book/Pages";
 import { PrintedBack, PrintedCover } from "./Cover";
 import { useObjectUrls } from "./ui";
 
-// The print view: /year/book?b=<id>[&as=booklet | &page=23 | &page=fridge]. As a PDF it's the 36 pages at their true A5
+// The print view: /year/book?b=<id>[&as=booklet | &page=23 | &page=fridge]. As a PDF it's the 40 pages at their true A5
 // size, in order. As a booklet they're two to a side of A4, in the order that comes right once the pile is folded.
 
 type As = "pdf" | "booklet";

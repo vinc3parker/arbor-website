@@ -14,6 +14,8 @@ export interface BookCtx {
   update: (fn: (b: Book) => Book) => void;
   photos: Record<string, string>;
   addPhoto: (file: File) => Promise<string>;
+  /** From a slip: carry on at another place, turning the page if that's where it is. */
+  turnTo?: (k: string) => void;
 }
 
 export const Ctx = createContext<BookCtx | null>(null);

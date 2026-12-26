@@ -6,16 +6,16 @@ import { current, isDry, list, longDate, set, str, type Book, type ChapterId } f
 import { track } from "@/lib/planner/analytics";
 import { AREAS5, ASKS, CHAPTER_BY_ID, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, MAP, NOW, REST_Q, THEN, WEEKDAY, WORK_Q, mapRows, type SceneId, type ThenId } from "@/lib/planner/content";
 import { icsFile, plannerDates, seasonMonths, shortDay } from "@/lib/planner/dates";
-import { COUNTRIES, countryOf, holidays } from "@/lib/planner/holidays";
+import { COUNTRIES, countryOf, printed, type Printed } from "@/lib/planner/holidays";
 import {
-  MONTH_NAMES, MONTH_SHORT, aboutMe, addIdea, chooseThree, couldStart, goals, held, heldDays, heldIn, knownBefore, leaving, littleWorse, months, moreOf, pastYear, remembered, roomy, saidAtWork, saidOfMe, sentences,
-  shortLabel, startsIn, stopPath, stops, things, valueOptions, values, waiting, withMoment, type Goal, type Held, type Leaving, type Month, type Remembered, type Stop,
+  MONTH_NAMES, MONTH_SHORT, aboutMe, addIdea, chooseThree, couldStart, dateTitle, goals, held, heldDays, heldIn, knownBefore, leaving, littleWorse, markOf, months, moreOf, onDay, pastYear, peopleNamed, remembered, saidAtWork, saidOfMe, sentences,
+  shortLabel, startsIn, stopPath, stops, things, valueOptions, values, waiting, withMoment, type Goal, type Held, type Leaving, type Mark, type Month, type Remembered, type Stop,
 } from "@/lib/planner/derive";
 import { four, fourLeft, goodLife, name, unname } from "@/lib/planner/board";
 import { choices, gotPath, pictured, type Choice } from "@/lib/planner/map";
 import { PLACES, chapterOfPage, finishes, headLeft } from "@/lib/planner/places";
-import { TICKED, HELD, LEAVE, PERSON, VALUE, clip, forDay, heldLeft, left, leftAt, spaceFor, type Space } from "@/lib/planner/room";
-import { LETTERS, NameRing, daysIn, lead } from "./book/Calendar";
+import { DAY, TICKED, LEAVE, PERSON, VALUE, clip, forDay, left, leftAt, spaceFor, type Space } from "@/lib/planner/room";
+import { LETTERS, MarkArt, NameRing, daysIn, lead } from "./book/Calendar";
 import { ConstellationMark } from "./ConstellationMark";
 import { FindSlip } from "./Find";
 import { Chips, DryLine, Ink, Left, download, keepTo, useBook } from "./ui";
@@ -287,7 +287,7 @@ function WoreSlip() {
   return (
     <>
       <SayThings path="c1.wore.what" label="What small things kept wearing you down, and why?" ideas={["Saying yes, because…", "Putting off…", "Not enough…", "Too much…"]} />
-      <Note>You can leave them in {pastYear(book)}, on page 29.</Note>
+      <Note>You can leave them in {pastYear(book)}, on page 31.</Note>
     </>
   );
 }
@@ -595,7 +595,7 @@ function StartSlip() {
   );
 }
 
-/** A letter back from there, a piece at a time, and only about what worked out. What gets in the way is asked on page 33. */
+/** A letter back from there, a piece at a time, and only about what worked out. What gets in the way is asked on page 35. */
 function LetterSlip({ at }: { at?: string }) {
   const { book } = useBook();
   switch (at) {
@@ -645,13 +645,12 @@ function ThreeSlip() {
   const isGot = (h: Choice) => got.some((g) => g.title === h.title);
   const areas = map.map((a) => ({ ...a, from: a.from.flatMap((h) => { const off = h.off.filter((o) => !isGot(o)); return isGot(h) ? off.map((o) => ({ ...o, label: o.title })) : [{ ...h, off }]; }) })).filter((a) => a.from.length);
   const at = (title: string) => three.findIndex((g) => g.title === title);
-  const rooms = roomy(book).length;
   const five = wrote(book, "c4.sentence");
   const start = couldStart(book);
   const rest = new Set(every.map((h) => h.title)).size - three.length;
   const full = three.length >= 3 || (!rest && three.length > 0);
   const ask = full ? `That’s your ${COUNT[three.length]}.${rest ? " The rest stay on your map." : ""}`
-    : [`If only one of these moved in ${book.year}, which would you want it to be?`, "And after that, which would you pick next?", `A third, if there’s room.${rooms ? ` You ringed ${COUNT[rooms]} ${rooms > 1 ? "months that have" : "month that has"} some.` : ""}`][three.length];
+    : [`If only one of these moved in ${book.year}, which would you want it to be?`, "And after that, which would you pick next?", "A third, if there’s room."][three.length];
   const press = (g: Goal) => update((b) => { const now = goals(b); return chooseThree(b, now.some((x) => x.title === g.title) ? now.filter((x) => x.title !== g.title) : [...now, g]); });
   const one = (h: Choice, tag: string) => {
     const n = at(h.title);
@@ -673,27 +672,23 @@ function ThreeSlip() {
   );
 }
 
-/** One of their three: why it can't wait a year, and the month it starts in. The months they gave room to come first. */
+/** One of their three: why it can't wait a year, and the month it starts in. */
 function MineSlip({ i }: { i: number }) {
   const { book, update } = useBook();
-  const [more, setMore] = useState(false);
   const three = goals(book);
   const path = `c6.plan.${i}.start`;
   const start = str(book, path);
-  const rooms = roomy(book).map((m) => MONTH_NAMES[m]);
-  const every = more || !rooms.length || (!!start && !rooms.includes(start));
   const dry = isDry(book, path);
   const too = start ? three.find((_, j) => j !== i && str(book, `c6.plan.${j}.start`) === start) : undefined;
-  const on = start ? heldIn(book, MONTH_NAMES.indexOf(start)).map((d) => `${heldDays(d)} ${d.label}`.trim()) : [];
+  const on = start ? heldIn(book, MONTH_NAMES.indexOf(start)).map((d) => `${heldDays(d)} ${dateTitle(d)}`.trim()) : [];
   return (
     <NeedsGoal i={i}>
       <Say path={`c6.plan.${i}.why`} label="Why this year, and not next?" lines={2} ideas={["I keep saying…", "By next year…", "It can’t wait, because…"]} />
       <div className="pl-line">
-        <span className="pl-flabel">When does it start?{!dry && !every && ` You said there’s room in ${rooms.length > 1 ? "these" : "this one"}.`}</span>
+        <span className="pl-flabel">When does it start?</span>
         {dry ? <div className="pl-dry">{start}</div> : (
           <>
-            <Chips label="The month it starts in" options={every ? MONTH_NAMES : rooms} value={start} onChange={(v) => update((b) => set(b, path, v))} />
-            {!every && <button type="button" className="pl-link" style={{ alignSelf: "flex-start", padding: "6px 0" }} onClick={() => setMore(true)}>Another month</button>}
+            <Chips label="The month it starts in" options={MONTH_NAMES} value={start} onChange={(v) => update((b) => set(b, path, v))} />
             <p className="pl-slipnote" aria-live="polite" style={{ minHeight: "1.5em" }}>{!start ? "" : too ? `${too.title} starts in ${start} too. Is there room for both?` : on.length ? `Already in ${start}: ${on.join(", ")}.` : `Nothing’s in ${start} yet.`}</p>
           </>
         )}
@@ -769,7 +764,7 @@ function YearForSlip() {
 function NeedsGoal({ i, children }: { i: number; children: ReactNode }) {
   const { book } = useBook();
   const g = goals(book)[i];
-  if (!g) return <Note>{i && goals(book).length ? "This is here if you choose another. Fewer than three is fine." : "This is for one of your three. Choose them on page 28 first."}</Note>;
+  if (!g) return <Note>{i && goals(book).length ? "This is here if you choose another. Fewer than three is fine." : "This is for one of your three. Choose them on page 30 first."}</Note>;
   return <><div className="pl-slipfor">{g.title}</div>{children}</>;
 }
 
@@ -886,133 +881,215 @@ function WhoSlip() {
 
 type Days = { first: number; last: number };
 
-/** Their own words to begin with. One that starts with "…" leaves the pen in front of it, for a name. */
-const HELD_IDEAS = ["…’s birthday", "Away in…", "A wedding", "Work:…"];
+/** What their own days can be. The word goes by the day until they write a better one. */
+const MARKS: [Mark, string][] = [["plane", "Trip"], ["rings", "Wedding"], ["heart", "Anniversary"], ["glass", "Party"], ["pen", "Exams"], ["flag", "Other"]];
+const dayOf = (year: number, month: number, day: number) => `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const byHand = () => window.matchMedia("(pointer: fine)").matches;
+
+/** The year along a row, to choose a month from. The ones with something of theirs in have a dot. */
+function MonthStrip({ at, has = [], label, onPick }: { at?: number; has?: number[]; label: string; onPick: (m: number) => void }) {
+  return (
+    <div className="pl-strip" role="group" aria-label={label}>
+      {MONTH_SHORT.map((m, i) => <button key={m} type="button" aria-label={MONTH_NAMES[i]} aria-pressed={i === at} data-has={has.includes(i) || undefined} onClick={() => onPick(i)}>{m}</button>)}
+    </div>
+  );
+}
+
+/** A month to press the days of. The arrow keys move over it. */
+function DayGrid({ month, on, taken = [], label, onPress }: { month: number; on?: Days; taken?: Days[]; label: string; onPress: (d: number, byPointer: boolean) => void }) {
+  const { book } = useBook();
+  const grid = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState(on?.first ?? 1);
+  const n = daysIn(book.year, month);
+  const key = Math.min(at, n);
+  const off = printed(book)[month] ?? [];
+  const move = (e: ReactKeyboardEvent) => {
+    const to = key + (({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 } as Record<string, number>)[e.key] ?? 0);
+    if (to === key || to < 1 || to > n) return;
+    e.preventDefault();
+    setAt(to);
+    grid.current?.querySelector<HTMLElement>(`[data-day="${to}"]`)?.focus();
+  };
+  return (
+    <div ref={grid} className="pl-days" role="group" aria-label={label} onKeyDown={move}>
+      {LETTERS.map((x, j) => <span key={j} aria-hidden="true">{x}</span>)}
+      {Array.from({ length: n }, (_, j) => {
+        const d = j + 1;
+        const chosen = !!on && d >= on.first && d <= on.last;
+        const has = taken.some((s) => d >= s.first && d <= s.last);
+        const day = off.find((p) => p.day === d);
+        return (
+          <button
+            key={d} type="button" data-day={d} style={j ? undefined : { gridColumnStart: lead(book.year, month) + 1 }} tabIndex={d === key ? 0 : -1}
+            aria-pressed={chosen} aria-label={`${d} ${MONTH_NAMES[month]}${day ? `, ${day.name}` : ""}${has ? ", taken" : ""}`}
+            data-on={!chosen ? undefined : d === on!.first || d === on!.last ? "end" : "in"} data-off={day ? true : undefined} data-taken={has || undefined}
+            onClick={(e) => { setAt(d); onPress(d, e.detail > 0); }}
+          ><b>{d}</b></button>
+        );
+      })}
+    </div>
+  );
+}
+
+const span = (d: Held): Days => ({ first: Number(d.date.slice(8)), last: Number((d.to ?? d.date).slice(8)) });
+const monthOf = (d: Held) => Number(d.date.slice(5, 7)) - 1;
+const inYear = (b: Book) => (d: Held) => d.date.startsWith(`${b.year}-`);
 
 /**
- * What a month already holds. Pressing a day rings it on the page at once, and pressing another before anything is written
- * makes it the first and last. Then what's on, and then whether there's room in the month for anything new.
+ * The birthdays they want to remember, one after another: who, the month, and then the day, which puts a cake on it. The
+ * page turns to each as it lands, and the slip is on the page opposite, ready for the next.
+ */
+function BornSlip() {
+  const { book, update, turnTo } = useBook();
+  const [typed, setTyped] = useState("");
+  // One they've gone back to, by its place among all their dates.
+  const [cur, setCur] = useState<number>();
+  const [month, setMonth] = useState<number>();
+  const ink = useRef<HTMLInputElement>(null);
+  const when = useRef<HTMLDivElement>(null);
+  const all = held(book);
+  const born = all.map((d, at) => ({ d, at })).filter(({ d }) => markOf(d) === "cake" && inYear(book)(d)).sort((x, y) => x.d.date.localeCompare(y.d.date));
+  const one = cur === undefined ? undefined : all[cur];
+  const who = one ? onDay(one) : typed;
+  const short = (d: Held) => `${span(d).first} ${MONTH_SHORT[monthOf(d)]}`;
+  useEffect(() => { if (byHand()) ink.current?.focus({ preventScroll: true }); }, []);
+  if (isDry(book, "c6.dates")) return (
+    <div className="pl-line">
+      <div className="pl-slipfor">Birthdays to remember</div>
+      {born.map(({ d, at }) => <div key={at} className="pl-dry">{onDay(d)}, {short(d)}</div>)}
+      {!born.length && <Note>No birthdays were written.</Note>}
+    </div>
+  );
+  const put = (d?: Held) => update((b) => set(b, "c6.dates", cur === undefined ? [...held(b), d!] : d ? Object.assign([...held(b)], { [cur]: d }) : held(b).filter((_, j) => j !== cur)));
+  const clear = () => { setTyped(""); setCur(undefined); setMonth(undefined); if (byHand()) ink.current?.focus({ preventScroll: true }); };
+  const name = (v: string) => (one ? put({ date: one.date, label: v, mark: "cake" }) : setTyped(v));
+  const land = (d: number) => { put({ date: dayOf(book.year, month!, d), label: who.trim(), mark: "cake" }); clear(); turnTo?.(`born.${month}`); };
+  const there = new Set(born.map(({ d }) => onDay(d).toLowerCase()));
+  const people = peopleNamed(book).filter((p) => !there.has(p.toLowerCase())).slice(0, 8);
+  const room = left(who, DAY);
+  const show = () => requestAnimationFrame(() => when.current?.scrollIntoView({ block: "nearest" }));
+  return (
+    <>
+      <div className="pl-line">
+        <div className="pl-slipfor">Whose birthdays do you want to remember?</div>
+        {born.some(({ at }) => at !== cur) && (
+          <div className="pl-borns">{born.filter(({ at }) => at !== cur).map(({ d, at }) => <button key={at} type="button" aria-label={`Change ${dateTitle(d)}, ${short(d)}`} onClick={() => { setCur(at); setMonth(monthOf(d)); }}>{onDay(d)}, {short(d)}</button>)}</div>
+        )}
+      </div>
+      <div className="pl-line">
+        <div className="pl-heldink">
+          <input ref={ink} className="pl-ink" aria-label="Whose birthday" placeholder="Someone’s name" value={who} enterKeyHint="next" autoComplete="off" onChange={(e) => name(keepTo(e.target, who, (t) => left(t, DAY)))} onKeyDown={(e) => { if (e.key === "Enter" && !e.metaKey && !e.ctrlKey && who.trim()) { e.preventDefault(); when.current?.querySelector<HTMLElement>("button")?.focus(); } }} />
+          {one && <button type="button" className="pl-link" onClick={() => { put(); clear(); }}>Take out</button>}
+        </div>
+        {room < 7 && <Left n={room} />}
+        {!who && people.length > 0 && <><span className="pl-flabel" style={{ marginTop: 6 }}>You’ve written about</span><div className="pl-chips">{people.map((p) => <button key={p} type="button" className="pl-chip" onClick={() => { name(p); show(); }}>{p}</button>)}</div></>}
+      </div>
+      {(who.trim() || one) && (
+        <div ref={when} className="pl-line" style={{ scrollMarginBottom: 76 }}>
+          <span className="pl-flabel">When is it?</span>
+          <MonthStrip label="The month it’s in" at={month} onPick={(m) => { setMonth(m); show(); }} />
+          {month !== undefined && who.trim() && <DayGrid key={month} month={month} label={`The day in ${MONTH_NAMES[month]}`} on={one && monthOf(one) === month ? span(one) : undefined} onPress={land} />}
+        </div>
+      )}
+    </>
+  );
+}
+
+/**
+ * What else is fixed. Pressing a day marks it on the page at once, and pressing another before anything's written makes it the
+ * first and last. Then what's on, and which drawing it gets. The printed days nobody has off can be taken out here too.
  */
 function HeldSlip({ i }: { i: number }) {
-  const { book, update } = useBook();
+  const { book, update, turnTo } = useBook();
   const month = MONTH_NAMES[i];
-  const start = `${book.year}-${String(i + 1).padStart(2, "0")}-`;
   const all = held(book);
   const mine = heldIn(book, i, all);
   // The one they're on, by its place among all their dates.
   const [cur, setCur] = useState<number>();
-  const [key, setKey] = useState(1);
-  const grid = useRef<HTMLDivElement>(null);
+  const [gone, setGone] = useState<Printed>();
   const ink = useRef<HTMLInputElement>(null);
-  const hint = useRef<HTMLDivElement>(null);
+  const days = useRef<HTMLDivElement>(null);
+  const naming = useRef<HTMLDivElement>(null);
   const where = countryOf(book);
-  const off = (where ? holidays(where.id, book.year)[i] : undefined) ?? [];
-  const dry = isDry(book, "c6.dates");
-  const room = roomy(book).includes(i);
   const one = cur === undefined ? undefined : all[cur];
-  const full = mine.length >= HELD.rows;
-  const span = (d: Held): Days => ({ first: Number(d.date.slice(8)), last: Number((d.to ?? d.date).slice(8)) });
-  const made = ({ first, last }: Days, label: string): Held => ({ date: start + String(first).padStart(2, "0"), ...(last > first && { to: start + String(last).padStart(2, "0") }), label });
   const put = (at: number, d?: Held) => update((b) => set(b, "c6.dates", d ? Object.assign([...held(b)], { [at]: d }) : held(b).filter((_, j) => j !== at)));
+  const between = (d: Held, x: number): Held => { const s = span(d).first; return { ...d, date: dayOf(book.year, i, Math.min(s, x)), ...(s !== x && { to: dayOf(book.year, i, Math.max(s, x)) }) }; };
+  // Still only a day, with nothing of their own by it: the next press can be the last day of it.
+  const open = one && !one.to && (!one.label.trim() || (one.mark === "plane" && one.label === "Trip"));
 
-  const press = (d: number, byHand: boolean) => {
-    setKey(d);
-    const s = one && !one.label.trim() ? span(one) : undefined;
-    if (s && s.first === s.last) {
-      if (s.first === d) { put(cur!); setCur(undefined); return; }
-      put(cur!, made({ first: Math.min(s.first, d), last: Math.max(s.first, d) }, ""));
-    } else {
-      if (full) return;
-      put(all.length, made({ first: d, last: d }, ""));
-      setCur(all.length);
-    }
+  const press = (d: number, byPointer: boolean) => {
+    setGone(undefined);
+    if (open && one.date === dayOf(book.year, i, d)) { put(cur!); setCur(undefined); return; }
+    if (open) put(cur!, between(one, d));
+    else { put(all.length, { date: dayOf(book.year, i, d), label: "" }); setCur(all.length); }
     // Straight on to what it is. Not on a phone, where the keyboard would cover the days, or from the keys, which are still choosing.
-    if (byHand) requestAnimationFrame(() => { if (window.matchMedia("(pointer: fine)").matches) ink.current?.focus({ preventScroll: true }); else (hint.current ?? ink.current)?.scrollIntoView({ block: "nearest" }); });
+    if (byPointer) requestAnimationFrame(() => { if (byHand()) ink.current?.focus({ preventScroll: true }); else naming.current?.scrollIntoView({ block: "nearest" }); });
   };
-  // What they didn't want to leave until later can go in a month with room in it, and once it has a day it isn't brought up again.
-  const later = waiting(book);
-  const say = (label: string, isLater = one?.later) => put(cur!, { ...made(span(one!), label), ...(isLater && label.trim() && { later: true as const }) });
-  const begin = (idea: string) => {
-    const front = idea.startsWith("…");
-    say(front ? idea.slice(1) : idea.replace("…", " "));
-    requestAnimationFrame(() => { const el = ink.current; if (!el) return; el.focus({ preventScroll: true }); const at = front ? 0 : el.value.length; el.setSelectionRange(at, at); });
+  const waits = waiting(book);
+  const say = (label: string) => { const { later, ...rest } = one!; put(cur!, { ...rest, label, ...(later && label.trim() && { later }) }); };
+  const mark = (m: Mark, word: string) => {
+    const own = one!.label.trim() && !MARKS.some(([, w]) => w === one!.label);
+    put(cur!, { ...one!, mark: m, label: own ? one!.label : m === "flag" ? "" : word });
+    if (byHand()) requestAnimationFrame(() => { ink.current?.focus({ preventScroll: true }); ink.current?.select(); });
   };
   // That one's done: the pen's back on the days.
-  const back = () => { setCur(undefined); requestAnimationFrame(() => grid.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus({ preventScroll: true })); };
+  const back = () => { setCur(undefined); requestAnimationFrame(() => days.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus({ preventScroll: true })); };
   const out = (at: number) => { put(at); back(); };
-  const move = (e: ReactKeyboardEvent) => {
-    const by = ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 } as Record<string, number>)[e.key];
-    if (!by || key + by < 1 || key + by > daysIn(book.year, i)) return;
-    e.preventDefault();
-    setKey(key + by);
-    grid.current?.querySelector<HTMLElement>(`[data-day="${key + by}"]`)?.focus();
-  };
-  const said = (d: Held) => { const { first, last } = span(d); return last > first ? `${first} to ${last} ${month}` : `${first} ${month}`; };
+  const said = (d: Held) => { const { first, last } = span(d); return last > first ? `${first} to ${last} ${month}` : `${WEEKDAYS[new Date(book.year, i, first).getDay()]} ${first} ${month}`; };
 
-  if (dry) return (
+  if (isDry(book, "c6.dates")) return (
     <div className="pl-line">
       <div className="pl-slipfor">{month}</div>
-      {mine.map((d, j) => <div key={j} className="pl-dry">{heldDays(d)} {d.label}</div>)}
-      {!mine.length && <Note>Nothing was ringed in {month}.</Note>}
-      {room && <Note>You said there was room in it.</Note>}
+      {mine.map((d, j) => <div key={j} className="pl-dry">{heldDays(d)} {dateTitle(d)}</div>)}
+      {!mine.length && <Note>Nothing of yours was marked in {month}.</Note>}
     </div>
   );
+  const around = (printed(book)[i] ?? []).filter((p) => p.id);
+  const drop = (p: Printed, to: boolean) => { update((b) => set(b, "c6.off", to ? [...list<string>(b, "c6.off"), p.id!] : list<string>(b, "c6.off").filter((x) => x !== p.id))); setGone(to ? p : undefined); };
+  const room = one ? left(one.label, DAY) : 99;
   return (
     <>
       <div className="pl-line">
-        <div className="pl-slipfor">{month}</div>
-        {mine.filter((d) => d !== one).map((d) => {
-          const at = all.indexOf(d);
-          return (
-            <div key={at} className="pl-held-one">
-              <button type="button" aria-label={`Change ${said(d)}${d.label ? `, ${d.label}` : ""}`} onClick={() => { setCur(at); setKey(span(d).first); requestAnimationFrame(() => ink.current?.focus({ preventScroll: true })); }}><i>{heldDays(d)}</i>{d.label || <span>Nothing written yet</span>}</button>
-              <button type="button" className="pl-link" aria-label={`Take out ${said(d)}${d.label ? `, ${d.label}` : ""}`} onClick={() => out(at)}>Take out</button>
-            </div>
-          );
-        })}
+        <div className="pl-slipfor">What else is already fixed?</div>
+        <MonthStrip label="Month" at={i} has={all.filter(inYear(book)).map(monthOf)} onPick={(m) => turnTo?.(`held.${m}`)} />
       </div>
-      <div className="pl-line">
-        <span className="pl-flabel" id="held-q">{full && !one ? `That’s all there’s room for in ${month}.` : `What’s already in ${month}? Press a day, or the first and last.`}</span>
-        <div ref={grid} className="pl-days" role="group" aria-labelledby="held-q" onKeyDown={move}>
-          {LETTERS.map((x, j) => <span key={j} aria-hidden="true">{x}</span>)}
-          {Array.from({ length: daysIn(book.year, i) }, (_, j) => {
-            const d = j + 1;
-            const s = one && span(one);
-            const on = !!s && d >= s.first && d <= s.last;
-            const taken = mine.some((x) => x !== one && d >= span(x).first && d <= span(x).last);
+      {!one && (mine.length > 0 || around.length > 0 || gone) && (
+        <div className="pl-line" style={{ gap: 0 }}>
+          {mine.map((d) => {
+            const at = all.indexOf(d);
             return (
-              <button
-                key={d} type="button" data-day={d} style={j ? undefined : { gridColumnStart: lead(book.year, i) + 1 }} tabIndex={d === Math.min(key, daysIn(book.year, i)) ? 0 : -1}
-                aria-pressed={on} aria-label={`${d} ${month}${off.includes(d) ? ", a holiday" : ""}${taken ? ", taken" : ""}`}
-                data-on={!on ? undefined : d === s!.first || d === s!.last ? "end" : "in"} data-off={off.includes(d) || undefined} data-taken={taken || undefined}
-                onClick={(e) => press(d, e.detail > 0)}
-              ><b>{d}</b></button>
+              <div key={at} className="pl-held-one">
+                <button type="button" aria-label={`Change ${said(d)}${d.label ? `, ${dateTitle(d)}` : ""}`} onClick={() => { if (markOf(d) === "cake") { turnTo?.(`born.${i}`); return; } setGone(undefined); setCur(at); requestAnimationFrame(() => ink.current?.focus({ preventScroll: true })); }}><i>{heldDays(d)}</i>{dateTitle(d) || <span>Nothing written yet</span>}</button>
+                <button type="button" className="pl-link" aria-label={`Take out ${said(d)}${d.label ? `, ${dateTitle(d)}` : ""}`} onClick={() => out(at)}>Take out</button>
+              </div>
             );
           })}
-        </div>
-      </div>
-      {one ? (
-        <div className="pl-line">
-          <label className="pl-flabel" htmlFor="held-ink">What’s on, {said(one)}?</label>
-          <div className="pl-heldink">
-            <input ref={ink} id="held-ink" className="pl-ink" value={one.label} enterKeyHint="done" autoComplete="off" onChange={(e) => say(keepTo(e.target, one.label, (t) => heldLeft(heldDays(one), t)))} onKeyDown={(e) => { if (e.key === "Enter" && !e.metaKey && !e.ctrlKey) { e.preventDefault(); back(); } }} />
-            <button type="button" className="pl-link" onClick={() => out(cur!)}>Take out</button>
-          </div>
-          {/* It's a short line, so it only counts down near the end of it. */}
-          {heldLeft(heldDays(one), one.label) < 7 && <Left n={heldLeft(heldDays(one), one.label)} />}
-          {!one.label.trim() && later && <Told on="You didn’t want to leave this until later" lines={[later]} />}
-          {!one.label.trim() && <div ref={later ? hint : undefined} className="pl-chips" style={{ scrollMarginBottom: 96 }} role="group" aria-label="Ways to begin" onMouseDown={(e) => e.preventDefault()}>{later && <button type="button" className="pl-chip" onClick={() => { say(forDay(later, heldDays(one)), true); back(); }}>{forDay(later, heldDays(one))}</button>}{HELD_IDEAS.map((x) => <button key={x} type="button" className="pl-chip" onClick={() => begin(x)}>{x}</button>)}</div>}
-        </div>
-      ) : (
-        <div className="pl-line">
-          <span className="pl-flabel">Is there room in {month} for something new?</span>
-          <div className="pl-chips"><button type="button" className="pl-chip" aria-pressed={room} onClick={() => { update((b) => set(b, "c6.room", room ? roomy(b).filter((m) => m !== i) : [...roomy(b), i].sort((x, y) => x - y))); requestAnimationFrame(() => hint.current?.scrollIntoView({ block: "nearest" })); }}>There’s room</button></div>
-          {room && later && !full && <div ref={hint} style={{ scrollMarginBottom: 96 }}><Told on="On page 20 you didn’t want to leave this until later" lines={[later]} /><Note>Press a day to give it one.</Note></div>}
+          {around.map((p) => <div key={p.id} className="pl-held-one" data-printed><span><i>{p.day}</i>{p.name}</span><button type="button" className="pl-link" aria-label={`Take out ${p.name}`} onClick={() => drop(p, true)}>Take out</button></div>)}
+          {gone && <div className="pl-held-one" data-printed role="status"><span>{gone.name} is taken out.</span><button type="button" className="pl-link" onClick={() => drop(gone, false)}>Put it back</button></div>}
         </div>
       )}
+      <div ref={days} className="pl-line">
+        <span className="pl-flabel">Press a day in {month}, or the first and last.</span>
+        <DayGrid month={i} label={`The days in ${month}`} on={one && span(one)} taken={mine.filter((d) => d !== one).map(span)} onPress={press} />
+      </div>
+      {one ? (
+        <div ref={naming} className="pl-line" style={{ scrollMarginBottom: 76 }}>
+          <label className="pl-flabel" htmlFor="held-ink">What’s on, {said(one)}?</label>
+          <div className="pl-heldink">
+            <input ref={ink} id="held-ink" className="pl-ink" value={one.label} placeholder="A word or two" enterKeyHint="done" autoComplete="off" onChange={(e) => say(keepTo(e.target, one.label, (t) => left(t, DAY)))} onKeyDown={(e) => { if (e.key === "Enter" && !e.metaKey && !e.ctrlKey) { e.preventDefault(); back(); } }} />
+            <button type="button" className="pl-link" onClick={() => out(cur!)}>Take out</button>
+          </div>
+          {room < 7 && <Left n={room} />}
+          <div className="pl-chips pl-marks" role="group" aria-label="What kind of day it is" onMouseDown={(e) => e.preventDefault()}>
+            {waits && !one.label.trim() && <button type="button" className="pl-chip" onClick={() => { put(cur!, { ...one, label: forDay(waits), mark: "boot", later: true }); back(); }}><MarkArt mark="boot" />{forDay(waits)}</button>}
+            {MARKS.map(([m, word]) => <button key={m} type="button" className="pl-chip" aria-pressed={one.mark === m} onClick={() => mark(m, word)}><MarkArt mark={m} />{word}</button>)}
+          </div>
+        </div>
+      ) : waits && <Told on="On page 20 you didn’t want to leave this until later" lines={[waits]} />}
       {!one && (
         <label className="pl-country">
-          <span>{where ? `${where.called} in brown, for` : "Holidays for"}</span>
+          <span>Holidays for</span>
           <select value={where?.id ?? "none"} onChange={(e) => { const to = e.target.value; update((b) => set(b, "c6.country", to)); }}>
             {COUNTRIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             <option value="none">nowhere</option>
@@ -1032,7 +1109,7 @@ function YearDates() {
     <div className="pl-line">
       <dl className="pl-sofar">{all.filter((d) => d.kind !== "date").map((d) => <div key={d.key}><dt>{shortDay(d.date)}</dt><dd>{d.title}</dd></div>)}</dl>
       <button type="button" className="pl-btn pl-btn--ghost pl-slipbtn" onClick={() => { download(new Blob([icsFile(book)], { type: "text/calendar" }), `arbor-${book.year}.ics`); track({ name: "planner_output", params: { output: "calendar" } }); }}>Add these to my calendar</button>
-      <Note>It downloads a file to open in your calendar{own ? `, with the ${own === 1 ? "date" : `${own} dates`} from pages 26 and 27 in it too` : ""}.</Note>
+      <Note>It downloads a file to open in your calendar{own ? `, with the ${own === 1 ? "date" : `${own} dates`} from pages 26 to 29 in it too` : ""}.</Note>
     </div>
   );
 }
@@ -1135,6 +1212,7 @@ function Body({ k }: { k: string }) {
     case "letter": return <LetterSlip at={at} />;
 
     case "yearFor": return <Head ch="c6" />;
+    case "born": return <BornSlip />;
     case "held": return <HeldSlip i={i} />;
     case "three": return <ThreeSlip />;
     case "mine": return <MineSlip key={i} i={i} />;

@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { canSeal, longDate, type Book, type ChapterId } from "@/lib/planner/book";
 import { chosenConstellation } from "@/lib/planner/constellations";
 import { CHAPTERS, CHAPTER_BY_ID, type Chapter } from "@/lib/planner/content";
-import { FIRST_PAGE, LAST_PAGE, carryOn, chapterOfPage, emptyOn, lastToWrite, markPage, pageFrom, placeAfter, placeAt, withMark } from "@/lib/planner/places";
+import { FIRST_PAGE, LAST_PAGE, PLACES, carryOn, chapterOfPage, emptyOn, lastToWrite, markPage, pageFrom, placeAfter, placeAt, withMark } from "@/lib/planner/places";
 import { BoardInside, BookBlock } from "./Cover";
 import { endsOf, useAcross } from "./book/across";
 import { BookPage } from "./book/Pages";
@@ -103,8 +103,8 @@ export const isSpread = (screen: string) => screen === "contents" || !!pageFrom(
 
 /** The map is drawn across pages 18 and 19, and the board across 24 and 25, so a phone has both of each too, close up, to drag between (book/across.ts). */
 const isAcross = (n?: number) => !!n && [18, 19, 24, 25].includes(n);
-/** The paths run across 30 and 31, back and forth. On a phone the first of them holds both. */
-const PATHS = [30, 31];
+/** The paths run across 32 and 33, back and forth. On a phone the first of them holds both. */
+const PATHS = [32, 33];
 const onPhone = (n: number) => (PATHS.includes(n) ? PATHS[0] : n);
 
 /** An even page is on the left, as in any book. A phone has room for the one they're on. */
@@ -215,7 +215,7 @@ export function OpenBook({ screen, book, photos, wide, go, toShelf, moving, fres
   const turn = (to?: string) => { if (to) { setOn(undefined); go(to); } };
   const close = () => {
     setOn(undefined);
-    document.querySelector<HTMLElement>(`[data-spot="${on}"] > button, .pl-card[data-spot="${on}"]`)?.focus({ preventScroll: true });
+    document.querySelector<HTMLElement>(`[data-spot="${on?.replace(/^born\./, "held.")}"] > button, .pl-card[data-spot="${on}"]`)?.focus({ preventScroll: true });
   };
   const { left, right } = spreadOf(screen, { book, photos, wide, go: turn, fresh, view: { on: place?.k, next: emptyOn(book, shown)?.k, pick: setOn, close: () => turn("ready"),
     seal: () => { setStamped(true); onSeal(); requestAnimationFrame(() => document.querySelector<HTMLElement>(".pl-onpage")?.focus({ preventScroll: true })); } } });
@@ -269,7 +269,8 @@ export function OpenBook({ screen, book, photos, wide, go, toShelf, moving, fres
         {place && !moving && (
           <Slip place={place} wide={wide} acts={{
             // The board opens with their four on it. They see that before they start on the first.
-            next: place?.k === "four" ? { label: "On to my board", go: () => { setOn(undefined); go("p24"); } } : next?.k === "seal" ? { label: "Seal the book", go: toSeal } : next && { label: next.k.startsWith("finish.") ? next.label.charAt(0).toUpperCase() + next.label.slice(1) : `Next: ${next.name?.(book) || next.label}`, go: () => { if (next.last) update((b) => withMark(b, lastToWrite(chapterOfPage(next.page)!))); setOn(next.k); if (!shown.includes(next.page)) go(`p${next.page}`); } },
+            next: place?.k === "four" ? { label: "On to my board", go: () => { setOn(undefined); go("p24"); } } : next?.k === "three" ? { label: "On to my three", go: () => { setOn(next.k); if (!shown.includes(next.page)) go(`p${next.page}`); } } : next?.k === "seal" ? { label: "Seal the book", go: toSeal } : next && { label: next.k.startsWith("finish.") ? next.label.charAt(0).toUpperCase() + next.label.slice(1) : `Next: ${next.name?.(book) || next.label}`, go: () => { if (next.last) update((b) => withMark(b, lastToWrite(chapterOfPage(next.page)!))); setOn(next.k); if (!shown.includes(next.page)) go(`p${next.page}`); } },
+            to: (k) => { const p = PLACES.find((x) => x.k === k)!; setOn(k); if (!shown.includes(p.page)) go(`p${p.page}`); },
             finish: (ch) => { onFinish(ch); if (ch === "c1" || ch === "c2") setOn(undefined); }, close,
             toWriting: () => turn(`p${carryOn(book) ?? CHAPTERS.find((c) => !book.dry[c.id])?.pages[0] ?? LAST_PAGE}`), toContents: () => turn("contents"), toSeal,
           }} />

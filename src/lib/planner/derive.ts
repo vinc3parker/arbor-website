@@ -190,7 +190,7 @@ export const NUDGES = ["Something to finish", "to start", "to learn", "someone t
 
 /** The stops on one of their three's path, last to first: they work back from December, so that's the order they're asked in. */
 export type Stop = "dec" | "s1" | "s0" | "first";
-/** The month one of their three starts in, from page 28 (January is 0). -1 if they haven't said. */
+/** The month one of their three starts in, from page 30 (January is 0). -1 if they haven't said. */
 export const startsIn = (b: Book, i: number): number => MONTH_NAMES.indexOf(str(b, `c6.plan.${i}.start`));
 /** A path begins when its goal does, so nobody's asked where they are by March with something that starts in September. */
 export function stops(b: Book, i: number): Stop[] {
@@ -199,7 +199,7 @@ export function stops(b: Book, i: number): Stop[] {
 }
 /** Where a stop is kept. The first step was here before there were paths. */
 export const stopPath = (i: number, s: Stop): string => (s === "first" ? `c7.first.${i}.step` : `c7.plan.${i}.${s}`);
-/** Which of the four places across pages 30 and 31 the first step is at: under the start of the year, by March, or by September. */
+/** Which of the four places across pages 32 and 33 the first step is at: under the start of the year, by March, or by September. */
 export const startsAt = (b: Book, i: number): 0 | 1 | 2 => { const m = startsIn(b, i); return m < 2 ? 0 : m < 8 ? 1 : 2; };
 
 /** What their three have reached by each season check-in, the last being December: what they wrote along the paths. */
@@ -281,15 +281,19 @@ export function valueOptions(b: Book): string[] {
   return [...VALUES, ...list<string>(b, "c2.ownValues")];
 }
 
-// ---------- the calendar, pages 26 and 27
+// ---------- the calendar, pages 26 to 29
 
-/** Something the year already holds: a day, or the first and last of a few. It can be ringed with nothing written by it. */
+/** The little drawings that go on a day (book/Marks.tsx). The first eight are for their own days, the rest are printed. */
+export type Mark = "cake" | "plane" | "rings" | "heart" | "glass" | "pen" | "flag" | "boot" | "pan" | "flower" | "egg" | "sun" | "tie" | "pumpkin" | "spark" | "tree" | "gift";
+
+/** Something the year already holds: a day, or the first and last of a few. It can be marked with nothing written by it. A birthday's label is whose it is. */
 export interface Held {
   date: string;
   to?: string;
   label: string;
   /** It's what they didn't want to leave until later (page 20), given a day. */
   later?: true;
+  mark?: Mark;
 }
 
 export const held = (b: Book): Held[] => list<Held>(b, "c6.dates").filter((d) => !!d?.date).map((d) => ({ ...d, label: d.label ?? "" }));
@@ -307,8 +311,19 @@ export const waiting = (b: Book): string => (held(b).some((d) => d.later) ? "" :
 export const heldIn = (b: Book, i: number, all: Held[] = held(b)): Held[] =>
   all.filter((d) => d.date.startsWith(`${b.year}-${String(i + 1).padStart(2, "0")}-`)).sort((x, y) => x.date.localeCompare(y.date) || (x.to ?? x.date).localeCompare(y.to ?? y.date));
 
-/** The months they've ringed as having room in them. */
-export const roomy = (b: Book): number[] => list<number>(b, "c6.room").filter((m) => m >= 0 && m < 12);
+// Before the days had marks, a birthday was a line like any other: "Dad's birthday".
+const BIRTHDAY = /[’']s birthday$/i;
+export const markOf = (d: Held): Mark => d.mark ?? (d.later ? "boot" : BIRTHDAY.test(d.label.trim()) ? "cake" : "flag");
+/** What's written on the day itself. A cake says it's a birthday, so that's only whose. */
+export const onDay = (d: Held): string => (markOf(d) === "cake" ? d.label.trim().replace(BIRTHDAY, "") : d.label.trim());
+/** The same in full, for anywhere there's no cake beside it: "Dad's birthday". */
+export const dateTitle = (d: Held): string => (markOf(d) === "cake" && onDay(d) ? `${onDay(d)}’s birthday` : d.label.trim());
+
+/** Their people, by the names they've written, to remember the birthdays of. */
+export function peopleNamed(b: Book): string[] {
+  const all = ["c4.date.people", "c1.people"].flatMap((k) => list<{ name?: string }>(b, k)).map((p) => p?.name?.trim() ?? "").filter((n) => n && n.length <= 18);
+  return all.filter((n, i) => all.findIndex((x) => x.toLowerCase() === n.toLowerCase()) === i);
+}
 
 /** "9", or "9–27". */
 export const heldDays = (d: Held): string => (d.to && d.to !== d.date ? `${Number(d.date.slice(8))}–${Number(d.to.slice(8))}` : String(Number(d.date.slice(8))));

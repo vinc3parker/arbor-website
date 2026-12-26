@@ -1,5 +1,5 @@
 import { current, list, type Book } from "./book.ts";
-import { MONTH_NAMES, goals, held, leaving, littleBetter, littleWorse, strengths, values } from "./derive.ts";
+import { MONTH_NAMES, dateTitle, goals, held, leaving, littleBetter, littleWorse, strengths, values } from "./derive.ts";
 
 // What someone's apps can learn from their finished book (docs/arbor-year.md §11.3): their own lines, each ticked or
 // not by them. Nothing else in the book is ever offered, and the hard parts never are. (A test holds us to that.)
@@ -24,7 +24,7 @@ export function learnable(b: Book): LearnGroup[] {
     ["yearFor", `${b.year} is for`, true, [current(b, "c6.yearFor")]],
     ["three", "My three, and their plans", true, goals(b).map((g) => g.title)],
     ["habits", "My habits", true, leaving(b).map((l) => l?.instead ?? "")],
-    ["days", "Days that matter", true, dates.map((d) => `${d.label.trim()}, ${d.to ? `${Number(d.date.slice(8))} to ${day(d.to)}` : day(d.date)}`)],
+    ["days", "Days that matter", true, dates.map((d) => `${dateTitle(d)}, ${d.to ? `${Number(d.date.slice(8))} to ${day(d.to)}` : day(d.date)}`)],
     ["corner", "Someone who’ll ask how it’s going", true, [current(b, "c7.corner.name")]],
     ["ahead", `By December ${b.year}`, true, goals(b).map((_, i) => current(b, `c7.plan.${i}.dec`))],
     ["later", "Not this year", true, later],

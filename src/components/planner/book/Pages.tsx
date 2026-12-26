@@ -2,19 +2,19 @@ import { Fragment, useContext, useEffect, useRef, useState, type CSSProperties, 
 import { canSeal, current, isDry, list, longDate, rows, str, type Book, type ChapterId } from "@/lib/planner/book";
 import { AREAS5, ASKS, CHAPTERS, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, NOW, VALUE_ROWS, SCENE, THEN, WEEKDAY, type SceneId, type ThenId } from "@/lib/planner/content";
 import {
-  aboutMe, areaOf, cameBefore, knownBefore, MONTH_NAMES, MONTH_SHORT, capital, goals, heldDays, heldIn, leaving, listedBefore, livedBefore, moreOf, months, pastYear, roomy,
+  aboutMe, areaOf, cameBefore, knownBefore, MONTH_NAMES, MONTH_SHORT, capital, dateTitle, goals, heldDays, heldIn, leaving, listedBefore, livedBefore, moreOf, months, pastYear,
   remembered, startsAt, startsIn, stopPath, stops, things, values, type Stop,
 } from "@/lib/planner/derive";
 import { waits } from "@/lib/planner/places";
 import { four, fourLike } from "@/lib/planner/board";
 import { BoardCanvas } from "./Board";
 import { seasonMonths } from "@/lib/planner/dates";
-import { countryOf, holidays } from "@/lib/planner/holidays";
-import { BUBBLE, HELD, LEAVE, STOP, MONTH, TICKED, beside, bubbled, clip, cut, heldLine, linesOf, monthWide, sized, spaceIn, type Space } from "@/lib/planner/room";
+import { countryOf, printed, type Printed } from "@/lib/planner/holidays";
+import { BUBBLE, LEAVE, STOP, MONTH, TICKED, beside, bubbled, clip, cut, linesOf, monthWide, sized, spaceIn, type Space } from "@/lib/planner/room";
 import { pictured } from "@/lib/planner/map";
 import { YearRing } from "../YearRing";
 import { Band } from "./Band";
-import { GRID_W, LETTERS, MonthGrid, NameRing } from "./Calendar";
+import { MonthDays, NameRing, weeksIn } from "./Calendar";
 import { PageCtx, Spot, LaterSpot } from "./Spot";
 import { chosenConstellation } from "@/lib/planner/constellations";
 import { LAST_PAGE } from "@/lib/planner/places";
@@ -22,7 +22,7 @@ import { NightSky } from "./Sky";
 import { LifeMap } from "./LifeMap";
 import { wet } from "@/lib/planner/map";
 
-// The 36 pages of "My 2027" (docs/arbor-year.md §6.1), drawn from the book
+// The 40 pages of "My 2027" (docs/arbor-year.md §6.1), drawn from the book
 // object. A page is 559 × 794: exactly A5 at 96dpi, so the same markup is the
 // screen preview, the reader and the printed PDF. Empty answers print as
 // ruled lines, so an unfinished page still looks like a notebook.
@@ -74,7 +74,7 @@ function Page({ b, n, part, opens, only, children, gap = 14, pad = "44px 56px 40
       )}
       {children}
       {/* On the outer edge, where a thumb finds it: left pages are even. They carry the book’s title too, once for the pair, unless the page says it already. */}
-      <div style={{ marginTop: "auto", alignSelf: "stretch", padding: narrow ? "10px 26px 0" : 0, textAlign: n % 2 ? "right" : "left", fontFamily: SANS, fontSize: 12, color: "#5b4a36" }}>{n || ""}{n > 0 && n % 2 === 0 && n < 34 && <span style={{ marginLeft: 14 }}>{b.title}</span>}</div>
+      <div style={{ marginTop: "auto", alignSelf: "stretch", padding: narrow ? "10px 26px 0" : 0, textAlign: n % 2 ? "right" : "left", fontFamily: SANS, fontSize: 12, color: "#5b4a36" }}>{n || ""}{n > 0 && n % 2 === 0 && n < 36 && <span style={{ marginLeft: 14 }}>{b.title}</span>}</div>
     </div>
   );
 }
@@ -789,7 +789,7 @@ function GoalLine({ b, i, w = 420, size = 19 }: { b: Book; i: number; w?: number
   );
 }
 
-// Working back, across pages 30 and 31. Each of their three is a path to the end of the year, filled in from that end: what's
+// Working back, across pages 32 and 33. Each of their three is a path to the end of the year, filled in from that end: what's
 // true by December, the season check-ins before it, then the first step, in the month it starts. Before that it's only dots.
 const PATH_TOP = [190, 374, 558];
 /** Where a stop starts across its page. Two to a page. */
@@ -797,52 +797,37 @@ const STOP_X = [60, 298];
 /** Which of the four places a stop is at: two on the left page, two on the right. */
 const stopAt = (b: Book, i: number, s: Stop): number => (s === "dec" ? 3 : s === "s1" ? 2 : s === "s0" ? 1 : startsAt(b, i));
 
-/** What a month already holds, and whether there's room in it. */
-function HeldMonth({ b, i, off }: { b: Book; i: number; off: number[] }) {
+/** A month, and what's already in it. */
+function HeldMonth({ b, i, days, tall }: { b: Book; i: number; days: Printed[]; tall: number }) {
   const { narrow } = useContext(PageCtx);
   const mine = heldIn(b, i);
-  const room = roomy(b).includes(i);
-  const [was] = useState(room);
-  const letters = <div aria-hidden="true" style={{ ...weekdays, marginBottom: 2 }}>{LETTERS.map((x, j) => <span key={j}>{x}</span>)}</div>;
+  const said = [...mine.map((d) => `${heldDays(d)}${d.label ? `, ${dateTitle(d)}` : ""}`), ...days.map((p) => `${p.day}, ${p.name}`)].join(". ");
   return (
-    <Spot k={`held.${i}`} label={MONTH_NAMES[i]} style={{ display: "flex", flexWrap: narrow ? "wrap" : undefined, height: narrow ? undefined : 92, borderTop: "1px solid rgba(60,45,30,.2)", padding: narrow ? "10px 0 14px" : "4px 0 0" }}>
-      <div style={{ width: narrow ? "100%" : 86, flex: "none", fontSize: narrow ? 19 : 17, lineHeight: narrow ? "30px" : "21px" }}>
-        <span style={{ position: "relative", display: "inline-block" }}>{MONTH_NAMES[i]}{room && <NameRing fresh={!was} />}</span>
-      </div>
-      <div style={{ width: narrow ? undefined : HELD.w, flex: narrow ? 1 : "none", minWidth: 0, marginRight: 16 }}>
-        {Array.from({ length: HELD.rows }, (_, j) => {
-          const d = mine[j];
-          return (
-            <div key={j} style={{ height: narrow ? undefined : 20, minHeight: 20, borderBottom: "1px solid rgba(60,45,30,.24)", fontSize: HELD.font, lineHeight: "20px", fontStyle: "italic", overflowWrap: "anywhere" }}>
-              {d && <><span style={{ fontFamily: SANS, fontStyle: "normal", fontSize: 12, color: "#8a4f1c", marginRight: 6 }}>{heldDays(d)}</span>{narrow ? d.label : heldLine(heldDays(d), d.label)}</>}
-            </div>
-          );
-        })}
-      </div>
-      <div style={{ flex: "none", width: GRID_W }}>
-        {narrow && letters}
-        <MonthGrid year={b.year} month={i} off={off} taken={mine.map((d) => [Number(d.date.slice(8)), Number((d.to ?? d.date).slice(8))])} />
-      </div>
+    <Spot k={`held.${i}`} label={said ? `${MONTH_NAMES[i]}. ${said}` : MONTH_NAMES[i]} style={{ display: "flex", flexDirection: "column", flex: narrow ? "none" : `${tall} 1 44px`, minHeight: 0, padding: narrow ? "8px 0 14px" : "3px 0 4px" }}>
+      <div style={{ fontSize: 19, lineHeight: "23px" }}>{MONTH_NAMES[i]}</div>
+      <MonthDays year={b.year} month={i} printed={days} own={mine} narrow={narrow} />
     </Spot>
   );
 }
 
-const weekdays: CSSProperties = { display: "grid", gridTemplateColumns: "repeat(7, 20px)", width: GRID_W, textAlign: "center", fontFamily: SANS, fontSize: 12, lineHeight: "16px", color: "#6b5a43" };
-
-/** Part VI opens on the year itself, across two pages: what's in it before any goals are, and which months have room. */
-function CalendarPage({ b, n }: { b: Book; n: 26 | 27 }) {
+/** Part VI opens on the year itself, three months to a page: what's in it before any goals are. */
+function CalendarPage({ b, n }: { b: Book; n: number }) {
   const { narrow } = useContext(PageCtx);
-  const left = n === 26;
   const where = countryOf(b);
-  const off = where ? holidays(where.id, b.year) : [];
+  const days = printed(b);
+  const from = (n - 26) * 3;
+  const opens = n === 26 || (n === 27 && !narrow);
+  // A month is as tall as its weeks, or the weeks of the one beside it if that has more, so the two pages stay level.
+  const tall = (j: number) => Math.max(weeksIn(b.year, from + j), weeksIn(b.year, from + j + (n % 2 ? -3 : 3)));
   return (
-    <Page b={b} n={n} opens={left || !narrow ? ["c6", "This year"] : undefined} only={left ? "title" : "picture"} part={narrow && !left ? "Part VI · This year" : undefined} gap={0} pad="0 56px 40px 60px">
-      <Head title={left ? `What ${b.year} already holds` : "And where there’s room"} style={{ marginTop: 12 }}>{left ? "Before any goals: ring the days that are taken." : "Then ring the name of each month with space in it."}</Head>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", minHeight: narrow ? 0 : 18, margin: narrow ? "10px 0 6px" : 0 }}>
-        <span style={{ ...tag, color: "#a4561a", lineHeight: "16px" }}>{left && where && `${where.called} are in brown.`}</span>
-        {!narrow && <div aria-hidden="true" style={weekdays}>{LETTERS.map((x, j) => <span key={j}>{x}</span>)}</div>}
-      </div>
-      {MONTH_NAMES.slice(left ? 0 : 6, left ? 6 : 12).map((m, j) => <HeldMonth key={m} b={b} i={j + (left ? 0 : 6)} off={off[j + (left ? 0 : 6)] ?? []} />)}
+    <Page b={b} n={n} opens={opens ? ["c6", "This year"] : undefined} only={!opens || narrow ? undefined : n === 26 ? "title" : "picture"} part={opens ? undefined : "Part VI · This year"} gap={0} pad={opens ? "0 56px 40px 60px" : undefined}>
+      {n === 26 ? (
+        <Spot k="born" label="Add the birthdays you want to remember" style={{ display: "flex", flexWrap: narrow ? "wrap" : undefined, justifyContent: "space-between", alignItems: "baseline", gap: "0 14px", padding: narrow ? "14px 0 6px" : "9px 0 3px" }}>
+          <div style={{ fontSize: 23.5, lineHeight: "32px", whiteSpace: "nowrap" }}>What {b.year} already holds</div>
+          {where && <div style={{ ...tag, color: "#8a4f1c", fontSize: 11, lineHeight: "18px", whiteSpace: "nowrap" }}>Holidays for {where.id === "US" ? "the " : ""}{where.name}</div>}
+        </Spot>
+      ) : !narrow && <div style={{ height: n === 27 ? 44 : 14, flex: "none" }} />}
+      {[0, 1, 2].map((j) => <HeldMonth key={j} b={b} i={from + j} days={days[from + j] ?? []} tall={tall(j)} />)}
     </Page>
   );
 }
@@ -867,7 +852,7 @@ function StartsIn({ month }: { month: string }) {
 function ThreePage({ b }: { b: Book }) {
   const three = goals(b);
   return (
-    <Page b={b} n={28} part="Part VI · This year" gap={0}>
+    <Page b={b} n={30} part="Part VI · This year" gap={0}>
       <Spot k="three" label="Choose my three from my map" style={{ marginTop: 8 }}><Head title={`My three for ${b.year}`}>From my map. First, the one I’d keep if I could only keep one.</Head></Spot>
       {[0, 1, 2].map((i) => {
         const g = three[i];
@@ -898,10 +883,10 @@ function PathStop({ b, i, s, style }: { b: Book; i: number; s: Stop; style?: CSS
   );
 }
 
-/** Part VII opens on the paths. A phone has them one after another on page 30, each with December at the top. */
-function PathsPage({ b, n }: { b: Book; n: 30 | 31 }) {
+/** Part VII opens on the paths. A phone has them one after another on page 32, each with December at the top. */
+function PathsPage({ b, n }: { b: Book; n: 32 | 33 }) {
   const { narrow } = useContext(PageCtx);
-  const left = n === 30;
+  const left = n === 32;
   const three = goals(b);
   const from = left ? 0 : W;
   /** How far across the two pages a place is. */
@@ -1012,7 +997,7 @@ function LeftBehind({ b, i }: { b: Book; i: number }) {
 /** Part VI ends here: what makes room for their three, then the whole year in a line. */
 function LeavePage({ b }: { b: Book }) {
   return (
-    <Page b={b} n={29} part="Part VI · This year" gap={0}>
+    <Page b={b} n={31} part="Part VI · This year" gap={0}>
       <Head title={`Leave in ${b.year - 1}`} style={{ marginTop: 8 }}>Two at most. Each gave me something, or I’d have stopped.</Head>
       {[0, 1].map((i) => <LeftBehind key={i} b={b} i={i} />)}
       <Spot k="yearFor" label={`${b.year} is for`} style={{ margin: "44px 0 24px", textWrap: "balance" }}>
@@ -1029,7 +1014,7 @@ function WeekPage({ b }: { b: Book }) {
   const { narrow } = useContext(PageCtx);
   const instead = leaving(b).filter((l) => l.t && l.instead?.trim());
   return (
-    <Page b={b} n={32} part="Part VII · Working back" gap={0}>
+    <Page b={b} n={34} part="Part VII · Working back" gap={0}>
       <Head title={`An ordinary week in ${b.year}`} style={{ margin: "8px 0 14px" }}>Where the three go, once each has started.</Head>
       <Week b={b} />
       {instead.length > 0 && (
@@ -1068,7 +1053,7 @@ function Least({ b }: { b: Book }) {
 function HardDays({ b }: { b: Book }) {
   const proud = aboutMe(b)[0];
   return (
-    <Page b={b} n={33} part="Part VII · Working back" gap={0}>
+    <Page b={b} n={35} part="Part VII · Working back" gap={0}>
       <Head title="When it gets hard" style={{ margin: "8px 0 14px" }}>It will. Missing a week doesn’t undo it.</Head>
       <Spot k="stop" label="What usually stops me"><Ask q="What usually stops me"><Put b={b} path="c7.stop" /></Ask></Spot>
       <Spot k="sign" label="The first sign of it" style={{ marginTop: 14 }}><Ask q="The first sign of it"><Put b={b} path="c7.sign" /></Ask></Spot>
@@ -1158,7 +1143,7 @@ function Press({ onSeal }: { onSeal?: () => void }) {
 }
 
 /** The last page: what the year is for, in their words, and the seal under it. In the open book it's sealed and closed from here. */
-function P35({ b }: { b: Book }) {
+function SealPage({ b }: { b: Book }) {
   const { narrow, live, seal, close } = useContext(PageCtx);
   const isFor = current(b, "c6.yearFor").trim();
   const [size, line] = narrow ? [28, 34] : sized(isFor, { w: 420, n: 3, size: 33, line: 41 });
@@ -1166,7 +1151,7 @@ function P35({ b }: { b: Book }) {
   const under: CSSProperties = { fontSize: 18, lineHeight: 1.5, marginTop: narrow ? 26 : 34, maxWidth: 370, textWrap: "balance" };
   const again = <div style={under}>Open it again in March, September and December, and see where you said you’d be.</div>;
   return (
-    <Page b={b} n={35} noHead gap={0} pad="104px 60px 40px" style={{ alignItems: "center", textAlign: "center" }}>
+    <Page b={b} n={39} noHead gap={0} pad="104px 60px 40px" style={{ alignItems: "center", textAlign: "center" }}>
       {isFor ? (
         <>
           <div style={{ fontSize: 19, lineHeight: 1.3, color: "#7a6850" }}>{b.year} is for</div>
@@ -1196,7 +1181,7 @@ function P35({ b }: { b: Book }) {
   );
 }
 
-/** One page of the book by number, 1 to 35, or 0 for the fridge sheet. In print, page 1 is the cover and 36 the back of it (BookReader) `photos` maps photo ids to object URLs. */
+/** One page of the book by number, 1 to 39, or 0 for the fridge sheet. In print, page 1 is the cover and 40 the back of it (BookReader) `photos` maps photo ids to object URLs. */
 export function BookPage({ b, n, photos = {} }: { b: Book; n: number; photos?: Record<string, string> }) {
   switch (n) {
     case 1: return <P1 b={b} />;
@@ -1225,15 +1210,14 @@ export function BookPage({ b, n, photos = {} }: { b: Book; n: number; photos?: R
     case 23: return <FourPage b={b} />;
     case 24: return <BoardPage b={b} n={24} photos={photos} />;
     case 25: return <BoardPage b={b} n={25} photos={photos} />;
-    case 26: return <CalendarPage b={b} n={26} />;
-    case 27: return <CalendarPage b={b} n={27} />;
-    case 28: return <ThreePage b={b} />;
-    case 29: return <LeavePage b={b} />;
-    case 30: return <PathsPage b={b} n={30} />;
-    case 31: return <PathsPage b={b} n={31} />;
-    case 32: return <WeekPage b={b} />;
-    case 33: return <HardDays b={b} />;
-    case 34: return <Notes b={b} n={34} k="30" />;
-    default: return <P35 b={b} />;
+    case 26: case 27: case 28: case 29: return <CalendarPage b={b} n={n} />;
+    case 30: return <ThreePage b={b} />;
+    case 31: return <LeavePage b={b} />;
+    case 32: return <PathsPage b={b} n={32} />;
+    case 33: return <PathsPage b={b} n={33} />;
+    case 34: return <WeekPage b={b} />;
+    case 35: return <HardDays b={b} />;
+    case 36: case 37: case 38: return <Notes b={b} n={n} k={String(n - 6)} />;
+    default: return <SealPage b={b} />;
   }
 }

@@ -4,7 +4,7 @@
 // change its layout without losing anyone's writing.
 
 /** It goes up when pages come out of the book, so a page number kept by an older one has moved (`renumbered`). */
-export const BOOK_VERSION = 3;
+export const BOOK_VERSION = 4;
 
 export type ChapterId = "c1" | "c2" | "c3" | "c4" | "c5" | "c6" | "c7";
 export const CHAPTER_IDS: ChapterId[] = ["c1", "c2", "c3", "c4", "c5", "c6", "c7"];
@@ -198,16 +198,17 @@ export function isBook(v: unknown): v is Book {
   return typeof b.id === "string" && typeof b.year === "number" && typeof b.answers === "object" && b.answers !== null && typeof b.cover === "string";
 }
 
-/** Where each page went, both times pages came out. 2: "what's real by then" and the page for one line. 3: the first week and across my life became one page of hard days, and two pages of notes became one. */
+/** Where each page went, each time the pages changed. 2: "what's real by then" and the page for one line. 3: the first week and across my life became one page of hard days, and two pages of notes became one. 4: the calendar went from two pages to four, and the notes from one to three. */
 const MOVED: [v: number, to: (n: number) => number][] = [
   [2, (n) => (n < 21 ? n : Math.max(21, n - (n < 24 ? 1 : 2)))],
   [3, (n) => (n < 34 ? n : n === 34 ? 33 : n < 37 ? 34 : n - 2)],
+  [4, (n) => (n < 27 ? n : n === 27 ? 28 : n < 35 ? n + 2 : n + 4)],
 ];
 const renumbered = (at: string, v: number) => at.replace(/^p(\d+)$/, (_, n) => `p${MOVED.reduce((x, [since, to]) => (v < since ? to(x) : x), Number(n))}`);
 
 /** Fill in anything an older or hand-edited book file is missing. */
 export function normalise(b: Book): Book {
-  // There were three pages of notes until 23 December, and two until the 26th. They're all kept, on the one there is now.
+  // There were three pages of notes until 23 December, and two until the 26th. They're all kept, on the first of the three there are now.
   const { "notes.28": one, "notes.29": two, "notes.2": last, ...answers } = b.answers ?? {};
   // Their dates were in the last part until 26 December. They're on the calendar that opens Part VI now.
   if ("c7.dates.extra" in answers) { answers["c6.dates"] ??= answers["c7.dates.extra"]; delete answers["c7.dates.extra"]; }

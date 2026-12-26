@@ -128,7 +128,7 @@ export const GOAL: Space = { w: 310, size: 18 };
 export const VALUE: Space = { w: 180, most: 28 };
 /** Someone close to them. Five ages share a row, so it's a name and not a sentence: two short lines of it. */
 export const PERSON: Space = { w: 205, most: 18 };
-/** Something they're leaving in the year behind them, on page 29. */
+/** Something they're leaving in the year behind them, on page 31. */
 export const LEAVE: Space = { w: 435, size: 20 };
 /** A stop on the way back from one of their three: December, September, March, then the first step. Two to a page. */
 export const STOP: Space = { w: 205, n: 3, size: 15.5, line: 23, most: 90 };
@@ -264,21 +264,15 @@ export function take(was: string, now: string, room: (t: string) => number): { t
   return { text: now.slice(0, p) + added.slice(0, lo) + after, caret: p + lo };
 }
 
-// ---------- pages 26 and 27: what each month already holds
+// ---------- the calendar, pages 26 to 29
 
-/** Four lines to a month, one to a thing. The days are printed before it, in the small letters. */
-export const HELD = { w: 201, font: 14.5, rows: 4 };
-
-const besides = (days: string) => HELD.w - days.length * 7.3 - 8;
-/** What's on, as much of it as its line has room for. */
-export const heldLine = (days: string, label: string): string => cut(label, besides(days), HELD.font, 1);
-/** Letters left on it. */
-export const heldLeft = (days: string, label: string): number => leftIn(label, em(besides(days), HELD.font), 1);
+/** By a day there's a word or two: whose birthday it is, or what's on. */
+export const DAY: Space = { w: 400, most: 28 };
 /** Something they wrote earlier, short enough to go by a day: whole words from the front, not left hanging on a small one. */
-export function forDay(text: string, days: string): string {
+export function forDay(text: string): string {
   const words = text.trim().split(/[.!?](?:\s|$)/)[0].split(/\s+/);
   const all = words.length;
-  while (words.length > 1 && heldLeft(days, words.join(" ")) < 0) words.pop();
+  while (words.length > 1 && words.join(" ").length > DAY.most!) words.pop();
   while (words.length > 2 && words.length < all && /^(a|an|the|and|or|but|to|of|in|on|at|for|with|by|from|while|when|if|as|so|i|we|my|our|his|her|their|before|until|about|is|it)$/i.test(words[words.length - 1])) words.pop();
   const out = words.join(" ").replace(/[,;:]$/, "");
   return out.charAt(0).toUpperCase() + out.slice(1);

@@ -15,12 +15,16 @@ export interface SlipActs {
   /** On to the next place, turning the page if that's where it is. */
   next?: { label: string; go: () => void };
   finish: (ch: ChapterId) => void;
+  to: (k: string) => void;
   toWriting: () => void;
   toContents: () => void;
   /** The last page, once every part is written. */
   toSeal: () => void;
   close: () => void;
 }
+
+/** Where on the page a slip is about. A birthday's is the month it's in. */
+const spotFor = (k: string) => document.querySelector<HTMLElement>(`[data-spot="${k.replace(/^born\./, "held.")}"]`);
 
 /** The slip. Where there are two pages it lies on the one they aren't writing on; on a phone it comes up from the bottom. */
 export function Slip({ place, wide, acts }: { place: Place; wide: boolean; acts: SlipActs }) {
@@ -41,7 +45,7 @@ export function Slip({ place, wide, acts }: { place: Place; wide: boolean; acts:
   // Beside the line they tapped, wherever that is on the page, and following it if the slip grows.
   useLayoutEffect(() => {
     const slip = el.current!;
-    const spot = document.querySelector<HTMLElement>(`[data-spot="${k}"]`);
+    const spot = spotFor(k);
     const held = slip.offsetParent as HTMLElement | null;
     if (!spot) return;
     const put = () => {
@@ -64,7 +68,7 @@ export function Slip({ place, wide, acts }: { place: Place; wide: boolean; acts:
     lift();
     v?.addEventListener("resize", lift);
     v?.addEventListener("scroll", lift);
-    const spot = document.querySelector<HTMLElement>(`[data-spot="${k}"]`);
+    const spot = spotFor(k);
     if (spot) { bringAcross(spot); window.scrollTo({ top: window.scrollY + spot.getBoundingClientRect().top - 84, behavior: "instant" }); }
     return () => { v?.removeEventListener("resize", lift); v?.removeEventListener("scroll", lift); };
   }, [k, wide]);
@@ -89,7 +93,7 @@ export function Slip({ place, wide, acts }: { place: Place; wide: boolean; acts:
       onKeyDown={(e) => { if (e.key === "Escape") acts.close(); else if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && main && !ending && !done) { e.preventDefault(); main.go(); } }}
     >
       {first ? <p className="pl-slipnote">You can write this once “{CHAPTER_BY_ID[first].part.split(" · ")[1]}” is finished. Have a look around as much as you like.</p> : (
-        <Ctx.Provider value={writing}><SlipBody key={k} k={k} /></Ctx.Provider>
+        <Ctx.Provider value={{ ...writing, turnTo: acts.to }}><SlipBody key={k} k={k} /></Ctx.Provider>
       )}
       <div className="pl-slipfoot">
         {sky && main ? <span /> : <button type="button" className={sky ? "pl-link pl-link--light" : "pl-link"} onClick={acts.close}>{sky || (ending && !book.dry[ending]) ? "Not yet" : "Done"}</button>}

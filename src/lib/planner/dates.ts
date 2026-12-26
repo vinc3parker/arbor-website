@@ -1,6 +1,6 @@
 import { current, list, type Book } from "./book.ts";
 import { DAYS } from "./content.ts";
-import { MONTH_NAMES, MONTH_SHORT, goals, held, milestones, startsIn, stopPath } from "./derive.ts";
+import { MONTH_NAMES, MONTH_SHORT, dateTitle, goals, held, milestones, startsIn, stopPath } from "./derive.ts";
 
 // Their dates, as a calendar file made in the browser (docs/arbor-year.md §8).
 // Event ids are fixed per book and date, so adding the file again updates
@@ -23,7 +23,7 @@ export function seasonDates(year: number): string[] {
   return [2, 8, 11].map((m) => ymd(sundayBefore(year, m, 21)));
 }
 
-/** The months the season check-ins fall in, by name: the paths on pages 30 and 31 stop at them. */
+/** The months the season check-ins fall in, by name: the paths on pages 32 and 33 stop at them. */
 export const seasonMonths = (year: number): string[] => seasonDates(year).map((d) => MONTH_NAMES[Number(d.slice(5, 7)) - 1]);
 
 /** The next given weekday on or after a day (Mon = 0). */
@@ -50,7 +50,7 @@ export function plannerDates(b: Book, now: Date = new Date()): PlannerDate[] {
     if (step) out.push({ key: `step-${i}`, date: firstDay(b, i, now), title: step, kind: "step" });
   });
   seasonDates(b.year).forEach((d, i) => out.push({ key: `season-${i}`, date: d, title: `Open ${b.title} again`, kind: "season", notes: milestones(b, i) }));
-  held(b).forEach((d, i) => { if (d.label.trim()) out.push({ key: `date-${i}`, date: d.date, ...(d.to && { to: d.to }), title: d.label.trim(), kind: "date" }); });
+  held(b).forEach((d, i) => { if (d.label.trim()) out.push({ key: `date-${i}`, date: d.date, ...(d.to && { to: d.to }), title: dateTitle(d), kind: "date" }); });
   return out.sort((a, b2) => a.date.localeCompare(b2.date));
 }
 
