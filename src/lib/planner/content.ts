@@ -94,10 +94,10 @@ export const VALUES = VALUE_ROWS.flat();
 
 /** The life the Tuesday is in, pictured before the day is written: what it says on the page, and on the button that goes to it. */
 export const SCENE = [
-  { id: "see", label: "When I picture it", next: "picture it" },
-  { id: "days", label: "My days go on", next: "my days" },
-  { id: "time", label: "I’ve got time for", next: "my time" },
-  { id: "worry", label: "I don’t worry about", next: "my worries" },
+  { id: "see", label: "Where I am, and who’s with me", next: "where I am" },
+  { id: "days", label: "What I spend my days on", next: "my days" },
+  { id: "time", label: "What I finally have time for", next: "my time" },
+  { id: "worry", label: "What I’ve stopped worrying about", next: "my worries" },
 ] as const;
 
 export const WEEKDAY = [

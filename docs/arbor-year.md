@@ -302,7 +302,7 @@ After the chapter:
 ### 5.4 Chapter III · Five years from now (about 12 min, plus 5 for the letter)
 
 > **26 December, evening: seven parts.** The book now narrows step by step: III My life (everything they hope for, on the
-> eight parts of life), IV Five years from now (a life that's gone well, one
+> eight parts of life), IV Five years from now (my life in 2031, one
 > ordinary day in it, a letter back), V My board (their own few words, and
 > pictures for each), VI This year (the calendar, three from the map, Leave in 2026), VII Working back (to a week). Parts
 > III, IV and V are built in that shape, and so is VI. VII still holds the old pages (working back, my week, the
@@ -315,12 +315,14 @@ After the chapter:
 >
 > - **How old we'll all be** is one row (page 20), with "What I don't want to leave until later with them" under it. Who each
 >   person is to them isn't asked any more.
-> - **It's gone well** (page 20). "Not perfectly. But I wouldn't swap it." They picture it first ("Shut your eyes for a
->   minute"), then a line or two each for what their days go on, what they've got time for and what they don't worry about, and
->   last **"To me, it's a success because…"**, asked with "Would you still say so if nobody ever knew?" One question to a slip.
+> - **My life in 2031** (page 20). "If the next five years go the way I hope." Where I am and who's with me first ("Imagine
+>   it's December 2031, and the last five years went the way you hoped"), then a line or two each for what I spend my days on,
+>   what I finally have time for and what I've stopped worrying about, and last **"What makes that a good life, to me"**, asked
+>   with "Would you still say so if nobody ever knew?" One question to a slip. It was headed "It's gone well" until 26 Dec:
+>   Vince found it wasn't clear what had gone well, or what to write. The page has to say it's imagined, not only the slip.
 > - **An ordinary Tuesday** (page 21) is a day in that life. Each part of it quotes the line it leans on from page 20.
 > - **A letter from me in 2031** (page 22), nine lines, and under it "So in five years, I want to be…", which had a page of its
->   own. Its slip shows why it's a success to them, and so does the first question when they choose their three (the next
+>   own. Its slip shows what makes a good life to them, and so does the first question when they choose their three (the next
 >   shows what page 15 says they'd do differently).
 >
 > Answers: `c4.scene.<see|days|time|worry|win>`. `c4.five` stays in older books' files, but nothing shows it. Two pages came
@@ -610,7 +612,7 @@ A multiple of 4, so it folds into a booklet. A test holds it to that.
 | 16 | (none yet) | A page of night sky, the same in every book until Part II is finished. Then what they value comes out as stars, and moves into the figure they choose |
 | 17 | (none yet) | Who I've been this year: what the figure means, and their own words from Part II; "Part II written" |
 | 18–19 | (none yet) | **Part III, My life.** The map across both pages: a branch for each of the eight parts of life, four lines to a branch, no dates. "Part III is finished" |
-| 20 | `Page11` | **Part IV opens:** December 2031: how old everyone is, in a row; what I don't want to leave until later; what life's like now it's gone well, and why it's a success to me |
+| 20 | `Page11` | **Part IV opens:** December 2031: how old everyone is, in a row; what I don't want to leave until later; my life in 2031 if the years go the way I hope, and what makes that a good life to me |
 | 21 | (none yet) | An ordinary Tuesday in that life, and whether I'd be glad to live it |
 | 22 | `Page14` | A letter from me in 2031; "So in five years, I want to be…", written last; "Part IV written" |
 | 23 | (none yet) | **Part V, My board:** a few words that matter |

@@ -98,7 +98,7 @@ export const PLACES: Place[] = [
   { k: "date", page: 20, label: "how old we’ll all be", empty: none("c4.date.myAge", "c4.date.people") },
   { k: "later", page: 20, label: "what not to leave", empty: none("c4.later") },
   ...SCENE.map((s): Place => ({ k: `scene.${s.id}`, page: 20, label: s.next, empty: none(`c4.scene.${s.id}`) })),
-  { k: "scene.win", page: 20, label: "why it’s a success", empty: none("c4.scene.win") },
+  { k: "scene.win", page: 20, label: "what makes it a good life", empty: none("c4.scene.win") },
   ...WEEKDAY.map((w, i): Place => ({ k: `weekday.${w.id}`, page: 21, label: i ? w.label.toLowerCase() : "the Tuesday", empty: none(`c4.weekday.${w.id}.text`) })),
   { k: "glad", page: 21, label: "would I be glad?", empty: none("c4.glad") },
   { k: "letter", page: 22, label: "the letter", empty: none("c4.letter.body", "c4.letter.place") },

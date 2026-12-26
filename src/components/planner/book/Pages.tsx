@@ -123,7 +123,7 @@ function P2({ b }: { b: Book }) {
     "My months · what I’ll remember · who mattered · what I’m proud of · how I’ve been living · the hard parts · what I learned",
     "Right now, I am · what I value · how I see myself · how others see me · what I’d want said about me",
     "Everything I hope for, across my whole life",
-    `A life that’s gone well · an ordinary Tuesday · a letter from me in ${b.year + 4}`,
+    `My life in ${b.year + 4} · an ordinary Tuesday · a letter from me in ${b.year + 4}`,
     "A few words that matter · my board",
     `What it already holds · my three · what I’m leaving in ${b.year - 1} · what ${b.year} is for`,
     "Back from December · an ordinary week · when it gets hard",
@@ -264,11 +264,11 @@ function Two({ children, gap = "8px 15px" }: { children: ReactNode; gap?: string
 }
 
 /** A short prompt with its line beside it, or under it on a phone. */
-function Row({ q, children, w = 118 }: { q: ReactNode; children: ReactNode; w?: number }) {
+function Row({ q, children, w = 118, wrap }: { q: ReactNode; children: ReactNode; w?: number; wrap?: boolean }) {
   const { narrow } = useContext(PageCtx);
   return (
     <div style={{ display: "flex", flexDirection: narrow ? "column" : "row", gap: narrow ? 0 : 8 }}>
-      <span style={{ ...ask, flex: "none", width: narrow ? undefined : w, lineHeight: narrow ? 1.3 : "26px", whiteSpace: narrow ? undefined : "nowrap" }}>{q}</span>
+      <span style={{ ...ask, flex: "none", width: narrow ? undefined : w, lineHeight: narrow ? 1.3 : wrap ? "20px" : "26px", paddingTop: wrap && !narrow ? 3 : undefined, whiteSpace: narrow || wrap ? undefined : "nowrap", textWrap: wrap ? "balance" : undefined }}>{q}</span>
       <div style={{ flex: 1, minWidth: 0 }}>{children}</div>
     </div>
   );
@@ -645,17 +645,17 @@ function Fold({ left, y, a, under }: { left: boolean; y: number; a: ReactNode; u
 }
 const drawn: CSSProperties = { position: "absolute", left: 0, top: 0, pointerEvents: "none" };
 
-/** Part IV opens on the life they're picturing: how old they'll all be, then what it's like now it's gone well. The Tuesday on the page opposite is a day in it. */
+/** Part IV opens on the life they're picturing: how old they'll all be, then what it's like if the years go the way they hope. The Tuesday on the page opposite is a day in it. */
 function ScenePage({ b }: { b: Book }) {
   return (
     <Page b={b} n={20} opens={["c4", "Five years from now"]} gap={0} pad="0 60px 40px 64px">
       <Ages b={b} />
       <div style={{ marginTop: 12 }}><Line1 b={b} k="later" path="c4.later" q="What I don’t want to leave until later with them" /></div>
-      <Head title="It’s gone well" style={{ margin: "30px 0 10px" }}>Not perfectly. But I wouldn’t swap it.</Head>
+      <Head title={`My life in ${b.year + 4}`} style={{ margin: "30px 0 10px" }}>If the next five years go the way I hope.</Head>
       <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
-        {SCENE.map((s) => <Spot key={s.id} k={`scene.${s.id}`} label={s.label}><Row q={s.label} w={132}><Put b={b} path={`c4.scene.${s.id}`} /></Row></Spot>)}
+        {SCENE.map((s) => <Spot key={s.id} k={`scene.${s.id}`} label={s.label}><Row q={s.label} w={132} wrap><Put b={b} path={`c4.scene.${s.id}`} /></Row></Spot>)}
       </div>
-      <Spot k="scene.win" label="To me, it’s a success because" style={{ marginTop: 16, textWrap: "balance" }}><Ask q="To me, it’s a success because"><Put b={b} path="c4.scene.win" /></Ask></Spot>
+      <Spot k="scene.win" label="What makes that a good life, to me" style={{ marginTop: 16, textWrap: "balance" }}><Ask q="What makes that a good life, to me"><Put b={b} path="c4.scene.win" /></Ask></Spot>
     </Page>
   );
 }

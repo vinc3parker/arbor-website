@@ -496,17 +496,17 @@ function SceneSlip({ at }: { at: string }) {
   const { book } = useBook();
   const path = `c4.scene.${at}`;
   switch (at) {
-    case "see": return <Say path={path} label={`Shut your eyes for a minute. It’s December ${book.year + 4}, and life’s gone well. What do you see?`} told={<Note>Where you are, who’s there, what you can hear.</Note>} lines={3} ideas={["I’m in…", "I’m with…", "Outside…"]} />;
+    case "see": return <Say path={path} label={`Imagine it’s December ${book.year + 4}, and the last five years went the way you hoped. Where are you, and who’s with you?`} told={<Note>Not perfect. Just a life you wouldn’t swap.</Note>} lines={3} ideas={["I’m in…", "I’m with…", "Outside…"]} />;
     case "days": return <Say path={path} label="What do you spend your days on?" told={<Told on="On your map" lines={hopes(book)[0]} />} lines={2} />;
-    case "time": return <Say path={path} label="What have you got time for, that you don’t now?" lines={2} ideas={["Long…", "Seeing…", "Doing nothing…"]} />;
+    case "time": return <Say path={path} label="What do you finally have time for?" lines={2} ideas={["Long…", "Seeing…", "Doing nothing…"]} />;
     case "worry": return <Say path={path} label="What have you stopped worrying about?" told={<Told on="On page 8 you said this wore you down" lines={things(current(book, "c1.wore.what"))} />} lines={2} />;
-    default: return <Say path={path} label="So what makes that a success, to you?" told={<Note>Would you still say so if nobody ever knew?</Note>} lines={2} />;
+    default: return <Say path={path} label="So what makes that a good life, to you?" told={<Note>Would you still say so if nobody ever knew?</Note>} lines={2} />;
   }
 }
 
 /** What each part of the day leans on, from the page opposite. */
 const LEANS: Record<string, [string, string]> = {
-  morning: ["You pictured", "see"], daytime: ["You said your days go on", "days"], evening: ["You said you’ve got time for", "time"], night: ["You’ve stopped worrying about", "worry"],
+  morning: ["You pictured", "see"], daytime: ["You said you spend your days on", "days"], evening: ["You said you finally have time for", "time"], night: ["You’ve stopped worrying about", "worry"],
 };
 
 /** An ordinary day in that life: what they'd be glad to wake up to. */
@@ -579,7 +579,7 @@ function ThreeSlip() {
     <>
       <div className="pl-slipfor pl-asking" aria-live="polite">{ask}</div>
       {/* One at a time, so the map has the room. */}
-      {!full && (three.length || !win.length ? <Told on="On page 15 you said you’d do this differently" lines={wrote(book, "c2.known.how")} /> : <Told on="To you, it’s a success because" lines={win} />)}
+      {!full && (three.length || !win.length ? <Told on="On page 15 you said you’d do this differently" lines={wrote(book, "c2.known.how")} /> : <Told on="You said this makes a good life, to you" lines={win} />)}
       <div>
         {areas.map((a) => (
           <div key={a.name} className="pl-area">
@@ -962,7 +962,7 @@ function Title({ ch }: { ch: ChapterId }) {
   const past = pastYear(book);
   if (ch === "c1") return <><Say path="c1.name.title" label={`If ${past} had a name, what would it be?`} ideas={["The year of…", "The year I…", "The quiet year"]} /><Say path="c1.name.sentence" label={`And ${past} in one sentence?`} lines={2} /></>;
   if (ch === "c2") return <><Say path="c2.portrait" label="Right now, I am…" lines={3} ideas={["good at…", "learning to…", "tired of…", "ready for…"]} /><Said on="You see yourself" says="like this:" lines={[...wrote(book, "c2.self.wellSays"), ...aboutMe(book)]} /><Said on="Side by side," says="you noticed" lines={wrote(book, "c2.self.notice")} /><Said on={theirName(book, "Someone close to you")} says="would thank you for" lines={wrote(book, "c2.others.thank")} /><Said on={theirName(book, "They")} says="said" lines={wrote(book, "c2.others.said")} /></>;
-  if (ch === "c4") return <Say path="c4.sentence" label="So in five years, you want to be…" told={<Told on="To you, it’s a success because" lines={wrote(book, "c4.scene.win")} />} lines={2} ideas={["someone who…", "living…", "free to…"]} />;
+  if (ch === "c4") return <Say path="c4.sentence" label="So in five years, you want to be…" told={<Told on="You said this makes a good life, to you" lines={wrote(book, "c4.scene.win")} />} lines={2} ideas={["someone who…", "living…", "free to…"]} />;
   if (ch === "c6") return <YearForSlip />;
   return null;
 }

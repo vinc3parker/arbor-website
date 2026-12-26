@@ -718,7 +718,7 @@ test("Part III is the map of their life: a branch for each part of it across two
   const dry = dryChapter(b, "c3", DEC);
   assert.ok(isDry(dry, "c3.life.purpose") && !isDry(dry, "c4.scene.see"));
 });
-test("Part IV pictures a life that's gone well, a day in it, and a letter back that ends on one line", () => {
+test("Part IV pictures their life in five years, a day in it, and a letter back that ends on one line", () => {
   const on = (n: number) => PLACES.filter((p) => p.page === n).map((p) => p.k);
   assert.deepEqual(CHAPTERS.find((c) => c.id === "c4")!.pages, [20, 22]);
   assert.deepEqual(on(20), ["date", "later", "scene.see", "scene.days", "scene.time", "scene.worry", "scene.win"]);
