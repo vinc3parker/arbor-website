@@ -9,7 +9,7 @@ import { waits } from "@/lib/planner/places";
 import { MOST_WORDS, boardWords } from "@/lib/planner/board";
 import { BoardCanvas } from "./Board";
 import { plannerDates, seasonMonths } from "@/lib/planner/dates";
-import { BRANCH, LEAVE, STOP, TWIG, MONTH, PERSON, beside, clip, cut, dateLines, linesOf, monthWide, sized, spaceIn, type Space } from "@/lib/planner/room";
+import { BRANCH, LEAVE, STOP, TWIG, MONTH, beside, clip, cut, dateLines, linesOf, monthWide, sized, spaceIn, type Space } from "@/lib/planner/room";
 import { YearRing } from "../YearRing";
 import { Band } from "./Band";
 import { PageCtx, Spot, LaterSpot } from "./Spot";
@@ -643,71 +643,59 @@ function Fold({ left, y, a, under }: { left: boolean; y: number; a: ReactNode; u
 }
 const drawn: CSSProperties = { position: "absolute", left: 0, top: 0, pointerEvents: "none" };
 
-const FIVE_TOP = [150, 264, 378, 492, 606];
-const FIVE_MID = 560;
-const FIVE_FROM: [number, number][] = [[34, -43], [78, -20], [88, 0], [78, 20], [34, 43]];
-
-/** Part IV opens on the date they're writing from, and who's there. The five across the fold start from here. */
+/** Part IV opens on the date they're writing from, and who's there: how old everyone is by then fills the page. */
 function P18({ b }: { b: Book }) {
-  const { narrow } = useContext(PageCtx);
   return (
     <Opener b={b} n={20} ch="c4" title="Five years from now" big={<Head title={`December ${b.year + 4}`}>Before anything else: how old everyone is by then.</Head>}>
       <Ages b={b} />
-      <Line1 b={b} k="later" path="c4.later" q="What I don’t want to leave until later with them" />
-      {!narrow && (
-        <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true" fill="none" stroke="#8a4f1c" strokeWidth={1.5} strokeLinecap="round" style={drawn}>
-          <Fold left y={FIVE_MID} a="December" under="me," />
-        </svg>
-      )}
+      <div style={{ marginTop: 14 }}><Line1 b={b} k="later" path="c4.later" q="What I don’t want to leave until later with them" /></div>
     </Opener>
   );
 }
 
-/** The map again, smaller: five of its hopes at most, each as what's real by then. */
+/** The map, narrowed down: five of its hopes at most, each as what's real by then. */
 function FivePage({ b }: { b: Book }) {
-  const { narrow } = useContext(PageCtx);
   const all = five(b);
-  const age = Number(str(b, "c4.date.myAge"));
+  const name: CSSProperties = { height: 20, fontFamily: SANS, fontSize: 12.5, lineHeight: "16px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
   return (
     <Page b={b} n={21} part="Part IV · Five years from now" gap={14}>
       <Spot k="five" label="Choose five from my map"><Head title="What’s real by then">Five at most, from my map. Something I could photograph.</Head></Spot>
-      {!narrow && (
-        <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true" fill="none" stroke="#8a4f1c" strokeWidth={1.5} strokeLinecap="round" style={drawn}>
-          {/* All five branches are there from the start, fainter until one is chosen, so the page shows what it's for. */}
-          {FIVE_FROM.map(([fx, dy], j) => {
-            const fy = FIVE_MID + dy;
-            const y = FIVE_TOP[j] + 44;
-            return <path key={j} d={`M${fx} ${fy}C${fx + 4} ${fy * 0.45 + y * 0.55} 84 ${y} 106 ${y}`} opacity={all[j] ? 1 : 0.4} />;
-          })}
-          <Fold left={false} y={FIVE_MID} a={b.year + 4} under={age ? `aged ${age + 5}` : "by then"} />
-        </svg>
-      )}
-      {all.map((r, j) => (
-        <Spot key={j} k={`real.${j}`} label={`${r.hope}: what’s real by ${b.year + 4}`} style={narrow ? undefined : { position: "absolute", top: FIVE_TOP[j], left: 112, width: TWIG.w }}>
-          <div style={{ height: 19, fontFamily: SANS, fontSize: 12.5, lineHeight: "16px", color: "#8a4f1c", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{MAP[r.i]?.name} · {r.hope}</div>
-          <Put b={b} path={`c4.five.${j}.t`} />
-        </Spot>
-      ))}
-      {FIVE_TOP.map((top, j) => all[j] ? null : (
-        <Spot key={j} k="five" pen={false} label="Choose five from my map" style={narrow ? undefined : { position: "absolute", top, left: 112, width: TWIG.w }}>
-          <div style={{ height: 19, fontFamily: SANS, fontSize: 12.5, lineHeight: "16px", color: "#7a6850" }}>{j === all.length ? "One from my map" : ""}</div>
-          <Lines n={TWIG.n} w={TWIG.w} size={TWIG.size} line={TWIG.line} />
-        </Spot>
-      ))}
+      <div style={{ display: "flex", flexDirection: "column", gap: 44, marginTop: 18 }}>
+        {/* All five rows are there from the start, so the page shows what it's for. An empty one opens the choosing. */}
+        {[0, 1, 2, 3, 4].map((j) => {
+          const r = all[j];
+          return r ? (
+            <Spot key={j} k={`real.${j}`} label={`${r.hope}: what’s real by ${b.year + 4}`}>
+              <div style={{ ...name, color: "#8a4f1c" }}>{MAP[r.i]?.name} · {r.hope}</div>
+              <Put b={b} path={`c4.five.${j}.t`} />
+            </Spot>
+          ) : (
+            <Spot key={j} k="five" pen={false} label="Choose five from my map">
+              <div style={{ ...name, color: "#7a6850" }}>{j === all.length ? "One from my map" : ""}</div>
+              <Lines n={TWIG.n} w={TWIG.w} size={TWIG.size} line={TWIG.line} />
+            </Spot>
+          );
+        })}
+      </div>
     </Page>
   );
 }
 
 /** How old they and the people closest to them will be. The page adds the five years. */
 function Ages({ b }: { b: Book }) {
+  const { narrow } = useContext(PageCtx);
   const people = rows<{ name: string; age: string }>(b, "c4.date.people");
   const my = Number(str(b, "c4.date.myAge"));
-  const cell = (q: ReactNode, text: string, w: number) => <div style={{ display: "flex", gap: 6, minWidth: 0 }}><span style={{ ...ask, lineHeight: "28px", flex: "none" }}>{q}</span><div style={{ flex: 1, minWidth: 0, paddingTop: 2 }}><Lines w={w} text={text} /></div></div>;
+  const row: CSSProperties = { display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 16, height: narrow ? 50 : 62, paddingBottom: 7, borderBottom: "1px solid rgba(60,45,30,.26)" };
+  const then = (age: number) => <span style={{ flex: "none", fontSize: 34, lineHeight: 1 }}>{age ? age + 5 : ""}</span>;
   return (
     <Spot k="date" label="How old we’ll all be">
-      {cell("I’ll be", my ? String(my + 5) : "", 380)}
-      <div style={{ ...ask, marginTop: 3 }}>The people closest to me, and how old they’ll be</div>
-      <Two gap="0 20px">{[0, 1, 2, 3].map((i) => { const p = people[i]; return <div key={i} style={{ paddingTop: 2 }}><Lines {...PERSON} text={p?.name ? `${p.name}${Number(p.age) ? `, ${Number(p.age) + 5}` : ""}` : ""} /></div>; })}</Two>
+      <div style={row}><span style={{ ...ask, paddingBottom: 3 }}>I’ll be</span>{then(my)}</div>
+      <div style={{ ...ask, marginTop: 22 }}>The people closest to me, and how old they’ll be</div>
+      {[0, 1, 2, 3].map((i) => {
+        const p = people[i];
+        return <div key={i} style={row}><span style={{ minWidth: 0, fontSize: 22, lineHeight: 1.15, fontStyle: "italic", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p?.name}</span>{then(p?.name ? Number(p.age) : 0)}</div>;
+      })}
     </Spot>
   );
 }
