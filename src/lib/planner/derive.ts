@@ -4,7 +4,8 @@ import { AREAS5, LITTLE_PARTS, MAP, VALUES } from "./content.ts";
 // Things worked out from what someone has written: never written for them.
 // No AI anywhere (docs/arbor-year.md §11.4): every line is their own words.
 
-export interface Goal { title: string; tag: string }
+/** One of their three. `four` is which of the four things they value most (page 23) it's for, by its place, or -1 for none of them. */
+export interface Goal { title: string; tag: string; four?: number }
 export interface Month { text: string; quiet?: boolean; photo?: string }
 export interface Remembered { month: number | null; text: string; why?: string }
 export interface Little { t: string; part: string }

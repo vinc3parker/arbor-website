@@ -11,10 +11,11 @@ import {
   MONTH_NAMES, MONTH_SHORT, aboutMe, addIdea, chooseThree, couldStart, dateTitle, goals, held, heldDays, heldIn, knownBefore, leaving, littleWorse, markOf, months, moreOf, onDay, pastYear, peopleNamed, remembered, saidAtWork, saidOfMe, sentences,
   shortLabel, startsIn, stopPath, stops, things, valueOptions, values, waiting, withMoment, type Goal, type Held, type Leaving, type Mark, type Month, type Remembered, type Stop,
 } from "@/lib/planner/derive";
-import { four, fourLeft, goodLife, name, unname } from "@/lib/planner/board";
+import { HUE, four, fourLeft, goodLife, isFor, leftOut, name, unname } from "@/lib/planner/board";
 import { choices, gotPath, pictured, type Choice } from "@/lib/planner/map";
 import { PLACES, chapterOfPage, finishes, headLeft } from "@/lib/planner/places";
 import { DAY, TICKED, LEAVE, PERSON, VALUE, clip, forDay, left, leftAt, spaceFor, type Space } from "@/lib/planner/room";
+import { TILE } from "./book/Board";
 import { LETTERS, MarkArt, NameRing, daysIn, lead } from "./book/Calendar";
 import { ConstellationMark } from "./ConstellationMark";
 import { FindSlip } from "./Find";
@@ -628,6 +629,24 @@ function WorkSlip() {
 
 // ---------- Part VI
 
+/** The four things they value most, in the colours they have on the board, with what's chosen so far under the one it's for. */
+function FourTiles({ named, ask }: { named: (g: Goal) => string; ask?: Goal }) {
+  const { book, update } = useBook();
+  const three = goals(book);
+  const put = (title: string, f?: number) => update((b) => chooseThree(b, goals(b).map((g) => (g.title === title ? { ...g, four: f } : g))));
+  return (
+    <div className="pl-valued" role="group" aria-label="What you value most in a good life">
+      {four(book).map((t, f) => {
+        if (!t) return null;
+        const [bg, fg] = TILE[HUE[f]];
+        const on = three.filter((g) => g.four === f);
+        if (ask) return <button key={t} type="button" data-ask style={{ background: bg, color: fg }} onClick={() => put(ask.title, f)}><span>{t}</span>{on.map((g) => <i key={g.title}>{named(g)}</i>)}</button>;
+        return <div key={t} style={{ background: bg, color: fg }}><span>{t}</span>{on.map((g) => <button key={g.title} type="button" aria-label={`${g.title} is for ${t}. Change that`} onClick={() => put(g.title)}><i>{named(g)}</i></button>)}</div>;
+      })}
+    </div>
+  );
+}
+
 /**
  * Their three for this year, from the whole map, a part of life to a row. They're asked for one at a time, so the first is
  * the one that matters most.
@@ -654,13 +673,28 @@ function ThreeSlip() {
   const press = (g: Goal) => update((b) => { const now = goals(b); return chooseThree(b, now.some((x) => x.title === g.title) ? now.filter((x) => x.title !== g.title) : [...now, g]); });
   const one = (h: Choice, tag: string) => {
     const n = at(h.title);
-    return <button key={h.title} type="button" className="pl-hope" aria-label={h.title === h.label ? undefined : h.title} aria-pressed={n >= 0} disabled={n < 0 && three.length >= 3} onClick={() => press(three[n] ?? { title: h.title, tag })}><i>{h.label}{n >= 0 && <NameRing fresh={!was.has(h.title)} style={{ height: "calc(100% + 5px)" }} />}</i>{n >= 0 && <b>{n + 1}</b>}</button>;
+    return <button key={h.title} type="button" className="pl-hope" aria-label={h.title === h.label ? undefined : h.title} aria-pressed={n >= 0} disabled={n < 0 && three.length >= 3} onClick={() => press(three[n] ?? { title: h.title, tag, four: isFor(book, tag) })}><i>{h.label}{n >= 0 && <NameRing fresh={!was.has(h.title)} style={{ height: "calc(100% + 5px)" }} />}</i>{n >= 0 && <b>{n + 1}</b>}</button>;
   };
+  const valued = four(book).some(Boolean);
+  const unsaid = valued ? three.find((g) => g.four == null) : undefined;
+  const named = (g: Goal) => every.find((h) => h.title === g.title)?.label ?? g.title;
+  const out = leftOut(book);
   return (
     <>
       <div className="pl-slipfor pl-asking" aria-live="polite">{ask}</div>
+      {/* It stays in sight over the map, so what they value is there while they choose, and so is the question about the last one pressed. */}
+      {valued && (
+        <div className="pl-weigh">
+          <span className="pl-flabel">What you value most in a good life</span>
+          <FourTiles named={named} ask={unsaid} />
+          <div aria-live="polite">
+            {unsaid ? <p className="pl-slipnote">Which of these is “{named(unsaid)}” for? <button type="button" className="pl-link" onClick={() => update((b) => chooseThree(b, goals(b).map((g) => (g.title === unsaid.title ? { ...g, four: -1 } : g))))}>None of them</button></p>
+              : out.length > 1 && <p className="pl-slipnote">Your three leave out {out.slice(0, -1).join(", ")} and {out.at(-1)}. Are you happy with that?</p>}
+          </div>
+        </div>
+      )}
       {/* One thing at a time, so the map has the room: the part of that day that could start now, and without what they pictured, a line they wrote. */}
-      {!three.length && start ? <Told on="On page 21 you said this could start this year" lines={[start]} /> : !full && !got.length && (three.length || !five.length ? <Told on="On page 15 you said you’d do this differently" lines={wrote(book, "c2.known.how")} /> : <Told on="In five years, you said you want to be" lines={five} />)}
+      {!three.length && start ? <Told on="On page 21 you said this could start this year" lines={[start]} /> : !valued && !full && !got.length && (three.length || !five.length ? <Told on="On page 15 you said you’d do this differently" lines={wrote(book, "c2.known.how")} /> : <Told on="In five years, you said you want to be" lines={five} />)}
       {got.length > 0 && (
         <div className="pl-area pl-gots">
           <span>In your life in {book.year + 4}</span>
@@ -679,18 +713,29 @@ function MineSlip({ i }: { i: number }) {
   const path = `c6.plan.${i}.start`;
   const start = str(book, path);
   const dry = isDry(book, path);
-  const too = start ? three.find((_, j) => j !== i && str(book, `c6.plan.${j}.start`) === start) : undefined;
-  const on = start ? heldIn(book, MONTH_NAMES.indexOf(start)).map((d) => `${heldDays(d)} ${dateTitle(d)}`.trim()) : [];
+  // What each month already holds: their dates, then any of the other two that start in it.
+  const inIt = MONTH_NAMES.map((m, n) => [
+    ...heldIn(book, n).map((d) => ({ t: dateTitle(d), mine: false })),
+    ...three.flatMap((g, j) => (j !== i && str(book, `c6.plan.${j}.start`) === m ? [{ t: `${g.title.split(": ").at(-1)} starts`, mine: true }] : [])),
+  ]);
   return (
     <NeedsGoal i={i}>
       <Say path={`c6.plan.${i}.why`} label="Why this year, and not next?" lines={2} ideas={["I keep saying…", "By next year…", "It can’t wait, because…"]} />
       <div className="pl-line">
         <span className="pl-flabel">When does it start?</span>
         {dry ? <div className="pl-dry">{start}</div> : (
-          <>
-            <Chips label="The month it starts in" options={MONTH_NAMES} value={start} onChange={(v) => update((b) => set(b, path, v))} />
-            <p className="pl-slipnote" aria-live="polite" style={{ minHeight: "1.5em" }}>{!start ? "" : too ? `${too.title} starts in ${start} too. Is there room for both?` : on.length ? `Already in ${start}: ${on.join(", ")}.` : `Nothing’s in ${start} yet.`}</p>
-          </>
+          <div className="pl-year" role="group" aria-label="The month it starts in">
+            {MONTH_NAMES.map((m, n) => {
+              const all = [...inIt[n].filter((x) => x.mine), ...inIt[n].filter((x) => !x.mine)], show = all.length > 2 ? all.slice(0, 1) : all;
+              return (
+                <button key={m} type="button" aria-pressed={start === m} aria-label={[m, ...all.map((x) => x.t)].join(", ")} onClick={() => update((b) => set(b, path, start === m ? "" : m))}>
+                  <span>{m}</span>
+                  {show.map((x, k) => <i key={k} data-mine={x.mine || undefined}>{x.t}</i>)}
+                  {all.length > show.length && <i>and {all.length - show.length} more</i>}
+                </button>
+              );
+            })}
+          </div>
         )}
       </div>
     </NeedsGoal>

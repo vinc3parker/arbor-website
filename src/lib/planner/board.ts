@@ -1,6 +1,6 @@
 import { current, list, set, type Book } from "./book.ts";
 import { FOUR_LIKE, GOOD_LIFE, MAP } from "./content.ts";
-import { capital, sentences, values } from "./derive.ts";
+import { capital, goals, sentences, values } from "./derive.ts";
 import { choices, pictured } from "./map.ts";
 import { lay } from "./room.ts";
 
@@ -119,6 +119,23 @@ export function goesWith(b: Book, g: number): string[] {
   // The same thing said twice, or part of something already here, is only offered once.
   for (const [i, t] of [...theirs, ...turns].entries()) if (t && (i < theirs.length || out.length < 5) && t.length <= TILE_LONGEST && !taken.has(t.toLowerCase()) && !out.some((x) => x.toLowerCase().includes(t.toLowerCase()))) out.push(t);
   return out.slice(0, 8);
+}
+
+/** What a value has to be about for each part of the map to be for it. */
+const ABOUT: Record<string, RegExp> = {
+  connections: GOES[0][0], purpose: /work|job|career|purpose|ambition|business|difference/i, health: GOES[2][0], wellbeing: /calm|peace|mind|rest|quiet|faith|simple|slow/i,
+  growth: /learn|growth|craft|making|creat/i, finance: /money|secur/i, adventure: GOES[4][0], organisation: /home|simple/i,
+};
+/** Which of the four a hope from this part of the map is for. Only said when one of them fits and no other does: otherwise they're asked. */
+export function isFor(b: Book, tag: string): number | undefined {
+  const about = ABOUT[MAP.find((m) => m.tag === tag)?.id ?? ""];
+  const fits = four(b).flatMap((t, g) => (t && about?.test(t) ? [g] : []));
+  return fits.length === 1 ? fits[0] : undefined;
+}
+/** The four they've named that none of their three is for, once all three are chosen and each has been placed. */
+export function leftOut(b: Book): string[] {
+  const three = goals(b);
+  return three.length < 3 || three.some((g) => g.four == null) ? [] : four(b).filter((t, g) => t && !three.some((x) => x.four === g));
 }
 
 // ---------- the pieces

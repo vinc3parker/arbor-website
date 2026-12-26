@@ -377,6 +377,34 @@ button.pl-branch { cursor: text; border-radius: 2px; }
 .pl-sofar dd { margin: 0; min-width: 0; font-family: var(--font-newsreader), Newsreader, Georgia, serif; font-size: 16px; line-height: 22px; overflow-wrap: anywhere; }
 .pl-sofar dd span { display: block; }
 .pl-asking { min-height: 2.4em; text-wrap: balance; }
+/* What they value most, over the map while they choose their three, in the board's colours. */
+.pl-weigh { position: sticky; top: -18px; z-index: 1; margin: 0 -18px -8px; padding: 6px 18px 8px; background: #fffaf0; }
+.pl-valued { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 6px; margin-top: 6px; }
+.pl-valued > * { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 3px; min-width: 0; min-height: 76px; padding: 7px 9px; border-radius: 4px; box-shadow: 0 1px 2px rgba(60, 35, 15, 0.25); font-family: var(--font-newsreader), Newsreader, Georgia, serif; font-size: 15.5px; line-height: 18px; overflow-wrap: anywhere; }
+.pl-valued i { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 14px; line-height: 16px; }
+.pl-valued > div button { all: unset; cursor: pointer; }
+.pl-valued > div button:hover i { text-decoration: underline; text-underline-offset: 2px; }
+.pl-valued [data-ask] { cursor: pointer; outline: 1.5px solid var(--rust); outline-offset: 1.5px; }
+.pl-valued [data-ask]:hover, .pl-valued [data-ask]:focus-visible, .pl-valued > div button:focus-visible { outline: 3px solid var(--rust); outline-offset: 1.5px; }
+.pl-weigh > [aria-live] { min-height: 30px; padding-top: 6px; }
+.pl-weigh .pl-slipnote { margin: 0; text-wrap: balance; }
+.pl-weigh .pl-link { min-height: 24px; white-space: nowrap; }
+.pl-slip[data-side="foot"] .pl-weigh { margin-inline: -20px; padding-inline: 20px; }
+.pl-slip[data-side="foot"] .pl-valued { gap: 5px; }
+.pl-slip[data-side="foot"] .pl-valued > * { min-height: 70px; padding: 6px; font-size: 14px; line-height: 16px; }
+.pl-slip[data-side="foot"] .pl-valued i { font-size: 12.5px; line-height: 14px; }
+.pl-slip[data-side="foot"]:has(.pl-weigh), .pl-slip[data-side="foot"]:has(.pl-year) { max-height: 76svh; }
+/* The year to start one in, with what's already in each month. */
+.pl-year { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 4px; }
+.pl-year button { all: unset; box-sizing: border-box; display: flex; flex-direction: column; min-height: 62px; padding: 6px 8px; border: 1px solid rgba(60, 45, 30, 0.22); border-radius: 8px; cursor: pointer; font-size: 12.5px; line-height: 17px; }
+.pl-year button:hover { background: rgba(138, 79, 28, 0.07); }
+.pl-year i { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-family: var(--font-newsreader), Newsreader, Georgia, serif; font-size: 14px; line-height: 16px; color: var(--ink-2); }
+.pl-year i + i { margin-top: 2px; }
+.pl-year i[data-mine] { color: var(--rust); }
+.pl-year button[aria-pressed="true"] { background: var(--rust); border-color: var(--rust); color: var(--page); }
+.pl-year button[aria-pressed="true"] i { color: #fbeed8; }
+.pl-year button:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
+.pl-slip[data-side="foot"] .pl-year { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 /* the whole map to choose their three from: a part of life to a row, and each hope as it's written there */
 .pl-area { display: flex; gap: 12px; padding: 4px 0; border-top: 1px solid rgba(60, 45, 30, 0.14); }
 .pl-area > span { flex: none; width: 86px; font-size: 12.5px; line-height: 26px; color: var(--rust); }

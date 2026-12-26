@@ -568,12 +568,18 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 > - **Which matters most.** The slip asks one at a time: "If only one of these moved in 2027, which would you want it to
 >   be?", then the next, then a third if there's room. So the order means something: the first is the one they'd keep if they
 >   could only keep one. The rest stay on the map.
+> - **What it's for.** The four things they value most (page 23) stay in sight over the map while they choose, in their colours from the
+>   board, with each choice under the one it's for. Where only one of the four fits that part of the map it goes there by itself;
+>   otherwise the slip asks "Which of these is it for?", and "None of them" is an answer. Pressing one under its value asks again.
+>   With all three chosen and two or more of the four left out, it says so: "Your three leave out Family and Adventure. Are you
+>   happy with that?" It doesn't stop them. On the page, each of the three has its value beside it, or its part of life if
+>   it's for none.
 > - **Why this year, and not next?** The only writing on the page. It comes back in Working back,
 >   above the question about December.
-> - **The month it starts in.** The slip says what's already in that month, and asks if there's room when two start together. The three rows of
+> - **The month it starts in.** The slip shows the twelve months with what's already in each: their dates, and which of the other two starts then. The three rows of
 >   months sit under each other, so starting everything in January is there to see. It shows on the slip for working back.
 >
-> What's true by December is asked in Working back, not here. Answers: `c6.three` (in order), `c6.plan.<n>.why`,
+> What's true by December is asked in Working back, not here. Answers: `c6.three` (in order, `{ title, tag, four? }`, `four` being the place of the value, or -1 for none), `c6.plan.<n>.why`,
 > `c6.plan.<n>.start` (the month's name). They move with their goal when the three change.
 
 > **Part VI, leave and what the year is for (26 Dec, Vince).** Page 31, and the end of the part.

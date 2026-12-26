@@ -22,7 +22,7 @@ const watch = (f: () => void) => { watching.add(f); return () => { watching.dele
 const useHold = () => useSyncExternalStore(watch, () => hold, () => hold);
 
 const SERIF = "var(--font-newsreader), Newsreader, Georgia, serif";
-const TILE: Record<string, [string, string]> = { sage: ["#5b6d54", "#f6efe0"], paper: ["#e9dcc0", "#1f1a14"], amber: ["#c98a4b", "#241a15"], dark: ["#3b2a22", "#f3e7d3"] };
+export const TILE: Record<string, [string, string]> = { sage: ["#5b6d54", "#f6efe0"], paper: ["#e9dcc0", "#1f1a14"], amber: ["#c98a4b", "#241a15"], dark: ["#3b2a22", "#f3e7d3"] };
 const NAMES: Record<string, string> = { paper: "Paper", sage: "Sage", amber: "Amber", dark: "Cocoa" };
 
 /** Where on the spread a pointer is: which page, and where on it in the page's own 559 × 794. */

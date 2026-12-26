@@ -6,7 +6,7 @@ import { LETTERS, MOST_HOPES, MOST_OFF, branches, choices, kept, layMap, linePat
 import { bookletSides } from "./booklet.ts";
 import { coverArt, daylight } from "./covers.ts";
 import { icsFile, nextWeekday, shortDay, plannerDates, seasonDates, seasonMonths } from "./dates.ts";
-import { BOARD, addPieces, barest, behind, card, changePiece, cropTo, four, fourLeft, fourLike, frameFor, goesWith, goodLife, movePiece, name, pieces, removePiece, sizeTo, slideIn, tileSize, uncrop, unname, type Piece } from "./board.ts";
+import { BOARD, addPieces, barest, behind, card, changePiece, cropTo, four, fourLeft, fourLike, frameFor, goesWith, goodLife, movePiece, name, pieces, removePiece, sizeTo, slideIn, tileSize, uncrop, unname, type Piece, isFor, leftOut } from "./board.ts";
 import { foundIn, isTheirs, searchUrl, searches } from "./find.ts";
 import { couldStart, waiting, held, leaving, areaOf, milestones, strengths, aboutMe, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, dateTitle, markOf, onDay, peopleNamed, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, startsAt, stopPath, stops, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts } from "./derive.ts";
 import { isHeic } from "./heic.ts";
@@ -919,6 +919,19 @@ test("two things to leave at most, each with what it gave them", () => {
 });
 
 const FOUR = { "c5.four": ["Family", "Work I care about", "Health", "Adventure"] };
+test("each of the three goes with one of the four they value, asked only when it isn't plain", () => {
+  const b = book(FOUR);
+  assert.deepEqual(["People", "Work", "Moving", "Spare time", "Little things", "Money"].map((t) => isFor(b, t)), [0, 1, 2, 3, undefined, undefined]);
+  // Two that could fit is a question for them, and so is a book from before page 23 asked.
+  assert.equal(isFor(book({ "c5.four": ["Family", "Friends"] }), "People"), undefined);
+  assert.equal(isFor(book({}), "People"), undefined);
+  const three = (...f: (number | undefined)[]) => chooseThree(b, f.map((four, i) => ({ title: `g${i}`, tag: "Work", four })));
+  assert.deepEqual(leftOut(three(2, 2, 0)), ["Work I care about", "Adventure"]);
+  assert.deepEqual(leftOut(three(2, -1, -1)), ["Family", "Work I care about", "Adventure"]);
+  // Nothing's left out until all three are chosen and placed.
+  assert.deepEqual([leftOut(three(2, 2)), leftOut(three(2, undefined, 0))], [[], []]);
+});
+
 const edges = (p: Piece) => [p.x - p.w / 2, p.y - p.h / 2, p.x + p.w / 2, p.y + p.h / 2];
 const photos = (n: number, g = 0) => Array.from({ length: n }, (_, i) => ({ id: `k${g}-${i}`, kind: "photo" as const, photo: `p-${g}-${i}`, ...frameFor([4000, 3000, 1000][i % 3], [3000, 4000, 1000][i % 3]) }));
 

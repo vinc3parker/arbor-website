@@ -3,11 +3,11 @@ import { canSeal, current, isDry, list, longDate, rows, str, type Book, type Cha
 import { AREAS5, ASKS, CHAPTERS, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, NOW, VALUE_ROWS, SCENE, THEN, WEEKDAY, type SceneId, type ThenId } from "@/lib/planner/content";
 import {
   aboutMe, areaOf, cameBefore, knownBefore, MONTH_NAMES, MONTH_SHORT, capital, dateTitle, goals, heldDays, heldIn, leaving, listedBefore, livedBefore, moreOf, months, pastYear,
-  remembered, startsAt, startsIn, stopPath, stops, things, values, type Stop,
+  remembered, startsAt, startsIn, stopPath, stops, things, values, type Goal, type Stop,
 } from "@/lib/planner/derive";
 import { waits } from "@/lib/planner/places";
-import { four, fourLike } from "@/lib/planner/board";
-import { BoardCanvas } from "./Board";
+import { HUE, four, fourLike } from "@/lib/planner/board";
+import { BoardCanvas, TILE } from "./Board";
 import { seasonMonths } from "@/lib/planner/dates";
 import { countryOf, printed, type Printed } from "@/lib/planner/holidays";
 import { BUBBLE, LEAVE, STOP, MONTH, TICKED, beside, bubbled, clip, cut, linesOf, monthWide, sized, spaceIn, type Space } from "@/lib/planner/room";
@@ -675,16 +675,24 @@ function ScenePage({ b }: { b: Book }) {
 }
 
 /** One of the few they've chosen: its number, its name on a line with the part of life it's from, and what they write under it. */
-function Chosen({ n, name, part, children }: { n: number; name: ReactNode; part?: string; children: ReactNode }) {
+function Chosen({ n, name, part, hue, children }: { n: number; name: string; part?: string; /** The colour of the one of their four it's for. */ hue?: string; children: ReactNode }) {
+  const { narrow } = useContext(PageCtx);
+  const [size] = narrow ? [21] : sized(name, { w: 372, size: 21, line: 24 });
+  // Under the line where there's width for it, so a long one of theirs keeps its size.
+  const tag = part && (
+    <span style={{ flex: "none", display: "flex", alignItems: "center", gap: 6, ...(narrow ? { marginLeft: "auto" } : { position: "absolute", right: 0, top: 4 }), fontFamily: SANS, fontSize: 12, lineHeight: "18px", color: hue ? "#4d3f30" : "#8a4f1c" }}>
+      {hue && <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 2, background: hue, boxShadow: "0 0 0 1px rgba(60,45,30,.2)" }} />}{part}
+    </span>
+  );
   return (
     <div style={{ display: "flex", gap: 14 }}>
       <span aria-hidden="true" style={{ flex: "none", width: 22, fontSize: 34, lineHeight: "40px", color: "#8a4f1c" }}>{n}</span>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 12, height: 40, paddingBottom: 5, borderBottom: "1.5px solid #8a4f1c" }}>
-          <span style={{ minWidth: 0, fontSize: 21, lineHeight: 1.15, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{name}</span>
-          <span style={{ flex: "none", fontFamily: SANS, fontSize: 12, lineHeight: "18px", color: "#8a4f1c" }}>{part}</span>
+        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: narrow ? "0 12px" : 12, flexWrap: narrow ? "wrap" : undefined, minHeight: 40, paddingBottom: 5, borderBottom: "1.5px solid #8a4f1c" }}>
+          <span style={{ minWidth: 0, fontSize: size, lineHeight: 1.15, overflowWrap: "anywhere" }}>{name}</span>
+          {narrow && tag}
         </div>
-        <div style={{ paddingTop: 3 }}>{children}</div>
+        <div style={{ position: "relative", paddingTop: 3 }}>{!narrow && tag}{children}</div>
       </div>
     </div>
   );
@@ -851,6 +859,8 @@ function StartsIn({ month }: { month: string }) {
 /** Their three for the year, from the map: the one that matters most first, why it's this year, and the month it starts in. */
 function ThreePage({ b }: { b: Book }) {
   const three = goals(b);
+  // Beside each, the one of their four it's for, in its colour on the board. One that's for none of them has its part of life.
+  const valued = (g?: Goal) => { const t = g?.four != null ? four(b)[g.four] : ""; return t ? { part: t, hue: TILE[HUE[g!.four!]][0] } : { part: areaOf(g) }; };
   return (
     <Page b={b} n={30} part="Part VI · This year" gap={0}>
       <Spot k="three" label="Choose my three from my map" style={{ marginTop: 8 }}><Head title={`My three for ${b.year}`}>From my map. First, the one I’d keep if I could only keep one.</Head></Spot>
@@ -858,7 +868,7 @@ function ThreePage({ b }: { b: Book }) {
         const g = three[i];
         return (
           <Spot key={i} k={g ? `mine.${i}` : "three"} pen={!!g} label={g ? `${g.title}: why this year, and when it starts` : "Choose my three from my map"} style={{ marginTop: i ? 26 : 16 }}>
-            <Chosen n={i + 1} name={capital(g?.title)} part={areaOf(g)}>
+            <Chosen n={i + 1} name={capital(g?.title)} {...valued(g)}>
               <div style={{ ...ask, lineHeight: "20px" }}>Why this year, and not next?</div>
               <Put b={b} path={`c6.plan.${i}.why`} />
               <StartsIn month={g ? str(b, `c6.plan.${i}.start`) : ""} key={g?.title} />
