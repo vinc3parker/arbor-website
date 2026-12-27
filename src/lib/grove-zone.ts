@@ -20,11 +20,12 @@ function base64url(bytes: Uint8Array): string {
 
 /** A note saying who this is, and its signature. */
 export async function signIdentity(
-  user: { id: string; email: string },
+  // `only: "clubs"`: let in to help run a club, and nothing else in Grove.
+  user: { id: string; email: string; only?: "clubs" },
   secret: string,
   now = Date.now(),
 ): Promise<{ identity: string; signature: string }> {
-  const note = { id: user.id, email: user.email, exp: Math.floor(now / 1000) + NOTE_SECONDS };
+  const note = { id: user.id, email: user.email, exp: Math.floor(now / 1000) + NOTE_SECONDS, ...(user.only ? { only: user.only } : {}) };
   const identity = base64url(enc.encode(JSON.stringify(note)));
   const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const signature = base64url(new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(identity))));
