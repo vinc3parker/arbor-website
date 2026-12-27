@@ -69,8 +69,8 @@ export function badgeForStatus(status: AppStatus): string | undefined {
 
 /**
  * The download link for every guide, or null while it isn't ready. Same rule as
- * the app pages: the roadmap owns the stage, so only a guide in testing can have
- * a link, and remote state supplies it (falling back to the static content when
+ * the app pages: the roadmap owns the stage, so only a guide in testing, and not
+ * marked closed there, can have a link, and remote state supplies it (falling back to the static content when
  * the table has no row for that app).
  */
 export async function getDownloadLinks(): Promise<Record<AppId, string | null>> {
@@ -78,7 +78,7 @@ export async function getDownloadLinks(): Promise<Record<AppId, string | null>> 
   const links = {} as Record<AppId, string | null>;
   for (const id of APP_ORDER) {
     const state = states[id];
-    links[id] = APP_ROADMAP[id].stage !== "testing"
+    links[id] = APP_ROADMAP[id].stage !== "testing" || APP_ROADMAP[id].closed
       ? null
       : state !== undefined
         ? state.status === "beta" || state.status === "live" ? state.downloadUrl : null

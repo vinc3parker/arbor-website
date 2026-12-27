@@ -48,7 +48,6 @@ export const apps: Record<AppId, AppContent> = {
         screenshot: "/screens/dashboard.png",
       },
     ],
-    download: { type: "beta", url: "https://testflight.apple.com/join/U6JcFCB7" },
   },
 
   salus: {
@@ -69,7 +68,6 @@ export const apps: Record<AppId, AppContent> = {
       { title: "Prompts when you need a start", description: "Use a gentle question to begin a reflection, especially when you are not sure what to write." },
       { title: "Notice your own patterns", description: "Return to your reflections and check-ins to understand what supports you and what feels harder." },
     ],
-    download: { type: "beta", url: "https://testflight.apple.com/join/fk1Pbagw" },
   },
 
   thrive: {

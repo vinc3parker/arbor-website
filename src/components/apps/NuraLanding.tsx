@@ -3,13 +3,12 @@ import Link from "next/link";
 
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
-import { APP_ROADMAP } from "@/content/roadmap";
+import { roadmapNote, standing } from "@/content/roadmap";
 import { APP_BRANDS } from "@/lib/brand";
 
 import styles from "./NuraLanding.module.css";
 
 const brand = APP_BRANDS.nura;
-const roadmap = APP_ROADMAP.nura;
 
 const screens = {
   home: "/images/apps/nura/home-overview.png",
@@ -84,7 +83,7 @@ export function NuraLanding() {
                 clear picture of what your money needs to do next, without
                 judging what matters to you.
               </p>
-              <p className={styles.stage}>{roadmap.label}</p>
+              <p className={styles.stage}>{standing("nura")}</p>
 
               <div className={styles.heroActions}>
                 <a href="#access" className={styles.primaryCta}>
@@ -315,7 +314,7 @@ export function NuraLanding() {
             <h2>The practical details.</h2>
           </div>
           <dl className={styles.practicalList}>
-            <div><dt>Access</dt><dd>{roadmap.note}</dd></div>
+            <div><dt>Access</dt><dd>{roadmapNote("nura", brand.name)}</dd></div>
             <div><dt>Platform</dt><dd>Nura is currently being developed and reviewed on iPhone. Wider platform availability has not been announced.</dd></div>
             <div><dt>Account</dt><dd>You need an Arbor account and must be 18 or older.</dd></div>
             <div><dt>Money sources</dt><dd>The development build includes connected-account and manual-account flows. Supported banking providers and territories will be confirmed before release.</dd></div>

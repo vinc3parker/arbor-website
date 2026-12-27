@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { GuideGrowthMap } from "@/components/guides/GuideGrowthMap";
-import { APP_ROADMAP, ROADMAP_CHECKED, type DevelopmentStage } from "@/content/roadmap";
+import { APP_ROADMAP, ROADMAP_CHECKED, comingOut, plannedFor, type DevelopmentStage } from "@/content/roadmap";
 import { APP_BRANDS, APP_ORDER } from "@/lib/brand";
 import styles from "@/components/marketing/StoryPages.module.css";
 import { getPageSocialMetadata } from "@/lib/seo";
 
-const title = "Arbor app development progress | Testing and roadmap";
-const description = "See which Arbor guide apps are in testing and which are being built, and what each stage means for access and release.";
+const title = "When each Arbor app is out | Release dates and progress";
+const description = "The dates planned for the first Arbor apps, which are in testing and which are still being built.";
 
 export const metadata: Metadata = {
   title,
@@ -19,8 +20,8 @@ export const metadata: Metadata = {
 };
 
 const stageNotes: { stage: DevelopmentStage; label: string; title: string; body: string }[] = [
-  { stage: "testing", label: "In testing", title: "People are trying it.", body: "The first experiences are being tried and refined before a wider release. Testing status doesn’t mean anyone can download the app yet; each app’s page shows any available beta links." },
-  { stage: "approaching-testing", label: "Approaching testing", title: "Getting ready for the first testers.", body: "The app is in development and progressing towards testing. Access is not open yet, and we’re not announcing a release date at this stage." },
+  { stage: "testing", label: "In testing", title: "People are trying it.", body: "The first experiences are being tried and refined before a wider release. That doesn’t mean anyone can download them yet. Each app’s page says when, and has the link if there is one." },
+  { stage: "approaching-testing", label: "Approaching testing", title: "Getting ready for the first testers.", body: "The app is in development and progressing towards testing. Access is not open yet, and there’s no release date at this stage." },
   { stage: "development", label: "In development", title: "Turning the idea into something useful.", body: "The app and its personal guide are being built. This is active development, not an open beta or a promise of a launch date." },
   { stage: "pre-development", label: "Pre-development", title: "Shaping what comes next.", body: "We’re defining the direction of these guides. Product development has not started, so there is no release date or testing access yet." },
 ];
@@ -40,6 +41,8 @@ const summary = new Intl.ListFormat("en-GB").format(
 );
 
 export default function ProgressPage() {
+  const dated = comingOut();
+  const undated = APP_ORDER.filter(id => !dated.includes(id)).map(id => APP_BRANDS[id].name);
   return (
     <main className="min-h-screen bg-bg text-fg">
       <Navbar />
@@ -50,9 +53,23 @@ export default function ProgressPage() {
           <p className={styles.intro}>As of {ROADMAP_CHECKED}, {summary}.</p>
         </div>
       </div></header>
+      {dated.length > 0 && <section className={`site-container ${styles.dates}`} aria-labelledby="dates-heading">
+        <div>
+          <h2 id="dates-heading" className={styles.sectionTitle}>What’s out first</h2>
+          <p className={styles.body}>These are the days we’re working to for the App Store. Both the testing and Apple’s review can move them, and if they do, this page changes.</p>
+        </div>
+        <ol>
+          {dated.map(id => <li key={id}><Link href={`/${id}`}>
+            <Image src={APP_BRANDS[id].icon} alt="" width={56} height={56} />
+            <span><strong>{APP_BRANDS[id].name}</strong>Your {APP_BRANDS[id].title}</span>
+            <time dateTime={APP_ROADMAP[id].release}>{plannedFor(id)}</time>
+          </Link></li>)}
+          <li>{new Intl.ListFormat("en-GB").format(undated)} {undated.length === 1 ? "doesn’t" : "don’t"} have a date yet.</li>
+        </ol>
+      </section>}
       <GuideGrowthMap />
       <section className={`site-container ${styles.progressDetails}`} aria-labelledby="stages-heading">
-        <div><h2 id="stages-heading" className={styles.sectionTitle}>What “in testing” means</h2><p className={styles.body}>A useful guide has to earn its place in your day. These stages show where the work is. They don&apos;t tell you how long you&apos;ll have to wait.</p></div>
+        <div><h2 id="stages-heading" className={styles.sectionTitle}>What “in testing” means</h2><p className={styles.body}>A useful guide has to earn its place in your day. These stages show where the work is. An app gets a date when we’re close enough to mean it.</p></div>
         <div className={styles.detailsList}>
           {stageNotes.filter(({ stage }) => appsAt(stage).length > 0).map(({ stage, label, title, body }, index) => <details key={stage} open={index === 0}>
             <summary>{label}</summary>

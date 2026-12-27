@@ -3,14 +3,13 @@ import Link from "next/link";
 
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
-import { APP_ROADMAP } from "@/content/roadmap";
-import { getAppStates } from "@/lib/app-states";
+import { plannedFor, roadmapNote, standing } from "@/content/roadmap";
+import { getDownloadLinks } from "@/lib/app-states";
 import { APP_BRANDS } from "@/lib/brand";
 
 import styles from "./ThriveLanding.module.css";
 
 const brand = APP_BRANDS.thrive;
-const roadmap = APP_ROADMAP.thrive;
 
 const screens = {
   home: "/images/apps/thrive/home-today.png",
@@ -50,11 +49,8 @@ function ProductScreen({
 }
 
 export async function ThriveLanding() {
-  const state = (await getAppStates()).thrive;
-  const betaUrl =
-    state?.status === "beta" || state?.status === "live"
-      ? state.downloadUrl
-      : undefined;
+  const betaUrl = (await getDownloadLinks()).thrive;
+  const day = plannedFor("thrive");
 
   return (
     <main className="theme-dark min-h-screen bg-bg text-fg">
@@ -89,16 +85,16 @@ export async function ThriveLanding() {
                 one realistic picture. Thrive helps you choose what matters
                 now, and reorganise without turning a changed plan into failure.
               </p>
-              <p className={styles.stage}>{roadmap.label}</p>
+              <p className={styles.stage}>{standing("thrive")}</p>
 
               <div className={styles.heroActions}>
                 <a
-                  href={betaUrl || "#access"}
+                  href={betaUrl || (day ? "/early-access" : "#access")}
                   target={betaUrl ? "_blank" : undefined}
                   rel={betaUrl ? "noopener noreferrer" : undefined}
                   className={styles.primaryCta}
                 >
-                  {betaUrl ? "Join the Thrive beta" : "Follow Thrive's progress"}
+                  {betaUrl ? "Join the Thrive beta" : day ? "Hear when Thrive is out" : "Follow Thrive's progress"}
                   {betaUrl && <span aria-hidden="true">↗</span>}
                 </a>
                 <a href="#how-it-works" className={styles.secondaryCta}>
@@ -328,7 +324,7 @@ export async function ThriveLanding() {
             <h2>The practical details.</h2>
           </div>
           <dl className={styles.practicalList}>
-            <div><dt>Access</dt><dd>{roadmap.note} {betaUrl ? "The current beta is available through the supplied access link." : "Public beta access has not been announced."}</dd></div>
+            <div><dt>Access</dt><dd>{roadmapNote("thrive", brand.name)}{betaUrl ? " The current beta is available through the supplied access link." : day ? "" : " Public beta access has not been announced."}</dd></div>
             <div><dt>Platform</dt><dd>Thrive is currently being tested on iPhone. Wider platform availability has not been announced.</dd></div>
             <div><dt>Account</dt><dd>You need an Arbor account and must be 18 or older.</dd></div>
             <div><dt>Private planning</dt><dd>Your tasks, routines and notes stay securely on your phone and can be managed in Thrive.</dd></div>
@@ -351,12 +347,12 @@ export async function ThriveLanding() {
                             <h2>Make room for what matters today.</h2>
             </div>
             <a
-              href={betaUrl || "/progress"}
+              href={betaUrl || (day ? "/early-access" : "/progress")}
               target={betaUrl ? "_blank" : undefined}
               rel={betaUrl ? "noopener noreferrer" : undefined}
               className={styles.finalButton}
             >
-              {betaUrl ? "Join the beta" : "Follow Thrive's progress"}
+              {betaUrl ? "Join the beta" : day ? "Hear when Thrive is out" : "Follow Thrive's progress"}
               {betaUrl && <span aria-hidden="true">↗</span>}
             </a>
           </div>

@@ -64,24 +64,38 @@
 .detailsList summary::after { content: "+"; color: var(--fg-3); font-weight: 400; }
 .detailsList details[open] summary::after { content: "−"; }
 .detailsList details > p { font-size: 15px; color: var(--fg-2); line-height: 1.85; padding-bottom: 22px; max-width: 500px; }
+.dates { padding: 0 0 85px; display: grid; grid-template-columns: .85fr 1.15fr; gap: 90px; align-items: start; }
+.dates .body { margin-top: 22px; }
+.dates ol { margin: 0; padding: 0; list-style: none; }
+.dates li { border-top: 1px solid var(--line); }
+.dates li:last-child { padding-top: 22px; font-size: 15px; line-height: 1.85; color: var(--fg-2); }
+.dates a { display: flex; align-items: center; gap: 18px; padding: 20px 0; }
+.dates img { flex: none; border-radius: 13px; }
+.dates a span { flex: 1; min-width: 0; font-size: 14px; line-height: 1.5; color: var(--fg-2); }
+.dates strong { display: block; font-size: 19px; font-weight: 600; color: var(--fg); }
+.dates time { font-size: 19px; font-weight: 500; white-space: nowrap; }
+.dates a:hover time { text-decoration: underline; text-underline-offset: 6px; text-decoration-color: var(--line); }
 .future { padding: 48px 0; display: grid; grid-template-columns: .85fr 1.15fr; gap: 90px; border-top: 1px solid var(--line); }
 .future h2 { font-size: 25px; font-weight: 500; letter-spacing: -.02em; }
 @media (max-width: 1000px) {
   .heroGrid { gap: 25px; }
   .heroGrid .title { font-size: clamp(3rem, 7vw, 5rem); }
-  .storyPanel, .progressDetails, .future { gap: 40px; }
+  .storyPanel, .progressDetails, .dates, .future { gap: 40px; }
   .progressLead { gap: 35px; }
   .orbitCentre { width: 94px; height: 94px; }
   .orbitApp img { width: 38px; height: 38px; }
 }
 @media (max-width: 767px) {
   .hero { padding: 125px 0 55px; }
-  .heroGrid, .statement, .storyPanel, .progressLead, .progressDetails, .future { grid-template-columns: 1fr; gap: 32px; }
+  .heroGrid, .statement, .storyPanel, .progressLead, .progressDetails, .dates, .future { grid-template-columns: 1fr; gap: 32px; }
   .heroGrid .title, .title { font-size: clamp(3rem, 11.5vw, 4.5rem); }
   .intro { font-size: 15px; margin-top: 22px; }
   .orbit { max-width: 420px; }
   .statementOrbit { padding-top: 72px; }
   .statement, .steps, .progressDetails { padding: 55px 0; }
+  .dates { padding-bottom: 55px; }
+  .dates a { gap: 14px; }
+  .dates strong, .dates time { font-size: 17px; }
   .orbitCentre strong { font-size: 25px; }
   .storySection { padding: 55px 0; }
   .storyTop { display: block; }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { apps } from "@/content/apps";
+import { plannedFor } from "@/content/roadmap";
 import { appScheme, isRegisteredApp, type AppId } from "@/lib/app-auth";
 import { activityName, readInvite, weeklyTimes, type InviteCard } from "@/lib/group-invite";
 
@@ -71,6 +72,7 @@ function Invite({ card, code }: { card: InviteCard; code: string }) {
   const scheme = app ? appScheme(app) : null;
   const openHref = scheme ? `${scheme}://join/${encodeURIComponent(code)}` : null;
   const getHref = app ? apps[app].download?.url ?? null : null;
+  const day = app ? plannedFor(app) : null;
   const kind = card.label?.trim() || (card.home === "aevo" ? "Club" : "Group");
   const times = weeklyTimes(card.events?.weekly);
   const activity = activityName(card.events?.activity);
@@ -116,7 +118,7 @@ function Invite({ card, code }: { card: InviteCard; code: string }) {
       <p className="mt-6 text-center text-sm leading-7 text-fg-2">
         {getHref
           ? `New to ${appName}? Get it, sign up for free, then come back to this page and tap Open in ${appName}.`
-          : `Open this link on your phone with ${appName} installed to join.`}{" "}
+          : `Open this link on your phone with ${appName} installed to join.${day ? ` ${appName} is planned for the App Store on ${day}, so keep this link if you don’t have it yet.` : ""}`}{" "}
         Joining is free.
       </p>
       {adultsOnly && (

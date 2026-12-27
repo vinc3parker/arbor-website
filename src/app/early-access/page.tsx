@@ -4,6 +4,8 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { PageIntro } from "@/components/PageIntro";
 import { WaitlistSection } from "@/components/WaitlistSection";
+import { daysInWords } from "@/content/roadmap";
+import { APP_BRANDS } from "@/lib/brand";
 import { getPageSocialMetadata } from "@/lib/seo";
 
 const title = "Arbor app early access | Join the waitlist";
@@ -17,5 +19,5 @@ export const metadata: Metadata = {
 };
 
 export default function EarlyAccessPage() {
-  return <main className="min-h-screen bg-bg text-fg"><Navbar /><PageIntro title="Be part of the beginning"><p>Aevo, Salus and Thrive are in testing. Access opens in stages as we build and refine the apps. <Link href="/progress" className="underline underline-offset-4">See where things stand.</Link></p></PageIntro><WaitlistSection showSocialLinks /><Footer /></main>;
+  return <main className="min-h-screen bg-bg text-fg"><Navbar /><PageIntro title="Be part of the beginning"><p>{daysInWords((id) => APP_BRANDS[id].name)} The rest open in stages as we build and refine them. <Link href="/progress" className="underline underline-offset-4">See where things stand.</Link></p></PageIntro><WaitlistSection showSocialLinks /><Footer /></main>;
 }

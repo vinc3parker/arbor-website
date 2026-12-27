@@ -3,15 +3,13 @@ import Link from "next/link";
 
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
-import { apps } from "@/content/apps";
-import { APP_ROADMAP } from "@/content/roadmap";
-import { getAppStates } from "@/lib/app-states";
+import { plannedFor, roadmapNote, standing } from "@/content/roadmap";
+import { getDownloadLinks } from "@/lib/app-states";
 import { APP_BRANDS } from "@/lib/brand";
 
 import styles from "./AevoLanding.module.css";
 
 const brand = APP_BRANDS.aevo;
-const roadmap = APP_ROADMAP.aevo;
 
 const screenshots = {
   today: "/images/apps/aevo/today-adaptive-plan.png",
@@ -48,13 +46,8 @@ function ProductScreen({
 }
 
 export async function AevoLanding() {
-  const state = (await getAppStates()).aevo;
-  const betaUrl =
-    state?.status === "beta" || state?.status === "live"
-      ? state.downloadUrl
-      : state === undefined
-        ? apps.aevo.download?.url
-        : undefined;
+  const betaUrl = (await getDownloadLinks()).aevo;
+  const day = plannedFor("aevo");
 
   return (
     <main className="theme-dark min-h-screen bg-bg text-fg">
@@ -89,16 +82,16 @@ export async function AevoLanding() {
                 plan, then helps you decide what to move, protect or change as
                 the week unfolds.
               </p>
-              <p className={styles.stage}>{roadmap.label}</p>
+              <p className={styles.stage}>{standing("aevo")}</p>
 
               <div className={styles.heroActions}>
                 <a
-                  href={betaUrl || "#access"}
+                  href={betaUrl || (day ? "/early-access" : "#access")}
                   target={betaUrl ? "_blank" : undefined}
                   rel={betaUrl ? "noopener noreferrer" : undefined}
                   className={styles.primaryCta}
                 >
-                  {betaUrl ? "Join the Aevo beta" : "Follow Aevo's progress"}
+                  {betaUrl ? "Join the Aevo beta" : day ? "Hear when Aevo is out" : "Follow Aevo's progress"}
                   {betaUrl && <span aria-hidden="true">↗</span>}
                 </a>
                 <a href="#how-it-works" className={styles.secondaryCta}>
@@ -304,7 +297,7 @@ export async function AevoLanding() {
             <h2>The practical details.</h2>
           </div>
           <dl className={styles.practicalList}>
-            <div><dt>Access</dt><dd>{roadmap.note} {betaUrl ? "The current beta is available through TestFlight." : "Public beta access will be shared when it is ready."}</dd></div>
+            <div><dt>Access</dt><dd>{roadmapNote("aevo", brand.name)}{betaUrl ? " The current beta is available through TestFlight." : day ? "" : " Public beta access will be shared when it is ready."}</dd></div>
             <div><dt>Platform</dt><dd>Aevo is currently being tested on iPhone. Wider platform availability has not been announced.</dd></div>
             <div><dt>Account</dt><dd>You need an Arbor account and must be 18 or older. Account creation, terms and billing are handled on arborapps.co.</dd></div>
             <div><dt>AI and training context</dt><dd>AI coaching is part of Aevo. Connected health and training sources can add useful recovery, readiness and workload context.</dd></div>
@@ -327,12 +320,12 @@ export async function AevoLanding() {
                             <h2>Build a plan for the week you will actually live.</h2>
             </div>
             <a
-              href={betaUrl || "/progress"}
+              href={betaUrl || (day ? "/early-access" : "/progress")}
               target={betaUrl ? "_blank" : undefined}
               rel={betaUrl ? "noopener noreferrer" : undefined}
               className={styles.finalButton}
             >
-              {betaUrl ? "Join the beta" : "Follow Aevo's progress"}
+              {betaUrl ? "Join the beta" : day ? "Hear when Aevo is out" : "Follow Aevo's progress"}
               {betaUrl && <span aria-hidden="true">↗</span>}
             </a>
           </div>

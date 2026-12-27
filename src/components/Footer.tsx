@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { daysInWords } from "@/content/roadmap";
 import { APP_BRANDS, APP_ORDER } from "@/lib/brand";
 import { AppDock } from "./AppDock";
 import { CookieChoicesButton } from "./GoogleAnalytics";
@@ -34,7 +35,7 @@ export function Footer() {
         <div className="mb-10 border-b border-line pb-10">
           <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
             <p className="type-label">Get the apps</p>
-            <p className="type-caption text-fg-3">Choose a guide to download. Greyed out guides are coming soon.</p>
+            <p className="type-caption text-fg-3">{daysInWords((id) => APP_BRANDS[id].name)} Greyed out guides aren’t out yet.</p>
           </div>
           <AppDock className="max-w-3xl" />
         </div>

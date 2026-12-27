@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { standing } from "@/content/roadmap";
 import { APP_BRANDS, APP_ORDER, type AppId } from "@/lib/brand";
 
 type Links = Partial<Record<AppId, string | null>>;
@@ -18,7 +19,7 @@ function loadLinks(): Promise<Links> {
 
 /**
  * The eight guides as their app icons, one tap from a download. Guides that
- * aren't ready yet sit greyed out with a "Soon" note instead of a link.
+ * aren't out yet sit greyed out, and say when they're planned for or where they are.
  */
 export function AppDock({ size = "md", showNames = true, className = "" }: {
   size?: "sm" | "md";
@@ -63,8 +64,8 @@ export function AppDock({ size = "md", showNames = true, className = "" }: {
               <span
                 className="app-dock__item"
                 data-soon=""
-                aria-label={`${app.name}: ${links ? "coming soon" : "checking availability"}`}
-                title={`${app.name}: coming soon`}
+                aria-label={`${app.name}, not out yet. ${standing(id)}`}
+                title={`${app.name}: ${standing(id)}`}
               >
                 {icon}
               </span>

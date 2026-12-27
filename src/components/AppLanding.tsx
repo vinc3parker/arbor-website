@@ -4,10 +4,10 @@ import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { WaitlistSection } from "@/components/WaitlistSection";
-import { APP_ROADMAP } from "@/content/roadmap";
+import { APP_ROADMAP, plannedFor, roadmapNote, standing } from "@/content/roadmap";
 import type { AppContent } from "@/content/apps";
 import { appBrand, builtOnArbor } from "@/lib/brand";
-import { getAppStates } from "@/lib/app-states";
+import { getDownloadLinks } from "@/lib/app-states";
 
 export async function AppLanding({ app }: { app: AppContent }) {
   const brand = appBrand(app.name)!;
@@ -15,16 +15,9 @@ export async function AppLanding({ app }: { app: AppContent }) {
   const planned = roadmap.stage === "pre-development";
   const testing = roadmap.stage === "testing";
 
-  // The roadmap owns public stages. Remote state only supplies a download link
-  // for an app that is currently testing; it cannot promote an app to release.
-  const state = testing ? (await getAppStates())[brand.id] : undefined;
-  const betaUrl = testing
-    ? state !== undefined
-      ? state.status === "beta" || state.status === "live"
-        ? state.downloadUrl
-        : undefined
-      : app.download?.url
-    : undefined;
+  // The roadmap decides whether there can be a link at all (lib/app-states).
+  const betaUrl = testing ? (await getDownloadLinks())[brand.id] : null;
+  const day = plannedFor(brand.id);
 
   const colour = brand.onInk;
   // Thrive's red is a graphic accent; Paper keeps small button text legible.
@@ -68,8 +61,8 @@ export async function AppLanding({ app }: { app: AppContent }) {
               </p>
 
               <div className="mt-8 max-w-xl">
-                <p className="ui-status">{roadmap.label}</p>
-                <p className="mt-3 text-base leading-relaxed text-fg-2">{roadmap.note}</p>
+                <p className="ui-status">{standing(brand.id)}</p>
+                <p className="mt-3 text-base leading-relaxed text-fg-2">{roadmapNote(brand.id, brand.name)}</p>
               </div>
 
               <div className="mt-8 flex flex-wrap gap-3">
@@ -80,14 +73,14 @@ export async function AppLanding({ app }: { app: AppContent }) {
                   className="ui-primary px-7"
                   style={primaryButton}
                 >
-                  {betaUrl ? "Join the beta" : "Keep me updated"}
+                  {betaUrl ? "Join the beta" : day ? "Hear when it’s out" : "Keep me updated"}
                   {betaUrl && <span className="ml-3" aria-hidden="true">↗</span>}
                 </a>
                 <a href="#overview" className="ui-secondary px-7">
                   {planned ? "Explore the idea" : "Meet your guide"}
                 </a>
               </div>
-              {testing && !betaUrl && (
+              {testing && !betaUrl && !day && (
                 <p className="mt-4 type-caption text-fg-2">
                   Public beta access will be shared when it is ready.
                 </p>

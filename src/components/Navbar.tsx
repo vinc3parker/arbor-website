@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { daysInWords } from "@/content/roadmap";
+import { APP_BRANDS } from "@/lib/brand";
 import { AppDock } from "./AppDock";
 import { FoundingBanner } from "./FoundingBanner";
 
@@ -237,7 +239,7 @@ export function Navbar({
             >
               <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <p className="whitespace-nowrap text-sm font-semibold text-fg">Get the apps</p>
-                <p className="text-xs text-fg-3">Greyed out ones are coming soon</p>
+                <p className="text-xs text-fg-3">{daysInWords((id) => APP_BRANDS[id].name) || "Greyed out ones aren’t out yet."}</p>
               </div>
               <AppDock size="sm" />
             </div>
