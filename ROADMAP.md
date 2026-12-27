@@ -4,6 +4,7 @@ What's open in arbor-website. Finished work lives in git history and pull reques
 
 ## Now
 - **Arbor Planner: see its own roadmap.** [`docs/planner-roadmap.md`](docs/planner-roadmap.md) holds everything open on it. What has to be done before it launches is under Now there. `added: 2026-12-27` `blocks: Planner launch`
+- **Check the waitlist before launch day.** The Aevo email's script has only read a pretend list. A few days before 15 January, run `check` in [`docs/launch-email.md`](docs/launch-email.md): it counts who's waiting and changes nothing. Also look inside Supabase for anything already set to email the `waitlist` table (triggers, webhooks, functions), which can't be seen from the code. `added: 2026-12-27` `needed-before: Aevo App Store launch`
 
 ## Next
 - **Sign-up emails stop at 100 a day.** Resend's free plan sends 100 single emails a day, and the confirmation email for a new account counts towards it (the Aevo email to the list doesn't). Past that they fail, and nothing is charged. Supabase also has its own hourly limit, 30 unless it's been raised. Before launch day, look at both and decide: leave it, or pay $20 for a month of Resend. `added: 2026-12-27` `needed-before: Aevo App Store launch`
