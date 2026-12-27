@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bookYear, canSeal, chapterOpen, CHAPTER_IDS, cross, current, dryChapter, isBook, isDry, list, newBook, normalise, rows, seal, set, timeLabel, type Book } from "./book.ts";
-import { CHAPTERS, COVER_NAMES, COVERS, MAP, THEN } from "./content.ts";
+import { CHAPTERS, COVER_NAMES, COVERS, GOOD_LIFE, MAP, THEN } from "./content.ts";
 import { LETTERS, MOST_HOPES, MOST_OFF, branches, choices, kept, layMap, linePath, pictured, putBranches, roomFor, type Hope } from "./map.ts";
 import { bookletSides } from "./booklet.ts";
 import { coverArt, daylight } from "./covers.ts";
@@ -964,6 +964,9 @@ const photos = (n: number, g = 0) => Array.from({ length: n }, (_, i) => ({ id: 
 test("Part V opens on four things they value, and each has a place of its own", () => {
   let b = book({ "c2.values": ["Adventure", "Growth"] });
   assert.deepEqual(goodLife(b).slice(0, 4), ["Adventure", "Growth", "Family", "Friends"]);
+  // Every word fits its card on one line, and Friends isn't offered as well as Friendship.
+  assert.deepEqual(goodLife(book({})), GOOD_LIFE);
+  assert.ok(!goodLife(book({ "c2.values": ["Friendship"] })).includes("Friends"));
   b = ["Family", " my garden ", "Family", "Health", "Adventure", "A fifth"].reduce(name, b);
   assert.deepEqual(four(b), ["Family", "My garden", "Health", "Adventure"]);
   // Taking one out leaves the others where they are, and the next one named goes in its place.

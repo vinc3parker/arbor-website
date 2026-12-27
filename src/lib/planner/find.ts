@@ -26,6 +26,8 @@ const LITTLE = new Set("a an the of at in on to for with and or but my mine me i
 const SEEN_AS: Record<string, string> = {
   "work i care about": "creative workspace", "being there": "friends hug", "being outdoors": "hiking mountains", "making things": "craft hands", "making a difference": "volunteers helping",
   security: "cosy home", independence: "solo travel", love: "couple love", ambition: "climbing summit", fairness: "team hands together", honesty: "friends talking", fun: "friends laughing", courage: "climbing mountain", craft: "craftsman workshop", growth: "sprout soil", home: "cosy living room",
+  "being a parent": "parent child", "being strong": "strength training", "a big challenge": "marathon runners", "good food": "dinner table", rest: "hammock relax", "a clear head": "walking beach",
+  "slow mornings": "morning coffee", "time to myself": "reading cafe", "money sorted": "savings jar", "my own business": "small shop owner", learning: "student laptop", "the sea": "sea waves", animals: "dog friend", music: "concert guitar",
 };
 
 /** What to look for, from something they've written: "Sunday lunch at mine" is looked for as "sunday lunch". Fewer words each time, in case there's nothing. */

@@ -62,8 +62,8 @@ export function name(b: Book, text: string): Book {
   return !t || g < 0 || f.includes(t) || fourLeft(t) < 0 ? b : putFour(b, f.map((x, i) => (i === g ? t : x)));
 }
 export const unname = (b: Book, text: string): Book => putFour(b, four(b).map((x) => (x === text ? "" : x)));
-/** What's offered: what they ringed in Part II, then things you could take a photo of. */
-export const goodLife = (b: Book): string[] => [...new Set([...values(b), ...GOOD_LIFE])].filter((t) => fourLeft(t) >= 0);
+/** What's offered: what they ringed in Part II, then things you could take a photo of. Friends isn't offered beside Friendship. */
+export const goodLife = (b: Book): string[] => [...new Set([...values(b), ...GOOD_LIFE])].filter((t, _, all) => fourLeft(t) >= 0 && !(t === "Friends" && all.includes("Friendship")));
 
 /** An example for each of the four that's still empty, never one they've chosen. */
 export function fourLike(b: Book): string[] {
@@ -85,11 +85,11 @@ const bits = (text: string): string[] =>
 type From = "people" | "purpose" | "day" | "body" | "list" | "reminders";
 /** Which parts of what they've written go with one of the four, by the words in its name. */
 const GOES: [RegExp, From[]][] = [
-  [/famil|friend|love|people|partner|kids|child|mum|dad|being there|kind|communit|together|marriage/i, ["people"]],
+  [/famil|friend|love|people|partner|kids|child|mum|dad|parent|being there|kind|communit|together|marriage|animal|\bpet|\bdog|\bcat/i, ["people"]],
   [/work|job|career|purpose|ambition|craft|making|creat|build|business|difference|learn|growth/i, ["purpose"]],
-  [/health|body|fit|sport|strong|strength|energy|sleep|run/i, ["body", "reminders"]],
-  [/calm|peace|mind|rest|home|quiet|faith|simple|slow/i, ["day", "reminders"]],
-  [/adventur|travel|freedom|fun|outdoor|nature|explor|courage|world/i, ["list"]],
+  [/health|body|fit|sport|strong|strength|energy|sleep|run|challenge|\bfood/i, ["body", "reminders"]],
+  [/calm|peace|mind|rest|home|quiet|faith|simple|slow|clear head|myself|\bfood/i, ["day", "reminders"]],
+  [/adventur|travel|freedom|fun|outdoor|nature|explor|courage|world|\bsea\b|music|money/i, ["list"]],
 ];
 
 function wroteOf(b: Book): Record<From, string[]> {
@@ -123,7 +123,7 @@ export function goesWith(b: Book, g: number): string[] {
 
 /** What a value has to be about for each part of the map to be for it. */
 const ABOUT: Record<string, RegExp> = {
-  connections: GOES[0][0], purpose: /work|job|career|purpose|ambition|business|difference/i, health: GOES[2][0], wellbeing: /calm|peace|mind|rest|quiet|faith|simple|slow/i,
+  connections: GOES[0][0], purpose: /work|job|career|purpose|ambition|business|difference/i, health: GOES[2][0], wellbeing: /calm|peace|mind|rest|quiet|faith|simple|slow|clear head|myself/i,
   growth: /learn|growth|craft|making|creat/i, finance: /money|secur/i, adventure: GOES[4][0], organisation: /home|simple/i,
 };
 /** Which of the four a hope from this part of the map is for. Only said when one of them fits and no other does: otherwise they're asked. */

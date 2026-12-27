@@ -135,7 +135,7 @@ const Corner = ({ side, onClick }: { side: "back" | "on"; onClick: () => void })
 /**
  * The two pages. Without a left page it's the inside of the cover.
  *
- * Their ribbon is stuck in one page, the last they've filled in: it lies down that page, and everywhere else its top
+ * Their ribbon is stuck in one page, the last they've filled in: its end shows at the top of that page, and everywhere else its top
  * sticks out of the book, on the side that page is. `top` leaves that out of a page that would show it twice in a turn.
  *
  * On the move, a phone only has the page that's in sight, so one of two pages it can drag between is on its own.

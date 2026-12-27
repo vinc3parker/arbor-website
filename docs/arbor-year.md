@@ -722,7 +722,7 @@ with two more pages of notes to keep the count.
 | 20 | `Page11` | **Part IV opens:** my life in 2031 if the years go the way I hope: purpose, and people, with how old everyone is and what I don't want to leave until later |
 | 21 | (none yet) | My body and my bucket list, then my perfect normal day, with the part that could start this year ringed |
 | 22 | `Page14` | A letter from my future self; "So in five years, I want to be…", written last; "Part IV written" |
-| 23 | (none yet) | **Part V, My board:** what a vision board is, and the four things I value most in a good life |
+| 23 | (none yet) | **Part V, My board:** what a vision board is, and the four things I value most in a good life. After the values they ringed, 29 things to choose from (27 Dec, Vince: more options), each one something you could take a photo of |
 | 24–25 | (none yet) | The board, a collage across both pages, a quarter for each of the four; the five-year line; "Part V written" |
 | 26–29 | (none yet) | **Part VI, This year:** what the year already holds, three months to a page, with a mark on each day that's taken |
 | 30 | (none yet) | My three non-negotiables for 2027: what's true of each by December, why 2027 is the year, and the month it starts in |
