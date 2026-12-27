@@ -347,6 +347,10 @@ test("the constellation is who they've been: it goes by Part II, and never by Pa
   // With nothing to go on there are still three to choose from.
   assert.deepEqual(three({}), ["compass", "lantern", "sapling"]);
 
+  // The value they want more of is what the year was short of: someone worn out isn't told they rested.
+  const worn = { "c2.values": ["Calm", "Family", "Being there"], "c2.portrait": "tired of being the only one" };
+  assert.ok(three(worn).includes("harbour"));
+  assert.ok(!three({ ...worn, "c2.more": "Calm" }).includes("harbour"));
   const none = rankConstellations(book());
   const partOne = { "c1.name.title": "The quiet year", "c1.name.sentence": "I travelled", "c1.remember": [{ month: 2, text: "Grandad died" }], "c1.proud": [{ did: "Got promoted" }], "c1.taught.1": "I need rest" };
   assert.deepEqual(rankConstellations(book(partOne)), none);

@@ -41,6 +41,8 @@ export function BookReader() {
         if (u.searchParams.get("as") === "booklet") setAs("booklet");
         f();
         setBook(b);
+        // It's the name the browser gives the file they save.
+        if (b) document.title = b.title;
       });
     window.addEventListener("resize", f);
     return () => window.removeEventListener("resize", f);

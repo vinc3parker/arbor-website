@@ -591,7 +591,7 @@ function P17({ b }: { b: Book }) {
     ["Right now, I am", first("c2.portrait")],
     ["Something I handled well", first("c2.self.well")],
     ["What that says about me", first("c2.self.wellSays")],
-    ["What people come to me for", first("c2.others.come", "c2.comeTo.message", "c2.comeTo.friends")],
+    ["What people come to me for", things(first("c2.others.come", "c2.comeTo.message", "c2.comeTo.friends") ?? "").join(", ")],
     ["What I’d want said when I’ve left the room", first("c2.room.close", "c2.known.close")],
   ] as [string, string | undefined][]).filter(([, t]) => t);
   return (

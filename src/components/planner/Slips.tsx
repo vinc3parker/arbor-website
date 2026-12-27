@@ -373,7 +373,7 @@ function SelfSlip({ at }: { at: string }) {
       {at === "judgeHead" && <HardNote />}
       {/* On a phone the two are one above the other, and out of sight by now. */}
       {at === "notice" && <div className="pl-stacked"><Said on="You" says="wrote" lines={[...wrote(book, "c2.self.judge"), ...wrote(book, "c2.self.well")]} /></div>}
-      {at === "notice" && <Note>You’ll see this again when you write “Right now, I am”, and when a goal gets hard.</Note>}
+      {at === "notice" && <Note>You’ll see this again when you write “Right now, I am”.</Note>}
     </>
   );
 }
@@ -1268,7 +1268,7 @@ function Body({ k }: { k: string }) {
     case "little": { const [part, good, bad, ph, ph2] = LITTLE_PARTS[i]; return <><Say path={`c1.little.${part}.better`} label={good} ph={ph} lines={2} /><Say path={`c1.little.${part}.worse`} label={bad} ph={ph2} lines={2} /></>; }
     case "hard": return <><Say path={`c1.hard.${at}`} label={HARD[at].label} ideas={HARD[at].ideas} lines={3} /><HardNote /></>;
     case "living": { if (!at) return <LivingSlip />; const a = AREAS5[i]; const [q, q2, ph, ph2] = LIVING_Q[a.id]; return <><Choose path={`c1.living.${a.id}.felt`} label={`${a.label}: how did it feel this year?`} options={FELT} /><Say path={`c1.living.${a.id}.a1`} label={q} ph={ph} /><Say path={`c1.living.${a.id}.a2`} label={q2} ph={ph2} /></>; }
-    case "taught": return <><Say path={`c1.taught.${at}`} label={`What did ${pastYear(book)} teach you?`} lines={2} ideas={["I need…", "It’s fine to…", "Next time…"]} /><Said on="On page 8" says="you said this wore you down:" lines={things(current(book, "c1.wore.what"))} /><Note>You’ll see this again when you decide what {book.year} is for.</Note></>;
+    case "taught": return <><Say path={`c1.taught.${at}`} label={`What did ${pastYear(book)} teach you?`} lines={2} ideas={["I need…", "It’s fine to…", "Next time…"]} /><Said on="On page 8" says="you said this wore you down:" lines={things(current(book, "c1.wore.what"))} />{at === "1" && <Note>You’ll see this again when you choose what to leave, on page 31.</Note>}</>;
 
     case "values": return <ValuesSlip />;
     case "portrait": return <Head ch="c2" />;
@@ -1282,7 +1282,7 @@ function Body({ k }: { k: string }) {
     case "self": return <SelfSlip at={at} />;
     case "others": return <OthersSlip at={at} />;
     case "known":
-      if (at === "how") return <><Say path="c2.known.how" label={knownBefore(book) ? "For that to be true, what would you have to do differently?" : "What’s one thing you’d do differently?"} lines={3} ideas={["Stop…", "Start…", "Say…", "Make time for…"]} /><Note>It’ll be there when you choose your three on page 28.</Note></>;
+      if (at === "how") return <><Say path="c2.known.how" label={knownBefore(book) ? "For that to be true, what would you have to do differently?" : "What’s one thing you’d do differently?"} lines={3} ideas={["Stop…", "Start…", "Say…", "Make time for…"]} /></>;
       return <><Say path={`c2.known.${at}`} label={at === "close" ? "What do you want the people close to you to know you for?" : "And in your work?"} lines={3} ideas={["Always…", "Being…", "Never…"]} />{str(book, `c2.known.${at}Now`) && <Choose path={`c2.known.${at}Now`} label="Would they say so now?" options={NOW} />}</>;
     case "room": return <RoomSlip at={at} />;
 
