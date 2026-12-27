@@ -8,7 +8,6 @@ What's open on the Arbor Planner (`/year`). Finished work lives in git history a
 - **The privacy policy in Thrive and Arbor Core.** The website's policy is dated 27 December, for the planner's changes: shared pictures can have their words in them, and the photo search goes to Pixabay. If it goes live on a later day, move the date in every copy. Thrive holds the main copy and needs the same wording and date. Everyone is to be asked to accept again, once, through arbor-core pull request 117, which merges after a Thrive release has the new text (Vince, 27 Dec). `added: 2026-12-27` `needed-before: Planner launch`
 - **AA contrast pass and a real-phone test.** Checked at phone width in a desktop browser, and the ending in the iPhone Simulator. `added: 2026-12-20` `needed-before: Planner launch`
 - **Verify or soften the `[check]` claims.** The evidence list in spec §10.4 and the photo library terms (open question 7). `added: 2026-12-20` `needed-before: Planner launch`
-- **The photo search's key.** Set `PIXABAY_API_KEY` in Vercel (it's in `.env.local`, and real searches work there). `added: 2026-12-26` `needed-before: Planner launch`
 
 ## Next
 - **Ask the browser to keep the draft.** `navigator.storage.persist()` as they begin. Firefox shows a question for it, so leave it out there. A copy is already offered after Part I. `added: 2026-12-27`
