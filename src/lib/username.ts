@@ -14,6 +14,7 @@ export interface MyUsername {
 
 export type NameCheck = { ok: true; username: string } | { ok: false; message: string };
 
+export const HELPER = "It’s how people find you, in every Arbor app.";
 export const FREE = "It’s yours if you want it.";
 
 /** As typed, without the @ people put in front. */
@@ -21,6 +22,25 @@ export const typedName = (typed: string): string => typed.trim().replace(/^@+/, 
 
 /** The page that asks for one, straight after an account is made, and then goes on to `next`. */
 export const usernameStep = (next: string): string => `/account/username?next=${encodeURIComponent(next)}`;
+
+/** Where the name picked on the sign-up form waits, on the account, until they confirm their email. */
+export const WANTED = "arbor_username";
+
+/**
+ * Where to go once an account made on the website is theirs: on to `next` with
+ * the name they picked on the form, or to the step when it can't be had.
+ * Someone else can take a name while an email waits to be confirmed.
+ */
+export async function claimWanted(wanted: unknown, next: string, save: (name: string) => Promise<unknown>): Promise<string> {
+  if (typeof wanted !== "string" || !wanted) return usernameStep(next);
+  try {
+    await save(wanted);
+    return next;
+  } catch (err) {
+    const taken = (err as { code?: unknown } | null)?.code === "taken";
+    return `${usernameStep(next)}${taken ? "&taken=1" : ""}`;
+  }
+}
 
 /** "You can change it again on 25 January.", or null when they can now. */
 export function waitLine(canChangeFrom: string | null, now = Date.now()): string | null {

@@ -1,10 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { GENDER_OPTIONS } from "@/lib/arbor-profile-fields";
 import { CountryRegionFields } from "@/components/profile/CountryRegionFields";
-import { login, signup, type AuthState } from "./actions";
+import { UsernameField, type Said } from "@/components/account/UsernameField";
+import { typedName } from "@/lib/username";
+import { checkSignupUsername, enter, type AuthState } from "./actions";
 
 const initialState: AuthState = {};
 const inputClass =
@@ -21,14 +23,38 @@ export function LoginForm({
   const [mode, setMode] = useState<"login" | "signup">(initialMode);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const action = mode === "login" ? login : signup;
-  const [state, formAction, pending] = useActionState(action, initialState);
+  const [username, setUsername] = useState("");
+  const [said, setSaid] = useState<Said>(null);
+  const [checking, setChecking] = useState(false);
+  const usernameField = useRef<HTMLInputElement>(null);
+  const [state, formAction, pending] = useActionState(enter, initialState);
 
   const mismatch =
     mode === "signup" &&
     confirmPassword.length > 0 &&
     password !== confirmPassword;
   const today = new Date().toISOString().split("T")[0];
+
+  // Sent by hand rather than by the form's action, which empties every field
+  // when something needs putting right.
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (checking || pending) return;
+    const form = e.currentTarget;
+    if (mode === "signup") {
+      const name = typedName(username);
+      setChecking(true);
+      const check = await checkSignupUsername(name).catch(() => null);
+      setChecking(false);
+      if (check) setSaid({ name, check });
+      if (check && !check.ok) {
+        usernameField.current?.focus();
+        return;
+      }
+    }
+    const data = new FormData(form);
+    startTransition(() => formAction(data));
+  }
 
   function toggleMode() {
     setMode(mode === "login" ? "signup" : "login");
@@ -50,7 +76,8 @@ export function LoginForm({
             : "One account for every Arbor app."}
         </p>
 
-        <form action={formAction} className="mt-8 flex flex-col gap-4">
+        <form action={formAction} onSubmit={submit} className="mt-8 flex flex-col gap-4">
+          <input type="hidden" name="mode" value={mode} />
           <input type="hidden" name="redirect" value={redirectTo} />
 
           <label className="flex flex-col gap-2">
@@ -94,6 +121,15 @@ export function LoginForm({
                   />
                 </label>
               </div>
+
+              <UsernameField
+                value={username}
+                onChange={setUsername}
+                said={said}
+                onSaid={setSaid}
+                check={checkSignupUsername}
+                field={usernameField}
+              />
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="flex flex-col gap-2">
@@ -241,10 +277,10 @@ export function LoginForm({
 
           <button
             type="submit"
-            disabled={pending || mismatch}
+            disabled={pending || checking || mismatch}
             className="ui-primary mt-2 w-full"
           >
-            {pending
+            {pending || checking
               ? "Please wait…"
               : mode === "login"
                 ? "Sign in"

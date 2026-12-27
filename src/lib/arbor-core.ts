@@ -258,12 +258,12 @@ export function recordConsentBatch(
  * These routes answer with the thing itself, and say no in `message`, beside a
  * `reason` when it's about the name. An error's code is that reason.
  */
-async function usernames<T>(accessToken: string, method: string, path: string, body?: unknown): Promise<T> {
+async function usernames<T>(accessToken: string | null, method: string, path: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${ARBOR_CORE_URL}/api/usernames${path}`, {
       method,
-      headers: { Authorization: `Bearer ${accessToken}`, ...(body !== undefined && { "Content-Type": "application/json" }) },
+      headers: { ...(accessToken && { Authorization: `Bearer ${accessToken}` }), ...(body !== undefined && { "Content-Type": "application/json" }) },
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
@@ -283,6 +283,8 @@ export const fetchUsernameIdeas = (accessToken: string) =>
   usernames<{ usernames: string[] }>(accessToken, "GET", "/ideas").then((r) => r.usernames);
 export const checkUsername = (accessToken: string, username: string) =>
   usernames<NameCheck>(accessToken, "POST", "/check", { username });
+/** Before there's an account, for the sign-up form. */
+export const checkOpenUsername = (username: string) => usernames<NameCheck>(null, "POST", "/available", { username });
 export const saveUsername = (accessToken: string, username: string) =>
   usernames<MyUsername>(accessToken, "PUT", "/me", { username });
 export const setFindable = (accessToken: string, findable: boolean) =>
