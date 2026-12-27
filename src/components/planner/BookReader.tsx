@@ -9,8 +9,9 @@ import { PAGE_COUNT } from "./book/Pages";
 import { Printed } from "./press";
 import { useObjectUrls } from "./ui";
 
-// The print view: /year/book?b=<id>[&as=booklet | &page=23 | &page=fridge]. As a PDF it's the 40 pages at their true A5
-// size, in order. As a booklet they're two to a side of A4, in the order that comes right once the pile is folded.
+// The print view: /year/book?b=<id>[&as=booklet | &page=23 | &page=fridge]. As a PDF it's the 38 pages at their true A5
+// size, in order. As a booklet they're two to a side of A4, in the order that comes right once the pile is folded,
+// with two blank ones at the back to make up the last sheet.
 
 type As = "pdf" | "booklet";
 const TITLE: Record<As, string> = { pdf: "A PDF to keep", booklet: "A booklet to fold" };
@@ -55,6 +56,8 @@ export function BookReader() {
   const shown = leaveOut ? withoutHardParts(book) : book;
   const page = (n: number) => <Printed key={n} book={shown} n={n} photos={photos} />;
   const folded = only === null && as === "booklet";
+  const sides = bookletSides(PAGE_COUNT);
+  const side = (n: number | null) => (n === null ? <div key="blank" className="pl-printpage" style={{ width: 559, height: 794, background: "#f6efe0" }} /> : page(n));
   return (
     <div className="pl" data-print={folded ? "booklet" : "pages"}>
       {/* The paper's size can't depend on anything but the sheet, so the booklet brings its own. */}
@@ -71,7 +74,7 @@ export function BookReader() {
             {(["pdf", "booklet"] as const).map((x) => <button key={x} type="button" aria-pressed={as === x} onClick={() => setAs(x)}>{TITLE[x]}</button>)}
           </div>
         )}
-        <p>{only !== null ? "It prints at A5, half a sheet of A4." : folded ? `${PAGE_COUNT / 4} sheets of A4. Print on both sides, flipped on the short edge, then fold the pile in half.` : <>In the print window, choose Save as PDF<span className="pl-phoneonly">, or share it to keep it</span>.</>}</p>
+        <p>{only !== null ? "It prints at A5, half a sheet of A4." : folded ? `${sides.length / 2} sheets of A4, with two blank pages at the back so it folds evenly. Print on both sides, flipped on the short edge, then fold the pile in half.` : <>In the print window, choose Save as PDF<span className="pl-phoneonly">, or share it to keep it</span>.</>}</p>
         {only === null && wroteHardParts(book) && (
           <label className="pl-leaveout">
             <input type="checkbox" checked={leaveOut} onChange={(e) => setLeaveOut(e.target.checked)} />
@@ -82,9 +85,9 @@ export function BookReader() {
       {only !== null ? <main className="pl-one"><div className="pl-readerpage" style={{ zoom } as React.CSSProperties}>{page(only)}</div></main>
         : folded ? (
           <main className="pl-sheets" data-as="booklet">
-            {bookletSides(PAGE_COUNT).map(([l, r], i) => (
-              <figure key={l}>
-                <div className="pl-readerpage pl-side">{page(l)}{page(r)}</div>
+            {sides.map(([l, r], i) => (
+              <figure key={i}>
+                <div className="pl-readerpage pl-side">{side(l)}{side(r)}</div>
                 <figcaption className="pl-noprint">Sheet {Math.floor(i / 2) + 1}, {i % 2 ? "back" : "front"}</figcaption>
               </figure>
             ))}

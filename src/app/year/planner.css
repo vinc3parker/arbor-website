@@ -833,7 +833,8 @@ button.pl-card { cursor: pointer; }
   .pl-sheets > :last-child, .pl-sheets > :last-child .pl-readerpage, .pl-one > .pl-readerpage { break-after: auto; }
   .pl main { display: block; max-width: none; margin: 0; padding: 0 !important; }
   .pl-side { width: 100%; }
-  .pl-side > * { flex: 1 1 0; min-width: 0; }
+  /* Exactly half each, whatever their margins, so the fold falls between them. */
+  .pl-side > * { flex: 0 0 50%; min-width: 0; }
   /* On paper of their own the pages needn't be printed cream. */
   .pl-side .pl-printpage:not(.pl-inkpage, .pl-nightpage), .pl-one .pl-printpage { background: #fff !important; }
 }

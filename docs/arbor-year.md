@@ -3,7 +3,7 @@
 A free, reflective year planner at **arborapps.co/year**. You sit down for about an hour,
 in seven parts you can spread across sittings. You look back at the year behind you, see who
 you are now, picture an ordinary day five years from now, and work back to what this year is
-for. As you write, you fill a real book, **"My 2027"**: 40 A5 pages in your own words, which
+for. As you write, you fill a real book, **"My 2027"**: 38 A5 pages in your own words, which
 you seal at the end and keep on your shelf. Only on the last steps is your writing sorted
 into the eight parts of life, and only then do the Arbor apps appear.
 
@@ -33,7 +33,7 @@ what carries over.
 6. I've already started: there's a dated first step this week.
 
 **In their hands**
-- **The book, My 2027.** 40 A5 pages, as a PDF to keep or print. It's the hero of the product.
+- **The book, My 2027.** 38 A5 pages, as a PDF to keep or print. It's the hero of the product.
 - **A sheet for the fridge**: the three that happen, and each one's week.
 - **The board**, a 3×3 grid of ordinary days, as a book page, a print (A4/A3) and a phone lock screen.
 - **Their dates in their own calendar:** first steps, the seasons, and
@@ -177,7 +177,7 @@ resumes at the start of Chapter IV**, never on the dream (section 10).
 | --- | --- |
 | **/year landing** (`Landing`) | "2027 is yours to write." and one button on the left, the three books on the right (cut back 22 Dec, Vince; the line says what you get, never how long it takes; on a phone the books sit between them). The books are only on show here, held like a hand of cards with the left one at the bottom and the right one on top; each lifts under the pointer (22 Dec, Vince: nobody realised they were choosing). "Start My 2027" fades the words and the fan spreads across the screen into Pick your book, as one movement (`handoff.ts`); someone with this year's book already begun goes straight back to it. The chapters, the research and where the writing is kept are said inside, where they matter. |
 | **Pick your book** (`PickBook`) | The three books side by side under "Pick your book", with none picked for them. Pick one and the other two tip and drop off the screen, it comes to the middle, and a paper label floats down on to the cover, where they write their name (22 Dec, Vince). **Next** asks "What kind of year is it?" (27 Dec, Vince): press one of eight lines and a paper band with it on slips round the book, press it again to take it off, or leave the book plain. **Begin My 2027** starts the book, and the band comes off so it can open; **Change book** brings the other two back up. One line says the cover is theirs for the year once they begin. This replaced the carousel and the separate "cover locks" screen (22 Dec, Vince). |
-| **Contents** (`Contents`) | The seven parts as the book's contents: the map of the hour. |
+| **Contents** (`Contents`) | The seven parts as the book's contents: the map of the hour. It gives no times (27 Dec, Vince). |
 
 
 ### 5.2 Chapter I · The year behind you (about 12 min, 10 steps)
@@ -687,12 +687,12 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 
 | Screen (board) | What it does |
 | --- | --- |
-| **The last page** (page 39, reviewed 26 Dec, Vince) | "In 2027, these happen", their three highlighted as they are on page 30, and the seal under them, so sealing it is meaning them (27 Dec). A book with none has "The last page of My 2027". The seal is pressed **on the page**, not on a slip: held for 1.2s while a ring fills, letting go early takes it back, and Enter or Space seals from the keyboard. Before: "This finishes the book, and can't be undone. You can still read it, and cross lines out." After: the wax and the date, "Open it again in March, September and December, and see where you said you'd be", and **Close the book**. Finishing the last part turns straight to this page. Under reduced motion nothing moves. |
+| **The last page** (page 37, reviewed 26 Dec, Vince) | "In 2027, these happen", their three highlighted as they are on page 30, and the seal under them, so sealing it is meaning them (27 Dec). A book with none has "The last page of My 2027". The seal is pressed **on the page**, not on a slip: held for 1.2s while a ring fills, letting go early takes it back, and Enter or Space seals from the keyboard. Before: "This finishes the book, and can't be undone. You can still read it, and cross lines out." After: the wax and the date, "Open it again in March, September and December, and see where you said you'd be", and **Close the book**. Finishing the last part turns straight to this page. Under reduced motion nothing moves. |
 | **Your book is finished** (built 23 Dec, changed 26 and 27 Dec, Vince) | **Close the book** swings the cover shut and the book comes to the middle, as it was when they signed it, with green wax on its edge. "Your book is finished", and the date it was sealed. Two buttons, **Save it** and **Share it**, with "It's only in this browser until you save it." until they have (Safari clears a site after a week away, section 9.1). My shelf is a small link. Once saving to Arbor is built, **Add it to my Arbor account** stands with them and none is made to feel like the wrong one; until then only `?account` on a development server shows it. |
 | **Sign in or sign up** | Arbor's usual sign-in, only after "Add it to my Arbor account". It comes back to this book. |
 | **What your apps can learn** (was `Ch6-S6`; built as a preview 23 Dec) | "Choose what your apps learn. They only learn what's ticked." The book slides aside and a sheet of paper comes out of it: their own lines (`lib/planner/learn.ts`), grouped, each ticked by hand as the boxes in the book are: goals, dates and people, habits, values, what lifts me, what wears me down, what people come to me for. Which start on is in section 11.3. The hard parts are never on the list, not even as something held back. **Share what's ticked**, or **Share nothing** when nothing is; the book is saved either way. Then the book comes back: "It's in your Arbor account". |
-| **Save it** (`SaveList.tsx`, 27 Dec, Vince) | One list, and each thing is saved with one press: **the whole book** (a PDF, 40 pages, with "Leave out the hard parts" if they wrote any), **your board** (a lock screen), **your week** (the page for the fridge), **your dates** (opens the calendar), **a spare copy** (the file that opens in the planner again). What they don't have isn't listed. "Print it as a booklet" shows on a computer only. An iPhone saves from its share sheet, because a download there opens over the planner. |
-| **Printing** (`/year/book`, 26 Dec, Vince) | All 40 pages, small, as they'll come out, for a printer. **A booklet to fold**: two pages to a side of A4, 10 sheets, in the order that comes right when the pile is folded (`lib/planner/booklet.ts`), on white, with pages 18 and 19 whole in the middle. Page 1 is the cover they chose and page 40 its cloth; in the open book page 1 is still the title page, opposite page 3. "Leave out the hard parts" when there are any. |
+| **Save it** (`SaveList.tsx`, 27 Dec, Vince) | One list, and each thing is saved with one press: **the whole book** (a PDF, 38 pages, with "Leave out the hard parts" if they wrote any), **your board** (a lock screen), **your week** (the page for the fridge), **your dates** (opens the calendar), **a spare copy** (the file that opens in the planner again). What they don't have isn't listed. "Print it as a booklet" shows on a computer only. An iPhone saves from its share sheet, because a download there opens over the planner. |
+| **Printing** (`/year/book`, 26 Dec, Vince) | All 38 pages, small, as they'll come out, for a printer. **A booklet to fold**: two pages to a side of A4, 10 sheets, in the order that comes right when the pile is folded (`lib/planner/booklet.ts`), on white, with pages 18 and 19 whole in the middle. Two blank pages just inside the back cover make up the last sheet (27 Dec). Page 1 is the cover they chose and page 38 its cloth; in the open book page 1 is still the title page, opposite page 3. "Leave out the hard parts" when there are any. |
 | **Share it** (`ShareIt.tsx`, `SharePicture.tsx`, 27 Dec, Vince) | Four pictures: **the book** ("I've written my 2027."), **my stars** (the figure, its name and its line, said as "I"), **my board** and **my three**. The band is on the book, and **Swap band** (or **Add a band**) changes it there. Each as a story (1080 × 1920) or a post (1080 × 1350), with `arborapps.co/year` at the foot. **This changed the old rule that a share never shows their words or photos**: the last three do, so they're always seen before they're shared. Only the picture is handed over: a link or words beside it can make Instagram drop out of the share sheet. |
 | **Copies along the way** (27 Dec, Vince) | "That's Part I, written" offers **Save a copy** beside "Start Part II". The first screen has **Open a saved book**; it won't replace a newer copy, or another book for the same year. Inside Instagram, TikTok and the like the first screen says to open it in Safari or Chrome first (`inApp.ts`). |
 | **Your shelf** (`Close4-Shelf`) | Their books on a softly lit ledge, the sealed one with its seal, and a dashed "My 2028, new covers next December". The selected book has Open / Download / Delete. There is no "start another" for a year they already have a book for. Footnote: deleting removes it everywhere we keep it; sealing never stops deleting. |
@@ -701,15 +701,16 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 
 ## 6. The book
 
-### 6.1 Page plan (40 pages)
+### 6.1 Page plan (38 pages)
 
-A multiple of 4, so it folds into a booklet. A test holds it to that. It was 36 until the calendar went from two pages to four (26 Dec),
-with two more pages of notes to keep the count.
+It was 36 until the calendar went from two pages to four (26 Dec), and 40 for a day, with two more pages of notes so it folded into a
+booklet. Those went (27 Dec, Vince): one page of notes, facing the last page. A booklet has to come in fours, so only the booklet has two
+blank pages, just inside its back cover (`lib/planner/booklet.ts`). What was written on the notes that went is on the one that's left.
 
 | Page | Board | Content |
 | --- | --- | --- |
 | 1 | `Book1-Title` | Title: Arbor Planner · My 2027 · their name |
-| 2 | `Page02` | Contents: the seven parts with numerals, titles, what's inside and page numbers (3, 11, 18, 20, 23, 26, 32), Sealed 39, and the begun and sealed dates |
+| 2 | `Page02` | Contents: the seven parts with numerals, titles, what's inside and page numbers (3, 11, 18, 20, 23, 26, 32), Sealed 37, and the begun and sealed dates |
 | 3 | `Book2-PartOpener` | **Part I opens:** the year's name and sentence |
 | 4–5 | `BookMonths1`, `BookMonths2` | Month by month, six per page, each with its photo |
 | 6 | `Book3-Writing` | What I'll remember (month tag, event, why in italics); who mattered |
@@ -736,9 +737,9 @@ with two more pages of notes to keep the count.
 | 32–33 | (none yet) | **Part VII, Working back:** the three paths, from December back to the first step |
 | 34 | (none yet) | An ordinary week in 2027: the three, and a piece of that Tuesday in 2031 |
 | 35 | (none yet) | On a bad week: the small version, who I'll tell, what I know about myself; my dates into my calendar, "Part VII written" |
-| 36–38 | | Notes |
-| 39 | | My three, and the seal |
-| 40 | | The back cover, in print only |
+| 36 | | Notes |
+| 37 | | My three, and the seal |
+| 38 | | The back cover, in print only |
 
 Every page from 6 to 34 has an **empty version** (canvas page "Empty pages"), with ruled lines
 and labels and nothing written.
@@ -765,7 +766,7 @@ and labels and nothing written.
   ("The ink dried on 3 January 2027").
 - **Later corrections are crossings-out.** They strike through a line and write beside it, and
   both stay visible in the app and the PDF. This works on a sealed book too.
-- **Sealing** dries every page and dates page 39.
+- **Sealing** dries every page and dates page 37.
 - Measure whether a page is full **on the fixed book layout**, not the screen, so zoom and
   screen size never change how much fits.
 
