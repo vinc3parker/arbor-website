@@ -1,4 +1,5 @@
 import type { ArborProfileFields } from "@/lib/arbor-profile-fields";
+import type { MyUsername, NameCheck } from "@/lib/username";
 
 // Server-side client for Arbor Core's auth API. The hosted sign-in flow at
 // /app-auth authenticates through these endpoints (rather than the website's
@@ -249,6 +250,60 @@ export function recordConsentBatch(
       ...(d.version ? { version: d.version } : {}),
     }));
   return authedPost("/api/consent/batch", accessToken, { decisions: clean });
+}
+
+// ── Usernames (Core's docs/usernames.md) ────────────────────────────────────
+
+/**
+ * These routes answer with the thing itself, and say no in `message`, beside a
+ * `reason` when it's about the name. An error's code is that reason.
+ */
+async function usernames<T>(accessToken: string | null, method: string, path: string, body?: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${ARBOR_CORE_URL}/api/usernames${path}`, {
+      method,
+      headers: { ...(accessToken && { Authorization: `Bearer ${accessToken}` }), ...(body !== undefined && { "Content-Type": "application/json" }) },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+  } catch {
+    throw new ArborCoreError("NETWORK", "Couldn’t reach Arbor. Try again.", 502);
+  }
+  const json = (await res.json().catch(() => null)) as (T & { message?: string; reason?: string }) | null;
+  if (!res.ok || !json) {
+    throw new ArborCoreError(json?.reason ?? "USERNAME_ERROR", json?.message ?? "Something went wrong. Try again.", res.status);
+  }
+  return json;
+}
+
+export const fetchUsername = (accessToken: string) => usernames<MyUsername>(accessToken, "GET", "/me");
+export const fetchUsernameIdeas = (accessToken: string) =>
+  usernames<{ usernames: string[] }>(accessToken, "GET", "/ideas").then((r) => r.usernames);
+export const checkUsername = (accessToken: string, username: string) =>
+  usernames<NameCheck>(accessToken, "POST", "/check", { username });
+/** Before there's an account, for the sign-up form. */
+export const checkOpenUsername = (username: string) => usernames<NameCheck>(null, "POST", "/available", { username });
+export const saveUsername = (accessToken: string, username: string) =>
+  usernames<MyUsername>(accessToken, "PUT", "/me", { username });
+export const setFindable = (accessToken: string, findable: boolean) =>
+  usernames<MyUsername>(accessToken, "PATCH", "/me", { findable });
+
+/** When someone was born, on their Arbor account: what Core checks before letting people find them. */
+export async function saveBirthday(accessToken: string, dateOfBirth: string): Promise<void> {
+  let res: Response;
+  try {
+    res = await fetch(`${ARBOR_CORE_URL}/api/users/me`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+      body: JSON.stringify({ dateOfBirth }),
+      cache: "no-store",
+    });
+  } catch {
+    throw new ArborCoreError("NETWORK", "Couldn’t reach Arbor. Try again.", 502);
+  }
+  await handle(res);
 }
 
 // ── Entitlement (subscription) ───────────────────────────────────────────────

@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { mayOpenClubs } from "@/lib/grove-access";
 import { IDENTITY_HEADER, SIGNATURE_HEADER, groveSettings, isGrovePath, mayOpenGrove, signIdentity } from "@/lib/grove-zone";
 
 // Next.js 16 renamed the `middleware` convention to `proxy`.
@@ -40,14 +41,17 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Arbor Grove lives under /grove as its own app. Signed-in people on the
-  // allow list are passed on to it with a signed note of who they are;
+  // allow list are passed on to it with a signed note of who they are.
+  // Someone asked to help run a club is too, with a note for clubs only;
   // everyone else sees the website's own /grove page. GROVE_ALLOWED_EMAILS
   // is a list of emails, or "*" for anyone signed in.
   const grove = groveSettings();
   if (grove && isGrovePath(pathname)) {
     const email = user?.email?.toLowerCase() ?? "";
-    if (user && email && mayOpenGrove(email, grove.allowed)) {
-      const { identity, signature } = await signIdentity({ id: user.id, email }, grove.secret);
+    const listed = mayOpenGrove(email, grove.allowed);
+    const clubsOnly = Boolean(user && email && !listed) && (await mayOpenClubs(user!.id, (await supabase.auth.getSession()).data.session?.access_token));
+    if (user && email && (listed || clubsOnly)) {
+      const { identity, signature } = await signIdentity({ id: user.id, email, ...(clubsOnly ? { only: "clubs" as const } : {}) }, grove.secret);
       const headers = new Headers(request.headers);
       headers.set(IDENTITY_HEADER, identity);
       headers.set(SIGNATURE_HEADER, signature);
