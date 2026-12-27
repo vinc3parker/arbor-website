@@ -3,15 +3,13 @@ import Link from "next/link";
 
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
-import { apps } from "@/content/apps";
-import { APP_ROADMAP } from "@/content/roadmap";
-import { getAppStates } from "@/lib/app-states";
+import { plannedFor, roadmapNote, standing } from "@/content/roadmap";
+import { getDownloadLinks } from "@/lib/app-states";
 import { APP_BRANDS } from "@/lib/brand";
 
 import styles from "./SalusLanding.module.css";
 
 const brand = APP_BRANDS.salus;
-const roadmap = APP_ROADMAP.salus;
 
 const screens = {
   home: "/images/apps/salus/home-overview.png",
@@ -51,13 +49,8 @@ function ProductScreen({
 }
 
 export async function SalusLanding() {
-  const state = (await getAppStates()).salus;
-  const betaUrl =
-    state?.status === "beta" || state?.status === "live"
-      ? state.downloadUrl
-      : state === undefined
-        ? apps.salus.download?.url
-        : undefined;
+  const betaUrl = (await getDownloadLinks()).salus;
+  const day = plannedFor("salus");
 
   return (
     <main className="theme-light min-h-screen bg-bg text-fg">
@@ -92,16 +85,16 @@ export async function SalusLanding() {
                 through. Salus helps you notice what keeps returning, without
                 judging it or rushing you towards an answer.
               </p>
-              <p className={styles.stage}>{roadmap.label}</p>
+              <p className={styles.stage}>{standing("salus")}</p>
 
               <div className={styles.heroActions}>
                 <a
-                  href={betaUrl || "#access"}
+                  href={betaUrl || (day ? "/early-access" : "#access")}
                   target={betaUrl ? "_blank" : undefined}
                   rel={betaUrl ? "noopener noreferrer" : undefined}
                   className={styles.primaryCta}
                 >
-                  {betaUrl ? "Join the Salus beta" : "Follow Salus's progress"}
+                  {betaUrl ? "Join the Salus beta" : day ? "Hear when Salus is out" : "Follow Salus's progress"}
                   {betaUrl && <span aria-hidden="true">↗</span>}
                 </a>
                 <a href="#how-it-works" className={styles.secondaryCta}>
@@ -331,7 +324,7 @@ export async function SalusLanding() {
             <h2>The practical details.</h2>
           </div>
           <dl className={styles.practicalList}>
-            <div><dt>Access</dt><dd>{roadmap.note} {betaUrl ? "The current beta is available through TestFlight." : "Public beta access will be shared when it is ready."}</dd></div>
+            <div><dt>Access</dt><dd>{roadmapNote("salus", brand.name)}{betaUrl ? " The current beta is available through TestFlight." : day ? "" : " Public beta access will be shared when it is ready."}</dd></div>
             <div><dt>Platform</dt><dd>Salus is currently being tested on iPhone. Wider platform availability has not been announced.</dd></div>
             <div><dt>Account</dt><dd>You need an Arbor account and must be 18 or older.</dd></div>
             <div><dt>Free</dt><dd>Salus is free with an Arbor account: the journal, check-ins, quizzes and on-device insights, plus 3 guide conversations and 1 weekly reflection a month.</dd></div>
@@ -356,12 +349,12 @@ export async function SalusLanding() {
                             <h2>Give the moment somewhere to land.</h2>
             </div>
             <a
-              href={betaUrl || "/progress"}
+              href={betaUrl || (day ? "/early-access" : "/progress")}
               target={betaUrl ? "_blank" : undefined}
               rel={betaUrl ? "noopener noreferrer" : undefined}
               className={styles.finalButton}
             >
-              {betaUrl ? "Join the beta" : "Follow Salus's progress"}
+              {betaUrl ? "Join the beta" : day ? "Hear when Salus is out" : "Follow Salus's progress"}
               {betaUrl && <span aria-hidden="true">↗</span>}
             </a>
           </div>

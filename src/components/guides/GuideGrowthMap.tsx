@@ -72,7 +72,7 @@ export function GuideGrowthMap() {
         </div>
 
         <footer className={styles.footnote}>
-          <p>This is a map of stages, not a release calendar. Testing doesn&apos;t always mean access is open. Each guide&apos;s page shows any available beta links.</p>
+          <p>This shows how far along each app is, not when it&apos;s out. Testing doesn&apos;t always mean you can join in yet. Each guide&apos;s page has the link if you can.</p>
           <Link href="/early-access">Hear when a guide opens</Link>
         </footer>
       </div>

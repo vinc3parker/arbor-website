@@ -13,6 +13,9 @@ const poppins = Poppins({
   weight: ["400", "500", "600", "700"],
 });
 
+// The footer says which day each app is planned for. Refreshed hourly, so a day that has passed comes off every page.
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://arborapps.co"),
   verification: {
