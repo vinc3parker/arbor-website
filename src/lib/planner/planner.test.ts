@@ -8,7 +8,7 @@ import { coverArt, daylight } from "./covers.ts";
 import { icsFile, nextWeekday, shortDay, plannerDates, seasonDates, seasonMonths } from "./dates.ts";
 import { BOARD, addPieces, barest, behind, card, changePiece, cropTo, four, fourLeft, fourLike, frameFor, goesWith, goodLife, movePiece, name, pieces, removePiece, sizeTo, slideIn, tileSize, uncrop, unname, type Piece, isFor, leftOut } from "./board.ts";
 import { foundIn, isTheirs, searchUrl, searches } from "./find.ts";
-import { couldStart, ofThatDay, waiting, held, leaving, areaOf, milestones, strengths, aboutMe, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, dateTitle, markOf, onDay, peopleNamed, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, startsAt, stopPath, stops, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts } from "./derive.ts";
+import { couldStart, ofThatDay, waiting, held, leaving, areaOf, milestones, strengths, aboutMe, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, dateTitle, markOf, onDay, peopleNamed, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, startsAt, stopPath, stops, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts, theyHappen, roomForThem } from "./derive.ts";
 import { CONSTELLATIONS, inMyVoice } from "./constellations.ts";
 import { isHeic } from "./heic.ts";
 import { inApp, ownBrowser } from "./inApp.ts";
@@ -897,7 +897,14 @@ test("a path starts when its goal does, and is worked back from December to the 
   assert.equal(32 % 2, 0); // the paths open on a left page
 });
 
-test("each of the three has why it's this year and when it starts, and both go with it when the three change", () => {
+test("page 30 says how many happen, once Part VI is finished", () => {
+  const some = (n: number) => book({ "c6.three": [RUN, READ, CLIENTS].slice(0, n) });
+  assert.deepEqual([0, 1, 2, 3].map((n) => theyHappen(some(n))), Array(4).fill("In 2027, these three happen"));
+  assert.deepEqual([1, 2, 3].map((n) => theyHappen(dryChapter(some(n), "c6"))), ["In 2027, this happens", "In 2027, these two happen", "In 2027, these three happen"]);
+  assert.deepEqual([some(1), ...[1, 2, 3].map((n) => dryChapter(some(n), "c6"))].map(roomForThem), ["the three", "it", "the two", "the three"]);
+});
+
+test("each of the three has why they're ready for it and when it starts, and both go with it when the three change", () => {
   const [work, run, dad] = [WORK, MARATHON, DAD];
   const none = book(LIFE5);
   // Nothing's asked about a goal they haven't chosen.

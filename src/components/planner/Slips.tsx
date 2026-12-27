@@ -691,7 +691,7 @@ function PickSlip({ i: at }: { i: number }) {
   const start = couldStart(book);
   return (
     <>
-      <div className="pl-slipfor">{here ? "Which one instead?" : [`What won’t you let ${book.year} end without?`, "What else won’t you let it end without?", "And the third?"][i] ?? "That’s your three."}</div>
+      <div className="pl-slipfor">{here ? "Which one instead?" : [`What has to happen in ${book.year}?`, "What else has to happen?", "And the third?"][i] ?? "That’s your three."}</div>
       {/* It stays in sight over the list, so what they value is there while they choose, and so is the question about the one they've pressed. */}
       {valued && (
         <div className="pl-weigh">
@@ -725,14 +725,14 @@ function DecSlip({ i }: { i: number }) {
   const out = i === 2 && !dry ? leftOut(book) : [];
   return (
     <NeedsGoal i={i}>
-      <Say path={path} label={`It’s December ${book.year}. What’s true of this now?`} lines={2} ideas={["I’ve…", "I can…", "Every week, I…"]} told={!dry && <Note>Something you could tick on 31 December.</Note>} />
+      <Say path={path} label={`It’s December ${book.year}, and this has happened. How can you tell?`} lines={2} ideas={["I’ve…", "I can…", "Every week, I…"]} told={!dry && <Note>Something you could tick off on 31 December.</Note>} />
       {out.length > 1 && <Note>Your three leave out {out.slice(0, -1).join(", ")} and {out.at(-1)}. Are you happy with that?</Note>}
       {!dry && <div className="pl-ways"><button type="button" className="pl-link" onClick={() => turnTo?.(i ? `pick.${i}` : "three")}>Choose another</button></div>}
     </NeedsGoal>
   );
 }
 
-/** One of their three: what makes this the year for it, and the month it starts in. It's here to build them up, so it never asks whether it could wait. */
+/** One of their three: what makes them ready for it, and the month it starts in. It's here to build them up, so it never asks whether it could wait. */
 function MineSlip({ i }: { i: number }) {
   const { book, update } = useBook();
   const three = goals(book);
@@ -748,7 +748,7 @@ function MineSlip({ i }: { i: number }) {
   ]);
   return (
     <NeedsGoal i={i}>
-      <Say path={`c6.plan.${i}.why`} label={`What makes ${book.year} the year for this one?`} lines={2} told={did && <Told on="On page 7 you were proud of this" lines={[did]} />} ideas={["I’ve already…", "I’m ready to…", "This time I’ve got…"]} />
+      <Say path={`c6.plan.${i}.why`} label="What makes you ready for this one?" lines={2} told={did && <Told on="On page 7 you were proud of this" lines={[did]} />} ideas={["I’ve already…", "I know how to…", "This time I’ve got…"]} />
       <div className="pl-line">
         <span className="pl-flabel">When does it start?</span>
         {dry ? <div className="pl-dry">{start}</div> : (
@@ -793,7 +793,7 @@ function LeaveSlip({ i }: { i: number }) {
   return (
     <>
       <div className="pl-line">
-        <div className="pl-slipfor">{isDry(book, p) ? one.t : i ? "The other thing you’re leaving" : `What has to go, to make room${three.length > 1 ? " for these" : three.length ? " for this" : ""}?`}</div>
+        <div className="pl-slipfor">{isDry(book, p) ? one.t : i ? "The other thing you’re leaving" : `What are you leaving in ${last}${three.length ? ", to make room" : ""}${three.length > 1 ? " for these" : three.length ? " for this" : ""}?`}</div>
         {!isDry(book, p) && (
           <>
             {!i && three.length > 0 && <Numbered lines={three.map((g, j) => { const m = str(book, `c6.plan.${j}.start`); return m ? `${g.title}, from ${m}` : g.title; })} />}
@@ -806,7 +806,7 @@ function LeaveSlip({ i }: { i: number }) {
       </div>
       {one?.t && (
         <div ref={box} key={one.t} style={{ display: "contents" }}>
-          <Line path={`${p}.gave`} label="What did it give you?" value={one.gave ?? ""} ideas={["A rest from…", "Feeling…", "Not having to…"]} onChange={(v) => put({ gave: v })} />
+          <Line path={`${p}.gave`} label="What did you get from it?" value={one.gave ?? ""} ideas={["A rest from…", "Feeling…", "Not having to…"]} onChange={(v) => put({ gave: v })} />
           <Line path={`${p}.instead`} label="So instead, you’ll…" value={one.instead ?? ""} onChange={(v) => put({ instead: v })} />
           {!isDry(book, p) && <Note>Something that gives you the same, and costs you less.</Note>}
         </div>
@@ -833,8 +833,8 @@ function StopSlip({ i, s }: { i: number; s: Exclude<Stop, "dec"> }) {
   const all = stops(book, i);
   const from = all[all.indexOf(s) - 1];
   const by: Record<Stop, string> = { dec: "By December", s1: `By ${autumn}`, s0: `By ${spring}`, first: "" };
-  // A path opens on what they wrote on page 30: what's true by December, and why this is the year.
-  const told = from && <><Told on={by[from]} lines={wrote(book, stopPath(i, from))} />{from === "dec" && <Told on={`${book.year} is the year because`} lines={wrote(book, `c6.plan.${i}.why`)} />}</>;
+  // A path opens on what they wrote on page 30: what's true by December, and why they're ready.
+  const told = from && <><Told on={by[from]} lines={wrote(book, stopPath(i, from))} />{from === "dec" && <Told on="You’re ready because" lines={wrote(book, `c6.plan.${i}.why`)} />}</>;
   const m = startsIn(book, i);
   const say = {
     s1: { label: wrote(book, stopPath(i, "dec")).length ? `For that to be true, where are you by ${autumn}?` : `Where are you with this by ${autumn}?` },

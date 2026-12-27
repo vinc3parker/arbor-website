@@ -1,4 +1,4 @@
-import { current, list, rows, set, str, type Book } from "./book.ts";
+import { current, isDry, list, rows, set, str, type Book } from "./book.ts";
 import { AREAS5, LITTLE_PARTS, MAP, VALUES } from "./content.ts";
 
 // Things worked out from what someone has written: never written for them.
@@ -51,6 +51,12 @@ export function ringMoments(b: Book): { month: number; text: string; right: bool
 /** What the things they're proud of show them about themselves. It comes back in "Right now, I am", and when a goal gets hard. */
 export const aboutMe = (b: Book): string[] => things(current(b, "c1.proudSays"));
 export const goals = (b: Book) => list<Goal>(b, "c6.three").filter((g) => g && g.title);
+/** How many there'll be. Two is enough, and so is one, so it's three until the part is finished and then as many as there are. */
+const howMany = (b: Book) => (isDry(b, "c6.three") && goals(b).length) || 3;
+/** What page 30 and the sheet for the fridge are called. */
+export const theyHappen = (b: Book): string => `In ${b.year}, ${["this happens", "these two happen", "these three happen"][howMany(b) - 1]}`;
+/** What page 31 makes room for. */
+export const roomForThem = (b: Book): string => ["it", "the two", "the three"][howMany(b) - 1];
 export const values = (b: Book) => list<string>(b, "c2.values");
 /** The one value they want more of, if they still ring it. */
 export const moreOf = (b: Book): string => values(b).find((v) => v === str(b, "c2.more")) ?? "";
