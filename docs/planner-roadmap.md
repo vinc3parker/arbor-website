@@ -4,10 +4,8 @@ What's open on the Arbor Planner (`/year`). Finished work lives in git history a
 
 ## Now
 - **Try saving and sharing on real phones.** Built 27 Dec and tried in Chrome and the iPhone Simulator. Still to try by hand, on an iPhone and an Android phone: a link opened inside Instagram and TikTok (does "Open this in Safari first" show, and are its steps right?), whether Instagram is in the share sheet for a picture, and what Save does if they carry on inside the app. `added: 2026-12-27` `needed-before: Planner launch`
-- **The photo library's terms, for a board that's shared.** The board can now be shared and used as a lock screen, with Pixabay pictures in it. Check that's allowed as it is, or needs a credit. `added: 2026-12-27` `needed-before: Planner launch`
+- **The photo library's terms, for a board that's shared.** The board can now be shared and used as a lock screen, with Pixabay pictures in it. Check that's allowed as it is, or needs a credit. The same goes for printing the book at home (open question 7). `added: 2026-12-27` `needed-before: Planner launch`
 - **The privacy policy in Thrive and Arbor Core.** The website's policy is dated 27 December, for the planner's changes: shared pictures can have their words in them, and the photo search goes to Pixabay. If it goes live on a later day, move the date in every copy. Thrive holds the main copy and needs the same wording and date. Everyone is to be asked to accept again, once, through arbor-core pull request 117, which merges after a Thrive release has the new text (Vince, 27 Dec). `added: 2026-12-27` `needed-before: Planner launch`
-- **AA contrast pass and a real-phone test.** Checked at phone width in a desktop browser, and the ending in the iPhone Simulator. `added: 2026-12-20` `needed-before: Planner launch`
-- **Verify or soften the `[check]` claims.** The evidence list in spec §10.4 and the photo library terms (open question 7). `added: 2026-12-20` `needed-before: Planner launch`
 
 ## Next
 - **Ask the browser to keep the draft.** `navigator.storage.persist()` as they begin. Firefox shows a question for it, so leave it out there. A copy is already offered after Part I. `added: 2026-12-27`

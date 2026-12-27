@@ -935,8 +935,10 @@ tested a planner like this as a whole.** Say that.
 - "The evidence backs the parts; nobody has tested a planner like this as a whole."
 
 ### 10.2 In each chapter
-Each start page has a short "Why" note, and each part opener in the book has "Why this part".
-Each says only what its evidence supports. The design rules that come from the evidence:
+> **27 Dec:** the "Why" notes have gone from the start pages and the book. The design rules below still hold.
+
+Each start page had a short "Why" note, and each part opener in the book had "Why this part".
+Each said only what its evidence supports. The design rules that come from the evidence:
 - **Chapter I:** concrete questions on the hard part, a kindness prompt, "keep it brief" (rumination risk).
 - **Chapter II:** values feed goal choice; they aren't presented as a mood booster.
 - **Chapter III:** "as well as it realistically could go", who before what, the letter from future you.
@@ -957,7 +959,11 @@ Each says only what its evidence supports. The design rules that come from the e
 - that backcasting is proven for life planning
 - "proven to work"
 
-### 10.4 To verify before any of it ships `[check]`
+### 10.4 To verify before any of it is used `[check]`
+
+> **27 Dec: none of it is used.** The planner and the website's planner pages were read for claims, and no line quotes research or
+> leans on one of these, so nothing here holds up the launch. It matters again if marketing wants the evidence (§10.1).
+
 - Gollwitzer & Sheeran 2006 (d ≈ 0.65; Chapter IV copy)
 - Oettingen & Mayer 2002 (Chapter III and V notes)
 - Sheldon & Elliot 1999
@@ -1167,8 +1173,9 @@ taking priority. The design is now much bigger than the quiz:
 - [x] Analytics events: `planner_start`, `planner_step`, `planner_chapter`, `planner_sealed`, `planner_output`. Never any content.
 - [x] Phones first, and three columns at 1100px and wider (section 3.1); focus rings; reduced motion
 - [x] Privacy policy section rewritten for the Planner (20 Dec, `src/content/legal.ts` §3; website only, so no consent bump)
-- [ ] The `[check]` claims verified or softened (the evidence list in §10.4, the photo library; Safari storage is done, 23 Dec)
-- [ ] An AA contrast pass, and a test on a real phone
+- [ ] The photo library's terms checked (the evidence list in §10.4 isn't used, 27 Dec; Safari storage is done, 23 Dec)
+- [x] An AA contrast pass (27 Dec: the 40 pages, the main screens and each kind of writing slip, laptop and phone)
+- [ ] A test on a real phone
 - [ ] Across your life: the person sets the dots ("How much does each part matter to you?"); the build still shows the suggestion only
 - [x] The ending with its two choices (sections 5.8 and 9.2). "Add it to my Arbor account" and what follows show only on a development server, as a preview that sends nothing (`SAVING` in `Ending.tsx`), until saving works. Sign-in isn't in it yet
 - [x] Take "stays on this device" off the cover page, the top bar ("Saved"), the shelf and the Take it further note
