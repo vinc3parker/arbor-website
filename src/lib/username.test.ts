@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { foundLine, typedName, usernameStep, waitLine } from "./username.ts";
+import { foundLine, typedName, usernameStep, waitLine, claimWanted } from "./username.ts";
 
 test("a name is read as typed, without the @ in front", () => {
   assert.equal(typedName(" @Pat_Plays "), "pat_plays");
@@ -25,4 +25,17 @@ test("each reason someone can’t be found has its own words", () => {
   const said = (["yes", "off", "under_18", "age_unknown"] as const).map((found) => foundLine({ found }));
   assert.equal(new Set(said).size, 4);
   assert.ok(said.every(Boolean));
+});
+
+test("the name picked on the form is claimed, and they go straight on", async () => {
+  const saved: string[] = [];
+  assert.equal(await claimWanted("fran_hits", "/grove", async (n) => saved.push(n)), "/grove");
+  assert.deepEqual(saved, ["fran_hits"]);
+});
+
+test("a name that can't be had any more leads to the step, and says so only when it was taken", async () => {
+  const no = (code: string) => async () => { throw Object.assign(new Error("no"), { code }); };
+  assert.equal(await claimWanted("fran_hits", "/grove", no("taken")), "/account/username?next=%2Fgrove&taken=1");
+  assert.equal(await claimWanted("fran_hits", "/grove", no("NETWORK")), "/account/username?next=%2Fgrove");
+  assert.equal(await claimWanted(undefined, "/grove", no("taken")), "/account/username?next=%2Fgrove");
 });

@@ -10,7 +10,9 @@ import {
 import { upsertProfile } from "@/lib/profile";
 import { safeRedirect } from "@/lib/safe-redirect";
 import { createClient } from "@/lib/supabase-server";
-import { usernameStep } from "@/lib/username";
+import { checkOpenUsername } from "@/lib/arbor-core";
+import { claimUsername } from "@/lib/claim-username";
+import { typedName, WANTED, type NameCheck } from "@/lib/username";
 
 export type AuthState = {
   error?: string;
@@ -19,7 +21,12 @@ export type AuthState = {
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export async function login(
+/** The one action the form calls. The form says which it is, so switching between the two can't send it to the wrong one. */
+export async function enter(prevState: AuthState, formData: FormData): Promise<AuthState> {
+  return formData.get("mode") === "signup" ? signup(prevState, formData) : login(prevState, formData);
+}
+
+async function login(
   _prevState: AuthState,
   formData: FormData
 ): Promise<AuthState> {
@@ -44,7 +51,12 @@ export async function login(
   redirect(redirectTo);
 }
 
-export async function signup(
+/** Whether a name could be had, before there's an account. Null when Core can't say: it's checked again when it's saved. */
+export async function checkSignupUsername(username: string): Promise<NameCheck | null> {
+  return checkOpenUsername(typedName(String(username))).catch(() => null);
+}
+
+async function signup(
   _prevState: AuthState,
   formData: FormData
 ): Promise<AuthState> {
@@ -67,6 +79,14 @@ export async function signup(
   if (password !== confirmPassword) {
     return { error: "Passwords don't match." };
   }
+  const username = typedName(String(formData.get("username") ?? ""));
+  if (!username) {
+    return { error: "Pick a username." };
+  }
+  const name = await checkSignupUsername(username);
+  if (name && !name.ok) {
+    return { error: `@${username}: ${name.message}` };
+  }
 
   const origin = (await headers()).get("origin") ?? "";
   const supabase = await createClient();
@@ -78,7 +98,7 @@ export async function signup(
         redirectTo === "/profile"
           ? `${origin}/auth/confirm`
           : `${origin}/auth/confirm?next=${encodeURIComponent(redirectTo)}`,
-      data: { arbor_profile: parsed.profile },
+      data: { arbor_profile: parsed.profile, [WANTED]: username },
     },
   });
 
@@ -111,5 +131,5 @@ export async function signup(
 
   await clearPendingSignupProfile();
 
-  redirect(usernameStep(redirectTo));
+  redirect(await claimUsername(supabase, redirectTo));
 }
