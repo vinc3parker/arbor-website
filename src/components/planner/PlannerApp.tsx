@@ -242,11 +242,10 @@ export function PlannerApp() {
   // eslint-disable-next-line react-hooks/refs
   if (!book || !ctx) {
     if (screen === "shelf" || thisYears(shelf)) return <Shelf books={shelf} onOpen={openBook} onNew={() => go("pick")} onChange={setShelf} />;
-    return <Pick onStart={start} onBack={shelf.length ? () => go("shelf") : undefined} />;
+    return <Pick onStart={start} />;
   }
 
   const savedNote = saved === "error" ? "Couldn’t save" : saved === "saving" ? "Saving…" : "Saved";
-  const home = () => go(book.sealedAt ? "ready" : "contents");
 
   const moving = move && <BookMove key={move.id} book={book} move={move} photos={photos} wide={wide} onDone={() => setMove(null)} />;
   const toShelf = () => { flush(); setBook(null); latest.current = null; listBooks().then(setShelf); setScreen("shelf"); writeUrl(null, null, true); };
@@ -254,7 +253,7 @@ export function PlannerApp() {
     return (
       <div className="pl" data-ring={drawing === "c1" ? (move ? "wait" : "draw") : undefined} data-sky={drawing === "c2" ? (move ? "wait" : "draw") : undefined}>
         <a href="#main" className="pl-sr">Skip to your book</a>
-        <TopBar book={book} note={savedNote} onHome={home} />
+        <TopBar book={book} note={savedNote} onLeave={flush} />
         <Ctx.Provider value={ctx}><OpenBook screen={screen} book={book} photos={photos} wide={wide} go={go} toShelf={toShelf} moving={move?.kind === "close" ? undefined : move?.kind} fresh={fresh} drawn={move ? undefined : drawing} onDrawn={() => setDrawing(undefined)} onFinish={finish} onSeal={sealIt} /></Ctx.Provider>
         {moving}
       </div>
@@ -264,7 +263,7 @@ export function PlannerApp() {
   return (
     <div className="pl">
       <a href="#main" className="pl-sr">Skip to your book</a>
-      <TopBar book={book} note={savedNote} onHome={home} />
+      <TopBar book={book} note={savedNote} onLeave={flush} />
       <Ending book={book} photos={photos} landing={!!move} onOpen={() => go("contents")} onShelf={toShelf} onLine={(line) => update((b) => ({ ...b, line }))} />
       {moving}
     </div>
@@ -277,7 +276,7 @@ export function PlannerApp() {
  * Pick your book, then sign it. The three stand side by side and none is picked for them. Pick one and the others
  * drop away, it comes to the middle, and a label floats down on to it for their name. Then a band, if they'd like one, for what kind of year it is.
  */
-function Pick({ onStart, onBack }: { onStart: (c: CoverId, name: string, line: LineId | null, from: Spot) => void; onBack?: () => void }) {
+function Pick({ onStart }: { onStart: (c: CoverId, name: string, line: LineId | null, from: Spot) => void }) {
   const [cover, setCover] = useState<CoverId | null>(null);
   const [name, setName] = useState("");
   const [banding, setBanding] = useState(false);
@@ -339,7 +338,7 @@ function Pick({ onStart, onBack }: { onStart: (c: CoverId, name: string, line: L
   const picked = COVERS.find((c) => c.id === cover);
   return (
     <div className="pl">
-      <TopBar onHome={onBack} />
+      <TopBar />
       <main className="pl-choose" data-spreading={spreading || undefined} data-banding={banding || undefined} id="main">
         <h1 key={banding ? "band" : cover ? "sign" : "pick"} ref={title} tabIndex={-1} className="serif">{banding ? "What kind of year is it?" : cover ? "Make it yours" : "Pick your book"}</h1>
         {!picked ? (
