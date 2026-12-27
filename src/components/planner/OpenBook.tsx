@@ -58,14 +58,14 @@ function ContentsPage({ book, go, fresh }: { book: Book; go?: (id: string) => vo
         <ol>
           {CHAPTERS.map((c, i) => {
             const dry = book.dry[c.id];
-            const mins = `about ${c.mins} minutes`;
+            const under = dry ? `Written ${longDate(dry)}` : i !== next ? "" : begun ? "Carry on where you left off" : "Start here";
             return (
               <li key={c.id} aria-current={i === next ? "step" : undefined}>
                 <button type="button" onClick={() => go?.(`p${i === next && begun ? begun : c.pages[0]}`)}>
                   <Box done={!!dry} fresh={fresh === c.id} />
                   <span>
                     <b>{inBook(c)}</b>
-                    <small>{dry ? `Written ${longDate(dry)}` : i !== next ? `A${mins.slice(1)}` : begun ? "Carry on where you left off" : `Start here, ${mins}`}</small>
+                    {under && <small>{under}</small>}
                   </span>
                   <i aria-label={`page ${c.pages[0]}`}>{c.pages[0]}</i>
                 </button>

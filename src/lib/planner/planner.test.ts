@@ -462,17 +462,19 @@ test("writing beside a crossed-out line always shows whole, and some of the old 
   assert.ok(old.length > 3 && left(`${old} ${line}`, s) >= 0, old);
 });
 
-test("the book folds into a booklet: every page once, facing the right one, and the five years whole in the middle", () => {
+test("the book folds into a booklet: every page once, facing the right one, and the map whole in the middle", () => {
   const n = LAST_PAGE + 1;
-  assert.equal(n % 4, 0);
+  assert.equal(n, 38);
   const sides = bookletSides(n);
-  assert.equal(sides.length, n / 2);
-  assert.deepEqual(sides.slice(0, 4), [[40, 1], [2, 39], [38, 3], [4, 37]]);
+  // Two blank pages make up the last sheet: they're a pair just inside the back cover, so nothing else moves.
+  assert.deepEqual(sides.slice(0, 4), [[38, 1], [2, null], [null, 3], [4, 37]]);
   assert.deepEqual(sides.at(-1), [20, 21]);
-  assert.deepEqual(sides.flat().sort((a, b) => a - b), Array.from({ length: n }, (_, i) => i + 1));
+  assert.deepEqual(sides.flat().filter((x) => x !== null).sort((a, b) => a - b), Array.from({ length: n }, (_, i) => i + 1));
+  assert.ok(sides.every(([l, r]) => (l ?? 0) % 2 === 0 && (r ?? 1) % 2 === 1));
   // Flipped on the short edge, what's behind each page is the one before or after it. Even pages stay on the left.
-  for (let i = 0; i < sides.length; i += 2) { assert.equal(sides[i + 1][0], sides[i][1] + 1); assert.equal(sides[i + 1][1], sides[i][0] - 1); }
-  assert.ok(sides.every(([l, r]) => l % 2 === 0 && r % 2 === 1));
+  const even = bookletSides(40);
+  assert.deepEqual(even.slice(0, 4), [[40, 1], [2, 39], [38, 3], [4, 37]]);
+  for (let i = 0; i < even.length; i += 2) { assert.equal(even[i + 1][0], even[i][1]! + 1); assert.equal(even[i + 1][1], even[i][0]! - 1); }
 });
 
 test("the calendar opens Part VI: three months to a page, whose birthdays and what else is fixed, each asked once", () => {
@@ -692,6 +694,11 @@ test("notes from when there were more pages of them are all kept on the first", 
   assert.deepEqual([b.answers["notes.28"], current(normalise(b), "notes.30")], [undefined, "one\n\nthree"]);
   assert.equal(normalise(book()).answers["notes.30"], undefined);
   assert.deepEqual(normalise(book({ "notes.30": "one", "notes.2": "two" })).answers, { "notes.30": "one\n\ntwo" });
+  assert.deepEqual(normalise(book({ "notes.32": "three", "notes.31": "two", "notes.30": "one" })).answers, { "notes.30": "one\n\ntwo\n\nthree" });
+  // One crossed out in a sealed book is still crossed out, and what was written first is still there.
+  const c = normalise(cross(seal(book({ "notes.30": "one", "notes.31": "two" })), "notes.31", "too"));
+  assert.deepEqual([c.crossings["notes.30"].original, current(c, "notes.30"), Object.keys(c.crossings)], ["one\n\ntwo", "one\n\ntoo", ["notes.30"]]);
+  assert.deepEqual(normalise(c), c);
 });
 
 test("apps are only offered their own lines, plans ticked and who they are not, and never the hard parts", () => {
@@ -840,12 +847,14 @@ test("what they didn't want to leave until later waits for a day in the year, an
 });
 test("a bookmark from before two pages came out of Part IV stays with its page", () => {
   const at = (v: number, p: string | null) => normalise({ ...book(), v, at: p }).at;
-  assert.deepEqual(["p3", "p20", "p21", "p22", "p23", "p24", "p25", "p31", "p39"].map((p) => at(1, p)), ["p3", "p20", "p21", "p21", "p22", "p22", "p23", "p31", "p39"]);
+  assert.deepEqual(["p3", "p20", "p21", "p22", "p23", "p24", "p25", "p31", "p39"].map((p) => at(1, p)), ["p3", "p20", "p21", "p21", "p22", "p22", "p23", "p31", "p37"]);
   assert.deepEqual([at(2, "p29"), at(1, null), at(1, "c2.values")], ["p31", null, "c2.values"]);
   // The second time, it was the first week, across my life and a page of notes that went.
-  assert.deepEqual(["p31", "p33", "p34", "p35", "p36", "p37", "p38"].map((p) => at(2, p)), ["p33", "p35", "p35", "p36", "p36", "p39", "p40"]);
+  assert.deepEqual(["p31", "p33", "p34", "p35", "p36", "p37", "p38"].map((p) => at(2, p)), ["p33", "p35", "p35", "p36", "p36", "p37", "p38"]);
   // The third, the calendar grew by two pages and the notes by two.
-  assert.deepEqual(["p26", "p27", "p28", "p33", "p34", "p35"].map((p) => at(3, p)), ["p26", "p28", "p30", "p35", "p36", "p39"]);
+  assert.deepEqual(["p26", "p27", "p28", "p33", "p34", "p35"].map((p) => at(3, p)), ["p26", "p28", "p30", "p35", "p36", "p37"]);
+  // Then the notes went back to one.
+  assert.deepEqual(["p35", "p36", "p37", "p38", "p39"].map((p) => at(4, p)), ["p35", "p36", "p36", "p36", "p37"]);
   const once = normalise({ ...book(), v: 1, at: "p31" });
   assert.equal(normalise(once).at, "p31", "it's only moved the once");
 });

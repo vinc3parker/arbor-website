@@ -22,7 +22,7 @@ import { NightSky } from "./Sky";
 import { LifeMap } from "./LifeMap";
 import { wet } from "@/lib/planner/map";
 
-// The 40 pages of "My 2027" (docs/arbor-year.md §6.1), drawn from the book
+// The 38 pages of "My 2027" (docs/arbor-year.md §6.1), drawn from the book
 // object. A page is 559 × 794: exactly A5 at 96dpi, so the same markup is the
 // screen preview, the reader and the printed PDF. Empty answers print as
 // ruled lines, so an unfinished page still looks like a notebook.
@@ -1144,11 +1144,11 @@ function BoardPage({ b, n, photos }: { b: Book; n: 24 | 25; photos: Record<strin
   );
 }
 
-function Notes({ b, n, k }: { b: Book; n: number; k: string }) {
+function Notes({ b }: { b: Book }) {
   return (
-    <Page b={b} n={n} part={b.title} gap={10}>
+    <Page b={b} n={36} part={b.title} gap={10}>
       <Head title="Notes" />
-      <Spot k={`note.${k}`} label="Notes"><Put b={b} path={`notes.${k}`} /></Spot>
+      <Spot k="note.30" label="Notes"><Put b={b} path="notes.30" /></Spot>
     </Page>
   );
 }
@@ -1179,7 +1179,7 @@ function SealPage({ b }: { b: Book }) {
   const under: CSSProperties = { fontSize: 18, lineHeight: 1.5, marginTop: narrow ? 26 : 34, maxWidth: 370, textWrap: "balance" };
   const again = <div style={under}>Open it again in March, September and December, and see where you said you’d be.</div>;
   return (
-    <Page b={b} n={39} noHead gap={0} pad="92px 60px 40px" style={{ alignItems: "center", textAlign: "center" }}>
+    <Page b={b} n={LAST_PAGE} noHead gap={0} pad="92px 60px 40px" style={{ alignItems: "center", textAlign: "center" }}>
       {three.length ? (
         <>
           <div style={{ fontSize: 19, lineHeight: 1.3, color: "#5b4a36" }}>In {b.year}, {three.length > 1 ? "these happen" : "this happens"}</div>
@@ -1216,7 +1216,7 @@ function SealPage({ b }: { b: Book }) {
   );
 }
 
-/** One page of the book by number, 1 to 39, or 0 for the fridge sheet. In print, page 1 is the cover and 40 the back of it (BookReader) `photos` maps photo ids to object URLs. */
+/** One page of the book by number, 1 to 37, or 0 for the fridge sheet. In print, page 1 is the cover and 38 the back of it (BookReader) `photos` maps photo ids to object URLs. */
 export function BookPage({ b, n, photos = {} }: { b: Book; n: number; photos?: Record<string, string> }) {
   switch (n) {
     case 1: return <P1 b={b} />;
@@ -1252,7 +1252,7 @@ export function BookPage({ b, n, photos = {} }: { b: Book; n: number; photos?: R
     case 33: return <PathsPage b={b} n={33} />;
     case 34: return <WeekPage b={b} />;
     case 35: return <BadWeek b={b} />;
-    case 36: case 37: case 38: return <Notes b={b} n={n} k={String(n - 6)} />;
+    case 36: return <Notes b={b} />;
     default: return <SealPage b={b} />;
   }
 }

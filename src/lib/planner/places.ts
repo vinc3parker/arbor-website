@@ -7,7 +7,7 @@ import { cameBefore, MONTH_NAMES, goals, held, knownBefore, leaving, listedBefor
 // and tapping one brings a slip with what it needs (Fill.tsx).
 
 export const FIRST_PAGE = 3;
-export const LAST_PAGE = 39;
+export const LAST_PAGE = 37;
 
 export interface Place {
   /** What it's called: "month.3". */
@@ -162,8 +162,8 @@ export const PLACES: Place[] = [
   { k: "who", page: 35, label: "who I’ll tell", empty: none("c7.corner.name", "c7.corner.asks") },
   { k: "said", page: 35, label: "what I know", empty: none("c7.said") },
   finish("c7", 35),
-  ...[30, 31, 32].map((n): Place => ({ k: `note.${n}`, page: n + 6, label: "notes", aside: true, empty: none(`notes.${n}`) })),
-  { k: "seal", page: 39, label: "seal the book", empty: (b) => canSeal(b) },
+  { k: "note.30", page: 36, label: "notes", aside: true, empty: none("notes.30") },
+  { k: "seal", page: LAST_PAGE, label: "seal the book", empty: (b) => canSeal(b) },
 ];
 
 /** A place that can be on either of two pages is on the one it's on in this book. */
