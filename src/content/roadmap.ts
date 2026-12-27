@@ -18,6 +18,8 @@ export const APP_ROADMAP: Record<AppId, {
   note: string;
   /** The day it's planned for the App Store. Only a day Vince has set: never a guess. */
   release?: string;
+  /** People can get it from the App Store. The membership offer waits for the first one (FoundingBanner). */
+  out?: true;
   /** Its download link isn't given out anywhere, whatever the shared app_states table holds. */
   closed?: true;
 }> = {
@@ -39,12 +41,15 @@ const inFull = (day: string, year: boolean) => new Intl.DateTimeFormat("en-GB", 
 /** The day an app is planned for: "15 January 2027". Once that day has passed it says nothing, so a missed date never stays up. */
 export function plannedFor(id: AppId, { year = true, now = new Date() }: { year?: boolean; now?: Date } = {}): string | null {
   const day = APP_ROADMAP[id].release;
-  return day && day >= londonDay(now) ? inFull(day, year) : null;
+  return day && !APP_ROADMAP[id].out && day >= londonDay(now) ? inFull(day, year) : null;
 }
 
 /** The apps with a day still to come, soonest first. */
 export const comingOut = (now: Date = new Date()): AppId[] =>
   (Object.keys(APP_ROADMAP) as AppId[]).filter((id) => plannedFor(id, { now })).sort((a, b) => APP_ROADMAP[a].release!.localeCompare(APP_ROADMAP[b].release!));
+
+/** Whether there's an app to use a membership with yet. */
+export const anyOut = (): boolean => Object.values(APP_ROADMAP).some((a) => a.out);
 
 /** The days in a sentence: "Aevo is planned for 15 January and Thrive for 29 January." Nothing when no app has one. */
 export function daysInWords(name: (id: AppId) => string, now?: Date): string {

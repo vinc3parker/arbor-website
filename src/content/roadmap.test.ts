@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { APP_ROADMAP, comingOut, daysInWords, plannedFor, roadmapNote, standing } from "./roadmap.ts";
+import { APP_ROADMAP, anyOut, comingOut, daysInWords, plannedFor, roadmapNote, standing } from "./roadmap.ts";
 
 const DEC = new Date("2026-12-27T12:00:00Z");
 const all = Object.values(APP_ROADMAP).flatMap((a) => a.release ?? []);
@@ -18,6 +18,15 @@ test("an app's day shows until it has passed in London, then the site goes back 
     assert.equal(standing("aevo", new Date("2027-06-16T12:00:00Z")), was.label);
     assert.ok(!comingOut(new Date("2027-06-16T12:00:00Z")).includes("aevo"));
   } finally { Object.assign(aevo, was); }
+});
+
+test("an app that's out stops being planned for, and lets the membership offer back", () => {
+  const { aevo } = APP_ROADMAP, was = { ...aevo };
+  try {
+    aevo.release = "2027-06-15"; aevo.out = true;
+    assert.equal(plannedFor("aevo", { now: DEC }), null);
+    assert.ok(anyOut());
+  } finally { delete aevo.out; Object.assign(aevo, was); }
 });
 
 test("the days are real ones, and read soonest first", () => {

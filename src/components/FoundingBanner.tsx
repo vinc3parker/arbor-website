@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
+import { anyOut, comingOut, plannedFor } from "@/content/roadmap";
+import { APP_BRANDS } from "@/lib/brand";
 import { FOUNDING_PLACES, PLANS, TRIAL } from "@/lib/subscription";
 import { useOpenPlan } from "@/lib/use-open-plan";
 
@@ -35,8 +37,9 @@ function subscribe(listener: () => void) {
 }
 
 /**
- * A slim line above the navigation pointing at membership: the founding places
- * while they're open, otherwise the free trial. One click to /subscription.
+ * A slim line above the navigation. Until an app is out it says which is first and points at the waitlist, so nobody
+ * spends a free trial with nothing to use it on. After that it points at membership: the founding places while they're
+ * open, otherwise the free trial.
  */
 export function FoundingBanner() {
   const pathname = usePathname();
@@ -47,16 +50,28 @@ export function FoundingBanner() {
     () => false
   );
 
-  if (dismissed || HIDDEN_ON.some((p) => pathname?.startsWith(p))) return null;
+  const waiting = !anyOut();
+  const first = comingOut()[0];
+
+  if (dismissed || (waiting && pathname === "/early-access") || HIDDEN_ON.some((p) => pathname?.startsWith(p))) return null;
 
   return (
     <div className="founding-banner bg-fg text-bg">
       <div className="site-container flex h-9 items-center justify-center gap-3 text-sm">
         <Link
-          href="/subscription"
+          href={waiting ? "/early-access" : "/subscription"}
           className="flex min-w-0 items-center gap-2 truncate font-medium hover:opacity-90"
         >
-          {founder ? (
+          {waiting ? (
+            <>
+              {first ? (
+                <span>
+                  {APP_BRANDS[first].name}<span className="hidden sm:inline"> is planned for</span><span className="sm:hidden">:</span> {plannedFor(first, { year: false })}<span className="hidden sm:inline">.</span>
+                </span>
+              ) : <span className="hidden sm:inline">The first Arbor apps are on their way.</span>}
+              <span className="underline underline-offset-4">Join the waitlist</span>
+            </>
+          ) : founder ? (
             <>
               <span className="hidden sm:inline">
                 {PLANS.founder.price} a month for our first {FOUNDING_PLACES} members.
