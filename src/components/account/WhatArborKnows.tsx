@@ -140,10 +140,10 @@ function withAppItems(category: OverviewCategory, overview: DataOverview): Overv
 }
 
 // What each app keeps on the phone rather than with Arbor. Only claims we know
-// hold: Salus journals and Thrive tasks are stored on device.
+// hold: Salus journals, and what Thrive leaves out of its backup, are only on the device.
 const KEPT_IN_APP: Record<string, string> = {
   salus: "Your journals and reflections stay on your phone.",
-  thrive: "Your tasks, routines and notes stay on your phone.",
+  thrive: "Your medication, and the moods and notes from the end of your day, stay on your phone.",
 };
 
 /**

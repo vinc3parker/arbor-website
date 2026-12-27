@@ -8,7 +8,7 @@
  * This file is a mirror of that canonical source. When the wording changes
  * there, update it here too (and bump CONSENT_VERSIONS.arbor_core in Arbor Core
  * to the new effective date so users re-accept). Keep the two in step.
- * Current version / effective date: Privacy Policy December 27, 2026; Terms
+ * Current version / effective date: Privacy Policy December 28, 2026; Terms
  * December 2, 2026 (arbor_core follows the later of the two).
  * ────────────────────────────────────────────────────────────────────────────
  *
@@ -55,7 +55,7 @@ export const LEGAL_META = {
   /**
    * Arbor-wide account and privacy notice revision.
    */
-  privacyEffectiveDate: "December 27, 2026",
+  privacyEffectiveDate: "December 28, 2026",
   governingLaw: "England and Wales",
   homeCountry: "the United Kingdom",
 } as const;
@@ -101,6 +101,8 @@ export const PRIVACY_POLICY: LegalDoc = {
       heading: "4. Information in each app and device permissions",
       body: [
         "The information an app handles depends on its purpose. It may include what you type or create, preferences, plans, or information you choose to connect from another service. Some app content may be stored on your device; other information may be sent to Arbor’s servers to provide account, sync, or guide features. Check the notice in the app for the details that apply to that app and feature.",
+        "Some apps keep a backup with your Arbor account, so your things come back if you lose or change your phone. Aevo backs up your training. Thrive backs up what you set up and do in it, such as your tasks, time blocks, routines, goals and settings. We use a backup only to bring your things back: your guides don’t read it, and it isn’t sent to an AI provider.",
+        "In Thrive, your medication, and the moods and notes you add when you wrap up a day, are left out of the backup and stay on your phone. You can turn Thrive’s backup off in its settings, which deletes it. Your backups are included when you download a copy of your data, and are deleted when you delete your account.",
         "An app may ask for access to a device feature or connected service, such as your calendar, health information, or financial account. You are shown a separate explanation and permission or consent request where required. You can decline optional access and manage device permissions in your device settings; a feature that depends on a permission may then be unavailable.",
       ],
     },

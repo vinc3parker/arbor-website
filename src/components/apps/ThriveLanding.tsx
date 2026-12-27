@@ -331,7 +331,7 @@ export async function ThriveLanding() {
             <div><dt>Access</dt><dd>{roadmap.note} {betaUrl ? "The current beta is available through the supplied access link." : "Public beta access has not been announced."}</dd></div>
             <div><dt>Platform</dt><dd>Thrive is currently being tested on iPhone. Wider platform availability has not been announced.</dd></div>
             <div><dt>Account</dt><dd>You need an Arbor account and must be 18 or older.</dd></div>
-            <div><dt>Private planning</dt><dd>Your tasks, routines and notes stay securely on your phone and can be managed in Thrive.</dd></div>
+            <div><dt>Your data</dt><dd>Your tasks and routines are kept with your Arbor account, so they can come back on a new phone. Your medication, moods and end-of-day notes stay on your phone.</dd></div>
             <div><dt>AI assistant</dt><dd>Thrive uses AI to turn what you share into tasks, plans and suggested routines.</dd></div>
             <div><dt>Connected planning</dt><dd>Calendar, reminders and context from across Arbor help Thrive build plans around your life.</dd></div>
           </dl>

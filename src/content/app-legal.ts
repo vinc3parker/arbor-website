@@ -12,7 +12,7 @@ export type AppLegalNotice = {
   limits: string[];
 };
 
-export const APP_LEGAL_EFFECTIVE_DATE = "October 29, 2026";
+export const APP_LEGAL_EFFECTIVE_DATE = "December 28, 2026";
 
 export const APP_LEGAL_NOTICES: Record<AppId, AppLegalNotice> = {
   aevo: {
@@ -92,9 +92,11 @@ export const APP_LEGAL_NOTICES: Record<AppId, AppLegalNotice> = {
     connections: [
       "Calendar access is optional and requires the relevant device or account permission.",
       "Only selected summaries are available to another Arbor guide when you separately opt in to connected guidance.",
+      "Thrive keeps a backup of your tasks, time blocks, routines, goals and settings with your Arbor account, used only to bring them back on a new phone. Your medication, and the moods and notes you add at the end of a day, are left out and stay on your phone.",
     ],
     controls: [
       "You can edit or delete planning content and revoke an optional calendar permission.",
+      "You can turn the backup off in Thrive’s settings, which deletes it.",
       "You can manage shared Arbor information through What Arbor knows and delete your Arbor account.",
     ],
     limits: [
