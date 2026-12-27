@@ -5,10 +5,10 @@ What's open on the Arbor Planner (`/year`). Finished work lives in git history a
 ## Now
 - **Try saving and sharing on real phones.** Built 27 Dec and tried in Chrome and the iPhone Simulator. Still to try by hand, on an iPhone and an Android phone: a link opened inside Instagram and TikTok (does "Open this in Safari first" show, and are its steps right?), whether Instagram is in the share sheet for a picture, and what Save does if they carry on inside the app. `added: 2026-12-27` `needed-before: Planner launch`
 - **The photo library's terms, for a board that's shared.** The board can now be shared and used as a lock screen, with Pixabay pictures in it. Check that's allowed as it is, or needs a credit. `added: 2026-12-27` `needed-before: Planner launch`
-- **The privacy policy's date.** The line about sharing changed on 27 Dec, because the pictures can now have their words in them. When it goes live, change the policy's date, and make the same change in Thrive, which holds the main copy, and to the consent version in Arbor Core (see the top of `src/content/legal.ts`). `added: 2026-12-27` `needed-before: Planner launch`
+- **The privacy policy's date.** The planner's section changed on 27 Dec: shared pictures can have their words in them, and the photo search goes to Pixabay. When it goes live, change the policy's date, and make the same change in Thrive, which holds the main copy, and to the consent version in Arbor Core (see the top of `src/content/legal.ts`). `added: 2026-12-27` `needed-before: Planner launch`
 - **AA contrast pass and a real-phone test.** Checked at phone width in a desktop browser, and the ending in the iPhone Simulator. `added: 2026-12-20` `needed-before: Planner launch`
 - **Verify or soften the `[check]` claims.** The evidence list in spec §10.4 and the photo library terms (open question 7). `added: 2026-12-20` `needed-before: Planner launch`
-- **The photo search's key.** Set `PIXABAY_API_KEY` in Vercel (it's in `.env.local`, and real searches work there), and say in the privacy policy that the words searched for go to Pixabay. `added: 2026-12-26` `needed-before: Planner launch`
+- **The photo search's key.** Set `PIXABAY_API_KEY` in Vercel (it's in `.env.local`, and real searches work there). `added: 2026-12-26` `needed-before: Planner launch`
 
 ## Next
 - **Ask the browser to keep the draft.** `navigator.storage.persist()` as they begin. Firefox shows a question for it, so leave it out there. A copy is already offered after Part I. `added: 2026-12-27`
