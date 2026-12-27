@@ -30,7 +30,7 @@ In Resend they're all on one list, "Hear when Arbor apps open", with where they 
 ## How it's set up
 
 - **The account** is Vince's own at [resend.com](https://resend.com), on the free plan. Checked 27 December 2026: 0 of 1,000 people, no emails to a list ever sent.
-- **The address** is `hello@mail.arborapps.co`. `mail.arborapps.co` was already verified there, in Ireland, with its records in Vercel. Leave open and click tracking off.
+- **The address** is `hello@arborapps.co`. `arborapps.co` was added and verified on 27 December 2026, in Ireland, with five records in Vercel's DNS: `resend._domainkey`, `send` (two), `rsend` and `_dmarc`. Leave open and click tracking off. It can send but has no inbox, so replies go to Vince's Gmail. `mail.arborapps.co` is separate and sends the sign-up emails: leave it alone.
 - **The key** is in `.env.resend` in this repo's main folder, which Git ignores: one line, `RESEND_API_KEY=` and the key, with full access. Never paste it into a chat.
 - **The page people see when they stop** has its words in Resend, under Settings, Unsubscribe page.
 - **Lists:** the free plan allows three. This uses two, one of them for tests.
@@ -45,7 +45,7 @@ From this repo's main folder:
 node --env-file=.env.resend scripts/launch-email/run.mjs test --to you@example.com
 ```
 
-Tried for real on 27 December 2026: it arrived, the stop link worked, and the script then refused to email that address again.
+Tried for real on 27 December 2026, from `hello@mail.arborapps.co` before the address changed: it arrived, the stop link worked, and the script then refused to email that address again.
 
 It goes to that one address and nobody else. Then press "Stop these emails" in it, and check that the person shows as unsubscribed in Resend. To test again, subscribe them again there.
 
