@@ -3,6 +3,8 @@
 // both render from it. Answers live under stable dotted keys, so a step can
 // change its layout without losing anyone's writing.
 
+import { lineText, type LineId } from "./lines.ts";
+
 /** It goes up when pages come out of the book, so a page number kept by an older one has moved (`renumbered`). */
 export const BOOK_VERSION = 4;
 
@@ -28,6 +30,8 @@ export interface Book {
   title: string;
   cover: CoverId;
   name: string;
+  /** What the paper band round it says, if they put one on. */
+  line: LineId | null;
   begunAt: string;
   sealedAt: string | null;
   /** Each chapter's dry date, once finished. Until then its ink is wet. */
@@ -52,7 +56,7 @@ export function bookYear(now: Date = new Date()): number {
   return now.getMonth() === 0 ? now.getFullYear() : now.getFullYear() + 1;
 }
 
-export function newBook(cover: CoverId, name: string, now: Date = new Date()): Book {
+export function newBook(cover: CoverId, name: string, now: Date = new Date(), line: LineId | null = null): Book {
   const year = bookYear(now);
   const iso = now.toISOString();
   return {
@@ -62,6 +66,7 @@ export function newBook(cover: CoverId, name: string, now: Date = new Date()): B
     title: `My ${year}`,
     cover,
     name: name.trim().slice(0, 40),
+    line,
     begunAt: iso,
     sealedAt: null,
     dry: {},
@@ -222,6 +227,7 @@ export function normalise(b: Book): Book {
     v: BOOK_VERSION,
     title: b.title || `My ${b.year}`,
     name: typeof b.name === "string" ? b.name : "",
+    line: lineText(b.line) ? b.line : null,
     sealedAt: b.sealedAt ?? null,
     dry: b.dry ?? {},
     crossings: moved(b.crossings ?? {}),

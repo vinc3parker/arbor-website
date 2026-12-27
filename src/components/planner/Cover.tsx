@@ -1,5 +1,6 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import type { CoverId } from "@/lib/planner/book";
+import { lineText, type LineId } from "@/lib/planner/lines";
 import { COVER_H, COVER_W, coverArt, type Shape } from "@/lib/planner/covers";
 import styles from "./Cover.module.css";
 
@@ -13,15 +14,22 @@ const Edge = ({ shape: s, tone, x, y }: { shape: Shape; tone: string; x: number;
 /** Names are written smaller as they get longer, to stay on the label. */
 export const tagSize = (name: string) => `${Math.max(0.5, Math.min(1.3, 12 / Math.max(name.length, 1))).toFixed(2)}em`;
 
+/** A paper band round the book with their line on it, like the one on a new hardback. Longer lines are set smaller, to stay on the front. */
+export function Band({ line }: { line: LineId | null | undefined }) {
+  const text = lineText(line);
+  return text && <div key={text} className={styles.band} data-band aria-hidden="true"><span style={{ fontSize: `${Math.min(1.75, 23.5 / text.length).toFixed(2)}em` }}>{text}</span></div>;
+}
+
 /**
  * A book cover, made like a book: cloth over board, the design pressed in or laid on, pages at the edge. `width` is in pixels; pass "fluid" to size it from `className` instead (set its width, and
  * its font-size to a thirteenth of that; the title scales with the font-size). Their name is on a paper label; `sign` puts
- * something to write it with there instead. `bare` is the front board alone, without the pages behind it (see BookBlock).
+ * something to write it with there instead. `bare` is the front board alone, without the pages behind it (see BookBlock). `line` puts the band round it.
  */
-export function Cover({ cover, year, name, sign, bare, width = 150, className, style }: {
+export function Cover({ cover, year, name, line, sign, bare, width = 150, className, style }: {
   cover: CoverId;
   year: number;
   name?: string;
+  line?: LineId | null;
   sign?: ReactNode;
   bare?: boolean;
   width?: number | "fluid";
@@ -58,6 +66,7 @@ export function Cover({ cover, year, name, sign, bare, width = 150, className, s
         <small className={styles.arbor} aria-hidden="true">Arbor</small>
         {sign || name ? <div className={styles.tag} data-landing={sign ? true : undefined}>{sign ?? <span style={{ fontSize: tagSize(name!) }}>{name}</span>}</div> : null}
       </div>
+      <Band line={line} />
     </div>
   );
   return (
@@ -68,6 +77,7 @@ export function Cover({ cover, year, name, sign, bare, width = 150, className, s
         <b>{year}</b>
         {name ? <span>{name}</span> : null}
       </div>
+      <Band line={line} />
     </div>
   );
 }
@@ -82,7 +92,7 @@ export const BookBlock = ({ cover }: { cover: CoverId }) => <div className={styl
 export const BoardInside = ({ cover, children }: { cover: CoverId; children?: ReactNode }) => <div className={styles.inside} style={ground(cover)}>{children}</div>;
 
 /** The cover in print: the front board alone, to the edges of page 1, and the same cloth on the back. */
-export const PrintedCover = ({ book }: { book: { cover: CoverId; year: number; name: string } }) => <div className={`pl-printpage pl-inkpage ${styles.printed}`}><Cover cover={book.cover} year={book.year} name={book.name} width={559} bare style={{ height: 794 }} /></div>;
+export const PrintedCover = ({ book }: { book: { cover: CoverId; year: number; name: string; line: LineId | null } }) => <div className={`pl-printpage pl-inkpage ${styles.printed}`}><Cover cover={book.cover} year={book.year} name={book.name} line={book.line} width={559} bare style={{ height: 794 }} /></div>;
 
 export const PrintedBack = ({ cover }: { cover: CoverId }) => (
   <div className={`pl-printpage pl-inkpage ${styles.printed}`} style={{ fontSize: 43 }}>

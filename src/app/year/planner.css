@@ -84,6 +84,7 @@
   body:has(#visit-count-heading) .pl-landing { align-content: start; gap: 14px; padding: 14px 20px 270px; }
   body:has(#visit-count-heading) .pl-landing h1 { font-size: clamp(30px, 9vw, 40px); }
   body:has(#visit-count-heading) .pl-landing-books { --w: clamp(72px, min(26vw, 15svh), 130px); }
+  body:has(#visit-count-heading) .pl-choose { justify-content: flex-start; padding-bottom: 270px; }
 }
 
 /* Inside another app's browser: open it somewhere it'll be kept. */
@@ -128,6 +129,20 @@ body:has(.pl-elsewhere[open]) section:has(> #visit-count-heading) { display: non
 .pl-sign .pl-hint { flex-basis: 100%; max-width: none; text-align: center; text-wrap: balance; }
 @media (min-width: 680px) { .pl-picks { gap: clamp(36px, 6vw, 96px); } }
 @media (max-width: 679px) { .pl-sign .pl-btn { flex: 1; padding: 0 12px; white-space: nowrap; } }
+/* Then the band: the book makes room for the lines under it, and still gets everything on one screen where it can. */
+.pl-choose[data-banding] { gap: clamp(16px, 2.6svh, 30px); }
+.pl-choose[data-banding] h1 { font-size: clamp(29px, 4vw, 50px); animation-delay: 80ms; }
+.pl .pl-choose h1:focus-visible { outline: none; }
+.pl-choose[data-banding] .pl-mine { --w: clamp(118px, (100svh - 490px) / 1.42, 300px); }
+.pl-choose[data-banding] .pl-sign > * { animation-delay: 260ms; }
+.pl-choose[data-banding] .pl-lines { margin-top: 10px; animation: pl-arrive 420ms ease 180ms backwards; }
+.pl-lines { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 620px; }
+.pl-lines button { all: unset; box-sizing: border-box; height: 44px; padding: 0 15px; border: 1px solid rgba(240, 226, 200, 0.3); border-radius: 12px; font: 400 17px/42px var(--font-newsreader), Newsreader, serif; white-space: nowrap; cursor: pointer; transition: background 150ms ease; }
+.pl-lines button:hover { background: rgba(240, 226, 200, 0.08); }
+.pl-lines button[aria-pressed="true"] { background: #f3ead6; border-color: #f3ead6; color: var(--ink); }
+:is(.pl-mine:not(.pl-finished), .pl-rail) [data-band] { animation: pl-band 620ms cubic-bezier(0.25, 0.8, 0.25, 1); }
+@keyframes pl-band { from { opacity: 0; transform: translateY(7em); } 35% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { :is(.pl-mine, .pl-rail) [data-band] { animation: none !important; } }
 @keyframes pl-arrive { from { opacity: 0; translate: 0 8px; } }
 
 /* ---------- the ending (Ending.tsx): the closed book in the middle, as when they signed it, then beside the list that comes out of it */
@@ -143,6 +158,10 @@ body:has(.pl-elsewhere[open]) section:has(> #visit-count-heading) { display: non
 .pl-waxed img { width: 1.15em; height: auto; opacity: 0.82; }
 .pl-end[data-landing] > * { visibility: hidden; }
 .pl-end:not([data-landing]) .pl-waxed { animation: pl-stamp 420ms cubic-bezier(0.3, 0.7, 0.3, 1) 160ms backwards; }
+/* With a band on, that goes round first, and the wax holds its corner down. */
+.pl-finished[data-banded] .pl-waxed { bottom: -0.75em; }
+.pl-end:not([data-landing]) .pl-finished[data-banded] .pl-waxed { animation-delay: 680ms; }
+.pl-end:not([data-landing]) .pl-finished [data-band] { animation: pl-band 560ms cubic-bezier(0.25, 0.8, 0.25, 1) 140ms backwards; }
 .pl-end .pl-sign > * { animation-delay: 420ms; }
 .pl-end .pl-sign { z-index: 2; max-width: 680px; }
 .pl-toshelf { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
@@ -212,7 +231,19 @@ body:has(.pl-elsewhere[open]) section:has(> #visit-count-heading) { display: non
 .pl-pictabs { display: flex; justify-content: center; gap: clamp(14px, 5vw, 30px); max-width: 100%; }
 .pl-pictabs button { all: unset; display: flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--text-2); white-space: nowrap; cursor: pointer; }
 .pl-pictabs button[aria-pressed="true"] { color: var(--text); font-weight: 500; box-shadow: inset 0 -2px var(--amber); }
+.pl-asrow { position: relative; }
 .pl-share .pl-as { display: flex; }
+/* Beside the shapes, so they stay in the middle when it goes. */
+.pl .pl-share .pl-swap { position: absolute; left: calc(100% + 16px); top: 50%; translate: 0 -50%; display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; white-space: nowrap; }
+.pl .pl-bands { max-width: 480px; }
+.pl-bands[open] { gap: 14px; }
+.pl-bands h2 { text-align: center; }
+.pl .pl-bands h2:focus-visible { outline: none; }
+.pl-bands .pl-lines button { border-color: rgba(60, 45, 30, 0.3); }
+.pl-bands .pl-lines button:hover { background: rgba(60, 45, 30, 0.06); }
+.pl-bands .pl-lines button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--page); }
+.pl-bands .pl-slipfoot { justify-content: center; margin-top: 0; }
+@media (min-width: 760px) { .pl .pl-bands { margin: auto; border-radius: 16px; padding: 26px 26px 20px; } }
 .pl-share .pl-as button[aria-pressed="true"] { background: rgba(240, 226, 200, 0.16); color: var(--text); }
 .pl-sharego { display: flex; gap: 12px; box-sizing: border-box; width: 100%; max-width: 420px; padding: 0 20px; }
 .pl-sharego .pl-btn { flex: 1; padding: 0 12px; white-space: nowrap; }
@@ -228,7 +259,7 @@ body:has(.pl-elsewhere[open]) section:has(> #visit-count-heading) { display: non
 .pl-picby { position: absolute; left: 0; right: 0; bottom: 24px; font: 500 11px/1 var(--font-poppins), Poppins, sans-serif; opacity: 0.8; }
 .pl-pic[data-shape="post"] .pl-picby { bottom: 17px; }
 .pl-pic[data-id="book"] { background: radial-gradient(ellipse 90% 55% at 55% 12%, #563922, #33231a 50%, #231915 80%); color: #f3e7d3; }
-.pl-pic[data-id="book"] h2 { margin-top: 54px; font-size: 34px; line-height: 38px; }
+.pl-pic[data-id="book"] h2 { margin-top: 50px; font-size: 34px; line-height: 38px; }
 .pl-pic[data-id="book"][data-shape="post"] h2 { margin-top: 32px; font-size: 29px; }
 .pl-pic[data-id="stars"] { background: #18202c; color: #f3e7d3; justify-content: flex-end; padding-bottom: 74px; }
 .pl-pic[data-id="stars"][data-shape="post"] { padding-bottom: 46px; }

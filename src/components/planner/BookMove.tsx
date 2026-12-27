@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import type { Book } from "@/lib/planner/book";
-import { BoardInside, BookBlock, Cover } from "./Cover";
+import { Band, BoardInside, BookBlock, Cover } from "./Cover";
 import { markPage } from "@/lib/planner/places";
 import { sideInSight } from "./book/across";
 import { InsideCover, spreadAt, spreadOf, tabLabel } from "./OpenBook";
@@ -34,6 +34,7 @@ export function BookMove({ book, move, photos, wide, onDone }: { book: Book; mov
   const leftLeaf = useRef<HTMLDivElement>(null);
   const rightLeaf = useRef<HTMLDivElement>(null);
   const tab = useRef<HTMLDivElement>(null);
+  const band = useRef<HTMLDivElement>(null);
   const done = useRef(onDone);
 
   const show = (screen: string, top?: { left?: boolean; right?: boolean }) => spreadOf(screen, { book, photos, wide, moving: true, top });
@@ -70,7 +71,10 @@ export function BookMove({ book, move, photos, wide, onDone }: { book: Book; mov
     const play = (node: HTMLElement | null, frames: Keyframe[], o: KeyframeAnimationOptions) => { if (node) moves.push(node.animate(frames, { fill: "both", ...o })); };
 
     if (move.kind === "open") {
-      const o = { duration: 1500 };
+      // The band has to come off before the cover can open.
+      const off = book.line ? 420 : 0;
+      const o = { duration: 1500, delay: off };
+      play(band.current, [{ transform: "translateZ(6px)", opacity: 1, easing: "cubic-bezier(0.5, 0, 0.9, 0.6)" }, { transform: "translateZ(6px) translateY(9em)", opacity: 0 }], { duration: off + 80 });
       play(el, [{ transform: to(move.from, move.from.width / held.width), easing: glide }, { transform: still, offset: 0.92 }, { transform: still }], o);
       play(board.current, [{ transform: turn(3, 0) }, { transform: turn(3, 0), offset: 0.06, easing: swing }, { transform: turn(1, -180, OVER), offset: 0.95 }, { transform: turn(1, -180, OVER) }], o);
       play(rightLeaf.current, [{ transform: turn(2, 0) }, { transform: turn(2, 0) }], o);
@@ -98,7 +102,7 @@ export function BookMove({ book, move, photos, wide, onDone }: { book: Book; mov
     // A browser can hold an animation back. The book must never be left half turned.
     const late = setTimeout(() => done.current(), 2600);
     return () => { clearTimeout(late); moves.forEach((m) => m.cancel()); };
-  }, [move]);
+  }, [move, book.line]);
 
   return (
     <div className="pl-moving pl-noprint" data-kind={move.kind} aria-hidden="true" inert>
@@ -110,6 +114,7 @@ export function BookMove({ book, move, photos, wide, onDone }: { book: Book; mov
           <div><Cover cover={book.cover} year={book.year} name={book.name} width="fluid" className="pl-front" bare /></div>
           <div>{left ? <BoardInside cover={book.cover} /> : <InsideCover book={book} />}</div>
         </div>
+        {move.kind === "open" && book.line && <div ref={band}><Band line={book.line} /></div>}
         <div ref={tab} className="pl-behind">
           <span className="pl-tab">{(move.kind === "open" ? ["contents"] : move.kind === "close" ? [move.at] : tabLabel(move.first) === tabLabel(move.then) ? [move.first] : [move.first, move.then]).map((s) => <span key={s}>{tabLabel(s)}</span>)}</span>
         </div>

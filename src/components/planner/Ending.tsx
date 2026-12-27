@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { longDate, type Book } from "@/lib/planner/book";
+import type { LineId } from "@/lib/planner/lines";
 import { learnable } from "@/lib/planner/learn";
 import { Cover } from "./Cover";
 import { Box } from "./OpenBook";
@@ -20,7 +21,7 @@ const saving = () => process.env.NODE_ENV === "development" && new URLSearchPara
 type Step = "done" | "save" | "share" | "learn" | "kept";
 
 /** The finished book, closed and back in the middle, as it was when they signed it. Then what they'd like to do with it: save it, or share it. */
-export function Ending({ book, photos, landing, onOpen, onShelf }: { book: Book; photos: Record<string, string>; /** The book is still closing, on its way here. */ landing: boolean; onOpen: () => void; onShelf: () => void }) {
+export function Ending({ book, photos, landing, onOpen, onShelf, onLine }: { book: Book; photos: Record<string, string>; /** The book is still closing, on its way here. */ landing: boolean; onOpen: () => void; onShelf: () => void; onLine: (line: LineId | null) => void }) {
   const [step, setStep] = useState<Step>("done");
   const [learned, setLearned] = useState(0);
   const [safe, setSafe] = useState(false);
@@ -53,13 +54,13 @@ export function Ending({ book, photos, landing, onOpen, onShelf }: { book: Book;
           : book.sealedAt && `Sealed ${longDate(book.sealedAt)}`
         }</p>
       </div>}
-      <button ref={cover} type="button" className="pl-mine pl-finished" onClick={onOpen} aria-label={`Open ${book.title}`} disabled={step !== "done" && step !== "kept"}>
-        <Cover cover={book.cover} year={book.year} name={book.name} width="fluid" className="pl-pickcover" />
+      <button ref={cover} type="button" className="pl-mine pl-finished" data-banded={book.line ? true : undefined} onClick={onOpen} aria-label={`Open ${book.title}`} disabled={step !== "done" && step !== "kept"}>
+        <Cover cover={book.cover} year={book.year} name={book.name} line={book.line} width="fluid" className="pl-pickcover" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <span className="pl-waxed" aria-hidden="true"><img src={LOGO} alt="" /></span>
       </button>
       {step === "save" ? <SaveList book={book} heading={title} onBack={() => to("done")} onKept={() => setSafe(true)} />
-      : step === "share" ? <ShareIt book={book} photos={photos} heading={title} onBack={() => to("done")} />
+      : step === "share" ? <ShareIt book={book} photos={photos} onLine={onLine} heading={title} onBack={() => to("done")} />
       : step === "learn" ? <Learn book={book} onBack={() => to("done")} onShare={(n) => { setLearned(n); to("kept"); }} /> : (
         <div key={step} className="pl-sign">
           {step === "done" && saving() && <button type="button" className="pl-btn pl-btn--main" onClick={() => to("learn")}>Add it to my Arbor account</button>}

@@ -46,7 +46,7 @@ function wordsWidth(words: string, size: number): number {
 
 function Inside({ id, shape, b, photos }: { id: PictureId; shape: Shape; b: Book; photos: Record<string, string> }) {
   const story = shape === "story";
-  if (id === "book") return <><Cover cover={b.cover} year={b.year} name={b.name} width={story ? 212 : 172} /><h2>I’ve written my {b.year}.</h2></>;
+  if (id === "book") return <><Cover cover={b.cover} year={b.year} name={b.name} line={b.line} width={story ? 248 : 188} /><h2>I’ve written my {b.year}.</h2></>;
   if (id === "stars") {
     const c = chosenConstellation(b)!;
     // Figures are different sizes and sit in different places, so the sky is moved until this one, names and all, fills the room over the words.

@@ -72,7 +72,7 @@ export function SaveList({ book, heading, onBack, onKept }: { book: Book; headin
       <ul>
         <Keep
           key={String(leaveOut)} main early={phone} output="pdf" name="The whole book" note={leaveOut ? "A PDF, without the hard parts" : `A PDF, ${PAGE_COUNT} pages`} onKept={onKept}
-          art={<div style={{ zoom: 0.25 }}><Cover cover={book.cover} year={book.year} name={book.name} width={152} /></div>}
+          art={<div style={{ zoom: 0.25 }}><Cover cover={book.cover} year={book.year} name={book.name} line={book.line} width={152} /></div>}
           make={async (onPage, signal) => pdfFile(await pressPages(leaveOut ? withoutHardParts(book) : book, wholeBook, book.title, { onPage, signal }), book.title)}
         />
         {wroteHardParts(book) && <li className="pl-keepmore"><label className="pl-leaveout"><input type="checkbox" checked={leaveOut} onChange={(e) => setLeaveOut(e.target.checked)} />Leave out the hard parts</label></li>}

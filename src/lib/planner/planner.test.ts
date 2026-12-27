@@ -12,6 +12,7 @@ import { couldStart, ofThatDay, waiting, held, leaving, areaOf, milestones, stre
 import { CONSTELLATIONS, inMyVoice } from "./constellations.ts";
 import { isHeic } from "./heic.ts";
 import { inApp, ownBrowser } from "./inApp.ts";
+import { LINES, lineText, type LineId } from "./lines.ts";
 import { pdf } from "./pdf.ts";
 import { learnable } from "./learn.ts";
 import { BUBBLE, DAY, lay, beside, bubbled, clip, forDay, left, leftAt, spaceFor, spaceIn, take } from "./room.ts";
@@ -1126,4 +1127,17 @@ test("a link opened inside another app is noticed, and a real browser isn't", ()
   assert.equal(inApp(`${phone} Version/27.2 Mobile/15E148 Safari/604.1`), "");
   assert.equal(inApp("Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/143.0.0.0 Mobile Safari/537.36"), "");
   assert.deepEqual([ownBrowser(phone), ownBrowser("Linux; Android 15")], ["Safari", "Chrome"]);
+});
+
+test("a book keeps its line, one it doesn't know is taken off, and an older book has none", () => {
+  assert.equal(new Set(LINES.map((l) => l.id)).size, LINES.length);
+  // Any longer and it's too small to read on the band.
+  for (const l of LINES) assert.ok(l.text.length <= 22 && !l.text.endsWith("."), l.text);
+  const b = newBook("rings", "Kai", DEC, "locked-in");
+  assert.equal(lineText(normalise(b).line), "Locked in");
+  assert.equal(newBook("rings", "Kai", DEC).line, null);
+  assert.equal(normalise({ ...b, line: "something else" as LineId }).line, null);
+  const { line, ...older } = b;
+  assert.ok(line);
+  assert.equal(normalise(older as Book).line, null);
 });
