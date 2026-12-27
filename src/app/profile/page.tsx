@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { AccountView } from "@/components/account/AccountView";
 import { createClient } from "@/lib/supabase-server";
-import { fetchDataOverview, fetchEntitlement, type DataOverview } from "@/lib/arbor-core";
+import { fetchDataOverview, fetchEntitlement, fetchUsername, fetchUsernameIdeas, type DataOverview } from "@/lib/arbor-core";
 import { hasAccess } from "@/lib/subscription";
 import { getProfile } from "@/lib/profile";
 
@@ -25,13 +25,15 @@ export default async function ProfilePage() {
   } = await supabase.auth.getSession();
 
   const token = session?.access_token;
-  const [profile, overview, entitlement] = await Promise.all([
+  const [profile, overview, entitlement, username] = await Promise.all([
     getProfile(supabase, user.id),
     token
       ? fetchDataOverview(token).catch((): DataOverview | null => null)
       : Promise.resolve(null),
     token ? fetchEntitlement(token).catch(() => null) : Promise.resolve(null),
+    token ? fetchUsername(token).catch(() => null) : Promise.resolve(null),
   ]);
+  const ideas = token && username && !username.username ? await fetchUsernameIdeas(token).catch(() => []) : [];
 
   return (
     <AccountView
@@ -39,6 +41,8 @@ export default async function ProfilePage() {
       email={user.email ?? null}
       createdAt={user.created_at ?? null}
       overview={overview}
+      username={username}
+      usernameIdeas={ideas}
       subscription={
         entitlement
           ? {

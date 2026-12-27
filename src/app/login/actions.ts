@@ -10,6 +10,7 @@ import {
 import { upsertProfile } from "@/lib/profile";
 import { safeRedirect } from "@/lib/safe-redirect";
 import { createClient } from "@/lib/supabase-server";
+import { usernameStep } from "@/lib/username";
 
 export type AuthState = {
   error?: string;
@@ -110,5 +111,5 @@ export async function signup(
 
   await clearPendingSignupProfile();
 
-  redirect(redirectTo);
+  redirect(usernameStep(redirectTo));
 }

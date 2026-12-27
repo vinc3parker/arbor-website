@@ -11,12 +11,15 @@ import {
   planName,
   type MembershipSource,
 } from "@/lib/subscription";
+import type { MyUsername } from "@/lib/username";
 import { DetailsCard } from "./DetailsCard";
+import { UsernameCard } from "./UsernameCard";
 import { WhatArborKnows } from "./WhatArborKnows";
 import { formatDay } from "./labels";
 
 const SECTIONS = [
   { id: "details", label: "Your details" },
+  { id: "username", label: "Your username" },
   { id: "subscription", label: "Membership" },
   { id: "what-arbor-knows", label: "What Arbor knows" },
   { id: "your-data", label: "Your data" },
@@ -28,8 +31,14 @@ export function AccountView({
   email,
   createdAt,
   overview,
+  username,
+  usernameIdeas,
   subscription,
 }: {
+  /** From Arbor Core; null when it couldn't be reached. */
+  username: MyUsername | null;
+  /** Three free names, for someone who hasn't picked one. */
+  usernameIdeas: string[];
   /** From Arbor Core; null when it couldn't be reached. */
   subscription: {
     active: boolean;
@@ -107,6 +116,12 @@ export function AccountView({
                   country: profile.country ?? "",
                 }}
               />
+            </section>
+
+            <section id="username" className="scroll-mt-28" aria-labelledby="username-title">
+              <h2 id="username-title" className="type-h2 mb-2">{username && !username.username ? "Pick a username" : "Your username"}</h2>
+              <p className="mb-6 text-fg-2">It’s how people find you, in every Arbor app.</p>
+              <UsernameCard mine={username} ideas={usernameIdeas} firstName={profile.first_name ?? ""} birthday={profile.date_of_birth ?? ""} />
             </section>
 
             <section id="subscription" className="scroll-mt-28" aria-labelledby="subscription-title">
