@@ -12,6 +12,7 @@ const INK = "#0A0A0A";
 const PAPER = "#F6F5F2";
 const STONE = "#686052";
 
+// Aevo: approved by Vince, 27 December 2026. Ask again before changing the words.
 export const EMAILS = {
   aevo: {
     name: "Aevo",
