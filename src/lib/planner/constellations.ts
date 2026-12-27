@@ -1,5 +1,5 @@
 import { current, str, type Book } from "./book.ts";
-import { values } from "./derive.ts";
+import { moreOf, values } from "./derive.ts";
 
 // Part II's mark: who they've been this year (docs/arbor-year.md §7). 22 of Arbor's own figures, none from real
 // constellations. They choose which one they were. Arbor only puts the three nearest first, going by Part II: what they
@@ -93,6 +93,10 @@ export const CONSTELLATIONS: Constellation[] = [
     stars: [[66, 70, 1], [96, 88, 1], [28, 40, 0], [132, 36, 0], [36, 132, 0], [128, 126, 0]],
     lines: [[66, 70, 96, 88]] },] as Constellation[];
 
+/** The same line in their own voice, for a picture they share: "kept things warm for the people close to me". */
+export const inMyVoice = (line: string): string => line
+  .replace(/\b(needed|close to|took) you\b/g, "$1 me").replace(/\byourself\b/g, "myself").replace(/\byour\b/g, "my").replace(/\byou\b/g, "I");
+
 export const CONSTELLATION_BY_ID = Object.fromEntries(CONSTELLATIONS.map((c) => [c.id, c])) as Record<ConstellationId, Constellation>;
 
 // ---------- the nearest
@@ -113,7 +117,7 @@ const WORDS: Partial<Record<ConstellationId, string[]>> = {
   mist: ["not sure", "unsure", "lost", "foggy", "don't know", "confused"],
   wheel: ["turn up", "turned up", "show up", "showed up", "consisten~", "steady", "steadier", "routine", "keep going", "kept going"],
   sapling: ["starting again", "started again", "start again", "new start", "fresh start", "grow~", "becoming", "finding my feet"],
-  harbour: ["rest", "rested", "slow~", "calm", "calmer", "peace~", "boundar~", "breathe", "tired of"],
+  harbour: ["rest", "rested", "slow~", "calm", "calmer", "peace~", "boundar~", "breathe"],
   candle: ["miss him", "miss her", "missing", "grief", "grieving", "remember~"],
   "broken-bough": ["heal~", "heartbr~", "after the break", "rebuil~", "picked myself up"],
   "lone-tree": ["on my own", "by myself", "alone", "lonely", "self-reliant"],
@@ -166,7 +170,8 @@ export function rankConstellations(b: Book): { id: ConstellationId; score: numbe
   return CONSTELLATIONS.map((c, order) => {
     let score = -order / 1000;
     for (const s of src) if ((WORDS[c.id] ?? []).some((w) => hit(s.text, w))) score += s.weight;
-    values(b).forEach((v, i) => { const at = VALUE_LEAN[v]?.indexOf(c.id) ?? -1; if (at >= 0) score += (2.4 - i * 0.3) * (at ? 0.4 : 1); });
+    // The one they want more of is what the year was short of, so it doesn't say who they were in it.
+    values(b).forEach((v, i) => { if (v === moreOf(b)) return; const at = VALUE_LEAN[v]?.indexOf(c.id) ?? -1; if (at >= 0) score += (2.4 - i * 0.3) * (at ? 0.4 : 1); });
     return { id: c.id, score };
   }).sort((p, q) => q.score - p.score);
 }

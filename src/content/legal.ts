@@ -8,7 +8,7 @@
  * This file is a mirror of that canonical source. When the wording changes
  * there, update it here too (and bump CONSENT_VERSIONS.arbor_core in Arbor Core
  * to the new effective date so users re-accept). Keep the two in step.
- * Current version / effective date: Privacy Policy December 23, 2026; Terms
+ * Current version / effective date: Privacy Policy December 27, 2026; Terms
  * December 2, 2026 (arbor_core follows the later of the two).
  * ────────────────────────────────────────────────────────────────────────────
  *
@@ -55,7 +55,7 @@ export const LEGAL_META = {
   /**
    * Arbor-wide account and privacy notice revision.
    */
-  privacyEffectiveDate: "December 23, 2026",
+  privacyEffectiveDate: "December 27, 2026",
   governingLaw: "England and Wales",
   homeCountry: "the United Kingdom",
 } as const;
@@ -89,9 +89,10 @@ export const PRIVACY_POLICY: LegalDoc = {
       heading: "3. Arbor Planner",
       id: "arbor-year",
       body: [
-        "Arbor Planner (arborapps.co/year) is a planner on our website. You don’t need an account to use it. Everything you put in your book (your answers, the photos you add, the names and birthdays of people you mention, and your choices) is kept only in this browser on this device. It is not sent to Arbor, and we can’t see it.",
+        "Arbor Planner (arborapps.co/year) is a planner on our website. You don’t need an account to use it. Everything you put in your book (your answers, the photos you add, the names and birthdays of people you mention, and your choices) is kept only in this browser on this device. It is not sent to Arbor, and we can’t see it. The one exception is the photo search for your vision board, explained next.",
+        "When you open a part of your vision board to fill it, a photo search starts with the name you gave that part (for example, “Friendship”), and you can then search for something else. Those words go through our website to Pixabay, which finds the photos, and Vercel, which hosts our website, may process them on the way. We don’t send Pixabay your name or anything else from your book. The small photos you choose from load straight from Pixabay, so it receives your IP address and browser details, as any website does. A photo you choose is copied into your book. Photos you add or paste yourself are not sent to us or to Pixabay.",
         "Because your book is kept only in your browser, clearing this site’s data, or your browser clearing it for you, deletes it, and we can’t get it back. You can delete a book yourself from your shelf at any time. To keep a copy, download your book file: it contains your writing and photos, so anyone who has the file can open it.",
-        "The things you can make from your book (the printable book and PDF, the calendar file, the book file and the share images) are made in your browser and are not sent to us. The share images never include your writing: they show only things like your book’s cover, how far you got, or the name of your year’s constellation, and you choose whether to share them.",
+        "The things you can make from your book (the printable book and PDFs, the lock screen, the calendar file, the book file and the pictures to share) are made in your browser and are not sent to us. The pictures to share can include what you’ve put in your book: one shows its cover with your name on it and the line you chose for your year, and the others show your constellation and values, your vision board and its photos, or your three goals for the year. You see each picture before you share it, and nothing is shared unless you choose to. Once you do, the app or person you send it to has it.",
         "If you say yes to Google Analytics on our website, we count which steps of the planner people reach, which chapters they finish, which of these things they make and which Arbor apps they ask to hear about, so we can see where the planner could be clearer. Those counts never include anything you wrote.",
         "Saving your plan to an Arbor account is not available yet. Before it is, we will update this section, and nothing will be saved to an account unless you choose it.",
       ],
@@ -133,7 +134,7 @@ export const PRIVACY_POLICY: LegalDoc = {
     {
       heading: "9. Who helps us provide Arbor",
       body: [
-        "We use service providers to run Arbor, and share only the information they need for their role. These currently include Supabase for account authentication and databases; Railway for Arbor Core hosting; Anthropic for AI responses you request; Stripe for website membership payments; RevenueCat for memberships bought through the App Store or Google Play; Vercel for hosting our website and counting its visits and speed; Google Analytics for counting website visits, only if you say yes; and Apple and Google for app distribution, platform services and in-app payments. An app may also connect to an outside service when you choose to enable that feature; the app will explain this at the point of connection.",
+        "We use service providers to run Arbor, and share only the information they need for their role. These currently include Supabase for account authentication and databases; Railway for Arbor Core hosting; Anthropic for AI responses you request; Stripe for website membership payments; RevenueCat for memberships bought through the App Store or Google Play; Vercel for hosting our website and counting its visits and speed; Pixabay for the photo search in Arbor Planner; Google Analytics for counting website visits, only if you say yes; and Apple and Google for app distribution, platform services and in-app payments. An app may also connect to an outside service when you choose to enable that feature; the app will explain this at the point of connection.",
       ],
     },
     {

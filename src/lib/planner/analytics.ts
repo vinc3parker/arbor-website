@@ -7,13 +7,14 @@ import { visitChoice } from "@/lib/visit-count";
 // and what they tapped. Never any of their writing: every parameter is one of
 // the fixed values typed here.
 
+export type Output = "pdf" | "booklet" | "page19" | "calendar" | "share" | "book_file" | "lock_screen";
+
 type PlannerEvent =
   | { name: "planner_start"; params: { resumed: boolean } }
   | { name: "planner_step"; params: { step: string } }
   | { name: "planner_chapter"; params: { chapter: string } }
   | { name: "planner_sealed" }
-  | { name: "planner_output"; params: { output: "pdf" | "page19" | "calendar" | "share" | "book_file" } }
-  | { name: "planner_tell_me"; params: { app: string } };
+  | { name: "planner_output"; params: { output: Output } };
 
 export function track(e: PlannerEvent): void {
   // Only once they've said yes to being counted.

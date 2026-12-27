@@ -10,7 +10,7 @@ import { LOGO } from "./ui";
 function Pills({ book }: { book: Book }) {
   const done = CHAPTERS.filter((c) => book.dry[c.id]).length;
   return (
-    <div className="pl-pills" role="progressbar" aria-label="Your book" aria-valuemin={0} aria-valuemax={6} aria-valuenow={done} aria-valuetext={book.sealedAt ? "Sealed" : `${done} of 6 parts written`}>
+    <div className="pl-pills" role="progressbar" aria-label="Your book" aria-valuemin={0} aria-valuemax={7} aria-valuenow={done} aria-valuetext={book.sealedAt ? "Sealed" : `${done} of 7 parts written`}>
       {CHAPTERS.map((c) => <span key={c.id} style={{ flexGrow: LENGTHS[c.id] }}><i style={{ width: `${Math.round(written(book, c.id) * 100)}%` }} /></span>)}
     </div>
   );

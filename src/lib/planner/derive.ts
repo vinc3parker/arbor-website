@@ -1,10 +1,11 @@
 import { current, list, rows, set, str, type Book } from "./book.ts";
-import { AREAS5, LITTLE_PARTS, VALUES } from "./content.ts";
+import { AREAS5, LITTLE_PARTS, MAP, VALUES } from "./content.ts";
 
 // Things worked out from what someone has written: never written for them.
 // No AI anywhere (docs/arbor-year.md §11.4): every line is their own words.
 
-export interface Goal { title: string; tag: string }
+/** One of their three. `four` is which of the four things they value most (page 23) it's for, by its place, or -1 for none of them. */
+export interface Goal { title: string; tag: string; four?: number }
 export interface Month { text: string; quiet?: boolean; photo?: string }
 export interface Remembered { month: number | null; text: string; why?: string }
 export interface Little { t: string; part: string }
@@ -49,7 +50,7 @@ export function ringMoments(b: Book): { month: number; text: string; right: bool
 }
 /** What the things they're proud of show them about themselves. It comes back in "Right now, I am", and when a goal gets hard. */
 export const aboutMe = (b: Book): string[] => things(current(b, "c1.proudSays"));
-export const goals = (b: Book) => list<Goal>(b, "c4.three").filter((g) => g && g.title);
+export const goals = (b: Book) => list<Goal>(b, "c6.three").filter((g) => g && g.title);
 export const values = (b: Book) => list<string>(b, "c2.values");
 /** The one value they want more of, if they still ring it. */
 export const moreOf = (b: Book): string => values(b).find((v) => v === str(b, "c2.more")) ?? "";
@@ -75,20 +76,8 @@ export const fiveBefore = (b: Book): boolean => {
   return !has(/^c3\.(done|later|now|still|glad)/) && has(/^c3\.(work|become|rest)\./);
 };
 
-/** Something they've done by five years from now, and what they do most weeks to get there. The first is from their work; the others only need a part of life if they become goals. */
-export interface Done { t: string; does: string; part: string; now: string }
-const lower = (t: string) => (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
-/** All three, with blanks for the ones they haven't written. They read on from "I've" and "Most weeks, I". */
-export const doneBy = (b: Book): Done[] => [0, 1, 2].map((i) => ({
-  t: lower(current(b, `c3.done.${i}.t`).trim().replace(/^(i[’']ve|i have)\s+/i, "")),
-  does: lower(current(b, `c3.done.${i}.does`).trim().replace(/^i\s+/i, "")),
-  part: i ? "" : "Work",
-  now: str(b, `c3.now.${i}`),
-}));
-/** What they've done by then, to quote: "I've run my own studio". */
-export const doneLines = (b: Book): string[] => doneBy(b).filter((d) => d.t).map((d) => `I’ve ${d.t}`);
-/** What they do most weeks by then, as they'd say it: "I write before work". */
-export const doesLines = (b: Book): string[] => doneBy(b).filter((d) => d.does).map((d) => `I ${d.does}`);
+/** The part of life a goal is from, as the map names it. */
+export const areaOf = (g?: Goal): string => MAP.find((m) => m.tag === g?.tag)?.name ?? "";
 
 /** What they'd want said about them at work. */
 export const saidAtWork = (b: Book): string => (current(b, "c2.room.work") || current(b, "c2.known.work")).trim();
@@ -100,15 +89,6 @@ const VALUE_TAG: Record<string, string> = {
   Health: "Moving", Home: "Home", Security: "Money", Growth: "Learning", Learning: "Learning", Craft: "Learning", Creativity: "Learning",
   Ambition: "Work", "Making a difference": "Work", Freedom: "Spare time", Adventure: "Spare time", Fun: "Spare time", Independence: "Spare time", Nature: "Spare time",
 };
-export const twoYears = (b: Book) => rows<{ t: string }>(b, "c4.twoYears").map((r) => r?.t ?? "").filter(Boolean);
-/** The 2028 line a goal moves towards, as it reads now: the goal keeps the line as it was when chosen. */
-export function twoYearsNow(b: Book, chosen: string): string {
-  const i = list<{ t: string }>(b, "c4.twoYears").findIndex((r) => r?.t === chosen);
-  return i < 0 ? chosen : current(b, `c4.twoYears.${i}.t`);
-}
-export const scenes = (b: Book) => rows<Scene>(b, "c5.scenes");
-export const workTiles = (b: Book) => rows<{ words: string; goal: number }>(b, "c5.work");
-export const tiles = (b: Book) => list<Tile>(b, "c5.tiles");
 const little = (b: Book, which: "better" | "worse"): Little[] =>
   LITTLE_PARTS.flatMap(([part]) => current(b, `c1.little.${part}.${which}`).split(/\n+/).map((t) => t.trim()).filter(Boolean).map((t) => ({ t, part })));
 const plain = (b: Book, path: string): Little[] => things(current(b, path)).map((t) => ({ t, part: "" }));
@@ -133,7 +113,9 @@ export function withoutHardParts(b: Book): Book {
   const crossings = Object.fromEntries(Object.entries(b.crossings).filter(([k]) => !HARD_PARTS.test(k)));
   return { ...b, answers, crossings };
 }
-export const leaving = (b: Book) => rows<{ t: string; instead: string }>(b, "c4.leave");
+/** What they're leaving behind: what it is, what it gave them, and what will do that instead. The first can be blank and the second not. */
+export type Leaving = { t: string; gave?: string; instead?: string };
+export const leaving = (b: Book): Leaving[] => rows<Leaving>(b, "c6.leave").slice(0, 2).map((l) => ({ ...l, t: l?.t ?? "" }));
 
 /** The last word of the year the book is for: the year behind it. */
 export const pastYear = (b: Book) => b.year - 1;
@@ -173,41 +155,66 @@ export function goalOptions(b: Book): Goal[] {
   const how = sentences(current(b, "c2.known.how"))[0];
   if (how) out.push({ title: how.charAt(0).toUpperCase() + how.slice(1).replace(/[.]$/, ""), tag: "Little things" });
   for (const a of AREAS5) {
-    const s = sentences(str(b, `c3.rest.${a.id}.a1`))[0];
+    const s = sentences(str(b, `c4.rest.${a.id}.a1`))[0];
     if (s) out.push({ title: s.replace(/[.]$/, ""), tag: tags[a.id] });
   }
-  const w = sentences(str(b, "c3.work.w1"))[0];
+  const w = sentences(str(b, "c4.work.w1"))[0];
   if (w) out.push({ title: w.replace(/[.]$/, ""), tag: "Work" });
-  // What it takes, most weeks, unless they already do it. One without a part of life is asked for one when it's chosen.
-  for (const d of doneBy(b)) {
-    const s = d.now !== "Already" && sentences(d.does)[0];
-    if (s) out.push({ title: s.charAt(0).toUpperCase() + s.slice(1).replace(/[.]$/, ""), tag: d.part });
-  }
-  const later = sentences(current(b, "c3.later"))[0];
+  const later = sentences(current(b, "c4.later"))[0];
   if (later) out.push({ title: later.charAt(0).toUpperCase() + later.slice(1).replace(/[.]$/, ""), tag: "People" });
-  for (const l of leaving(b)) if (l.instead) out.push({ title: l.instead.replace(/[.]$/, ""), tag: "Little things" });
   const seen = new Set<string>();
   return out.filter((g) => !seen.has(g.title) && seen.add(g.title));
-}
-
-/** What a goal is on the way to, if it's something they said they'd have to do most weeks. */
-export function goalLeadsTo(b: Book, title: string): string[] {
-  const same = (x: string) => x.toLowerCase().replace(/[.]$/, "");
-  return doneBy(b).filter((d) => d.t && d.does && same(sentences(d.does)[0] ?? "") === same(title)).map((d) => `I’ve ${d.t}`);
 }
 
 /** What "choose three" lists: the options, their own, and any of their three made smaller since. */
 export function threeOptions(b: Book): Goal[] {
   const seen = new Set<string>();
-  return [...goalOptions(b), ...list<Goal>(b, "c4.own"), ...goals(b)].filter((g) => !seen.has(g.title) && seen.add(g.title));
+  return [...goalOptions(b), ...list<Goal>(b, "c6.own"), ...goals(b)].filter((g) => !seen.has(g.title) && seen.add(g.title));
 }
 
+/** A goal as it is printed in a list. One that began as "Instead, I'll…" was written to read on from that. */
+export const capital = (t = ""): string => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** How many lines page 23 has for what they could do. */
+export const COULD_ROWS = 16;
+
+/** What page 23 lists to ring three from. If there's more than the page holds, the ones they've ringed are never the ones left off. */
+export function couldDo(b: Book): Goal[] {
+  const all = threeOptions(b);
+  const chosen = new Set(goals(b).map((g) => g.title));
+  let spare = COULD_ROWS - chosen.size;
+  return all.length <= COULD_ROWS ? all : all.filter((g) => chosen.has(g.title) || spare-- > 0);
+}
+
+/** Things to think about while the list is still wide. They're kinds of thing, not parts of life: those wait for Part VI. */
+export const NUDGES = ["Something to finish", "to start", "to learn", "someone to see more of", "somewhere to go", "something to sort out", "something just for fun"];
+
+/** The stops on one of their three's path, last to first: they work back from December, so that's the order they're asked in. */
+export type Stop = "dec" | "s1" | "s0" | "first";
+/** The month one of their three starts in, from page 30 (January is 0). -1 if they haven't said. */
+export const startsIn = (b: Book, i: number): number => MONTH_NAMES.indexOf(str(b, `c6.plan.${i}.start`));
+/** A path begins when its goal does, so nobody's asked where they are by March with something that starts in September. */
+export function stops(b: Book, i: number): Stop[] {
+  const m = startsIn(b, i);
+  return ["dec", ...(m < 8 ? ["s1" as const] : []), ...(m < 2 ? ["s0" as const] : []), "first"];
+}
+/** Where a stop is kept. December is written on page 30, with the goal it's for, so it's kept with Part VI. */
+export const stopPath = (i: number, s: Stop): string => (s === "first" ? `c7.first.${i}.step` : `${s === "dec" ? "c6" : "c7"}.plan.${i}.${s}`);
+/** Which of the four places across pages 32 and 33 the first step is at: under the start of the year, by March, or by September. */
+export const startsAt = (b: Book, i: number): 0 | 1 | 2 => { const m = startsIn(b, i); return m < 2 ? 0 : m < 8 ? 1 : 2; };
+
+/** What their three have reached by each season check-in, the last being December: what they wrote along the paths. */
+export const milestones = (b: Book, season: number): string[] => {
+  const s = (["s0", "s1", "dec"] as const)[season];
+  return goals(b).map((_, i) => (stops(b, i).includes(s) ? current(b, stopPath(i, s)).trim() : "")).filter(Boolean);
+};
+
 /** What was written for a goal they've taken out, kept in case they choose it again. Its place in each path is "#". */
-interface Aside { title: string; answers: Record<string, unknown>; crossings: Book["crossings"]; tiles: number[] }
+interface Aside { title: string; answers: Record<string, unknown>; crossings: Book["crossings"] }
 
 /**
  * Change their three. A goal's plan, sureness and first step are stored by its
- * place (c4.plan.0…), and work tiles point to that place, so they all move
+ * place (c6.plan.0…, c7.plan.0…), so they all move
  * with the goal. A goal taken out has its writing kept aside, and gets it back
  * if it's chosen again.
  */
@@ -215,15 +222,15 @@ export function chooseThree(b: Book, next: Goal[]): Book {
   const before = goals(b).map((g) => g.title);
   const three = next.filter((g, i) => next.findIndex((x) => x.title === g.title) === i).slice(0, 3);
   const place = (title: string) => three.findIndex((g) => g.title === title);
-  const kept = list<Aside>(b, "c4.aside");
+  const kept = list<Aside>(b, "c6.aside");
   const back = kept.filter((a) => place(a.title) >= 0);
-  const out: Aside[] = before.filter((t) => place(t) < 0).map((title) => ({ title, answers: {}, crossings: {}, tiles: [] }));
+  const out: Aside[] = before.filter((t) => place(t) < 0).map((title) => ({ title, answers: {}, crossings: {} }));
   const outFor = (title: string) => out.find((a) => a.title === title)!;
 
   const move = <V>(from: Record<string, V>, aside: "answers" | "crossings"): Record<string, V> => {
     const to: Record<string, V> = {};
     for (const [path, v] of Object.entries(from)) {
-      const m = /^(c4\.plan|c4\.honest|c6\.first)\.(\d+)\.(.+)$/.exec(path);
+      const m = /^(c6\.plan|c7\.plan|c6\.honest|c7\.first)\.(\d+)\.(.+)$/.exec(path);
       const title = m ? before[Number(m[2])] : undefined;
       if (!m || title === undefined) to[path] = v;
       else if (place(title) >= 0) to[`${m[1]}.${place(title)}.${m[3]}`] = v;
@@ -235,42 +242,32 @@ export function chooseThree(b: Book, next: Goal[]): Book {
   };
   const moved = { ...b, answers: move(b.answers, "answers"), crossings: move(b.crossings, "crossings") };
 
-  const work = workTiles(b).map((w, i) => {
-    const title = before[w.goal];
-    if (title !== undefined) {
-      if (place(title) < 0) outFor(title).tiles.push(i);
-      return { ...w, goal: place(title) };
-    }
-    const a = back.find((x) => x.tiles.includes(i));
-    return a ? { ...w, goal: place(a.title) } : w;
-  });
-  const aside = [...kept.filter((a) => !back.includes(a)), ...out].filter((a) => Object.keys(a.answers).length || a.tiles.length);
-  return set(set(set(moved, "c4.three", three), "c5.work", work), "c4.aside", aside);
+  const aside = [...kept.filter((a) => !back.includes(a)), ...out].filter((a) => Object.keys(a.answers).length);
+  return set(set(moved, "c6.three", three), "c6.aside", aside);
 }
 
 /** Swap one of their three for the smaller version, and keep it as an option of their own. */
 export function takeSmaller(b: Book, i: number, title: string): Book {
   if (goals(b).some((x) => x.title === title)) return b;
   const g = { ...goals(b)[i], title };
-  const own = list<Goal>(b, "c4.own");
-  const next = set(b, "c4.three", goals(b).map((x, j) => (j === i ? g : x)));
-  return set(own.some((x) => x.title === title) ? next : set(next, "c4.own", [...own, g]), `c4.honest.${i}.score`, "");
+  const own = list<Goal>(b, "c6.own");
+  const next = set(b, "c6.three", goals(b).map((x, j) => (j === i ? g : x)));
+  return set(own.some((x) => x.title === title) ? next : set(next, "c6.own", [...own, g]), `c6.honest.${i}.score`, "");
 }
 
-/** Everything offered but not chosen: kept for later, never dropped. */
+/** What's on the list and not ringed: it waits. Nothing waits until they've chosen, or the page would rule things out for them. */
 export function notThisYear(b: Book): Goal[] {
   const chosen = new Set(goals(b).map((g) => g.title));
-  return [...goalOptions(b), ...list<Goal>(b, "c4.own")].filter((g) => !chosen.has(g.title));
+  return chosen.size ? threeOptions(b).filter((g) => !chosen.has(g.title)) : [];
 }
 
 /** Scene candidates for the board, from their 2031 writing. */
 export function sceneOptions(b: Book): Scene[] {
   const out: Scene[] = [];
-  for (const d of doneBy(b)) if (d.t) out.push({ words: shortLabel(d.t), full: `I’ve ${d.t}`, group: "What you’ve done" });
   for (const id of ["morning", "daytime", "evening", "night"])
-    for (const s of sentences(str(b, `c3.weekday.${id}.text`))) out.push({ words: shortLabel(s), full: s, group: "Your ordinary weekday" });
+    for (const s of sentences(str(b, `c4.weekday.${id}.text`))) out.push({ words: shortLabel(s), full: s, group: "Your ordinary weekday" });
   for (const a of AREAS5)
-    for (const s of sentences(str(b, `c3.rest.${a.id}.a1`))) out.push({ words: shortLabel(s), full: s, group: "The rest of your life" });
+    for (const s of sentences(str(b, `c4.rest.${a.id}.a1`))) out.push({ words: shortLabel(s), full: s, group: "The rest of your life" });
   return out;
 }
 
@@ -285,60 +282,62 @@ export function valueOptions(b: Book): string[] {
   return [...VALUES, ...list<string>(b, "c2.ownValues")];
 }
 
-// ---------- Across your life (§11.4)
+// ---------- the calendar, pages 26 to 29
 
-export const LIFE = [
-  { id: "health", name: "Health", app: "Aevo" },
-  { id: "finance", name: "Money", app: "Nura" },
-  { id: "wellbeing", name: "Mind", app: "Salus" },
-  { id: "adventure", name: "Experiences", app: "Wend" },
-  { id: "organisation", name: "Organisation", app: "Thrive" },
-  { id: "purpose", name: "Purpose", app: "Telos" },
-  { id: "connections", name: "People", app: "Kith" },
-  { id: "growth", name: "Growth", app: "Sage" },
-] as const;
-export type LifeId = (typeof LIFE)[number]["id"];
+/** The little drawings that go on a day (book/Marks.tsx). The first eight are for their own days, the rest are printed. */
+export type Mark = "cake" | "plane" | "rings" | "heart" | "glass" | "pen" | "flag" | "boot" | "pan" | "flower" | "egg" | "sun" | "tie" | "pumpkin" | "spark" | "tree" | "gift";
 
-const TAG_TO_LIFE: Record<string, LifeId> = {
-  Moving: "health", Money: "finance", "Little things": "wellbeing", "Spare time": "adventure", Home: "organisation", Work: "purpose", People: "connections", Learning: "growth",
+/** Something the year already holds: a day, or the first and last of a few. It can be marked with nothing written by it. A birthday's label is whose it is. */
+export interface Held {
+  date: string;
+  to?: string;
+  label: string;
+  /** It's what they didn't want to leave until later (page 20), given a day. */
+  later?: true;
+  mark?: Mark;
+}
+
+export const held = (b: Book): Held[] => list<Held>(b, "c6.dates").filter((d) => !!d?.date).map((d) => ({ ...d, label: d.label ?? "" }));
+
+/** The part of the day in five years that they ringed because it could start this year (page 21), as they wrote it. */
+export const couldStart = (b: Book): string => {
+  const at = str(b, "c4.start");
+  return ["morning", "daytime", "evening"].includes(at) ? current(b, `c4.weekday.${at}.text`).trim() : "";
 };
-const AREA5_TO_LIFE: Record<string, LifeId> = { moving: "health", money: "finance", spare: "adventure", home: "organisation", learning: "growth" };
 
-export interface LifeRow { id: LifeId; name: string; weight: number; star: boolean; line: string; goal?: string }
-
-export function acrossLife(b: Book): LifeRow[] {
-  const gs = goals(b);
-  const text: Record<LifeId, string[]> = { health: [], finance: [], wellbeing: [], adventure: [], organisation: [], purpose: [], connections: [], growth: [] };
-  const felt: Partial<Record<LifeId, string>> = {};
-  for (const [a, id] of Object.entries(AREA5_TO_LIFE)) {
-    text[id].push(str(b, `c3.rest.${a}.a1`), str(b, `c3.rest.${a}.a2`), str(b, `c1.living.${a}.a1`), str(b, `c1.living.${a}.a2`));
-    const f = str(b, `c1.living.${a}.felt`);
-    if (f) felt[id] = f;
-  }
-  // Never the hard part ("c1.hard."): nothing repeats it outside its own page.
-  text.wellbeing.push(...leaving(b).map((l) => l.instead), ...littleBetter(b).map((l) => l.t), ...littleWorse(b).map((l) => l.t));
-  for (const d of doneBy(b)) if (d.part) text[TAG_TO_LIFE[d.part]].push(d.t && `I’ve ${d.t}`, d.does && `I ${d.does}`);
-  text.connections.push(current(b, "c3.later"));
-  text.purpose.push(str(b, "c3.work.w1"), str(b, "c3.work.w2"), saidAtWork(b));
-  text.connections.push(...rows<{ name: string; line: string }>(b, "c1.people").map((p) => (p ? `${p.name} ${p.line}` : "")), str(b, "c3.become.people"), str(b, "c6.corner.name"));
-
-  return LIFE.map((l) => {
-    const goal = gs.find((g) => TAG_TO_LIFE[g.tag] === l.id);
-    const chars = text[l.id].join(" ").trim().length;
-    let weight = chars > 400 ? 3 : chars > 150 ? 2 : chars > 0 ? 1 : 0;
-    if (goal) weight = Math.min(4, weight + 1);
-    if (felt[l.id] === "Hard") weight = Math.max(weight, 2);
-    // Their own words: the first thing they wrote here, most hopeful sources first.
-    const first = text[l.id].map((t) => t.trim()).find(Boolean) ?? "";
-    const own = sentences(first)[0] ?? first;
-    const parts = [goal ? goal.title + "." : own ? `“${own.replace(/[.]$/, "")}.”` : "", felt[l.id] ? `This year felt ${felt[l.id]!.toLowerCase()}.` : ""];
-    return { id: l.id, name: l.name, weight: Math.max(weight, 1), star: !!goal, line: parts.filter(Boolean).join(" ") || "Nothing written here yet.", goal: goal?.title };
-  });
+/**
+ * That Tuesday, in pieces small enough to have in a week now: "a run by the river", "coffee on the way back". The part
+ * they said could start this year (page 21) comes first, on its own.
+ */
+export function ofThatDay(b: Book): { start: string[]; rest: string[] } {
+  const at = couldStart(b) && str(b, "c4.start");
+  const seen = new Set<string>();
+  const bits = (part: string) => sentences(current(b, `c4.weekday.${part}.text`)).flatMap((s) => s.split(/[,;]\s+(?:and\s+|then\s+)?/)).map((x) => x.trim().replace(/[.!]$/, ""))
+    .filter((x) => x.includes(" ") && x.length <= 60 && !seen.has(x) && seen.add(x)).map((x) => x[0].toUpperCase() + x.slice(1));
+  const start = at ? bits(at).slice(0, 4) : [];
+  return { start, rest: ["morning", "daytime", "evening"].filter((p) => p !== at).flatMap(bits).slice(0, 6 - start.length) };
 }
 
-export function quietThisYear(rows: LifeRow[]): string {
-  const quiet = rows.filter((r) => !r.star && r.weight <= 1).map((r) => r.name);
-  if (!quiet.length) return "";
-  const names = quiet.length === 1 ? quiet[0] : quiet.slice(0, -1).join(", ") + " and " + quiet[quiet.length - 1];
-  return `${names} ${quiet.length === 1 ? "has" : "have"} little in this year’s plan. That can be the right call; it’s worth a look at a season check-in.`;
+/** What they didn't want to leave until later, until it has a day in the year. */
+export const waiting = (b: Book): string => (held(b).some((d) => d.later) ? "" : current(b, "c4.later").trim());
+
+/** A month's own, first to last. */
+export const heldIn = (b: Book, i: number, all: Held[] = held(b)): Held[] =>
+  all.filter((d) => d.date.startsWith(`${b.year}-${String(i + 1).padStart(2, "0")}-`)).sort((x, y) => x.date.localeCompare(y.date) || (x.to ?? x.date).localeCompare(y.to ?? y.date));
+
+// Before the days had marks, a birthday was a line like any other: "Dad's birthday".
+const BIRTHDAY = /[’']s birthday$/i;
+export const markOf = (d: Held): Mark => d.mark ?? (d.later ? "boot" : BIRTHDAY.test(d.label.trim()) ? "cake" : "flag");
+/** What's written on the day itself. A cake says it's a birthday, so that's only whose. */
+export const onDay = (d: Held): string => (markOf(d) === "cake" ? d.label.trim().replace(BIRTHDAY, "") : d.label.trim());
+/** The same in full, for anywhere there's no cake beside it: "Dad's birthday". */
+export const dateTitle = (d: Held): string => (markOf(d) === "cake" && onDay(d) ? `${onDay(d)}’s birthday` : d.label.trim());
+
+/** Their people, by the names they've written, to remember the birthdays of. */
+export function peopleNamed(b: Book): string[] {
+  const all = ["c4.date.people", "c1.people"].flatMap((k) => list<{ name?: string }>(b, k)).map((p) => p?.name?.trim() ?? "").filter((n) => n && n.length <= 18);
+  return all.filter((n, i) => all.findIndex((x) => x.toLowerCase() === n.toLowerCase()) === i);
 }
+
+/** "9", or "9–27". */
+export const heldDays = (d: Held): string => (d.to && d.to !== d.date ? `${Number(d.date.slice(8))}–${Number(d.to.slice(8))}` : String(Number(d.date.slice(8))));

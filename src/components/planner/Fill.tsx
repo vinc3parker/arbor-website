@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { str, type Book, type ChapterId } from "@/lib/planner/book";
+import { canSeal, isDry, str, type Book, type ChapterId } from "@/lib/planner/book";
 import { CHAPTER_BY_ID } from "@/lib/planner/content";
-import { finishes, locked, withMark, type Place } from "@/lib/planner/places";
+import { chapterOfPage, finishes, locked, withMark, type Place } from "@/lib/planner/places";
 import { SlipBody } from "./Slips";
 import { Ctx, useBook } from "./ui";
+import { bringAcross } from "./book/across";
 
 // Filling in the book itself. Tapping a place on a page brings a slip of paper with what it needs (Slips.tsx), and the words go
 // on the page as they're typed.
@@ -14,12 +15,16 @@ export interface SlipActs {
   /** On to the next place, turning the page if that's where it is. */
   next?: { label: string; go: () => void };
   finish: (ch: ChapterId) => void;
-  seal: () => void;
+  to: (k: string) => void;
   toWriting: () => void;
   toContents: () => void;
-  toReady: () => void;
+  /** The last page, once every part is written. */
+  toSeal: () => void;
   close: () => void;
 }
+
+/** Where on the page a slip is about. A birthday's is the month it's in. */
+const spotFor = (k: string) => document.querySelector<HTMLElement>(`[data-spot="${k.replace(/^born\./, "held.")}"]`);
 
 /** The slip. Where there are two pages it lies on the one they aren't writing on; on a phone it comes up from the bottom. */
 export function Slip({ place, wide, acts }: { place: Place; wide: boolean; acts: SlipActs }) {
@@ -40,7 +45,7 @@ export function Slip({ place, wide, acts }: { place: Place; wide: boolean; acts:
   // Beside the line they tapped, wherever that is on the page, and following it if the slip grows.
   useLayoutEffect(() => {
     const slip = el.current!;
-    const spot = document.querySelector<HTMLElement>(`[data-spot="${k}"]`);
+    const spot = spotFor(k);
     const held = slip.offsetParent as HTMLElement | null;
     if (!spot) return;
     const put = () => {
@@ -63,14 +68,15 @@ export function Slip({ place, wide, acts }: { place: Place; wide: boolean; acts:
     lift();
     v?.addEventListener("resize", lift);
     v?.addEventListener("scroll", lift);
-    const spot = document.querySelector<HTMLElement>(`[data-spot="${k}"]`);
-    if (spot) window.scrollTo({ top: window.scrollY + spot.getBoundingClientRect().top - 84, behavior: "instant" });
+    const spot = spotFor(k);
+    if (spot) { bringAcross(spot); window.scrollTo({ top: window.scrollY + spot.getBoundingClientRect().top - 84, behavior: "instant" }); }
     return () => { v?.removeEventListener("resize", lift); v?.removeEventListener("scroll", lift); };
   }, [k, wide]);
 
   useLayoutEffect(() => {
-    // The first line, or in a list, the next empty one.
-    const ink = el.current!.querySelector<HTMLTextAreaElement>("[data-start] > textarea.pl-ink") ?? el.current!.querySelector<HTMLTextAreaElement>("textarea.pl-ink");
+    // The first line, or in a list or among the ages, the next empty one.
+    const boxes = [...el.current!.querySelectorAll<HTMLInputElement>(".pl-ages input.pl-ink")];
+    const ink = el.current!.querySelector<HTMLTextAreaElement>("[data-start] > textarea.pl-ink") ?? el.current!.querySelector<HTMLTextAreaElement>("textarea.pl-ink") ?? boxes.find((x) => !x.value) ?? boxes[0];
     if (ink) { ink.focus({ preventScroll: true }); ink.setSelectionRange(ink.value.length, ink.value.length); } else el.current!.focus({ preventScroll: true });
     el.current!.scrollTop = 0;
   }, [k]);
@@ -78,21 +84,23 @@ export function Slip({ place, wide, acts }: { place: Place; wide: boolean; acts:
   const main = first ? { label: "Carry on writing", go: acts.toWriting }
     : done ? { label: `Finish Part ${CHAPTER_BY_ID[done].num}`, go: () => acts.finish(done) }
     : sky ? (str(book, "mark.c2") ? { label: "That was me", go: acts.close } : undefined)
-    : ending && book.dry[ending] ? { label: "Back to contents", go: acts.toContents }
-    : k === "seal" ? (book.sealedAt ? { label: "Close the book", go: acts.toReady } : undefined)
+    : ending && book.dry[ending] ? (canSeal(book) ? { label: "On to the last page", go: acts.toSeal } : { label: "Back to contents", go: acts.toContents })
     : acts.next;
+
+  // Choosing moves on by itself, so there's no button until something's chosen, and a goal waits for its line about December.
+  const must = main === acts.next && !isDry(book, `${chapterOfPage(page)}.`) && place.empty(book) ? place.must : undefined;
 
   return (
     <div
-      ref={el} className="pl-slip" data-night={sky || undefined} role="dialog" aria-label={place.label} tabIndex={-1} data-side={wide ? (page % 2 && !sky ? "left" : "right") : "foot"}
-      onKeyDown={(e) => { if (e.key === "Escape") acts.close(); else if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && main && !ending && !done) { e.preventDefault(); main.go(); } }}
+      ref={el} className="pl-slip" data-night={sky || undefined} role="dialog" aria-label={place.name?.(book) || place.label} tabIndex={-1} data-side={wide ? (page % 2 && !sky ? "left" : "right") : "foot"}
+      onKeyDown={(e) => { if (e.key === "Escape") acts.close(); else if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && main && !ending && !done && !must) { e.preventDefault(); main.go(); } }}
     >
       {first ? <p className="pl-slipnote">You can write this once “{CHAPTER_BY_ID[first].part.split(" · ")[1]}” is finished. Have a look around as much as you like.</p> : (
-        <Ctx.Provider value={writing}><SlipBody key={k} k={k} onSeal={acts.seal} /></Ctx.Provider>
+        <Ctx.Provider value={{ ...writing, turnTo: acts.to }}><SlipBody key={k} k={k} /></Ctx.Provider>
       )}
       <div className="pl-slipfoot">
         {sky && main ? <span /> : <button type="button" className={sky ? "pl-link pl-link--light" : "pl-link"} onClick={acts.close}>{sky || (ending && !book.dry[ending]) ? "Not yet" : "Done"}</button>}
-        {main && <button type="button" autoFocus={k === "seal"} className="pl-btn" onClick={main.go}>{main.label}</button>}
+        {main && must !== "choose" && <button type="button" className="pl-btn" disabled={!!must} onClick={main.go}>{main === acts.next && place.must === "choose" ? "Next: by December" : main.label}</button>}
       </div>
     </div>
   );

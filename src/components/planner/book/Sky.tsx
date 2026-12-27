@@ -25,7 +25,7 @@ const move = (x: number, y: number) => ({ transform: `translate(${r1(x)}px, ${r1
 const late = (ms: number) => ({ "--at": `${Math.round(ms)}ms` }) as CSSProperties;
 const twinkle = (i: number) => ({ "--d": `${3 + (i % 5) * 0.45}s`, "--b": `${(i * 0.7) % 3}s` }) as CSSProperties;
 
-export function NightSky({ b, n }: { b: Book; n: number }) {
+export function NightSky({ b, n, bare }: { b: Book; n: number; /** For a picture that has its own words. */ bare?: boolean }) {
   const { narrow, live } = useContext(PageCtx);
   const size = narrow ? 26 : 19;
   const out = !!b.dry.c2;
@@ -41,7 +41,7 @@ export function NightSky({ b, n }: { b: Book; n: number }) {
           <g key={shape.id}>
             {trail.map(([x, y], i) => <circle key={`d${i}`} className="pl-join" style={late(1300 + (i * 1300) / trail.length)} cx={r1(x)} cy={r1(y)} r={1.5} opacity={0.5} />)}
             {others.map(([x, y], i) => <g key={`o${i}`} className="pl-join" style={late(1000 + i * 90)}><g className={live ? "pl-tw" : undefined} style={twinkle(i + 2)}><circle cx={x} cy={y} r={9} opacity={0.1} /><circle cx={x} cy={y} r={3.4} opacity={0.85} /></g></g>)}
-            <text className="pl-join" style={late(2500)} x={W / 2} y={656} textAnchor="middle" fontSize={narrow ? 48 : 40}>The {shape.name}</text>
+            {!bare && <text className="pl-join" style={late(2500)} x={W / 2} y={656} textAnchor="middle" fontSize={narrow ? 48 : 40}>The {shape.name}</text>}
           </g>
         )}
         {out && stars.map((s, i) => (
@@ -57,7 +57,7 @@ export function NightSky({ b, n }: { b: Book; n: number }) {
         ))}
       </svg>
       {live && <Spot k="finish.c2" label={!out ? "Finish Part II, and your stars come out" : shape ? "Choose another shape, or share it" : "Join up my stars"} pen={false} style={{ position: "absolute", inset: 0 }} />}
-      <div style={{ position: "absolute", left: narrow ? 26 : 60, bottom: narrow ? 26 : 40, fontFamily: "var(--font-poppins), Poppins, system-ui, sans-serif", fontSize: 12, color: "#c9b896" }}>{n}<span style={{ marginLeft: 14 }}>{b.title}</span></div>
+      {!bare && <div style={{ position: "absolute", left: narrow ? 26 : 60, bottom: narrow ? 26 : 40, fontFamily: "var(--font-poppins), Poppins, system-ui, sans-serif", fontSize: 12, color: "#c9b896" }}>{n}<span style={{ marginLeft: 14 }}>{b.title}</span></div>}
     </div>
   );
 }

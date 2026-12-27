@@ -20,6 +20,15 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Planner photo search
+
+The planner's board (`/year`) can search for photos on Pixabay. Set this in Vercel and `.env.local`. Without it the search
+is hidden, and people can still add or paste their own.
+
+| Variable | Purpose |
+| --- | --- |
+| `PIXABAY_API_KEY` | From a free Pixabay account (pixabay.com/api/docs). Used on the server only. |
+
 ## Business portal maps
 
 The `/business` portal shows Leaflet maps. Set these in Vercel (and `.env.local`

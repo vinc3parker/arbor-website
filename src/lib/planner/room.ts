@@ -32,10 +32,11 @@ const wide = (word: string): number => {
   return sum;
 };
 
-/** How writing falls on lines `em` wide: how many it takes, and how far along the last one it gets. */
-export function lay(text: string, em: number): { rows: number; end: number } {
+/** How writing falls on lines `em` wide: how many it takes, how far along the last one it gets, and the furthest any does. */
+export function lay(text: string, em: number): { rows: number; end: number; most: number } {
   let rows = 0;
   let end = 0;
+  let most = 0;
   for (const p of text.split("\n")) {
     rows++;
     end = 0;
@@ -44,11 +45,12 @@ export function lay(text: string, em: number): { rows: number; end: number } {
       if (end > 0 && end + w > em) { rows++; end = 0; }
       if (w <= em) end += w;
       else for (const c of word) { const x = wide(c); if (end + x > em) { rows++; end = 0; } end += x; } // too long for any line
+      most = Math.max(most, end);
       end += WIDE[" "];
     }
     end -= WIDE[" "];
   }
-  return { rows, end };
+  return { rows, end, most };
 }
 
 // ---------- fitting it
@@ -109,14 +111,30 @@ export function beside(was: string, now: string, s: Space): [string, string] {
   return [shorten(was, (t) => toEdge(`${t} ${kept}`, s) >= 0), kept];
 }
 
+/** A few names in bubbles on one row, `w` wide: the biggest writing that keeps them on it. */
+export const BUBBLE = { pad: 10, gap: 7 };
+export function bubbled(names: string[], w: number): number {
+  const all = [14.5, 13.5, 12.5, 11.5, 10.5];
+  const wideAt = (font: number) => names.reduce((x, t) => x + (lay(t, Infinity).most * font) / 0.985 + BUBBLE.pad * 2 + 3, BUBBLE.gap * (names.length - 1));
+  return all.find((font) => wideAt(font) <= w) ?? all.at(-1)!;
+}
+
+/** Something ticked off the bucket list, beside its box. */
+export const TICKED: Space = { w: 410, most: 80 };
+
 // ---------- the spaces
 
 export const GOAL: Space = { w: 310, size: 18 };
 export const VALUE: Space = { w: 180, most: 28 };
-/** Someone close to them, and their age. */
-export const PERSON: Space = { w: 205 };
-export const LEAVE: Space = { w: 214, size: 16 };
-export const KEEP: Space = { w: 443, n: 3 };
+/** Someone close to them. Five ages share a row, so it's a name and not a sentence: two short lines of it. */
+export const PERSON: Space = { w: 205, most: 18 };
+/** Something they're leaving in the year behind them, on page 31. */
+/** What one of the three takes most weeks, along its row of the week. */
+export const WEEK: Space = { w: 415, size: 18.5, line: 27, most: 60 };
+export const LEAVE: Space = { w: 435, size: 20 };
+/** A stop on the way back from one of their three: December, September, March, then the first step. Two to a page. */
+export const STOP: Space = { w: 205, n: 3, size: 15.5, line: 23, most: 90 };
+export const COULD: Space = { w: 403, size: 16.5, line: 24 };
 /** A month's lines are shorter with a photo beside them. */
 export const MONTH: Space = { w: 347, n: 4, size: 15.5, line: 21 };
 export const monthWide = (photo?: string): number => (photo ? 240 : MONTH.w);
@@ -163,31 +181,34 @@ const SPACES: [RegExp, Space][] = [
   [/^c2\.known\.how$/, { w: 443, n: 3, most: 160 }], // it can become a goal
   [/^c2\.known\./, { w: 443, n: 3, size: 20, line: 32, most: 240 }],
 
-  [/^c3\.sentence$/, { w: 435, n: 4, size: 27, line: 42, most: 240 }],
-  [/^c3\.weekday\./, { w: 367, n: 4 }],
-  [/^c3\.later$/, { w: 443, n: 3, most: 160 }], // it can become a goal
-  [/^c3\.done\.\d\.t$/, { w: 411, n: 2, size: 19, line: 30, most: 140 }],
-  [/^c3\.done\.\d\.does$/, { w: 443, n: 3, most: 160 }], // and so can this
-  [/^c3\.become\.kind$/, { w: 443, size: 16 }],
-  [/^c3\.become\.someone\./, { w: 317, size: 16 }],
+  [/^c4\.scene\.purpose$/, { w: 435, n: 3 }],
+  [/^c4\.scene\./, { w: 435, n: 2 }],
+  [/^c4\.sentence$/, { w: 443, n: 2, size: 24, line: 36, most: 240 }],
+  [/^c4\.weekday\.night\./, { w: 367, n: 2 }],
+  [/^c4\.weekday\./, { w: 367, n: 3 }],
+  [/^c4\.later$/, { w: 435, most: 160 }], // it can become a goal
+  [/^c4\.become\.kind$/, { w: 443, size: 16 }],
+  [/^c4\.become\.someone\./, { w: 317, size: 16 }],
   [/^c3\.(work|become)\./, { w: 443, n: 2, size: 16 }],
-  [/^c3\.rest\./, { w: 443, size: 16 }],
-  [/^c3\.letter\.place$/, { w: 170, size: 15.5 }],
-  [/^c3\.letter\.body$/, { w: 443, n: 12 }],
-  [/^c3\.letter\.nearly$/, { w: 443, n: 2 }],
+  [/^c4\.rest\./, { w: 443, size: 16 }],
+  [/^c4\.letter\.body$/, { w: 443, n: 5 }],
+  [/^c4\.letter\.worry$/, { w: 443, n: 2 }],
+  [/^c4\.letter\.advice$/, { w: 443, n: 3 }],
 
-  [/^c4\.yearFor$/, { w: 435, n: 3, size: 25, line: 38, most: 120 }], // it's in the middle of the board too
-  [/^c4\.twoYears\./, { w: 420, n: 2 }],
-  [/^c4\.honest\.\d\.smaller$/, GOAL],
-  [/^c4\.leave\./, LEAVE],
-  [/^c4\.plan\./, { w: 307, size: 15.5 }],
+  [/^c6\.honest\.\d\.smaller$/, GOAL],
+  [/^c6\.leave\.\d\.t$/, LEAVE],
+  [/^c6\.leave\./, { w: 443, size: 20, line: 32 }],
+  [/^c6\.plan\.\d\.dec$/, { w: 407, n: 2, size: 17.5, line: 25, most: STOP.most }], // it's a stop on page 33 too
+  [/^c7\.(plan\.\d\.(s0|s1)|first\.\d\.step)$/, STOP],
+  [/^c7\.(plan\.\d\.week|tues)$/, WEEK],
+  [/^c7\.plan\.\d\.least$/, { w: 415, size: 19, line: 28, most: 70 }],
+  [/^c6\.plan\.\d\.why$/, { w: 407, n: 2, size: 16, line: 23, most: 130 }],
 
-  [/^c5\.(work|scenes)\.\d\.words$/, TILE],
+  [/^c6\.(work|scenes)\.\d\.words$/, TILE],
 
-  [/^c6\.first\.\d\.step$/, { w: 414, n: 2 }],
-  [/^c6\.first\.\d\.after$/, { w: 340, size: 16 }],
-  [/^c6\.corner\./, { w: 345 }],
-  [/^c6\.pull$/, { w: 443, n: 3 }],
+  [/^c7\.sign$/, { w: 443, size: 20, line: 32 }],
+  [/^c7\.corner\.name$/, { w: 443, size: 20, line: 32, most: 40 }],
+  [/^c7\.said$/, { w: 443, n: 2, size: 25, line: 33 }],
   [/^notes\./, { w: 443, n: 23, most: 2000 }],
 ];
 
@@ -199,7 +220,8 @@ export function spaceIn(b: Book, path: string): Space {
   const month = /^c1\.months\.(\d+)\./.exec(path);
   if (month) return { ...s, w: monthWide(months(b)[Number(month[1])]?.photo) };
   if (path.startsWith("c1.hard.") && listedBefore(b)) return { w: 214, n: 2, size: 16 };
-  if (path.startsWith("c3.weekday.") && fiveBefore(b)) return { ...s, n: 2, size: 16 };
+  if (path.startsWith("c4.weekday.") && fiveBefore(b)) return { ...s, n: 2, size: 16 };
+  // A two-year line has what it's on the way to printed over it, so it's one line.
   // Books from before 23 December have what each proud thing took under it.
   if (path === "c1.proudSays" && [0, 1, 2].some((i) => current(b, `c1.proud.${i}.took`))) return { ...s, n: 2 };
   const proud = /^(c1\.proud\.\d)\.did$/.exec(path);
@@ -218,7 +240,6 @@ export function leftAt(b: Book, path: string, text: string, crossing = false): n
   const on = crossing ? STRUCK + text
     : path.startsWith("c1.months.") ? ["A quiet month", ...things(text)].join(" · ")
     : /^(c1\.(proudSays|(lifted|wore)\.what)|c2\.others\.come)$/.test(path) ? things(text).join(" · ")
-    : path === "c6.corner.findBy" ? `I’ll find someone by ${text}`
     : /\.strt$/.test(path) && str(b, path.slice(0, -1)) ? `${str(b, path.slice(0, -1))}: ${text}`
     : text;
   return Math.min(most, toEdge(on, s));
@@ -246,24 +267,16 @@ export function take(was: string, now: string, room: (t: string) => number): { t
   return { text: now.slice(0, p) + added.slice(0, lo) + after, caret: p + lo };
 }
 
-// ---------- page 30: a month's dates
+// ---------- the calendar, pages 26 to 29
 
-export const DATES = { w: 143, font: 13, rows: 5 };
-
-export interface DateLine { day: number; title: string; own?: boolean }
-
-/** How many lines a date takes, up to two. */
-export const dateRows = (day: number | string, title: string): number => Math.min(2, linesOf(`${day} ${title}`, DATES.w, DATES.font));
-
-/** Each date takes one line, or two while there's room for everyone's. The ones they wrote here come first. */
-export function dateLines(dates: DateLine[]): DateLine[] {
-  const all = dates.slice(0, DATES.rows);
-  let spare = DATES.rows - all.length;
-  const two = new Set<DateLine>();
-  for (const d of [...all.filter((x) => x.own), ...all.filter((x) => !x.own)]) if (spare > 0 && dateRows(d.day, d.title) > 1) { two.add(d); spare--; }
-  return all.map((d) => ({ ...d, title: cut(`${d.day} ${d.title}`, DATES.w, DATES.font, two.has(d) ? 2 : 1).slice(`${d.day} `.length) }));
+/** By a day there's a word or two: whose birthday it is, or what's on. */
+export const DAY: Space = { w: 400, most: 28 };
+/** Something they wrote earlier, short enough to go by a day: whole words from the front, not left hanging on a small one. */
+export function forDay(text: string): string {
+  const words = text.trim().split(/[.!?](?:\s|$)/)[0].split(/\s+/);
+  const all = words.length;
+  while (words.length > 1 && words.join(" ").length > DAY.most!) words.pop();
+  while (words.length > 2 && words.length < all && /^(a|an|the|and|or|but|to|of|in|on|at|for|with|by|from|while|when|if|as|so|i|we|my|our|his|her|their|before|until|about|is|it)$/i.test(words[words.length - 1])) words.pop();
+  const out = words.join(" ").replace(/[,;:]$/, "");
+  return out.charAt(0).toUpperCase() + out.slice(1);
 }
-
-/** Letters left for one of their own dates, given how many lines the month's others take. */
-export const dateLeft = (day: string, title: string, others: number): number =>
-  leftIn(`${day || "00"} ${title}`, em(DATES.w, DATES.font), Math.max(1, Math.min(2, DATES.rows - others)));

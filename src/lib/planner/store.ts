@@ -138,6 +138,21 @@ export async function exportBook(book: Book): Promise<Blob> {
   return new Blob([JSON.stringify({ kind: "arbor-planner-book", book, photos })], { type: "application/json" });
 }
 
+/** Open a book file, unless that would lose something they have here. `says` is why it wasn't. */
+export async function openFile(file: File): Promise<{ book: Book } | { says: string }> {
+  try {
+    const { book } = JSON.parse(await file.text()) as { book?: unknown };
+    if (isBook(book)) {
+      const same = (await listBooks()).find((b) => b.year === book.year);
+      if (same && same.id !== book.id) return { says: `You already have ${same.title} here. There’s one book for each year.` };
+      if (same && same.updatedAt > book.updatedAt) return { says: `The ${same.title} that’s here is newer than that copy, so it’s been left alone.` };
+    }
+    return { book: await importBook(file) };
+  } catch {
+    return { says: "That file isn’t an Arbor book." };
+  }
+}
+
 export async function importBook(file: File): Promise<Book> {
   const data = JSON.parse(await file.text()) as { kind?: string; book?: unknown; photos?: Record<string, string> };
   if (data.kind !== "arbor-planner-book" || !isBook(data.book)) throw new Error("not a book file");

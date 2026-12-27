@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CoverFan } from "@/components/planner/CoverFan";
+import { OpenElsewhere } from "@/components/planner/FirstScreen";
 import { TestReset } from "@/components/planner/TestReset";
 import { bookYear } from "@/lib/planner/book";
+import { LAST_PAGE } from "@/lib/planner/places";
 import { getPageSocialMetadata } from "@/lib/seo";
 
 const description =
-  "A planner you write in, a chapter at a time. Look back at your year, picture five years on, work back to this one, and leave with a 36-page book of your own words.";
+  `A planner you write in, a chapter at a time. Look back at your year, picture five years on, work back to this one, and leave with a ${LAST_PAGE + 1}-page book of your own words.`;
 
 export function generateMetadata(): Metadata {
   const title = `Arbor Planner | ${bookYear()} is yours to write`;
@@ -40,6 +42,7 @@ export default function YearLanding() {
         <h1 className="serif">{year} is yours to write.</h1>
         <CoverFan year={year} className="pl-landing-books" />
       </main>
+      <OpenElsewhere />
     </div>
   );
 }

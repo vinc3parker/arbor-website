@@ -2,19 +2,23 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
-  bookYear, chaptersWritten, dryChapter, longDate, newBook, seal, type Book, type ChapterId, type CoverId,
+  bookYear, canSeal, chaptersWritten, dryChapter, longDate, newBook, seal, type Book, type ChapterId, type CoverId,
 } from "@/lib/planner/book";
 import { CHAPTER_BY_ID, COVERS } from "@/lib/planner/content";
-import { carryOn, pageFrom, withMark } from "@/lib/planner/places";
+import { LAST_PAGE, carryOn, pageFrom, withMark } from "@/lib/planner/places";
 import { track } from "@/lib/planner/analytics";
-import { deleteBook, getPhoto, importBook, listBooks, photoIds, putBook, putPhoto, shrink } from "@/lib/planner/store";
+import { deleteBook, getPhoto, listBooks, openFile, photoIds, putBook, putPhoto, shrink } from "@/lib/planner/store";
+import type { LineId } from "@/lib/planner/lines";
 import { Cover, tagSize } from "./Cover";
+import { Lines } from "./Lines";
 import { BookMove, placeOf, type Move } from "./BookMove";
 import { Ending } from "./Ending";
 import { OpenBook, isSpread, spreadAt } from "./OpenBook";
+import { sideInSight } from "./book/across";
 import { TopBar } from "./Shell";
 import { backTo, calm, getFan, setFan, spotOf, type Spot } from "./handoff";
-import { Ctx, useObjectUrls } from "./ui";
+import { spareCopy } from "./SaveList";
+import { Ctx, keepFile, useObjectUrls } from "./ui";
 
 // Arbor Planner (docs/arbor-year.md): the book kept on this device, and the
 // screens around it. Screens: shelf, pick, contents, a page of the book
@@ -177,8 +181,12 @@ export function PlannerApp() {
       const turns = isSpread(was) && isSpread(s) && spreadAt(s, wide) !== spreadAt(was, wide);
       const back = turns && spreadAt(s, wide) < spreadAt(was, wide);
       const [held, closed] = [s === "ready" && isSpread(was) && placeOf(".pl-held"), was === "ready" && s === "contents" && placeOf(".pl-finished")];
+      // Leaving two pages they were close up on, it's the one in sight that turns.
+      const side = sideInSight();
+      const n = side && pageFrom(was);
+      const left = n ? `p${n - (n % 2) + (side === ".pl-held" ? 1 : 0)}` : was;
       setMove(calm() ? null
-        : turns ? { id: Date.now(), kind: "turn", first: back ? s : was, then: back ? was : s, back }
+        : turns ? { id: Date.now(), kind: "turn", first: back ? s : left, then: back ? left : s, back, from: (side && placeOf(side)) ?? undefined }
         : held ? { id: Date.now(), kind: "close", at: was, from: held }
         : closed ? { id: Date.now(), kind: "open", from: closed }
         : null);
@@ -190,11 +198,11 @@ export function PlannerApp() {
     window.scrollTo({ top: 0 });
   }, [wide]);
 
-  const start = (cover: CoverId, name: string, from: Spot) => {
+  const start = (cover: CoverId, name: string, line: LineId | null, from: Spot) => {
     // One book a year, made once: never a second, even from an old tab.
     const had = thisYears(shelf);
     if (had) { openBook(had); return; }
-    const b = newBook(cover, name);
+    const b = newBook(cover, name, undefined, line);
     latest.current = b;
     setBook(b);
     putBook(b).catch(() => setSaved("error"));
@@ -211,7 +219,7 @@ export function PlannerApp() {
     setTimeout(flush, 0);
     finished.current = ch;
     if (ch === "c1" || ch === "c2") { setDrawing(ch); go(DRAWN_ON[ch]); }
-    else go("contents");
+    else go(canSeal(latest.current!) ? `p${LAST_PAGE}` : "contents");
   };
   const sealIt = () => {
     update((b) => seal(b));
@@ -242,8 +250,6 @@ export function PlannerApp() {
 
   const moving = move && <BookMove key={move.id} book={book} move={move} photos={photos} wide={wide} onDone={() => setMove(null)} />;
   const toShelf = () => { flush(); setBook(null); latest.current = null; listBooks().then(setShelf); setScreen("shelf"); writeUrl(null, null, true); };
-  // Nothing may save it again once it's gone.
-  const clear = async () => { if (saveTimer.current) clearTimeout(saveTimer.current); latest.current = null; await deleteBook(book); window.location.replace("/year"); };
   if (isSpread(screen)) {
     return (
       <div className="pl" data-ring={drawing === "c1" ? (move ? "wait" : "draw") : undefined} data-sky={drawing === "c2" ? (move ? "wait" : "draw") : undefined}>
@@ -259,7 +265,7 @@ export function PlannerApp() {
     <div className="pl">
       <a href="#main" className="pl-sr">Skip to your book</a>
       <TopBar book={book} note={savedNote} onHome={home} />
-      <Ending book={book} landing={!!move} onOpen={() => go("contents")} onShelf={toShelf} onClear={clear} />
+      <Ending book={book} photos={photos} landing={!!move} onOpen={() => go("contents")} onShelf={toShelf} onLine={(line) => update((b) => ({ ...b, line }))} />
       {moving}
     </div>
   );
@@ -269,16 +275,19 @@ export function PlannerApp() {
 
 /**
  * Pick your book, then sign it. The three stand side by side and none is picked for them. Pick one and the others
- * drop away, it comes to the middle, and a label floats down on to it for their name.
+ * drop away, it comes to the middle, and a label floats down on to it for their name. Then a band, if they'd like one, for what kind of year it is.
  */
-function Pick({ onStart, onBack }: { onStart: (c: CoverId, name: string, from: Spot) => void; onBack?: () => void }) {
+function Pick({ onStart, onBack }: { onStart: (c: CoverId, name: string, line: LineId | null, from: Spot) => void; onBack?: () => void }) {
   const [cover, setCover] = useState<CoverId | null>(null);
   const [name, setName] = useState("");
+  const [banding, setBanding] = useState(false);
+  const [line, setLine] = useState<LineId | null>(null);
   const [spreading] = useState(() => !!getFan());
   const row = useRef<HTMLDivElement>(null);
   const mine = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const begin = useRef<HTMLButtonElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
   // Where each book was a moment ago: in the landing's fan, in the row, or in the middle.
   const was = useRef<Partial<Record<CoverId, Spot>> | null>(null);
   const year = bookYear();
@@ -290,6 +299,12 @@ function Pick({ onStart, onBack }: { onStart: (c: CoverId, name: string, from: S
   const change = () => {
     was.current = { [cover!]: spotOf(mine.current!.firstElementChild as HTMLElement) };
     setCover(null);
+    setBanding(false);
+  };
+  // The book moves up to make room for the lines.
+  const signed = () => {
+    was.current = { [cover!]: spotOf(mine.current!.firstElementChild as HTMLElement) };
+    setBanding(true);
   };
 
   useLayoutEffect(() => {
@@ -311,7 +326,8 @@ function Pick({ onStart, onBack }: { onStart: (c: CoverId, name: string, from: S
     });
     Promise.all(moves.map((m) => m.finished)).then(() => setFan(null)).catch(() => {});
     return () => moves.forEach((m) => m.cancel());
-  }, [cover]);
+  }, [cover, banding]);
+  useEffect(() => { if (banding) { title.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); } }, [banding]);
 
   // Ready to write as the label lands. On a phone that would throw the keyboard over it, so they tap it themselves.
   useEffect(() => {
@@ -324,8 +340,8 @@ function Pick({ onStart, onBack }: { onStart: (c: CoverId, name: string, from: S
   return (
     <div className="pl">
       <TopBar onHome={onBack} />
-      <main className="pl-choose" data-spreading={spreading || undefined} id="main">
-        <h1 key={cover ? "sign" : "pick"} className="serif">{cover ? "Make it yours" : "Pick your book"}</h1>
+      <main className="pl-choose" data-spreading={spreading || undefined} data-banding={banding || undefined} id="main">
+        <h1 key={banding ? "band" : cover ? "sign" : "pick"} ref={title} tabIndex={-1} className="serif">{banding ? "What kind of year is it?" : cover ? "Make it yours" : "Pick your book"}</h1>
         {!picked ? (
           <div ref={row} className="pl-picks">
             {COVERS.map((c) => (
@@ -337,11 +353,11 @@ function Pick({ onStart, onBack }: { onStart: (c: CoverId, name: string, from: S
         ) : (
           <>
             <div className="pl-stage">
-              {COVERS.filter((c) => c.id !== cover).map((c) => (
+              {!banding && COVERS.filter((c) => c.id !== cover).map((c) => (
                 <div key={c.id} className="pl-fallen" data-book={c.id} data-falling="true"><Cover cover={c.id} year={year} width="fluid" className="pl-pickcover" /></div>
               ))}
               <div ref={mine} className="pl-mine" data-book={picked.id}>
-                <Cover cover={picked.id} year={year} width="fluid" className="pl-pickcover" sign={
+                <Cover cover={picked.id} year={year} line={line} width="fluid" className="pl-pickcover" sign={
                   <input
                     ref={field} className="pl-signature" style={{ fontSize: tagSize(name || "Your name") }} value={name} maxLength={40}
                     aria-label="Your name, for the cover" placeholder="Your name" autoComplete="given-name" autoCapitalize="words" spellCheck={false} enterKeyHint="done"
@@ -351,10 +367,12 @@ function Pick({ onStart, onBack }: { onStart: (c: CoverId, name: string, from: S
                 } />
               </div>
             </div>
+            {banding && <Lines line={line} onPick={setLine} label="A line for the band round your book" />}
             <div className="pl-sign">
-              <button ref={begin} type="button" className="pl-btn pl-btn--main" onClick={() => onStart(picked.id, name, spotOf(mine.current!))}>Begin My {year}</button>
+              {/* The second press of a double click never begins the book before they've seen the lines. */}
+              <button ref={begin} type="button" className="pl-btn pl-btn--main" onClick={(e) => { if (!banding) signed(); else if (e.detail < 2) onStart(picked.id, name, line, spotOf(mine.current!)); }}>{banding ? `Begin My ${year}` : "Next"}</button>
               <button type="button" className="pl-btn pl-btn--ghost" onClick={change}>Change book</button>
-              <p className="pl-hint">The cover is yours for the year once you begin.</p>
+              <p className="pl-hint">{banding ? "Or leave it plain. You can change it at the end." : "The cover is yours for the year once you begin."}</p>
             </div>
           </>
         )}
@@ -374,6 +392,7 @@ function Shelf({ books, onOpen, onNew, onChange }: { books: Book[]; onOpen: (b: 
   const [confirm, setConfirm] = useState<string | null>(null);
   const mine = thisYears(books);
   const year = bookYear(new Date());
+  const keep = async (b: Book) => { if ((await keepFile(await spareCopy(b))) === "kept") track({ name: "planner_output", params: { output: "book_file" } }); };
   return (
     <div className="pl">
       <TopBar />
@@ -383,16 +402,19 @@ function Shelf({ books, onOpen, onNew, onChange }: { books: Book[]; onOpen: (b: 
           {books.map((b) => (
             <div key={b.id} style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-start" }}>
               <button type="button" onClick={() => onOpen(b)} style={{ all: "unset", cursor: "pointer" }} aria-label={`Open ${b.title}${b.name ? `, ${b.name}` : ""}`}>
-                <Cover cover={b.cover} year={b.year} name={b.name} width={120} />
+                <Cover cover={b.cover} year={b.year} name={b.name} line={b.line} width={120} />
               </button>
-              <span style={{ fontSize: 12.5, color: "var(--text-2)" }}>{b.sealedAt ? `Sealed ${longDate(b.sealedAt)}` : `${chaptersWritten(b)} of 6 chapters`}</span>
+              <span style={{ fontSize: 12.5, color: "var(--text-2)" }}>{b.sealedAt ? `Sealed ${longDate(b.sealedAt)}` : `${chaptersWritten(b)} of 7 parts`}</span>
               {confirm === b.id ? (
                 <span style={{ display: "flex", gap: 10, fontSize: 12 }}>
                   <button type="button" className="pl-link pl-link--light" onClick={async () => { await deleteBook(b); onChange(books.filter((x) => x.id !== b.id)); setConfirm(null); }}>Delete for good</button>
                   <button type="button" className="pl-link" style={{ color: "var(--text-3)" }} onClick={() => setConfirm(null)}>Keep it</button>
                 </span>
               ) : (
-                <button type="button" className="pl-link" style={{ color: "var(--text-3)", fontWeight: 400, fontSize: 12 }} onClick={() => setConfirm(b.id)}>Delete</button>
+                <span style={{ display: "flex", gap: 14 }}>
+                  <button type="button" className="pl-link pl-link--light" style={{ minHeight: 44, fontWeight: 400, fontSize: 12 }} aria-label={`Download ${b.title}`} onClick={() => keep(b)}>Download</button>
+                  <button type="button" className="pl-link" style={{ minHeight: 44, color: "var(--text-3)", fontWeight: 400, fontSize: 12 }} aria-label={`Delete ${b.title}`} onClick={() => setConfirm(b.id)}>Delete</button>
+                </span>
               )}
             </div>
           ))}
@@ -408,21 +430,19 @@ function Shelf({ books, onOpen, onNew, onChange }: { books: Book[]; onOpen: (b: 
         </div>
         {mine && <p className="pl-hint">There’s one book for each year. {mine.sealedAt ? `${mine.title} is sealed and kept here.` : `${mine.title} is still being written.`}</p>}
         <label className="pl-btn pl-btn--ghost pl-btn--small" style={{ alignSelf: "flex-start" }}>
-          Open a book file
+          Open a saved book
           <input type="file" accept=".json,application/json" className="pl-sr" onChange={async (e) => {
             const f = e.target.files?.[0];
             if (!f) return;
-            try {
-              const peek = JSON.parse(await f.text());
-              const incoming = peek?.book;
-              const same = books.find((x) => x.year === incoming?.year && x.id !== incoming?.id);
-              if (same) { setErr(`You already have ${same.title}. There’s one book for each year.`); return; }
-              const b = await importBook(f); onChange([b, ...books.filter((x) => x.id !== b.id)]); setErr(""); }
-            catch { setErr("That file isn’t an Arbor book."); }
+            const got = await openFile(f);
+            e.target.value = "";
+            if ("says" in got) return setErr(got.says);
+            onChange([got.book, ...books.filter((x) => x.id !== got.book.id)]);
+            setErr("");
           }} />
         </label>
         {err && <p className="pl-hint" role="alert">{err}</p>}
-        <p className="pl-hint">Clearing your browser’s data clears your shelf too. Download a book file from a finished book to keep a copy.</p>
+        <p className="pl-hint">Clearing your browser’s data clears your shelf too. A book you’ve downloaded can be opened here again, in any browser.</p>
       </main>
     </div>
   );

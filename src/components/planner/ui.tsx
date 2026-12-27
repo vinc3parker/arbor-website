@@ -14,6 +14,8 @@ export interface BookCtx {
   update: (fn: (b: Book) => Book) => void;
   photos: Record<string, string>;
   addPhoto: (file: File) => Promise<string>;
+  /** From a slip: carry on at another place, turning the page if that's where it is. */
+  turnTo?: (k: string) => void;
 }
 
 export const Ctx = createContext<BookCtx | null>(null);
@@ -163,6 +165,32 @@ export function useObjectUrls(ids: string[], load: (id: string) => Promise<Blob 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   return urls;
+}
+
+/** An iPhone or iPad. There a download opens over the planner, so things are kept from the share sheet, which can save them. */
+export const onApplePhone = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent));
+
+/** Hand them a file to keep. "again" means the phone wants another press first, because making it took a while. */
+export async function keepFile(file: File): Promise<"kept" | "closed" | "again"> {
+  // The share sheet can only put dates in a folder. Opened as a link, they go to the calendar. Whether they press Add All there, we can't see.
+  if (onApplePhone() && file.type === "text/calendar") {
+    const url = URL.createObjectURL(file);
+    window.location.assign(url);
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    return "closed";
+  }
+  if (onApplePhone() && navigator.canShare?.({ files: [file] })) return shareFile(file);
+  download(file, file.name);
+  return "kept";
+}
+
+export async function shareFile(file: File): Promise<"kept" | "closed" | "again"> {
+  try {
+    await navigator.share({ files: [file] });
+    return "kept";
+  } catch (e) {
+    return (e as Error).name === "NotAllowedError" ? "again" : "closed";
+  }
 }
 
 export function download(blob: Blob, name: string) {
