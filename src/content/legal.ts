@@ -135,7 +135,7 @@ export const PRIVACY_POLICY: LegalDoc = {
     {
       heading: "9. Who helps us provide Arbor",
       body: [
-        "We use service providers to run Arbor, and share only the information they need for their role. These currently include Supabase for account authentication and databases; Railway for Arbor Core hosting; Anthropic for AI responses you request; Stripe for website membership payments; RevenueCat for memberships bought through the App Store or Google Play; Vercel for hosting our website and counting its visits and speed; Pixabay for the photo search in Arbor Planner; Google Analytics for counting website visits, only if you say yes; and Apple and Google for app distribution, platform services and in-app payments. An app may also connect to an outside service when you choose to enable that feature; the app will explain this at the point of connection.",
+        "We use service providers to run Arbor, and share only the information they need for their role. These currently include Supabase for account authentication and databases; Railway for Arbor Core hosting; Anthropic for AI responses you request; Stripe for website membership payments; RevenueCat for memberships bought through the App Store or Google Play; Vercel for hosting our website and counting its visits and speed; Resend for sending the emails you ask for when Arbor apps open; Pixabay for the photo search in Arbor Planner; Google Analytics for counting website visits, only if you say yes; and Apple and Google for app distribution, platform services and in-app payments. An app may also connect to an outside service when you choose to enable that feature; the app will explain this at the point of connection.",
       ],
     },
     {
