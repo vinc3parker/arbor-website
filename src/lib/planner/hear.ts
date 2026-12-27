@@ -1,7 +1,8 @@
 import type { AppId } from "@/lib/brand";
 
-// Leaving an email at the end, to hear when an app opens (docs/arbor-year.md §5.8). It's the only thing the planner ever
-// sends to Arbor, and it carries the address and where it was left: nothing from the book.
+// Leaving an email at the end, to hear when an app opens (docs/arbor-year.md §5.8). It carries the
+// address and where it was left: nothing from the book. The only other thing the planner sends to Arbor is a step's name
+// for the daily totals (count.ts), which is about nobody.
 
 /** How the waitlist knows it came from here, and which app they were told about. "planner" when no app had a day. */
 export const hearSource = (next: AppId | undefined): string => (next ? `planner:${next}` : "planner");

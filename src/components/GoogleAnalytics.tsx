@@ -74,7 +74,9 @@ function AskPanel({ answered }: { answered: "yes" | "no" | null }) {
       </h2>
       <p className="mt-1 type-caption text-fg-2">
         Google Analytics shows us which pages people use, so we can make this
-        site clearer. It uses cookies and stays off unless you say yes.{" "}
+        site clearer. It uses cookies and stays off unless you say yes. “No
+        thanks” also leaves you out of Arbor Planner’s own daily totals, which
+        don’t use cookies.{" "}
         <Link href="/privacy" className="underline underline-offset-4 transition hover:text-fg">
           Privacy
         </Link>

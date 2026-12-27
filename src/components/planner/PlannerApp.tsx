@@ -7,6 +7,7 @@ import {
 import { CHAPTER_BY_ID, COVERS } from "@/lib/planner/content";
 import { LAST_PAGE, carryOn, pageFrom, withMark } from "@/lib/planner/places";
 import { track } from "@/lib/planner/analytics";
+import { count, partStep } from "@/lib/planner/count";
 import { deleteBook, getPhoto, listBooks, openFile, photoIds, putBook, putPhoto, shrink } from "@/lib/planner/store";
 import type { LineId } from "@/lib/planner/lines";
 import { Cover, tagSize } from "./Cover";
@@ -207,6 +208,7 @@ export function PlannerApp() {
     setBook(b);
     putBook(b).catch(() => setSaved("error"));
     track({ name: "planner_start", params: { resumed: false } });
+    count("started");
     if (!calm()) setMove({ id: 0, kind: "open", from: { ...from, height: from.width * 1.42 } });
     setScreen("contents");
     writeUrl(b.id, "contents", true);
@@ -214,6 +216,8 @@ export function PlannerApp() {
   };
 
   const finish = (ch: ChapterId) => {
+    // Finished again, or changed after the book was sealed, isn't another part finished.
+    if (!latest.current?.dry[ch]) count(partStep(ch));
     update((b) => dryChapter(withMark(b, CHAPTER_BY_ID[ch].pages[1]), ch));
     track({ name: "planner_chapter", params: { chapter: ch } });
     setTimeout(flush, 0);
@@ -222,6 +226,7 @@ export function PlannerApp() {
     else go(canSeal(latest.current!) ? `p${LAST_PAGE}` : "contents");
   };
   const sealIt = () => {
+    if (!latest.current?.sealedAt) count("finished");
     update((b) => seal(b));
     track({ name: "planner_sealed" });
     setTimeout(flush, 0);

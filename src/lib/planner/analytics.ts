@@ -2,6 +2,7 @@
 
 import { sendGAEvent } from "@next/third-parties/google";
 import { visitChoice } from "@/lib/visit-count";
+import { count, keptStep } from "./count";
 
 // Arbor Planner's GA4 events (docs/arbor-year.md §11.5): where someone got to
 // and what they tapped. Never any of their writing: every parameter is one of
@@ -17,6 +18,8 @@ type PlannerEvent =
   | { name: "planner_output"; params: { output: Output } };
 
 export function track(e: PlannerEvent): void {
+  // Arbor's own count takes what they kept from here. The other steps it counts once a book, where they happen.
+  if (e.name === "planner_output") count(keptStep(e.params.output));
   // Only once they've said yes to being counted.
   if (visitChoice() !== "yes") return;
   try {
