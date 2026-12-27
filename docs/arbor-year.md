@@ -904,7 +904,10 @@ their apps learn, clearing the book, leaving the hard parts out of a print, and 
 
 ### 9.3 What never leaves
 - **Analytics** never carries writing, names, dates, photos, values, goals, the year's name or
-  the constellation. Only which step was reached and which button was tapped.
+  the constellation. Only which step was reached and which button was tapped. Google Analytics counts only people who
+  said yes. **Arbor's own daily totals** (`src/lib/planner/count.ts`, 27 Dec, Vince) count everyone except people who said
+  no: opened, begun, each part, finished, and what was saved or shared. No cookies, nothing kept in the browser, and
+  nothing about who. They show in Arbor Admin, on the Planner page.
 - **Library photo search** sends only the tile's search words, from our server, never anything
   else they wrote. It's Pixabay (terms of 20 October 2026, read 27 Dec): a copy can be kept in the book, and photos
   arranged with others and with words can be shared, used as a lock screen and printed, with no credit. What isn't allowed is
@@ -1168,6 +1171,8 @@ Stages are read from `src/content/apps.ts` / `roadmap.ts` at build time, never h
   - app "Tell me" taps.
 
   Never any content.
+- **Arbor's own totals:** `src/lib/planner/count.ts` sends a step's name to `/year/count`, which passes it to Core
+  (arbor-core's `docs/planner-counts.md`). A new step goes in both.
 
 ---
 

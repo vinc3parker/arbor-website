@@ -8,7 +8,7 @@
  * This file is a mirror of that canonical source. When the wording changes
  * there, update it here too (and bump CONSENT_VERSIONS.arbor_core in Arbor Core
  * to the new effective date so users re-accept). Keep the two in step.
- * Current version / effective date: Privacy Policy December 27, 2026; Terms
+ * Current version / effective date: Privacy Policy December 28, 2026; Terms
  * December 2, 2026 (arbor_core follows the later of the two).
  * ────────────────────────────────────────────────────────────────────────────
  *
@@ -55,7 +55,7 @@ export const LEGAL_META = {
   /**
    * Arbor-wide account and privacy notice revision.
    */
-  privacyEffectiveDate: "December 27, 2026",
+  privacyEffectiveDate: "December 28, 2026",
   governingLaw: "England and Wales",
   homeCountry: "the United Kingdom",
 } as const;
@@ -95,6 +95,7 @@ export const PRIVACY_POLICY: LegalDoc = {
         "The things you can make from your book (the printable book and PDFs, the lock screen, the calendar file, the book file and the pictures to share) are made in your browser and are not sent to us. The pictures to share can include what you’ve put in your book: one shows its cover with your name on it and the line you chose for your year, and the others show your constellation and values, your vision board and its photos, or your three goals for the year. You see each picture before you share it, and nothing is shared unless you choose to. Once you do, the app or person you send it to has it.",
         "When your book is finished, you can leave an email address to hear when Arbor apps open. It’s your choice, and the planner works the same without it. We keep the address with a note that it came from the planner, and use it only for those emails. Nothing from your book goes with it. You can stop the emails or ask us to delete your address at any time.",
         "If you say yes to Google Analytics on our website, we count which steps of the planner people reach, which chapters they finish and which of these things they make, so we can see where the planner could be clearer. Those counts never include anything you wrote.",
+        "We also keep our own count of how far people get in the planner: how many times its first page is opened, how many books are begun, how many people finish each part and the whole book, and how often something from a book is saved or shared. We keep only a total for each day, with nothing about you, your device or your book. This count does not use cookies. If you choose “No thanks” when we ask to count your visits, you are left out of it.",
         "Saving your plan to an Arbor account is not available yet. Before it is, we will update this section, and nothing will be saved to an account unless you choose it.",
       ],
     },
@@ -143,7 +144,7 @@ export const PRIVACY_POLICY: LegalDoc = {
       body: [
         "We do not sell your personal information or use it to target advertising. We do not use third-party advertising or cross-company tracking.",
         "On our website, we ask whether we can use Google Analytics to see which pages and steps people use. It sets cookies and sends information about your visit to Google. It stays off unless you say yes, and you can change your answer at any time under “Cookie choices” at the foot of our pages. We don’t use it on the pages an app opens to sign you in, and we keep Google’s advertising features switched off.",
-        "We also use Vercel to count visits and measure how quickly pages load. It does not use cookies. If we introduce another materially different use, we will update this policy and provide any additional notice or choice required.",
+        "We also use Vercel to count visits and measure how quickly pages load. It does not use cookies. Arbor Planner has its own daily totals too, explained in section 3. If we introduce another materially different use, we will update this policy and provide any additional notice or choice required.",
       ],
     },
     {

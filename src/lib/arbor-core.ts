@@ -78,6 +78,18 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   return handle<T>(res);
 }
 
+/** One more for a step of the planner, in today's total. Nothing about who. */
+export async function countPlannerStep(step: string): Promise<void> {
+  const res = await fetch(`${ARBOR_CORE_URL}/api/planner-counts`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ step }),
+    cache: "no-store",
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!res.ok) throw new ArborCoreError("COUNT_FAILED", `Core answered ${res.status}`, res.status);
+}
+
 /** GET against Core with the user's access token as a Bearer credential. */
 async function authedGet<T>(path: string, accessToken: string): Promise<T> {
   let res: Response;

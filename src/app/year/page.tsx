@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CountLook } from "@/components/planner/CountLook";
 import { CoverFan } from "@/components/planner/CoverFan";
 import { OpenElsewhere } from "@/components/planner/FirstScreen";
 import { TestReset } from "@/components/planner/TestReset";
@@ -43,6 +44,7 @@ export default function YearLanding() {
         <CoverFan year={year} className="pl-landing-books" />
       </main>
       <OpenElsewhere />
+      <CountLook />
     </div>
   );
 }
