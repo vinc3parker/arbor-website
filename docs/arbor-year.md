@@ -885,8 +885,10 @@ their apps learn, clearing the book, leaving the hard parts out of a print, and 
 - **Analytics** never carries writing, names, dates, photos, values, goals, the year's name or
   the constellation. Only which step was reached and which button was tapped.
 - **Library photo search** sends only the tile's search words, from our server, never anything
-  else they wrote. It's Pixabay (26 Dec): the terms allow a copy kept in the book, with attribution
-  asked for beside the search only. Printing at home isn't named in them `[check]`.
+  else they wrote. It's Pixabay (terms of 20 October 2026, read 27 Dec): a copy can be kept in the book, and photos
+  arranged with others and with words can be shared, used as a lock screen and printed, with no credit. What isn't allowed is
+  selling or passing on a photo as it is, even cropped or recoloured. The one ask is that people see the photos are from
+  Pixabay whenever results show, so it says so in the search box.
 - **Who's in your corner, "Ask someone"**: Arbor never contacts anyone. Anything sent goes from
   their own phone, in their own words.
 - **What their apps learn** is short lines in their own words, each with a switch, chosen after the book is
@@ -918,7 +920,8 @@ runs, and `privacyEffectiveDate` hasn't been bumped. Both are for whoever owns l
 Print-on-demand copies sent to people who pay need, at order time:
 - explicit consent;
 - the printer named as a processor in the privacy policy;
-- the printer deleting files after printing.
+- the printer deleting files after printing;
+- Pixabay's terms read again: a photo with a logo or brand in it can't go on something that's sold.
 
 ---
 
@@ -1173,7 +1176,7 @@ taking priority. The design is now much bigger than the quiz:
 - [x] Analytics events: `planner_start`, `planner_step`, `planner_chapter`, `planner_sealed`, `planner_output`. Never any content.
 - [x] Phones first, and three columns at 1100px and wider (section 3.1); focus rings; reduced motion
 - [x] Privacy policy section rewritten for the Planner (20 Dec, `src/content/legal.ts` §3; website only, so no consent bump)
-- [ ] The photo library's terms checked (the evidence list in §10.4 isn't used, 27 Dec; Safari storage is done, 23 Dec)
+- [x] The photo library's terms checked (27 Dec, §9.3; the evidence list in §10.4 isn't used, 27 Dec; Safari storage is done, 23 Dec)
 - [x] An AA contrast pass (27 Dec: the 40 pages, the main screens and each kind of writing slip, laptop and phone)
 - [ ] A test on a real phone
 - [ ] Across your life: the person sets the dots ("How much does each part matter to you?"); the build still shows the suggestion only
@@ -1248,7 +1251,7 @@ page. They are the tested save contract with Core, to be reshaped when the accou
 4. **Constellations**: whether to add more than 22. (The matching rules are written: section 7.)
 5. **Their name on the cover**: where it's asked for (proposed: on the lock screen).
 6. **The year's name in the ring share**: an optional toggle to include it, not designed.
-7. **Which photo library.** Pixabay (26 Dec, §5.4). Left to check: printing at home.
+7. ~~**Which photo library.**~~ Pixabay (26 Dec, §5.4). Terms read 27 Dec (§9.3): sharing, a lock screen and printing at home are fine.
 8. **Palettes** that follow the cover, for Rings, Daylight and Leaves.
 9. **Page 24's spare space**: print the "70% of the way" answer there?
 10. **The account store**: how saving works is decided (Vince, 23 Dec, section 9.2). Still to do: approve the Core

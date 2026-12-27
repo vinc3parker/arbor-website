@@ -120,6 +120,8 @@ export function FindSlip({ g }: { g: number }) {
         <form className="pl-findbox" role="search" onSubmit={(e) => { e.preventDefault(); look(q); (document.activeElement as HTMLElement | null)?.blur(); }}>
           <svg viewBox="0 0 17 17" aria-hidden="true"><circle cx="7.2" cy="7.2" r="5.2" /><path d="M11.2 11.2l4 4" /></svg>
           <input type="search" aria-label="Search for photos" placeholder="Search for photos" value={q} maxLength={MOST_LETTERS} enterKeyHint="search" autoComplete="off" onChange={(e) => setQ(e.target.value)} />
+          {/* Pixabay asks that people see where the photos are from whenever they're shown, so it stays by the results on a phone too. */}
+          <a href={FROM.url} target="_blank" rel="noopener noreferrer">from {FROM.name}</a>
         </form>
       )}
       {(off || offers.length > 0) && (
@@ -158,8 +160,7 @@ export function FindSlip({ g }: { g: number }) {
       </div>
       {off && <OwnWords onAdd={words} />}
       {said && <p className="pl-slipnote" role="alert">{SAID[said]}</p>}
-      {!off && <p className="pl-slipnote">Copy a picture from Pinterest or anywhere else and paste it here. The search is <a href={FROM.url} target="_blank" rel="noopener noreferrer">{FROM.name}’s</a>.</p>}
-      {off && !said && <p className="pl-slipnote">Copy a picture from Pinterest or anywhere else and paste it here.</p>}
+      {!(off && said) && <p className="pl-slipnote">Copy a picture from Pinterest or anywhere else and paste it here.</p>}
     </div>
   );
 }

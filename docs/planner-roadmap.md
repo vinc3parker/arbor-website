@@ -4,10 +4,10 @@ What's open on the Arbor Planner (`/year`). Finished work lives in git history a
 
 ## Now
 - **Try saving and sharing on real phones.** Built 27 Dec and tried in Chrome and the iPhone Simulator. Still to try by hand, on an iPhone and an Android phone: a link opened inside Instagram and TikTok (does "Open this in Safari first" show, and are its steps right?), whether Instagram is in the share sheet for a picture, and what Save does if they carry on inside the app. `added: 2026-12-27` `needed-before: Planner launch`
-- **The photo library's terms, for a board that's shared.** The board can now be shared and used as a lock screen, with Pixabay pictures in it. Check that's allowed as it is, or needs a credit. The same goes for printing the book at home (open question 7). `added: 2026-12-27` `needed-before: Planner launch`
 - **The privacy policy in Thrive and Arbor Core.** The website's policy is dated 27 December, for the planner's changes: shared pictures can have their words in them, and the photo search goes to Pixabay. If it goes live on a later day, move the date in every copy. Thrive holds the main copy and needs the same wording and date. Everyone is to be asked to accept again, once, through arbor-core pull request 117, which merges after a Thrive release has the new text (Vince, 27 Dec). `added: 2026-12-27` `needed-before: Planner launch`
 
 ## Next
+- **Pixabay's limit, if the planner gets busy.** The key allows 100 requests a minute for everyone together, and one new search can use three. Searches made before in the last day don't count. Past the limit, the search says it isn't answering and offers the other ways to add a photo. Watch for it after launch, and ask Pixabay for more if it happens. `added: 2026-12-27`
 - **Ask the browser to keep the draft.** `navigator.storage.persist()` as they begin. Firefox shows a question for it, so leave it out there. A copy is already offered after Part I. `added: 2026-12-27`
 - **The board as a print.** A4 or A3, from the spec. `added: 2026-12-27`
 - **Somewhere to write in March, September and December.** The last page says to open the book again and see where they said they'd be, but the sealed book only lets them cross out. A few lines for each season would give them a reason to come back. `added: 2026-12-27`

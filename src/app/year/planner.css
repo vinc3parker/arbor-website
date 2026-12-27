@@ -699,7 +699,10 @@ button.pl-card { cursor: pointer; }
 .pl-boardtools .pl-chip:focus-visible, .pl-boardtools label.pl-chip:focus-within { outline: 2px solid var(--rust); outline-offset: 2px; }
 .pl-find { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .pl-findbox { display: flex; align-items: center; gap: 9px; padding: 0 12px; border: 1px solid rgba(60, 45, 30, 0.35); border-radius: 10px; background: #fff; }
-.pl-findbox:focus-within { outline: 2px solid var(--rust); outline-offset: 1px; }
+.pl-findbox:has(input:focus-visible) { outline: 2px solid var(--rust); outline-offset: 1px; }
+.pl-findbox a { flex: none; padding: 12px 0; color: var(--ink-3); font-size: 13px; white-space: nowrap; text-decoration: none; }
+.pl-findbox a:hover { text-decoration: underline; }
+.pl .pl-findbox a:focus-visible { outline-color: var(--rust); outline-offset: -4px; }
 .pl-findbox svg { flex: none; width: 17px; height: 17px; fill: none; stroke: var(--ink-3); stroke-width: 1.6; stroke-linecap: round; }
 .pl .pl-findbox input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; outline: none; background: none; color: var(--ink); font: 400 16px var(--font-poppins), Poppins, system-ui, sans-serif; }
 .pl-findtries { display: flex; gap: 7px; overflow-x: auto; margin: 0 -18px; padding: 3px 18px; scrollbar-width: none; }
