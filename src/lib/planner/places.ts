@@ -139,9 +139,9 @@ export const PLACES: Place[] = [
   ...[0, 1, 2].flatMap((i): Place[] => [
     { k: i ? `pick.${i}` : "three", page: 30, label: i ? `the ${nth[i]}` : "choose my three", must: "choose", exists: i ? (b) => goals(b).length === i : undefined, later: i === 2, empty: (b) => goals(b).length <= i },
     { k: `dec.${i}`, page: 30, label: i ? `the ${nth[i]}` : "by December", must: "write", exists: (b) => i < goals(b).length, empty: none(stopPath(i, "dec")) },
-    { k: `mine.${i}`, page: 30, label: "why this year", name: (b) => `why ${b.year}`, exists: (b) => i < goals(b).length, empty: cells("c6.plan", i, "why", "start") },
+    { k: `mine.${i}`, page: 30, label: "why I’m ready", exists: (b) => i < goals(b).length, empty: cells("c6.plan", i, "why", "start") },
   ]),
-  { k: "leave.0", page: 31, label: "what goes", empty: (b) => !leaving(b)[0]?.t },
+  { k: "leave.0", page: 31, label: "what I’m leaving", empty: (b) => !leaving(b)[0]?.t },
   // It was two at most until the evening of 26 December. A second one is kept where there is one.
   { k: "leave.1", page: 31, label: "one more", exists: (b) => !!leaving(b)[1]?.t, empty: () => false },
   finish("c6", 31),

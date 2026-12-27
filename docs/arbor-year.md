@@ -34,7 +34,7 @@ what carries over.
 
 **In their hands**
 - **The book, My 2027.** 40 A5 pages, as a PDF to keep or print. It's the hero of the product.
-- **A sheet for the fridge**: their three non-negotiables, and each one's week.
+- **A sheet for the fridge**: the three that happen, and each one's week.
 - **The board**, a 3×3 grid of ordinary days, as a book page, a print (A4/A3) and a phone lock screen.
 - **Their dates in their own calendar:** first steps, the seasons, and
   the birthdays and dates they added.
@@ -573,17 +573,23 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 >    and 21, with the rest of the map behind "Something else from my map" (it's open already if they pictured fewer than three). Each
 >    has a highlighter run through it as they choose it. "Two is enough" is as good an answer
 >    as a third.
-> 2. **Make it the size of a year.** "It's December 2027. What's true of this now?", with "Something you could tick on 31 December."
+> 2. **Make it the size of a year.** "It's December 2027, and this has happened. How can you tell?", with "Something you could tick off on 31 December."
 >    Next waits for this line, the only place in the book that does. "Choose another" goes back. So "Still
 >    surfing at sixty" becomes "I've surfed every month". It's the question Working back used to open on, moved, not a new one.
-> 3. **2027 is the year because…**, and **the month it starts in**: twelve months with what's already in each, their dates and
+> 3. **I'm ready because…**, and **the month it starts in**: twelve months with what's already in each, their dates and
 >    which of the other two starts then. The page only says "Starts in April".
 >
 > **Non-negotiables (26 Dec, Vince).** "My three for 2027 · First, the one I'd keep if I could only keep one" wasn't clear, and "Why this
 > year, and not next?" was "the wrong vibe": this part builds confidence that this is the year, so it never offers "maybe not". The page
 > is now "My three non-negotiables for 2027 · Whatever else the year brings, these happen." The slip asks "What makes 2027 the year for this
 > one?" under "On page 7 you were proud of this" (a different one for each goal), because having done hard things is a better
-> reason to believe it than being asked for a reason. The fridge sheet uses the same name.
+> reason to believe it than being asked for a reason.
+>
+> **These three happen (27 Dec, Vince).** "Non-negotiable" suits a rule nobody breaks, and these are things that happen. The page is now
+> "In 2027, these three happen · Whatever else the year brings.", the same words as the picture they can share, and the fridge sheet uses
+> them too. Once Part VI is finished it says two, or "this happens", for someone who stopped there. "2027 is the year because" is now
+> "I'm ready because", which is about them and not the year, and the slip asks "What makes you ready for this one?" under the same line
+> from page 7. They choose with "What has to happen in 2027?".
 >
 > **What it's for.** The four things they value most (page 23) stay in sight while they choose, in their colours from the board, with
 > each choice under the one it's for. Where only one of the four fits that part of the map it goes there by itself; otherwise the
@@ -599,7 +605,7 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 
 > **Part VI, what goes (26 Dec, Vince; pared back that night).** Page 31, and the end of the part.
 >
-> - **Leave in 2026.** One thing, about their three: "What has to go, to make room for these?", with the three and their months above it, and
+> - **Leave in 2026.** One thing, about their three: "What are you leaving in 2026, to make room for these?", with the three and their months above it, and
 >   what wore them down on page 8 to choose from, or their own. It was two at most, and three before that. An older book that has
 >   a second keeps it. It's crossed out on the page as they choose it.
 > - **What did it give you?** The question that makes this more than a resolution. People keep doing it because it does
@@ -725,8 +731,8 @@ with two more pages of notes to keep the count.
 | 23 | (none yet) | **Part V, My board:** what a vision board is, and the four things I value most in a good life. After the values they ringed, 29 things to choose from (27 Dec, Vince: more options), each one something you could take a photo of |
 | 24–25 | (none yet) | The board, a collage across both pages, a quarter for each of the four; the five-year line; "Part V written" |
 | 26–29 | (none yet) | **Part VI, This year:** what the year already holds, three months to a page, with a mark on each day that's taken |
-| 30 | (none yet) | My three non-negotiables for 2027: what's true of each by December, why 2027 is the year, and the month it starts in |
-| 31 | (none yet) | Leave in 2026, "Part VI written" |
+| 30 | (none yet) | In 2027, these three happen: how they'll know by December, why they're ready, and the month it starts in |
+| 31 | (none yet) | What I'm leaving in 2026, "Part VI written" |
 | 32–33 | (none yet) | **Part VII, Working back:** the three paths, from December back to the first step |
 | 34 | (none yet) | An ordinary week in 2027: the three, and a piece of that Tuesday in 2031 |
 | 35 | (none yet) | On a bad week: the small version, who I'll tell, what I know about myself; my dates into my calendar, "Part VII written" |

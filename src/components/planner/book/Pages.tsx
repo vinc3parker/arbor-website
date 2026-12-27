@@ -3,7 +3,7 @@ import { canSeal, current, isDry, list, longDate, rows, str, type Book, type Cha
 import { AREAS5, ASKS, CHAPTERS, DAYS, FELT, LITTLE_PARTS, LIVING_Q, NOW, VALUE_ROWS, SCENE, THEN, WEEKDAY, type SceneId, type ThenId } from "@/lib/planner/content";
 import {
   areaOf, cameBefore, knownBefore, MONTH_NAMES, MONTH_SHORT, capital, dateTitle, goals, heldDays, heldIn, leaving, listedBefore, livedBefore, moreOf, months, pastYear,
-  remembered, startsAt, startsIn, stopPath, stops, things, values, type Stop,
+  remembered, startsAt, startsIn, stopPath, stops, things, values, type Stop, theyHappen, roomForThem,
 } from "@/lib/planner/derive";
 import { waits } from "@/lib/planner/places";
 import { HUE, four, fourLike, tileSize } from "@/lib/planner/board";
@@ -128,7 +128,7 @@ function P2({ b }: { b: Book }) {
     "Everything I hope for, across my whole life",
     `My life in ${b.year + 4} · my perfect normal day · a letter from my future self`,
     "The four things I value most · my board",
-    `What it already holds · my three non-negotiables · what I’m leaving in ${b.year - 1}`,
+    `What it already holds · the three that happen · what I’m leaving in ${b.year - 1}`,
     "Back from December · an ordinary week · when it gets hard",
   ];
   return (
@@ -820,7 +820,7 @@ function Lit({ children }: { children: string }) {
   return <span key={children} className="pl-lit" data-fresh={children !== was || undefined}>{children}</span>;
 }
 
-/** One of the three: what it is, what's true of it by December, why this is the year for it and when it starts. The next one to choose is lit, not every empty one. */
+/** One of the three: what it is, what's true of it by December, why they're ready for it and when it starts. The next one to choose is lit, not every empty one. */
 function OneOfThree({ b, i }: { b: Book; i: number }) {
   const { narrow } = useContext(PageCtx);
   const g = goals(b)[i];
@@ -840,13 +840,13 @@ function OneOfThree({ b, i }: { b: Book; i: number }) {
   );
   const dec = (
     <>
-      <Asked q={`By December ${b.year}`}>{g && (value ? <><span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 2, background: TILE[HUE[g.four!]][0], boxShadow: "0 0 0 1px rgba(60,45,30,.2)" }} />{value}</> : areaOf(g))}</Asked>
+      <Asked q="By December">{g && (value ? <><span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 2, background: TILE[HUE[g.four!]][0], boxShadow: "0 0 0 1px rgba(60,45,30,.2)" }} />{value}</> : areaOf(g))}</Asked>
       <Put b={b} path={stopPath(i, "dec")} />
     </>
   );
   const why = (
     <>
-      <Asked q={`${b.year} is the year because`}>{m >= 0 && `Starts in ${(narrow ? MONTH_SHORT : MONTH_NAMES)[m]}`}</Asked>
+      <Asked q="I’m ready because">{m >= 0 && `Starts in ${(narrow ? MONTH_SHORT : MONTH_NAMES)[m]}`}</Asked>
       <Put b={b} path={`c6.plan.${i}.why`} />
     </>
   );
@@ -857,8 +857,8 @@ function OneOfThree({ b, i }: { b: Book; i: number }) {
   return (
     <div style={style}>
       <Spot k={pick(i)} label={`${g.title}: change it`}>{title}</Spot>
-      <Spot k={`dec.${i}`} label={`${g.title}: by December ${b.year}`} style={under}>{dec}</Spot>
-      <Spot k={`mine.${i}`} label={`${g.title}: why ${b.year} is the year, and when it starts`} style={under}>{why}</Spot>
+      <Spot k={`dec.${i}`} label={`${g.title}: by December`} style={under}>{dec}</Spot>
+      <Spot k={`mine.${i}`} label={`${g.title}: why I’m ready, and when it starts`} style={under}>{why}</Spot>
     </div>
   );
 }
@@ -867,7 +867,7 @@ function OneOfThree({ b, i }: { b: Book; i: number }) {
 function ThreePage({ b }: { b: Book }) {
   return (
     <Page b={b} n={30} part="Part VI · This year" gap={0}>
-      <Head title={`My three non-negotiables for ${b.year}`} style={{ marginTop: 8 }}>Whatever else the year brings, these happen.</Head>
+      <Head title={theyHappen(b)} style={{ marginTop: 8 }}>Whatever else the year brings.</Head>
       {[0, 1, 2].map((i) => <OneOfThree key={i} b={b} i={i} />)}
     </Page>
   );
@@ -1006,7 +1006,7 @@ function LeftBehind({ b, i }: { b: Book; i: number }) {
           {!narrow && <svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true" key={t} className={was === t ? undefined : "pl-inked"} style={{ position: "absolute", left: -4, top: 0, width: "calc(100% + 8px)", height: "100%", overflow: "visible" }}><path d="M0 14C18 11 34 15.5 52 12.5C70 10 84 14 100 11.5" fill="none" stroke="#8a4f1c" strokeWidth={1.7} strokeLinecap="round" vectorEffect="non-scaling-stroke" /></svg>}
         </span>}
       </div>
-      {([["gave", "What it gave me"], ["instead", "So instead, I’ll"]] as const).map(([k, q]) => <div key={k} style={{ marginTop: 18 }}><div style={{ ...ask, fontSize: 16 }}>{q}</div><Put b={b} path={`c6.leave.${i}.${k}`} /></div>)}
+      {([["gave", "What I got from it"], ["instead", "So instead, I’ll"]] as const).map(([k, q]) => <div key={k} style={{ marginTop: 18 }}><div style={{ ...ask, fontSize: 16 }}>{q}</div><Put b={b} path={`c6.leave.${i}.${k}`} /></div>)}
     </Spot>
   );
 }
@@ -1015,7 +1015,7 @@ function LeftBehind({ b, i }: { b: Book; i: number }) {
 function LeavePage({ b }: { b: Book }) {
   return (
     <Page b={b} n={31} part="Part VI · This year" gap={0}>
-      <Head title={`Leave in ${b.year - 1}`} style={{ marginTop: 8 }}>One thing, to make room for my three.</Head>
+      <Head title={`What I’m leaving in ${b.year - 1}`} style={{ marginTop: 8 }}>One thing, to make room for {roomForThem(b)}.</Head>
       <LeftBehind b={b} i={0} />
       {leaving(b)[1]?.t && <LeftBehind b={b} i={1} />}
       <Written b={b} ch="c6" />
@@ -1082,7 +1082,7 @@ function BadWeek({ b }: { b: Book }) {
 function Fridge({ b }: { b: Book }) {
   return (
     <Page b={b} n={0} noHead gap={14} pad="52px 56px 40px 60px">
-      <div style={{ fontSize: 25, lineHeight: "32px" }}>My three non-negotiables for {b.year}</div>
+      <div style={{ fontSize: 25, lineHeight: "32px" }}>{theyHappen(b)}</div>
       {[0, 1, 2].map((i) => (
         <div key={i} style={i ? { ...rule, paddingTop: 10 } : undefined}>
           <div style={{ display: "flex" }}><GoalLine b={b} i={i} size={21} /></div>
