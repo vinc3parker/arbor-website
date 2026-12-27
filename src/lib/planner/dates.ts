@@ -1,6 +1,6 @@
 import { current, list, type Book } from "./book.ts";
 import { DAYS } from "./content.ts";
-import { MONTH_NAMES, MONTH_SHORT, dateTitle, goals, held, milestones, startsIn, stopPath } from "./derive.ts";
+import { MONTH_NAMES, MONTH_SHORT, dateTitle, firstTime, goals, held, milestones, startsIn, stopPath } from "./derive.ts";
 
 // Their dates, as a calendar file made in the browser (docs/arbor-year.md §8).
 // Event ids are fixed per book and date, so adding the file again updates
@@ -17,6 +17,9 @@ function sundayBefore(y: number, m: number, d: number): Date {
   x.setDate(x.getDate() - x.getDay());
   return x;
 }
+
+/** Today and the six days after it. */
+export const weekAhead = (now: Date = new Date()): string[] => Array.from({ length: 7 }, (_, i) => ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() + i)));
 
 /** Season check-ins: the Sunday on or before the 21st of March, September and December. */
 export function seasonDates(year: number): string[] {
@@ -49,7 +52,9 @@ export function plannerDates(b: Book, now: Date = new Date()): PlannerDate[] {
     const step = current(b, stopPath(i, "first")).trim();
     if (step) out.push({ key: `step-${i}`, date: firstDay(b, i, now), title: step, kind: "step" });
   });
-  seasonDates(b.year).forEach((d, i) => out.push({ key: `season-${i}`, date: d, title: `Open ${b.title} again`, kind: "season", notes: milestones(b, i) }));
+  const { day, what } = firstTime(b);
+  if (day && what) out.push({ key: "first-time", date: day, title: what, kind: "step" });
+  seasonDates(b.year).forEach((d, i) => out.push({ key: `season-${i}`, date: d, title: `Open ${b.title} again`, kind: "season", notes: [...milestones(b, i), ...(!i && what ? [`How did the first time go? There’s a line for it on page 31: “${what}”`] : [])] }));
   held(b).forEach((d, i) => { if (d.label.trim()) out.push({ key: `date-${i}`, date: d.date, ...(d.to && { to: d.to }), title: dateTitle(d), kind: "date" }); });
   return out.sort((a, b2) => a.date.localeCompare(b2.date));
 }

@@ -120,8 +120,27 @@ export function withoutHardParts(b: Book): Book {
   return { ...b, answers, crossings };
 }
 /** What they're leaving behind: what it is, what it gave them, and what will do that instead. The first can be blank and the second not. */
-export type Leaving = { t: string; gave?: string; instead?: string };
+export type Leaving = { t: string; /** For a habit, what sets it off: that stays, and only what they do about it goes. */ when?: string; gave?: string; instead?: string };
 export const leaving = (b: Book): Leaving[] => rows<Leaving>(b, "c6.leave").slice(0, 2).map((l) => ({ ...l, t: l?.t ?? "" }));
+
+/** Something they tend to do, and what sets it off, each put so it carries on a sentence: "When …, I …". */
+export type Habit = { when: string; does: string };
+export const habitSays = (h: Habit): string => `When ${h.when}, I ${h.does}`;
+/** Books from before 28 December have one open line for what they notice on page 13. Ones with it written keep it. */
+export const noticedBefore = (b: Book): boolean => !!current(b, "c2.self.notice").trim();
+/** The habit they noticed on page 13. An older book's line is one too, if it was put that way. */
+export function habit(b: Book): Habit | undefined {
+  const old = /^when\s+([^.!?\n]+?),\s*I\s+([^.!?\n]+)[.!]?$/i.exec(current(b, "c2.self.notice").trim());
+  const [when, does] = (old ? [old[1], old[2]] : noticedBefore(b) ? ["", ""] : [current(b, "c2.tend.when"), current(b, "c2.tend.do")]).map((t) => t.trim().replace(/[\s,;:.…]+$/, ""));
+  const small = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+  const h = {
+    when: when.replace(/^when\s+/i, "").replace(/^(someone|something|things|people|everyone|nobody|there|my|the|an?|it|he|she|they|we|you|work)\b.*/i, small),
+    does: small(does.replace(/^(I\s+)?(tend to\s+)?/i, "")),
+  };
+  return h.when && h.does ? h : undefined;
+}
+/** The first time they'll do something else instead: a day in the week after they wrote it, and one small thing. */
+export const firstTime = (b: Book): { day: string; what: string } => ({ day: str(b, "c6.first.day"), what: current(b, "c6.first.what").trim() });
 
 /** The last word of the year the book is for: the year behind it. */
 export const pastYear = (b: Book) => b.year - 1;

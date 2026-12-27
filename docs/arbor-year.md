@@ -612,6 +612,19 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 >   something for them, so **"So instead, you'll…"** comes straight after, with one hint: something that gives you the same, and
 >   costs you less.
 >
+> **A habit to notice, leave, and do differently once (27 Dec, Vince).** Asked for as "notice it, and give me space to act on it". It's
+> called a habit and never a flaw, it's in their own words, and nothing in the book guesses it for them.
+>
+> - **Page 13, notice it.** "Side by side, I notice" is now two short lines: "When …, I tend to …". What kept them from more of what they
+>   value (page 12) is shown above it. It can be a good thing. A book with the old open line written keeps that line and its question.
+> - **Page 31, leave it.** It's offered first among what they could leave, and never chosen for them. Only what they do is crossed out:
+>   "When I'm not certain, I ~~wait until I am~~". What sets it off will still happen. An older book's line counts if it's put as "When …, I …".
+> - **Page 31, the first time.** A day in the next week and one small thing, which goes in the calendar file. It can be left blank. A book
+>   with two things to leave has no room for it.
+> - **How it went.** The one line that never dries, even in a sealed book, because it hasn't happened yet. The March event in the calendar file points to it.
+>
+> Answers: `c2.tend.when`, `c2.tend.do`; `c6.leave[0].when` (what sets it off, only for a habit); `c6.first.day`, `.what`, `.how`.
+
 > **"2027 is for" is gone (Vince).** It was a third way of saying the year after the three and what goes, so it went from this page,
 > the fridge sheet, the last page and what the apps get. What page 10 says the year taught them now comes back above "What has to go?".
 > A line written in an older book is kept with it, and shown nowhere.
@@ -720,7 +733,7 @@ blank pages, just inside its back cover (`lib/planner/booklet.ts`). What was wri
 | 10 | `Page07` | What 2026 taught me (two things); the year ring with their three moments beside it; "Part I written" |
 | 11 | `Page08` | **Part II opens:** "Right now, I am…", the ranked values |
 | 12 | `Page09` | The one I want more of: a value, when I lived it most, and what more of it looks like |
-| 13 | (none yet) | How I see myself: something I judge myself for beside something I handled well, and what I notice |
+| 13 | (none yet) | How I see myself: something I judge myself for beside something I handled well, and what I tend to do |
 | 14 | (none yet) | How others see me: what they come to me for; someone who knows me well, what they'd thank me for and tease me about, what they don't know, and what they said when I asked |
 | 15 | `Page10` | When I've left the room: what I'd want said, when I last gave them a reason to, and one thing I'd do differently |
 | 16 | (none yet) | A page of night sky, the same in every book until Part II is finished. Then what they value comes out as stars, and moves into the figure they choose |

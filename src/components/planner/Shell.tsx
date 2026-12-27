@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { Book } from "@/lib/planner/book";
 import { CHAPTERS } from "@/lib/planner/content";
 import { LENGTHS, written } from "@/lib/planner/places";
@@ -16,16 +17,16 @@ function Pills({ book }: { book: Book }) {
   );
 }
 
-/** The bar over every screen: whose it is, and that it's kept. */
-export function TopBar({ book, note, onHome }: { book?: Book; note?: string; onHome?: () => void }) {
+/** The bar over every screen: the way back to the website, whose book it is, and that it's kept. `onLeave` saves the last of what they wrote. */
+export function TopBar({ book, note, onLeave }: { book?: Book; note?: string; onLeave?: () => void }) {
   return (
     <header className="pl-top pl-noprint">
-      <button type="button" onClick={onHome} className="pl-brand" style={{ all: "unset", cursor: "pointer", display: "flex", alignItems: "center", gap: 9 }} aria-label="Arbor Planner: your contents">
+      <Link href="/" onClick={onLeave} className="pl-brand" aria-label="Arbor home">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={LOGO} alt="" style={{ width: 20 }} />
-        <span style={{ fontSize: 14, fontWeight: 500 }}>Arbor</span>
-        <em className="serif" style={{ fontSize: 15, color: "#cdb898" }}>{book ? book.title : "Planner"}</em>
-      </button>
+        <img src={LOGO} alt="" />
+        <span>Arbor</span>
+        <em>{book ? book.title : "Planner"}</em>
+      </Link>
       {book && <Pills book={book} />}
       {note && <span className="pl-topnote">{note}</span>}
       <TestReset />

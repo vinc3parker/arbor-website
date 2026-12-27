@@ -150,6 +150,7 @@ export function chapterOf(path: string): ChapterId | null {
 }
 
 export function isDry(book: Book, path: string): boolean {
+  if (path === "c6.first.how") return false; // it hasn't happened yet when they write the rest, so this one line stays open, even in a sealed book
   const c = path === "c2.others.said" ? undefined : chapterOf(path); // someone else's answer can come after the part is finished
   return !!(c && book.dry[c]) || !!book.sealedAt;
 }
