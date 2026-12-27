@@ -27,15 +27,13 @@ In Resend they're all on one list, "Hear when Arbor apps open", with where they 
 - **Stopped:** every email has a "Stop these emails" link. Resend marks that person as unsubscribed and leaves them out from then on. Leaving their address again doesn't undo it.
 - **Asked to be deleted:** delete them in Resend (Contacts) and in Supabase (`waitlist`). Resend stores its data in the United States.
 
-## Setting it up, once
+## How it's set up
 
-Vince does these, since they need his accounts.
-
-1. Make a free account at [resend.com](https://resend.com). Don't add a card.
-2. Under Domains, add `arborapps.co` and choose Ireland. Press the button that sets it up with Vercel, or copy the records it shows into Vercel's DNS. Leave open and click tracking off.
-3. In Vercel's DNS, add one more record: type `TXT`, name `_dmarc`, value `v=DMARC1; p=none;`. It helps the email reach inboxes.
-4. Under API Keys, make one with full access. Make a file called `.env.resend` in this repo's main folder holding one line, `RESEND_API_KEY=` and then the key. Git ignores that file. Never paste the key into a chat.
-5. In Resend's settings, set the words of the page people see when they stop: "Stop these emails?" and "You won't hear from us when Arbor apps open."
+- **The account** is Vince's own at [resend.com](https://resend.com), on the free plan. Checked 27 December 2026: 0 of 1,000 people, no emails to a list ever sent.
+- **The address** is `hello@mail.arborapps.co`. `mail.arborapps.co` was already verified there, in Ireland, with its records in Vercel. Leave open and click tracking off.
+- **The key** is in `.env.resend` in this repo's main folder, which Git ignores: one line, `RESEND_API_KEY=` and the key, with full access. Never paste it into a chat.
+- **The page people see when they stop** has its words in Resend, under Settings, Unsubscribe page.
+- **Lists:** the free plan allows three. This uses two, one of them for tests.
 
 The script also reads the waitlist, using the Supabase address and key already in arbor-core's `.env` on Vince's Mac.
 

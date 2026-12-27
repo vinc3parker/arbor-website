@@ -1,8 +1,9 @@
 // The words of the "it's open" emails, one per app, and how they're laid out.
 // Brand guide 10.5: from Arbor, one job, one button, reads well as plain text, a way out in every footer.
 
-export const FROM = "Arbor <hello@arborapps.co>";
-/** arborapps.co has no inbox, so replies go to the address the website already gives for contact. */
+/** mail.arborapps.co is the address set up in Resend. */
+export const FROM = "Arbor <hello@mail.arborapps.co>";
+/** It has no inbox, so replies go to the address the website already gives for contact. */
 export const REPLY_TO = "vinc3.parker@gmail.com";
 /** Resend swaps this for each person's own stop link. */
 export const STOP = "{{{RESEND_UNSUBSCRIBE_URL}}}";
