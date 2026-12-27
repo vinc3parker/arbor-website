@@ -5,7 +5,8 @@ import { Footer } from "@/components/Footer";
 import { createClient } from "@/lib/supabase-server";
 import { ArborCoreError, createCheckout, fetchEntitlement } from "@/lib/arbor-core";
 import { isRegisteredApp, sanitizeState } from "@/lib/app-auth";
-import { PLANS, canStartCheckout, isStoreSource } from "@/lib/subscription";
+import { PLANS, canPayEarly, canStartCheckout, isStoreSource } from "@/lib/subscription";
+import { membershipOpen } from "@/content/roadmap";
 import { EmbeddedCheckoutForm } from "./EmbeddedCheckoutForm";
 import { redeemCodeAction } from "../actions";
 
@@ -67,13 +68,17 @@ export default async function CheckoutPage({
   // A store member manages it in the store and must never reach Stripe. A
   // trial or timed code may add payment before it ends. Core applies the same
   // rule at POST /api/billing/checkout. (redirect outside try/catch.)
-  let refusal: "store" | "active" | null = null;
+  let refusal: "store" | "active" | "waiting" | null = null;
+  let open = membershipOpen(app !== undefined);
   try {
     const view = await fetchEntitlement(token);
+    open ||= canPayEarly(view);
     if (!canStartCheckout(view)) refusal = isStoreSource(view.source) ? "store" : "active";
   } catch {
     // ignore — Core refuses at checkout if this read was wrong
   }
+  // Nobody pays before there's an app to use. An access code still works.
+  if (!open && method === "card") refusal ??= "waiting";
   if (refusal) {
     redirect(`/subscription${query({ billing: refusal, app, state })}`);
   }
@@ -120,12 +125,12 @@ export default async function CheckoutPage({
       <section className="page-shell page-shell-narrow">
         <h1 className="ui-title">Join Arbor</h1>
         <p className="mt-3 text-fg-2">
-          One membership opens the full guide in every Arbor app. Pay by card,
-          or use a code if you have one.
+          One membership opens the full guide in every Arbor app.{" "}
+          {open ? "Pay by card, or use a code if you have one." : "You can pay by card once Aevo is out."}
         </p>
 
         {/* Pay or use a code */}
-        <nav aria-label="How to subscribe" className="mt-8 flex gap-1 rounded-2xl bg-surface p-1">
+        {open && <nav aria-label="How to subscribe" className="mt-8 flex gap-1 rounded-2xl bg-surface p-1">
           <Link
             href={`/subscription/checkout${query({ app, state })}`}
             aria-current={method === "card" ? "page" : undefined}
@@ -140,7 +145,7 @@ export default async function CheckoutPage({
           >
             Use a code
           </Link>
-        </nav>
+        </nav>}
 
         {method === "card" ? (
           <>
@@ -182,7 +187,7 @@ export default async function CheckoutPage({
             <p className="mt-2 text-fg-2">
               {promo
                 ? "Use BETA for full tester access. No card is required and nothing renews automatically."
-                : "If you’ve been given an Arbor code, enter it here instead of paying."}
+                : "If you’ve been given an Arbor code, enter it here."}
             </p>
             <form action={redeemCodeAction} className="mt-6 flex flex-col gap-3 sm:flex-row">
               {app && <input type="hidden" name="app" value={app} />}

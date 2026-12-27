@@ -82,6 +82,14 @@ export const STORES = {
   },
 } as const;
 
+/**
+ * Who can still pay while membership waits for the first app (membershipOpen):
+ * someone with a trial or an access code, now or before, who has an app to use
+ * it with, and a member putting a failed payment right.
+ */
+export const canPayEarly = (view: { source: string | null; entitlement: { status: string } } | null): boolean =>
+  view != null && (view.source === "trial" || view.source === "comp" || view.entitlement.status === "past_due");
+
 export function isStoreSource(
   source: string | null | undefined
 ): source is "app_store" | "play_store" {

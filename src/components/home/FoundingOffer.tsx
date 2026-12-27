@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FOUNDING_PLACES, PLANS } from "@/lib/subscription";
+import { membershipOpen } from "@/content/roadmap";
 import { useOpenPlan } from "@/lib/use-open-plan";
 import styles from "./HomeLanding.module.css";
 
@@ -26,7 +27,7 @@ export function FoundingOffer() {
         <div className={styles.offerPrice}>
           <p><strong>{plan.price}</strong> a month</p>
           <Link href="/subscription" className="ui-primary">See membership</Link>
-          <p className={styles.offerNote}>An Arbor account is free, with a limited version of every app.</p>
+          <p className={styles.offerNote}>{membershipOpen(false) ? "" : "Membership opens with Aevo. "}An Arbor account is free, with a limited version of every app.</p>
         </div>
       </div>
     </section>

@@ -4,6 +4,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { createClient } from "@/lib/supabase-server";
 import {
+  canPayEarly,
   FAR_FUTURE,
   FOUNDING_PLACES,
   FREE_TIER,
@@ -21,12 +22,12 @@ import { fetchEntitlement, fetchOffer } from "@/lib/arbor-core";
 import { isRegisteredApp, sanitizeState } from "@/lib/app-auth";
 import { APP_ORDER } from "@/lib/brand";
 import { apps } from "@/content/apps";
-import { plannedFor, trialOpen } from "@/content/roadmap";
+import { membershipOpen, plannedFor } from "@/content/roadmap";
 import { getPageSocialMetadata } from "@/lib/seo";
 import { startTrialAction } from "./actions";
 
 const title = "Arbor membership | Start free, join when you're ready";
-const description = `Every Arbor account is free, with a limited version of the apps. Membership opens the full guide in every Arbor app, from £11.99 a month, with ${trialOpen(false) ? "a 14-day free trial and " : ""}100 founding places.`;
+const description = `Every Arbor account is free, with a limited version of the apps. Membership opens the full guide in every Arbor app, from £11.99 a month, with ${membershipOpen(false) ? "a 14-day free trial and " : ""}100 founding places.`;
 
 export const metadata = {
   title,
@@ -191,11 +192,14 @@ export default async function SubscriptionPage({
   // ask for payment rather than treat the person as a brand-new account.
   const testerPaymentDue = source === "comp" && entStatus === "past_due";
   const isMember = entitled || isStoreMember;
-  const mayCheckout = view ? canStartCheckout(view) : true;
 
   const sp = (await searchParams) ?? {};
   const rawApp = first(sp.app);
   const app = rawApp && isRegisteredApp(rawApp) ? rawApp : null;
+  const joinOpen = membershipOpen(app !== null || canPayEarly(view));
+  // Neither the trial nor membership can be used before there's an app.
+  const waiting = !isMember && !joinOpen;
+  const mayCheckout = joinOpen && (view ? canStartCheckout(view) : true);
   const state = sanitizeState(first(sp.state));
   const returnSuffix = appSuffix(app, state);
   const checkoutHref = `/subscription/checkout${returnSuffix}`;
@@ -308,14 +312,16 @@ export default async function SubscriptionPage({
               : `Join for ${price.price} a month`}
       </Link>
     );
+  } else if (waiting) {
+    membershipAction = (
+      <p className="flex min-h-11 items-center justify-center type-label text-fg-2">Opens with Aevo</p>
+    );
   } else {
     membershipAction = null;
   }
 
   // The trial is offered once per account, to anyone who isn't a member.
-  const trialDue = !isMember && !testerPaymentDue && !trialUsed;
-  const offerTrial = trialDue && trialOpen(app !== null);
-  const trialWaits = trialDue && !offerTrial;
+  const offerTrial = !isMember && !testerPaymentDue && !trialUsed && membershipOpen(app !== null);
   const aevoDay = plannedFor("aevo");
   const trialReady = Boolean(user) && offerTrial && sp.trial === "ready";
 
@@ -373,6 +379,8 @@ export default async function SubscriptionPage({
   const notice =
     sp.billing === "active"
       ? { kind: "ok", text: "You’re already a member. Thank you for being here." }
+      : sp.billing === "waiting"
+        ? { kind: "ok", text: "Membership isn’t open yet, so nothing has been charged. It opens with Aevo." }
       : sp.billing === "store" || sp.billing === "STORE_MANAGED" || sp.billing === "STORE_MEMBER"
         ? {
             kind: "ok",
@@ -397,7 +405,7 @@ export default async function SubscriptionPage({
       <Navbar />
 
       <section className="page-shell">
-        <h1 className="ui-title">Start free. Join when you’re ready.</h1>
+        <h1 className="ui-title">Start free. {waiting ? "Join when Aevo is out." : "Join when you’re ready."}</h1>
         <p className="mt-3 max-w-2xl text-lg text-fg-2">
           Every Arbor account is free, with a limited version of the apps. Membership opens
           the full guide in every Arbor app.
@@ -438,16 +446,16 @@ export default async function SubscriptionPage({
           </div>
         )}
 
-        {trialWaits && (
+        {waiting && (
           <div
             id="trial"
             className="mt-8 flex scroll-mt-32 flex-col gap-5 rounded-3xl border border-line bg-raised p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7"
           >
             <div>
-              <h2 className="text-[1.375rem] font-semibold">The free trial opens with Aevo</h2>
+              <h2 className="text-[1.375rem] font-semibold">Membership opens with Aevo</h2>
               <p className="mt-1 text-fg-2">
-                {aevoDay ? `Aevo is planned for ${aevoDay}. ` : ""}Once it’s out, you can try the full guide
-                free for {TRIAL.days} days, with no card.
+                {aevoDay ? `Aevo is planned for ${aevoDay}. ` : ""}Once it’s out, you can{" "}
+                {trialUsed ? "" : `try the full guide free for ${TRIAL.days} days with no card, or `}join for {price.price} a month.
               </p>
             </div>
             <Link href="/early-access" className="ui-primary w-full shrink-0 sm:w-auto">
