@@ -9,6 +9,7 @@ What's open on the Arbor Planner (`/year`). Finished work lives in git history a
 
 ## Next
 - **Pixabay's limit, if the planner gets busy.** The key allows 100 requests a minute for everyone together, and one new search can use three. Searches made before in the last day don't count. Past the limit, the search says it isn't answering and offers the other ways to add a photo. Watch for it after launch, and ask Pixabay for more if it happens. `added: 2026-12-27`
+- **A reminder to save before leaving.** Vince asked for it on 27 December; it's sketched, not built. When someone presses the Arbor logo with something written since their last copy, ask "Save a copy before you go?", with "Leave without one" and "Save a copy". Then say how to get the book back: "Open a saved book" on the first screen. Nothing shows when there's nothing new to lose. `added: 2026-12-27`
 - **Ask the browser to keep the draft.** `navigator.storage.persist()` as they begin. Firefox shows a question for it, so leave it out there. A copy is already offered after Part I. `added: 2026-12-27`
 - **The board as a print.** A4 or A3, from the spec. `added: 2026-12-27`
 - **Somewhere to write in March, September and December.** The last page says to open the book again and see where they said they'd be, but the sealed book only lets them cross out. A few lines for each season would give them a reason to come back. `added: 2026-12-27`
