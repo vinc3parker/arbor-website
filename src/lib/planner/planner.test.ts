@@ -5,10 +5,10 @@ import { CHAPTERS, COVER_NAMES, COVERS, GOOD_LIFE, MAP, THEN } from "./content.t
 import { LETTERS, MOST_HOPES, MOST_OFF, branches, choices, kept, layMap, linePath, pictured, putBranches, roomFor, type Hope } from "./map.ts";
 import { bookletSides } from "./booklet.ts";
 import { coverArt, daylight } from "./covers.ts";
-import { icsFile, nextWeekday, shortDay, plannerDates, seasonDates, seasonMonths } from "./dates.ts";
+import { icsFile, nextWeekday, shortDay, plannerDates, seasonDates, seasonMonths, weekAhead } from "./dates.ts";
 import { BOARD, addPieces, barest, behind, card, changePiece, cropTo, four, fourLeft, fourLike, frameFor, goesWith, goodLife, movePiece, name, pieces, removePiece, sizeTo, slideIn, tileSize, uncrop, unname, type Piece, isFor, leftOut } from "./board.ts";
 import { foundIn, isTheirs, searchUrl, searches } from "./find.ts";
-import { couldStart, ofThatDay, waiting, held, leaving, areaOf, milestones, strengths, aboutMe, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, dateTitle, markOf, onDay, peopleNamed, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, startsAt, stopPath, stops, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts, theyHappen, roomForThem } from "./derive.ts";
+import { couldStart, ofThatDay, waiting, held, leaving, areaOf, milestones, strengths, aboutMe, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, dateTitle, markOf, onDay, peopleNamed, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, startsAt, stopPath, stops, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts, theyHappen, roomForThem, habit, habitSays, noticedBefore } from "./derive.ts";
 import { CONSTELLATIONS, inMyVoice } from "./constellations.ts";
 import { isHeic } from "./heic.ts";
 import { inApp, ownBrowser } from "./inApp.ts";
@@ -1159,4 +1159,40 @@ test("a book keeps its line, one it doesn't know is taken off, and an older book
   const { line, ...older } = b;
   assert.ok(line);
   assert.equal(normalise(older as Book).line, null);
+});
+
+test("a habit noticed on page 13 can be left on page 31, in anyone's words, and an older line still counts", () => {
+  const tend = (when: string, does: string) => habit(book({ "c2.tend.when": when, "c2.tend.do": does }));
+  assert.equal(habitSays(tend("I’m not certain", "wait until I am")!), "When I’m not certain, I wait until I am");
+  assert.equal(habitSays(tend("When Someone offers to help,", "I tend to say we’re fine.")!), "When someone offers to help, I say we’re fine");
+  assert.equal(habitSays(tend("Hannah goes quiet", "Check on her")!), "When Hannah goes quiet, I check on her");
+  assert.deepEqual([tend("I’m tired", ""), tend("", "go quiet"), habit(book())], [undefined, undefined, undefined]);
+
+  const old = (t: string) => habit(book({ "c2.self.notice": t }));
+  assert.deepEqual(old("When I’m not certain, I wait"), { when: "I’m not certain", does: "wait" });
+  assert.equal(old("Both times I wanted someone to see me. One of them worked"), undefined);
+  assert.deepEqual([noticedBefore(book({ "c2.self.notice": "I need sleep" })), noticedBefore(book({ "c2.tend.when": "I’m tired" }))], [true, false]);
+});
+
+test("the first time is offered once something's going, and nothing waits for it", () => {
+  const on = (b: Book) => PLACES.filter((p) => p.page === 31 && (!p.exists || p.exists(b))).map((p) => p.k);
+  const one = book({ "c6.leave": [{ t: "wait until I am", when: "I’m not certain", instead: "go" }] });
+  assert.deepEqual(on(book()), ["leave.0", "finish.c6"]);
+  assert.deepEqual(on(one), ["leave.0", "begin", "went", "finish.c6"]);
+  assert.deepEqual(on(book({ "c6.leave": [{ t: "late nights" }, { t: "one more episode" }] })), ["leave.0", "leave.1", "finish.c6"]);
+  assert.equal(placeAfter(one, placeAt("leave.0", [31])!)!.k, "begin");
+  assert.equal(placeAfter(one, placeAt("begin", [31])!)!.k, "finish.c6");
+  assert.notEqual(emptyOn({ ...one, dry: { c1: "x", c2: "x", c3: "x", c4: "x", c5: "x" } }, [31])?.k, "begin");
+});
+
+test("the first time goes in the calendar, and how it went can be written in a sealed book", () => {
+  assert.deepEqual(weekAhead(new Date(2026, 11, 29)), ["2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04"]);
+  const b = book({ "c6.first.day": "2026-12-30", "c6.first.what": "Send Dan the price" });
+  const [first, march, autumn] = plannerDates(b, DEC);
+  assert.deepEqual([first.key, first.date, first.title], ["first-time", "2026-12-30", "Send Dan the price"]);
+  assert.match(march.notes!.join(), /page 31: “Send Dan the price”/);
+  assert.deepEqual(autumn.notes, []);
+  assert.ok(!plannerDates(book({ "c6.first.day": "2026-12-30" }), DEC).some((d) => d.key === "first-time"));
+  const done = seal(b);
+  assert.deepEqual([isDry(done, "c6.first.what"), isDry(done, "c6.first.how"), isDry(done, "c6.leave")], [true, false, true]);
 });

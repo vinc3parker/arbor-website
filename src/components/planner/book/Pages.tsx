@@ -1,10 +1,8 @@
 import { Fragment, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { canSeal, current, isDry, list, longDate, rows, str, type Book, type ChapterId } from "@/lib/planner/book";
 import { AREAS5, ASKS, CHAPTERS, DAYS, FELT, LITTLE_PARTS, LIVING_Q, NOW, VALUE_ROWS, SCENE, THEN, WEEKDAY, type SceneId, type ThenId } from "@/lib/planner/content";
-import {
-  areaOf, cameBefore, knownBefore, MONTH_NAMES, MONTH_SHORT, capital, dateTitle, goals, heldDays, heldIn, leaving, listedBefore, livedBefore, moreOf, months, pastYear,
-  remembered, startsAt, startsIn, stopPath, stops, things, values, type Stop, theyHappen, roomForThem,
-} from "@/lib/planner/derive";
+import { firstTime, habitSays, noticedBefore, areaOf, cameBefore, knownBefore, MONTH_NAMES, MONTH_SHORT, capital, dateTitle, goals, heldDays, heldIn, leaving, listedBefore, livedBefore, moreOf, months, pastYear,
+  remembered, startsAt, startsIn, stopPath, stops, things, values, type Stop, theyHappen, roomForThem } from "@/lib/planner/derive";
 import { waits } from "@/lib/planner/places";
 import { HUE, four, fourLike, tileSize } from "@/lib/planner/board";
 import { BoardCanvas, TILE } from "./Board";
@@ -507,7 +505,17 @@ function P13({ b }: { b: Book }) {
           {line("wellSays", "What that says about me")}
         </div>
       </Two>
-      {line("notice", "Side by side, I notice")}
+      {noticedBefore(b) ? line("notice", "Side by side, I notice") : (
+        <Spot k="self.notice" label="Side by side, I notice">
+          <div style={ask}>Side by side, I notice</div>
+          {([["when", "When"], ["do", "I tend to"]] as const).map(([k, q]) => (
+            <div key={k} style={{ display: "flex", gap: 10, marginTop: 4 }}>
+              <span style={{ flex: "none", width: 63, fontSize: 16.5, lineHeight: "26px" }}>{q}</span>
+              <div style={{ flex: 1, minWidth: 0 }}><Put b={b} path={`c2.tend.${k}`} /></div>
+            </div>
+          ))}
+        </Spot>
+      )}
     </Page>
   );
 }
@@ -993,14 +1001,16 @@ function WeekLine({ b, path, w }: { b: Book; path: string; w?: number }) {
   return <div style={{ minHeight: 27, fontSize: size, lineHeight: narrow ? "24px" : "27px", fontStyle: "italic", overflowWrap: "anywhere" }}>{old && <span style={{ textDecoration: "line-through", color: "#7a6850" }}>{old} </span>}{narrow ? now : clip(now, space)}</div>;
 }
 
-/** One thing to leave behind, crossed out as they choose it: what it gave them, and what will do that instead. */
+/** One thing to leave behind, crossed out as they choose it: what it gave them, and what will do that instead. What sets a habit off isn't crossed out, because that will still happen. */
 function LeftBehind({ b, i }: { b: Book; i: number }) {
   const { narrow } = useContext(PageCtx);
-  const t = leaving(b)[i]?.t ?? "";
+  const { t = "", when } = leaving(b)[i] ?? {};
   const [was] = useState(t);
+  const cue = when && { text: `When ${when}, I`, w: 443, size: 20 };
   return (
-    <Spot k={`leave.${i}`} label={t || "Something to leave behind"} style={{ marginTop: i ? 30 : 18 }}>
-      <div style={{ display: "flex", alignItems: "flex-end", minHeight: 46, paddingBottom: 5, borderBottom: "1.5px solid #8a4f1c", fontSize: narrow ? 24 : sized(t, { ...LEAVE, size: 28 })[0], lineHeight: 1.25, fontStyle: "italic", color: "#4d3f30" }}>
+    <Spot k={`leave.${i}`} label={(when ? habitSays({ when, does: t }) : t) || "Something to leave behind"} style={{ marginTop: i ? 30 : 18 }}>
+      {cue && <div style={{ fontSize: narrow ? 20 : sized(cue.text, cue)[0], lineHeight: "26px", overflowWrap: "anywhere" }}>When <i>{narrow ? when : clip(when, { ...cue, w: 370 })}</i>, I</div>}
+      <div style={{ display: "flex", alignItems: "flex-end", minHeight: cue ? 40 : 46, paddingBottom: 5, borderBottom: "1.5px solid #8a4f1c", fontSize: narrow ? 24 : [28, 24, 21, 18.5].find((size) => linesOf(t, LEAVE.w, size) <= 1) ?? sized(t, LEAVE)[0], lineHeight: 1.25, fontStyle: "italic", color: "#4d3f30" }}>
         {t && <span style={{ position: "relative", display: "inline-block", overflowWrap: "anywhere", textDecoration: narrow ? "line-through #8a4f1c" : undefined }}>
           {narrow ? t : clip(t, LEAVE)}
           {!narrow && <svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true" key={t} className={was === t ? undefined : "pl-inked"} style={{ position: "absolute", left: -4, top: 0, width: "calc(100% + 8px)", height: "100%", overflow: "visible" }}><path d="M0 14C18 11 34 15.5 52 12.5C70 10 84 14 100 11.5" fill="none" stroke="#8a4f1c" strokeWidth={1.7} strokeLinecap="round" vectorEffect="non-scaling-stroke" /></svg>}
@@ -1011,13 +1021,39 @@ function LeftBehind({ b, i }: { b: Book; i: number }) {
   );
 }
 
-/** Part VI ends here: what makes room for their three, then the whole year in a line. */
+/** A day torn off the calendar, or a blank one to write in by hand. */
+function Leaf({ day }: { day: string }) {
+  return (
+    <div style={{ flex: "none", alignSelf: "flex-start", width: 58, borderRadius: 7, overflow: "hidden", background: "#fffaf0", border: "1px solid rgba(60,45,30,.24)", textAlign: "center" }}>
+      <div style={{ background: "#8a4f1c", color: "#fffaf0", fontSize: 13, lineHeight: "19px", height: 19 }}>{day && MONTH_SHORT[Number(day.slice(5, 7)) - 1]}</div>
+      <div style={{ fontSize: 27, lineHeight: "38px", height: 38 }}>{day && Number(day.slice(8))}</div>
+    </div>
+  );
+}
+
+/** The first time they'll do the other thing, and how it went. That last line stays open when the rest has dried. */
+function FirstTime({ b }: { b: Book }) {
+  return (
+    <>
+      <Spot k="begin" label="The first time" style={{ marginTop: 22 }}>
+        <div style={{ fontSize: 21, lineHeight: 1.2 }}>The first time</div>
+        <div style={{ display: "flex", gap: 18, marginTop: 9 }}>
+          <Leaf day={firstTime(b).day} />
+          <div style={{ flex: 1, minWidth: 0 }}><Put b={b} path="c6.first.what" /></div>
+        </div>
+      </Spot>
+      <Spot k="went" label="How it went" pen={false} style={{ margin: "14px 0 18px" }}><Ask q="How it went"><Put b={b} path="c6.first.how" /></Ask></Spot>
+    </>
+  );
+}
+
+/** Part VI ends here: what makes room for their three, and the first time they'll do something else instead. */
 function LeavePage({ b }: { b: Book }) {
   return (
     <Page b={b} n={31} part="Part VI · This year" gap={0}>
       <Head title={`What I’m leaving in ${b.year - 1}`} style={{ marginTop: 8 }}>One thing, to make room for {roomForThem(b)}.</Head>
       <LeftBehind b={b} i={0} />
-      {leaving(b)[1]?.t && <LeftBehind b={b} i={1} />}
+      {leaving(b)[1]?.t ? <LeftBehind b={b} i={1} /> : <FirstTime b={b} />}
       <Written b={b} ch="c6" />
     </Page>
   );
@@ -1035,6 +1071,7 @@ function WeekPage({ b }: { b: Book }) {
         <div style={{ marginTop: 14, fontSize: 15.5, lineHeight: "23px", color: "#5b4a36" }}>
           {instead.map((l, i) => {
             const [t, so] = narrow ? [l.t, l.instead!] : [cut(l.t, 330, 15.5, 1), cut(l.instead!, 330, 15.5, 1)];
+            if (l.when) return <div key={i} style={{ marginTop: i ? 4 : 0, overflowWrap: "anywhere" }}>When <i style={{ color: "#1f1a14" }}>{narrow ? l.when : cut(l.when, 330, 15.5, 1)}</i>, <i style={{ color: "#1f1a14" }}>{so}</i></div>;
             return <div key={i} style={{ marginTop: i ? 4 : 0, overflowWrap: "anywhere" }}>Instead of <i style={{ color: "#1f1a14" }}>{t.replace(/[.]$/, "")}</i>, <i style={{ color: "#1f1a14" }}>{so}</i></div>;
           })}
         </div>

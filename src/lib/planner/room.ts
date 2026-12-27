@@ -173,6 +173,7 @@ const SPACES: [RegExp, Space][] = [
   [/^c2\.lived\./, { w: 214, n: 2, size: 16 }],
   [/^c2\.comeTo\./, { w: 443 }],
   [/^c2\.self\.notice$/, { w: 443, n: 3 }],
+  [/^c2\.tend\./, { w: 370, most: 42 }], // page 31 writes it large
   [/^c2\.self\./, { w: 214, n: 5, size: 16 }],
   [/^c2\.others\.who$/, { w: 230, size: 18 }],
   [/^c2\.others\.(thank|tease)$/, { w: 443, n: 2 }],
@@ -198,6 +199,8 @@ const SPACES: [RegExp, Space][] = [
   [/^c6\.honest\.\d\.smaller$/, GOAL],
   [/^c6\.leave\.\d\.t$/, LEAVE],
   [/^c6\.leave\./, { w: 443, size: 20, line: 32 }],
+  [/^c6\.first\.what$/, { w: 366, n: 2, size: 19, line: 29, most: 90 }], // it goes in their calendar
+  [/^c6\.first\.how$/, { w: 443, n: 2 }],
   [/^c6\.plan\.\d\.dec$/, { w: 407, n: 2, size: 17.5, line: 25, most: STOP.most }], // it's a stop on page 33 too
   [/^c7\.(plan\.\d\.(s0|s1)|first\.\d\.step)$/, STOP],
   [/^c7\.(plan\.\d\.week|tues)$/, WEEK],

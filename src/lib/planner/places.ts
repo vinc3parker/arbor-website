@@ -46,6 +46,9 @@ const scene = (page: number, ...ids: SceneId[]): Place[] => ids.map((id) => ({ k
 const now = (b: Book) => !listedBefore(b);
 const since = (b: Book) => !cameBefore(b);
 
+/** What they're leaving is one thing, so there's room under it for the first time. */
+const oneGoes = (b: Book) => !!leaving(b)[0]?.t && !leaving(b)[1]?.t;
+
 /** Three months to a page. */
 export const monthPage = (i: number): number => 26 + Math.floor(i / 3);
 /** One slip that's on whichever month they're looking at. */
@@ -83,7 +86,7 @@ export const PLACES: Place[] = [
   { k: "self.well", page: 13, label: "something I handled well", empty: none("c2.self.well") },
   { k: "self.wellHead", page: 13, label: "what was in my head", empty: none("c2.self.wellHead") },
   { k: "self.wellSays", page: 13, label: "what that says about me", empty: none("c2.self.wellSays") },
-  { k: "self.notice", page: 13, label: "what I notice", empty: none("c2.self.notice") },
+  { k: "self.notice", page: 13, label: "what I notice", empty: none("c2.self.notice", "c2.tend.when", "c2.tend.do") },
   { k: "come.message", page: 14, exists: cameBefore, label: "people message me", empty: none("c2.comeTo.message") },
   { k: "come.friends", page: 14, exists: cameBefore, label: "friends ask me", empty: none("c2.comeTo.friends") },
   { k: "come.work", page: 14, exists: cameBefore, label: "at work", empty: none("c2.comeTo.work") },
@@ -144,6 +147,9 @@ export const PLACES: Place[] = [
   { k: "leave.0", page: 31, label: "what I’m leaving", empty: (b) => !leaving(b)[0]?.t },
   // It was two at most until the evening of 26 December. A second one is kept where there is one.
   { k: "leave.1", page: 31, label: "one more", exists: (b) => !!leaving(b)[1]?.t, empty: () => false },
+  // The first time they do something else. Nothing waits for it, and how it went can only be written once it's happened.
+  { k: "begin", page: 31, label: "the first time", exists: oneGoes, empty: none("c6.first.day", "c6.first.what"), later: true },
+  { k: "went", page: 31, label: "how it went", exists: oneGoes, empty: none("c6.first.how"), aside: true },
   finish("c6", 31),
 
   // Part VII works back: each of the three from the December they've written to its first step, then the week they come down to, then the hard days.
