@@ -45,7 +45,7 @@ From this repo's main folder:
 node --env-file=.env.resend scripts/launch-email/run.mjs test --to you@example.com
 ```
 
-Tried for real on 27 December 2026, from `hello@mail.arborapps.co` before the address changed: it arrived, the stop link worked, and the script then refused to email that address again.
+Tried for real on 27 December 2026: it arrived, the stop link worked, and the script then refused to email that address again. A second one, from `hello@arborapps.co`, arrived too.
 
 It goes to that one address and nobody else. Then press "Stop these emails" in it, and check that the person shows as unsubscribed in Resend. To test again, subscribe them again there.
 
