@@ -12,7 +12,7 @@ import type { LineId } from "@/lib/planner/lines";
 import { Cover, tagSize } from "./Cover";
 import { Lines } from "./Lines";
 import { BookMove, placeOf, type Move } from "./BookMove";
-import { Ending } from "./Ending";
+import { Ending, type Getting } from "./Ending";
 import { OpenBook, isSpread, spreadAt } from "./OpenBook";
 import { sideInSight } from "./book/across";
 import { TopBar } from "./Shell";
@@ -62,7 +62,7 @@ function resumeAt(b: Book): Screen {
 type Drawn = "c1" | "c2";
 const DRAWN_ON: Record<Drawn, Screen> = { c1: "p3", c2: "p16" };
 
-export function PlannerApp() {
+export function PlannerApp({ getting }: { getting: Getting }) {
   const [book, setBook] = useState<Book | null>(null);
   // Coming from the landing's fan, the choice is there from the first frame.
   const [screen, setScreen] = useState<Screen>(() => (getFan() ? "pick" : "loading"));
@@ -264,7 +264,7 @@ export function PlannerApp() {
     <div className="pl">
       <a href="#main" className="pl-sr">Skip to your book</a>
       <TopBar book={book} note={savedNote} onLeave={flush} />
-      <Ending book={book} photos={photos} landing={!!move} onOpen={() => go("contents")} onShelf={toShelf} onLine={(line) => update((b) => ({ ...b, line }))} />
+      <Ending book={book} photos={photos} getting={getting} landing={!!move} onOpen={() => go("contents")} onShelf={toShelf} onLine={(line) => update((b) => ({ ...b, line }))} />
       {moving}
     </div>
   );
