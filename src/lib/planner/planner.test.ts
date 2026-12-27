@@ -11,6 +11,7 @@ import { foundIn, isTheirs, searchUrl, searches } from "./find.ts";
 import { couldStart, ofThatDay, waiting, held, leaving, areaOf, milestones, strengths, aboutMe, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, dateTitle, markOf, onDay, peopleNamed, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, startsAt, stopPath, stops, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts, theyHappen, roomForThem, habit, habitSays, noticedBefore } from "./derive.ts";
 import { CONSTELLATIONS, inMyVoice } from "./constellations.ts";
 import { isHeic } from "./heic.ts";
+import { address, hearSource } from "./hear.ts";
 import { inApp, ownBrowser } from "./inApp.ts";
 import { LINES, lineText, type LineId } from "./lines.ts";
 import { pdf } from "./pdf.ts";
@@ -1195,4 +1196,10 @@ test("the first time goes in the calendar, and how it went can be written in a s
   assert.ok(!plannerDates(book({ "c6.first.day": "2026-12-30" }), DEC).some((d) => d.key === "first-time"));
   const done = seal(b);
   assert.deepEqual([isDry(done, "c6.first.what"), isDry(done, "c6.first.how"), isDry(done, "c6.leave")], [true, false, true]);
+});
+
+test("an email left at the end says it came from the planner, and nothing else", () => {
+  assert.deepEqual([hearSource("aevo"), hearSource(undefined)], ["planner:aevo", "planner"]);
+  assert.equal(address("  sam@example.com "), "sam@example.com");
+  assert.deepEqual(["", "sam", "sam@", "sam@example", "sam smith@example.com"].map(address), [null, null, null, null, null]);
 });
