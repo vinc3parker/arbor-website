@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase-server";
 import { ArborCoreError, redeemCode, startTrial } from "@/lib/arbor-core";
 import { isRegisteredApp, sanitizeState } from "@/lib/app-auth";
+import { trialOpen } from "@/content/roadmap";
 
 // The signed-in user's Core access token, from the website's Supabase session.
 async function accessToken(): Promise<string | null> {
@@ -49,13 +50,16 @@ export async function redeemCodeAction(formData: FormData): Promise<void> {
 
 /**
  * Start the 14-day, no-card trial (one per account, from Arbor Core). Success
- * and any refusal both land back on the membership page.
+ * and any refusal both land back on the membership page. The page doesn't offer
+ * it before it opens, but one left open in a tab still could.
  */
 export async function startTrialAction(formData: FormData): Promise<void> {
   const rawApp = formData.get("app");
   const app = typeof rawApp === "string" && isRegisteredApp(rawApp) ? rawApp : null;
   const rawState = formData.get("state");
   const state = sanitizeState(typeof rawState === "string" ? rawState : undefined);
+
+  if (!trialOpen(app !== null)) redirect(`/subscription?${query({ trial_error: "NOT_OPEN", state })}`);
 
   const token = await accessToken();
   if (!token) redirect(`/login?redirect=${encodeURIComponent(`/subscription?${query({ app, state })}`)}`);
