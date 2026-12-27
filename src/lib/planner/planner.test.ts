@@ -9,7 +9,10 @@ import { icsFile, nextWeekday, shortDay, plannerDates, seasonDates, seasonMonths
 import { BOARD, addPieces, barest, behind, card, changePiece, cropTo, four, fourLeft, fourLike, frameFor, goesWith, goodLife, movePiece, name, pieces, removePiece, sizeTo, slideIn, tileSize, uncrop, unname, type Piece, isFor, leftOut } from "./board.ts";
 import { foundIn, isTheirs, searchUrl, searches } from "./find.ts";
 import { couldStart, ofThatDay, waiting, held, leaving, areaOf, milestones, strengths, aboutMe, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, dateTitle, markOf, onDay, peopleNamed, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, startsAt, stopPath, stops, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts } from "./derive.ts";
+import { CONSTELLATIONS, inMyVoice } from "./constellations.ts";
 import { isHeic } from "./heic.ts";
+import { inApp, ownBrowser } from "./inApp.ts";
+import { pdf } from "./pdf.ts";
 import { learnable } from "./learn.ts";
 import { BUBBLE, DAY, lay, beside, bubbled, clip, forDay, left, leftAt, spaceFor, spaceIn, take } from "./room.ts";
 import { COUNTRIES, countryFrom, countryOf, easter, holidays, printed, printedDays } from "./holidays.ts";
@@ -1091,4 +1094,36 @@ test("what they'll have reached by each season check-in goes into the calendar w
   const seasons = plannerDates(b, DEC).filter((d) => d.kind === "season");
   assert.deepEqual(seasons.map((d) => d.notes), [["run 5k without stopping"], ["run 8k", "eight books read"], ["I ran the Hoka 10k"]]);
   assert.match(icsFile(b, DEC), /DESCRIPTION:run 8k\\neight books read/);
+});
+
+test("the PDF says where each of its parts is, and holds the words under its pictures", async () => {
+  const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
+  const page = { width: 10, height: 14, jpeg, words: [{ t: "it’s", x: 0.1, y: 0.1, w: 0.1, h: 0.03 }, { t: "£5(ish)", x: 0.3, y: 0.1, w: 0.1, h: 0.03 }, { t: "日", x: 0.5, y: 0.1, w: 0.1, h: 0.03 }] };
+  const file = pdf([page, { ...page, words: [] }], "My 2027, Zoë’s");
+  const raw = Buffer.from(await file.arrayBuffer()).toString("latin1");
+  assert.equal(file.type, "application/pdf");
+  assert.match(raw, /\/Count 2 /);
+  assert.match(raw, /\/MediaBox \[0 0 419\.53 595\.28\]/);
+  const table = Number(raw.match(/startxref\n(\d+)/)![1]);
+  assert.equal(raw.slice(table, table + 4), "xref");
+  const offsets = [...raw.slice(table).matchAll(/^(\d{10}) 00000 n/gm)].map((m) => Number(m[1]));
+  assert.equal(offsets.length, 9);
+  offsets.forEach((o, i) => assert.ok(raw.startsWith(`${i + 1} 0 obj\n`, o), `object ${i + 1}`));
+  for (const words of ["(it\\222s )", "(\\2435\\050ish\\051 )", "(? )"]) assert.ok(raw.includes(words), words);
+});
+
+test("what their stars say about them can be said by them", () => {
+  for (const c of CONSTELLATIONS) {
+    const line = inMyVoice(c.line);
+    assert.doesNotMatch(line, /\b(you|your|yours|yourself)\b/i, c.id);
+    assert.doesNotMatch(line, /\b(to|for|with|of|by|took|needed) I\b/, c.id);
+  }
+});
+
+test("a link opened inside another app is noticed, and a real browser isn't", () => {
+  const phone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)";
+  assert.deepEqual([" Mobile/15E148 Instagram 412.0", " Mobile/15E148 musical_ly_39", " [FBAN/FBIOS;FBAV/500]"].map((x) => inApp(phone + x)), ["Instagram", "TikTok", "Facebook"]);
+  assert.equal(inApp(`${phone} Version/27.2 Mobile/15E148 Safari/604.1`), "");
+  assert.equal(inApp("Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/143.0.0.0 Mobile Safari/537.36"), "");
+  assert.deepEqual([ownBrowser(phone), ownBrowser("Linux; Android 15")], ["Safari", "Chrome"]);
 });

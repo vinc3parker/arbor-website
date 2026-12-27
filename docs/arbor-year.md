@@ -39,7 +39,7 @@ what carries over.
 - **Their dates in their own calendar:** first steps, the seasons, and
   the birthdays and dates they added.
 - **Optional:** their three goals carried into Arbor, and a "tell me" for the matching apps.
-- **A share** that says they did it and shows none of their writing.
+- **A picture to share**: their book, their stars, their board or their three. They see it, words and all, before it goes anywhere.
 
 ---
 
@@ -96,10 +96,10 @@ textures or wax-letter imagery in the app.
   sunrise on midnight blue with a ray for every week, as long as that week's days are in London; it was
   a row of bars for a few hours, but that read as a chart, not a picture) and **Leaves** (one
   stem on clay, a leaf for each month in its season's colours). They're worked out in
-  `src/lib/planner/covers.ts`, so the page and the share card draw the same book. They're made like a book, too (22 Dec, Vince): woven
+  `src/lib/planner/covers.ts`, so the page and the pictures draw the same book. They're made like a book, too (22 Dec, Vince): woven
   cloth, a groove by the spine, pages at the edge and one light from the top left, with Rings and
   Daylight pressed into the cloth and Leaves laid on as cut paper. "My 2027" is
-  set on the cover itself, and their name is on a paper label stuck to it, everywhere the book is shown but the share card; Arbor's name is written "Arbor", never in capitals.
+  set on the cover itself, and their name is on a paper label stuck to it, everywhere the book is shown; Arbor's name is written "Arbor", never in capitals.
   Covers are a yearly release, and a marketing moment ("the 2028 books are out"). The first 2027
   set (Contour, Tide, Marmalade, Meadow, Kiln, Weave) is no longer offered; a book begun with one
   keeps it. Any colour that follows the cover (chapter marks, the year ring) needs a palette per cover.
@@ -529,7 +529,7 @@ the work, and a centre tile for the year ("2027 · This year is for…").
    full words (or "Most weeks: …" for work tiles). Tiles tied to one of the three also show
    "What could stop me" and the "When…, I'll…" plan.
 5. **Your board** (`Ch5-S5`). The board, then "One board, three ways": in your book (pages 27–28),
-   a print (A4 or A3), your lock screen. Sharing shows the design, never their words or photos.
+   a print (A4 or A3), your lock screen, or a picture to share (section 5.8). They choose it and see it first.
    **Finish Chapter V.**
 
 > **Part VI, the calendar (26 Dec, Vince; redrawn that evening).** Pages 26 to 29, three months to a page. By now they have a map,
@@ -681,12 +681,13 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 | Screen (board) | What it does |
 | --- | --- |
 | **The last page** (page 39, reviewed 26 Dec, Vince) | "In 2027, these happen", their three highlighted as they are on page 30, and the seal under them, so sealing it is meaning them (27 Dec). A book with none has "The last page of My 2027". The seal is pressed **on the page**, not on a slip: held for 1.2s while a ring fills, letting go early takes it back, and Enter or Space seals from the keyboard. Before: "This finishes the book, and can't be undone. You can still read it, and cross lines out." After: the wax and the date, "Open it again in March, September and December, and see where you said you'd be", and **Close the book**. Finishing the last part turns straight to this page. Under reduced motion nothing moves. |
-| **Your book is finished** (built 23 Dec, changed 26 Dec, Vince) | **Close the book** swings the cover shut and the book comes to the middle, as it was when they signed it, with green wax on its edge. "Your book is finished", and how long it took. One button, **Save it as a PDF**, and why: "So far it's only in this browser, and some clear a site you haven't opened for a week. A PDF is yours to keep." (Safari does, section 9.1, and the last page has just asked them back in March.) Once saving to Arbor is built, **Add it to my Arbor account** stands beside it and neither is made to feel like the wrong one; until then only `?account` on a development server shows it. |
+| **Your book is finished** (built 23 Dec, changed 26 and 27 Dec, Vince) | **Close the book** swings the cover shut and the book comes to the middle, as it was when they signed it, with green wax on its edge. "Your book is finished", and the date it was sealed. Two buttons, **Save it** and **Share it**, with "It's only in this browser until you save it." until they have (Safari clears a site after a week away, section 9.1). My shelf is a small link. Once saving to Arbor is built, **Add it to my Arbor account** stands with them and none is made to feel like the wrong one; until then only `?account` on a development server shows it. |
 | **Sign in or sign up** | Arbor's usual sign-in, only after "Add it to my Arbor account". It comes back to this book. |
 | **What your apps can learn** (was `Ch6-S6`; built as a preview 23 Dec) | "Choose what your apps learn. They only learn what's ticked." The book slides aside and a sheet of paper comes out of it: their own lines (`lib/planner/learn.ts`), grouped, each ticked by hand as the boxes in the book are: goals, dates and people, habits, values, what lifts me, what wears me down, what people come to me for. Which start on is in section 11.3. The hard parts are never on the list, not even as something held back. **Share what's ticked**, or **Share nothing** when nothing is; the book is saved either way. Then the book comes back: "It's in your Arbor account". |
-| **Everything else** | Quiet links under the button, and they stay there: print it as a booklet, print my week for the fridge, share that I did it, my shelf. Tapping the book opens it. Downloading the book file and deleting the book are on the shelf. Not built: the board on its own (print, phone lock screen). |
-| **Saving and printing** (`/year/book`, 26 Dec, Vince) | All 40 pages, small, as they'll come out. **A PDF to keep**: A5, in order, on cream. **A booklet to fold**: two pages to a side of A4, 10 sheets, in the order that comes right when the pile is folded (`lib/planner/booklet.ts`), on white, with pages 18 and 19 whole in the middle. Page 1 is the cover they chose and page 36 its cloth; in the open book page 1 is still the title page, opposite page 3. "Leave out the hard parts" when there are any. A phone has the PDF only. |
-| **Share: Instagram story** (`ShareCard`) | 9:16. "I sat down and wrote my 2027." Their sealed book on the table; a bookplate of the effort (time spent, parts 7 of 7, pages written, the letter from future them, the date sealed); "Make yours · arborapps.co/year". **None of their writing.** |
+| **Save it** (`SaveList.tsx`, 27 Dec, Vince) | One list, and each thing is saved with one press: **the whole book** (a PDF, 40 pages, with "Leave out the hard parts" if they wrote any), **your board** (a lock screen), **your week** (the page for the fridge), **your dates** (opens the calendar), **a spare copy** (the file that opens in the planner again). What they don't have isn't listed. "Print it as a booklet" shows on a computer only. An iPhone saves from its share sheet, because a download there opens over the planner. |
+| **Printing** (`/year/book`, 26 Dec, Vince) | All 40 pages, small, as they'll come out, for a printer. **A booklet to fold**: two pages to a side of A4, 10 sheets, in the order that comes right when the pile is folded (`lib/planner/booklet.ts`), on white, with pages 18 and 19 whole in the middle. Page 1 is the cover they chose and page 40 its cloth; in the open book page 1 is still the title page, opposite page 3. "Leave out the hard parts" when there are any. |
+| **Share it** (`ShareIt.tsx`, `SharePicture.tsx`, 27 Dec, Vince) | Four pictures: **the book** ("I've written my 2027."), **my stars** (the figure, its name and its line, said as "I"), **my board** and **my three**. Each as a story (1080 × 1920) or a post (1080 × 1350), with `arborapps.co/year` at the foot. **This changed the old rule that a share never shows their words or photos**: the last three do, so they're always seen before they're shared. Only the picture is handed over: a link or words beside it can make Instagram drop out of the share sheet. |
+| **Copies along the way** (27 Dec, Vince) | "That's Part I, written" offers **Save a copy** beside "Start Part II". The first screen has **Open a saved book**; it won't replace a newer copy, or another book for the same year. Inside Instagram, TikTok and the like the first screen says to open it in Safari or Chrome first (`inApp.ts`). |
 | **Your shelf** (`Close4-Shelf`) | Their books on a softly lit ledge, the sealed one with its seal, and a dashed "My 2028, new covers next December". The selected book has Open / Download / Delete. There is no "start another" for a year they already have a book for. Footnote: deleting removes it everywhere we keep it; sealing never stops deleting. |
 
 ---
@@ -766,7 +767,7 @@ and labels and nothing written.
 Photos are optional everywhere (month pages, board tiles) and never needed.
 - They're kept with the writing: in the draft, and in the account if the book is saved there.
 - Location and other metadata are stripped on import.
-- They're never in the share.
+- They're only in a share they choose: the picture of their board.
 - They're covered by the save offer and by any future print order.
 
 ---
@@ -815,8 +816,8 @@ constellations, in five kinds:
 - **Page 17** says what someone who was this did ("This year you kept climbing, even with no one watching"), and then their own
   words: right now I am, something I handled well and what it says about me, what people come to me for, what I'd want said, and
   the star I want to see brighter.
-- Tapping "Part II, written" or the sky is where they choose another or share it. What's shared is the figure and its name (a
-  1080 × 1350 image made on the device), and nothing of theirs.
+- Tapping "Part II, written" or the sky is where they choose another or share it. What's shared is the figure, its name, its line and
+  the values that are its stars (a 1080 × 1350 image made on the device).
 - **Look (approved):** a starry sky, soft fading glows, an uneven scintillating twinkle and a
   very faint dotted trail. Print is still. The twinkle stops under reduced motion (the canvas
   prototype's SVG animation ignores it; the real build must not).
@@ -827,12 +828,12 @@ constellations, in five kinds:
 
 | Output | How it's made | Notes |
 | --- | --- | --- |
-| **The book PDF** | Built **in the browser** from the book layout, with Newsreader and Poppins embedded | Their writing never goes to a server to make it. Also offered two pages to a sheet. |
+| **The book PDF** | Made **in the browser**: each page is laid out off the screen, drawn as a picture (`press.tsx`, `picture.ts`) and put in a PDF at A5 (`lib/planner/pdf.ts`), with its words underneath, unseen, so it can be searched and read aloud | Their writing never goes to a server to make it. About 8 seconds and 9 MB in the iPhone Simulator. |
 | **Page 23 alone** | The same, one page | "For the fridge" |
-| **The board print** | In the browser, A4 or A3 | Library photos at print resolution, with credits |
-| **The lock screen** | In the browser, as an image sized for the phone | Their words and photos, made on the device |
+| **The board print** | In the browser, A4 or A3 | Not built. Library photos at print resolution, with credits |
+| **The lock screen** | In the browser, 1170 × 2532, clear of the clock and the buttons | Their words and photos, made on the device |
 | **The calendar** | An `.ics` file made in the browser | **Only for people who never save** (19 Dec). For signed-in people, first steps and dates go to Core and appear on the Arbor calendar instead. First steps; seasons (Sun 21 Mar, 19 Sep, 19 Dec in 2027); birthdays and dates. "Add again" re-downloads with the same event ids, so re-adding updates rather than duplicates. |
-| **The share card** | Drawn on the server (as now) from a POST body of safe fields only | Cover, time spent, chapters, pages, the letter (yes/no), the sealed date. Never their writing, photos or names. |
+| **The pictures to share** | In the browser, the same way as the PDF | See section 5.8 |
 | **Chapter mark shares** | Drawn from the mark's shape only | Unlabelled |
 
 **The empty book.** A blank 40-page book (the empty pages) could be offered as a free printable,
@@ -906,7 +907,7 @@ to Arbor and we can't see it. **It has to change before saving goes live**, to c
 - what their apps learn, that they choose it, and how to take it back;
 - photo library searches;
 - the calendar file;
-- the share card;
+- the pictures they share, which are made on the device and go only where they send them;
 - deletion.
 
 Two issues already known: the policy's "no analytics" section contradicts the GA4 tag the site
@@ -1157,10 +1158,10 @@ taking priority. The design is now much bigger than the quiz:
 - [x] Board tiles: words in four colours, or their own photos (made smaller, kept on the device)
 - [x] Chapter I's year ring and Chapter II's constellation, with the matching rules in section 7
 - [x] Seal (press and hold, or Enter), your book is ready, your shelf (on this device)
-- [x] The book and page 23 as an A5 print view; "Save as PDF" makes the PDF. There's no separate PDF library.
+- [x] The book and the fridge page as PDFs made on the device in one press, with no PDF library; the print view is for the booklet
 - [x] The calendar file, with fixed event ids so adding it again updates the same events
-- [x] The share card, drawn on the device as a 1080 × 1350 PNG with safe fields only
-- [x] "Download my book file" and opening one again
+- [x] Four pictures to share, as a story or a post, drawn on the device and seen first
+- [x] A spare copy, offered after Part I and at the end, and opening one again from the first screen or the shelf
 - [x] Take it further: "Tell me" toggles, kept with the book. Nothing is sent yet.
 - [x] Analytics events: `planner_start`, `planner_step`, `planner_chapter`, `planner_sealed`, `planner_output`. Never any content.
 - [x] Phones first, and three columns at 1100px and wider (section 3.1); focus rings; reduced motion
@@ -1177,7 +1178,7 @@ taking priority. The design is now much bigger than the quiz:
 - Keeping the book in their account (the Core migration, after approval) and the shelf across devices
 - Carrying goals into Arbor (`POST /api/year-plan`, reshaped)
 - Library photos for tiles (once a library and its terms are checked)
-- The board as a print and as a lock screen
+- The board as a print (the lock screen is built)
 - Chapter marks IV–VI and "My 2027, in pictures"; the covers' palettes
 - Crossings-out on a sealed book
 

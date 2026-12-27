@@ -7,6 +7,7 @@ import { bookYear } from "@/lib/planner/book";
 import { COVERS } from "@/lib/planner/content";
 import { listBooks } from "@/lib/planner/store";
 import { Cover } from "./Cover";
+import { OpenSaved } from "./FirstScreen";
 import styles from "./CoverFan.module.css";
 import { calm, setFan, spotOf } from "./handoff";
 
@@ -40,7 +41,10 @@ export function CoverFan({ year, className = "" }: { year: number; className?: s
           </div>
         ))}
       </div>
-      <Link href="/year/write" onClick={start} data-leaving={leaving || undefined} className="pl-btn pl-btn--main" style={{ padding: "0 32px" }}>Start My {year}</Link>
+      <div className="pl-landing-start">
+        <Link href="/year/write" onClick={start} data-leaving={leaving || undefined} className="pl-btn pl-btn--main" style={{ padding: "0 32px" }}>Start My {year}</Link>
+        <OpenSaved />
+      </div>
     </>
   );
 }

@@ -93,6 +93,10 @@ export const CONSTELLATIONS: Constellation[] = [
     stars: [[66, 70, 1], [96, 88, 1], [28, 40, 0], [132, 36, 0], [36, 132, 0], [128, 126, 0]],
     lines: [[66, 70, 96, 88]] },] as Constellation[];
 
+/** The same line in their own voice, for a picture they share: "kept things warm for the people close to me". */
+export const inMyVoice = (line: string): string => line
+  .replace(/\b(needed|close to|took) you\b/g, "$1 me").replace(/\byourself\b/g, "myself").replace(/\byour\b/g, "my").replace(/\byou\b/g, "I");
+
 export const CONSTELLATION_BY_ID = Object.fromEntries(CONSTELLATIONS.map((c) => [c.id, c])) as Record<ConstellationId, Constellation>;
 
 // ---------- the nearest

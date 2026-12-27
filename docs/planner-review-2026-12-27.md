@@ -1,5 +1,7 @@
 # Planner review, 27 December 2026
 
+Saving, sharing and the way in were rebuilt later the same day, so what's said about them here is how they were at the time. What's left is in [`planner-roadmap.md`](planner-roadmap.md).
+
 The whole planner from the first screen to the seal, on a laptop and at phone size, then every file it gives. Then once more as two of Arbor's made-up people. It was all done in desktop Chrome: nothing here has been on a real phone, a real printer or a real Instagram or TikTok browser. What's still to do is in [`planner-roadmap.md`](planner-roadmap.md).
 
 ## Is it done?

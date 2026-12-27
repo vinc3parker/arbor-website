@@ -70,9 +70,31 @@
 @media (min-width: 680px) {
   .pl-landing { grid-template: ". books" 1fr "words books" auto "start books" auto ". books" 1fr / minmax(0, 0.9fr) minmax(0, 1.1fr); justify-items: start; align-content: stretch; gap: 0 clamp(16px, 4vw, 48px); padding: 24px clamp(24px, 4vw, 48px) 40px; }
   .pl-landing h1 { grid-area: words; margin-bottom: 40px; font-size: clamp(38px, 6vw, 80px); text-align: left; }
-  .pl-landing .pl-btn { grid-area: start; }
+  .pl .pl-landing-start { grid-area: start; justify-items: start; }
   .pl-landing-books { grid-area: books; align-self: center; }
 }
+
+.pl-landing-start { display: grid; justify-items: center; gap: 6px; }
+.pl-landing-start .pl-hint { max-width: 320px; text-wrap: balance; }
+.pl-opensaved { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
+.pl-opensaved:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pl-opensaved:focus-within { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 4px; }
+/* The question about counting visits sits over the foot of a phone, so the first screen makes room above it until it's answered. */
+@media (max-width: 639px) {
+  body:has(#visit-count-heading) .pl-landing { align-content: start; gap: 14px; padding: 14px 20px 270px; }
+  body:has(#visit-count-heading) .pl-landing h1 { font-size: clamp(30px, 9vw, 40px); }
+  body:has(#visit-count-heading) .pl-landing-books { --w: clamp(72px, min(26vw, 15svh), 130px); }
+}
+
+/* Inside another app's browser: open it somewhere it'll be kept. */
+.pl-elsewhere { box-sizing: border-box; width: 100%; max-width: 440px; margin: auto auto 0; padding: 22px 20px 16px; border: 0; border-radius: 20px 20px 0 0; background: #fffaf0; color: var(--ink); font-size: 14px; line-height: 1.5; }
+.pl-elsewhere[open] { display: grid; gap: 8px; animation: pl-slip 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.pl-elsewhere::backdrop { background: rgba(20, 12, 8, 0.45); }
+.pl-elsewhere h2 { margin: 0; font-weight: 400; font-size: 24px; line-height: 1.25; }
+.pl-elsewhere p { margin: 0; color: var(--ink-2); }
+.pl-elsewhere b { font-weight: 500; color: var(--ink); }
+.pl-elsewhere .pl-slipfoot { margin-top: 8px; }
+body:has(.pl-elsewhere[open]) section:has(> #visit-count-heading) { display: none; }
 
 .pl-landing h1 { transition: opacity 180ms ease; }
 .pl-landing .pl-btn { transition: opacity 180ms ease; }
@@ -123,10 +145,115 @@
 .pl-end:not([data-landing]) .pl-waxed { animation: pl-stamp 420ms cubic-bezier(0.3, 0.7, 0.3, 1) 160ms backwards; }
 .pl-end .pl-sign > * { animation-delay: 420ms; }
 .pl-end .pl-sign { z-index: 2; max-width: 680px; }
-.pl-extrarow { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 26px; }
-.pl-extrarow .pl-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
-.pl-extrarow .pl-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 759px) { .pl-extrarow { flex-direction: column; margin-top: 4px; } .pl-extrarow .pl-link { min-height: 50px; justify-content: space-between; border-top: 1px solid var(--line); } }
+.pl-toshelf { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
+.pl-toshelf:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pl-end .pl-sign:has(> .pl-toshelf) { max-width: 420px; }
+/* The link keeps a line of its own, with or without the one above it. */
+.pl-end .pl-toshelf { flex: 0 0 100%; justify-content: center; }
+.pl-end .pl-sign:has(> .pl-toshelf) > .pl-btn { flex: 1 1 0; min-width: 140px; }
+
+/* Saving it: a sheet of paper with everything there is to keep. On a computer it comes out beside the book, on a phone up over the foot of it. */
+.pl-keeps { position: relative; box-sizing: border-box; width: 100%; max-width: 480px; padding: 24px 24px 16px; background: #fffaf0; color: var(--ink); border-radius: 3px; box-shadow: 0 2px 4px rgba(12, 6, 3, 0.3), 0 24px 50px -18px rgba(12, 6, 3, 0.75); animation: pl-sheetout 520ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.pl .pl-keeps h1 { margin: 0 0 10px; font-weight: 400; font-size: 25px; line-height: 1.2; text-align: left; animation: none; }
+.pl :is(.pl-keeps, .pl-share) h1:focus-visible { outline: none; }
+.pl-keeps ul { list-style: none; margin: 0; padding: 0; }
+.pl-keeps li { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 0 16px; min-height: 80px; padding: 8px 0; box-sizing: border-box; border-top: 1px solid rgba(60, 45, 30, 0.14); }
+.pl-keeps li b { display: block; font-family: var(--font-newsreader), Newsreader, serif; font-weight: 400; font-size: 19px; line-height: 24px; }
+.pl-keeps li small { display: block; font-size: 13px; line-height: 18px; color: #5b4a36; text-wrap: pretty; }
+.pl-keeps .pl-keepmore { display: block; min-height: 0; margin-top: -10px; padding: 0 0 6px 62px; border-top: 0; font-size: 14px; color: var(--ink-2); }
+.pl-keepbtn { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 92px; height: 40px; padding: 0 8px; border: 1px solid rgba(60, 45, 30, 0.32); border-radius: 10px; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; position: relative; }
+.pl-keepbtn::after { content: ""; position: absolute; inset: -4px; }
+.pl-keepbtn:hover { background: rgba(60, 45, 30, 0.06); }
+.pl-keepbtn:is([data-main], [data-state="again"]) { background: var(--ink); border-color: var(--ink); color: var(--page); }
+.pl-keepbtn:is([data-main], [data-state="again"]):hover { background: #3a2f22; }
+.pl-keepbtn[data-state="kept"] { background: none; border-color: transparent; color: #3a5a42; }
+.pl-keepbtn[data-state="making"] { cursor: progress; }
+.pl-keepbtn svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pl .pl-keepbtn:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; border-radius: 10px; }
+.pl-keeps .pl-leaveout:focus-within input { outline: 2px solid var(--rust); outline-offset: 2px; }
+.pl-keeps .pl-slipfoot { margin-top: 6px; }
+.pl-keeps .pl-slipfoot .pl-btn { margin-left: auto; }
+.pl-keeps .pl-slipfoot .pl-link { display: inline-flex; align-items: center; min-height: 44px; }
+/* A booklet needs a printer and a desk. */
+@media (max-width: 759px) { .pl-keeps .pl-slipfoot .pl-widestonly { display: none; } .pl-keeps .pl-widestonly + .pl-btn { margin-left: auto; } }
+.pl-keepart { display: grid; place-items: center; }
+.pl-keepart i { display: block; box-shadow: 0 1px 4px rgba(40, 25, 12, 0.35); }
+.pl-artphone { width: 29px; height: 58px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 6px; background: var(--page); padding: 17px 5px 0; }
+.pl-artphone u { display: block; height: 7px; margin-bottom: 1px; }
+.pl-artweek { width: 38px; height: 54px; box-sizing: border-box; padding: 10px 6px 0; background: var(--page); }
+.pl-artweek u { display: block; height: 8px; margin-bottom: 4px; border-bottom: 1px solid rgba(138, 79, 28, 0.6); text-decoration: none; }
+.pl-artday { width: 42px; height: 46px; box-sizing: border-box; border-top: 9px solid var(--rust); border-radius: 3px; background: var(--page); font-style: normal; font-size: 23px; line-height: 36px; text-align: center; }
+.pl-artspare { width: 38px; height: 54px; border-radius: 1px 4px 4px 1px; rotate: -5deg; }
+@media (max-width: 759px) {
+  .pl-end[data-step="save"] { justify-content: flex-start; }
+  .pl-end[data-step="save"] .pl-finished { --w: 150px; opacity: 0.5; }
+  .pl-keeps { position: fixed; z-index: 5; inset: auto 0 0; max-width: none; max-height: calc(100svh - 84px); overflow-y: auto; padding: 22px 20px max(14px, env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; }
+}
+@media (min-width: 760px) {
+  .pl-end[data-step="save"] { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 480px); justify-content: center; align-items: center; gap: 24px clamp(40px, 7vw, 110px); max-width: 1120px; margin: 0 auto; padding: 32px 40px; }
+  .pl-end[data-step="save"] .pl-finished { justify-self: end; --w: clamp(170px, min(26vw, 52svh - 60px), 330px); }
+}
+
+/* Sharing it: the pictures side by side, the one they're on in the middle. */
+.pl-end[data-step="share"] { justify-content: flex-start; gap: 0; padding: 8px 0 20px; }
+.pl-end[data-step="share"] .pl-finished { display: none; }
+.pl-share { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 100%; }
+.pl-share > * { animation: pl-arrive 420ms ease 80ms backwards; }
+.pl-share header { display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; width: 100%; max-width: 1126px; padding: 0 20px; }
+.pl .pl-share h1 { margin: 0; font-weight: 400; font-size: clamp(26px, 3vw, 34px); line-height: 1.2; text-align: left; animation: none; }
+.pl-share header .pl-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
+.pl-rail { position: relative; display: flex; align-items: center; gap: 16px; box-sizing: border-box; width: 100%; height: calc(640px * 0.72); padding: 0 max(20px, calc(50% - 180px * 0.72)); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.pl-rail::-webkit-scrollbar { display: none; }
+.pl-rail > div { flex: none; scroll-snap-align: center; zoom: 0.72; border-radius: 20px; overflow: hidden; box-shadow: 0 18px 44px rgba(12, 6, 3, 0.5); cursor: pointer; opacity: 0.6; transition: opacity 200ms ease; }
+.pl-rail > div[data-on] { opacity: 1; }
+/* The dark ones would melt into the page. The edge is on the way they're shown, not in the picture. */
+.pl-rail > div { position: relative; }
+.pl-rail > div::after { content: ""; position: absolute; inset: 0; border: 1.5px solid rgba(255, 240, 215, 0.14); border-radius: inherit; pointer-events: none; }
+.pl-pictabs { display: flex; justify-content: center; gap: clamp(14px, 5vw, 30px); max-width: 100%; }
+.pl-pictabs button { all: unset; display: flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--text-2); white-space: nowrap; cursor: pointer; }
+.pl-pictabs button[aria-pressed="true"] { color: var(--text); font-weight: 500; box-shadow: inset 0 -2px var(--amber); }
+.pl-share .pl-as { display: flex; }
+.pl-share .pl-as button[aria-pressed="true"] { background: rgba(240, 226, 200, 0.16); color: var(--text); }
+.pl-sharego { display: flex; gap: 12px; box-sizing: border-box; width: 100%; max-width: 420px; padding: 0 20px; }
+.pl-sharego .pl-btn { flex: 1; padding: 0 12px; white-space: nowrap; }
+.pl-share > .pl-hint { min-height: 20px; text-align: center; }
+@media (max-height: 800px) { .pl-rail { height: calc(640px * 0.58); padding-inline: max(20px, calc(50% - 180px * 0.58)); } .pl-rail > div { zoom: 0.58; } .pl-share { gap: 10px; } }
+@media (min-width: 1100px) { .pl-rail { justify-content: center; padding-inline: 20px; } }
+
+/* The pictures themselves, at a third of the size they're drawn. */
+.pl-pic { position: relative; box-sizing: border-box; width: 360px; height: 640px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 28px 56px; background: var(--page); color: var(--ink); text-align: center; }
+.pl-pic :is(h2, p, ol), .pl-picsaid, .pl-picseal { font-family: var(--font-newsreader), Newsreader, serif; }
+.pl-pic[data-shape="post"] { height: 450px; padding: 20px 28px 44px; }
+.pl-pic :is(h2, p, ol) { margin: 0; font-weight: 400; }
+.pl-picby { position: absolute; left: 0; right: 0; bottom: 24px; font: 500 11px/1 var(--font-poppins), Poppins, sans-serif; opacity: 0.8; }
+.pl-pic[data-shape="post"] .pl-picby { bottom: 17px; }
+.pl-pic[data-id="book"] { background: radial-gradient(ellipse 90% 55% at 55% 12%, #563922, #33231a 50%, #231915 80%); color: #f3e7d3; }
+.pl-pic[data-id="book"] h2 { margin-top: 54px; font-size: 34px; line-height: 38px; }
+.pl-pic[data-id="book"][data-shape="post"] h2 { margin-top: 32px; font-size: 29px; }
+.pl-pic[data-id="stars"] { background: #18202c; color: #f3e7d3; justify-content: flex-end; padding-bottom: 74px; }
+.pl-pic[data-id="stars"][data-shape="post"] { padding-bottom: 46px; }
+/* The far stars stop where the words begin, so none of them reads as a full stop. */
+.pl-picsaid::before { content: ""; position: absolute; z-index: -1; inset: -34px -120px -90px; background: linear-gradient(180deg, rgba(24, 32, 44, 0), #18202c 34px); }
+.pl-picsaid { position: relative; z-index: 0; }
+.pl-pic[data-shape="story"] .pl-picsaid h2[data-long] { font-size: 38px; }
+.pl-picsaid small { font-style: italic; font-size: 19px; line-height: 25px; color: #e0a866; }
+.pl-picsaid h2 { margin: 4px 0 10px; font-size: 44px; line-height: 47px; }
+.pl-picsaid p { font-size: 21.5px; line-height: 28px; color: #dfe0dc; text-wrap: balance; }
+.pl-pic[data-shape="post"] .pl-picsaid :is(small) { font-size: 15px; line-height: 20px; }
+.pl-pic[data-shape="post"] .pl-picsaid h2 { margin: 1px 0 5px; font-size: 33px; line-height: 37px; }
+.pl-pic[data-shape="post"] .pl-picsaid p { font-size: 17px; line-height: 23px; }
+.pl-pic[data-id="board"] { padding: 18px 8px 44px; }
+.pl-pic[data-id="board"] h2 { margin-bottom: 14px; font-size: 30px; line-height: 34px; }
+.pl-pic[data-id="board"] p { margin-top: 16px; padding: 0 24px; font-style: italic; font-size: 17.5px; line-height: 24px; text-wrap: balance; }
+.pl-pic[data-id="three"] > p { margin-bottom: 26px; font-size: 22px; line-height: 27px; color: #5b4a36; }
+.pl-pic ol { list-style: none; padding: 0; display: grid; justify-items: center; gap: 18px; line-height: 1.22; text-wrap: balance; overflow-wrap: anywhere; }
+.pl-pic[data-shape="post"][data-id="three"] > p { margin-bottom: 16px; font-size: 19px; }
+.pl-pic[data-shape="post"] ol { gap: 10px; }
+.pl-pic .pl-lit { margin: 0; }
+.pl-picseal { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 116px; height: 116px; margin-top: 46px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #4f6e55, #2f4a35 55%, #1d3024); color: #efe2c4; font-size: 34px; line-height: 36px; }
+.pl-picseal small { font: 400 11.5px/15px var(--font-poppins), Poppins, sans-serif; }
+.pl-pic[data-shape="post"] .pl-picseal { width: 88px; height: 88px; margin-top: 24px; font-size: 26px; line-height: 28px; }
+.pl-lock { box-sizing: border-box; width: 390px; height: 844px; padding-top: 246px; display: flex; flex-direction: column; align-items: center; background: var(--page); }
 @keyframes pl-stamp { from { opacity: 0; scale: 1.7; } 60% { opacity: 1; scale: 0.96; } }
 .pl-spread[data-stamped] .pl-sealed { animation: pl-stamp 460ms cubic-bezier(0.3, 0.7, 0.3, 1); }
 /* the list, on its own sheet of paper */
@@ -178,6 +305,10 @@
 .pl-readernote { font-size: 13px; color: var(--text-2); }
 @media (max-width: 479px) { .pl-readernote { display: none; } }
 .pl-readerpage { box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.75); }
+/* Where a page is laid out to be drawn as a picture (picture.ts): just out of sight, and still. */
+.pl-unseen { position: fixed; left: -9999px; top: 0; width: max-content; }
+.pl .pl-unseen *, .pl.pl-unseen * { animation: none !important; transition: none !important; }
+.pl-unseen .pl-readerpage { box-shadow: none; }
 
 @media (min-width: 760px) {
   .pl-top { height: 64px; padding: 0 28px; }
@@ -709,3 +840,5 @@ button.pl-card { cursor: pointer; }
 [data-join] .pl-join { animation: pl-told 700ms ease-out var(--at) backwards; }
 .pl-starname { font-style: italic; paint-order: stroke; stroke: #18202c; stroke-width: 5px; stroke-linejoin: round; }
 .pl-partdone[data-side="foot"] { top: auto; }
+/* Room for the year's ring to come up clear of it. */
+.pl-spread:has(.pl-partdone[data-part="c1"][data-side="foot"]) { padding-bottom: 44svh; }

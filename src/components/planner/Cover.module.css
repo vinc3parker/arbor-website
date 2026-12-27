@@ -72,6 +72,9 @@
 /* Mac's Preview prints a blurred shadow as a solid box, so the label's is a crisp one. */
 .printed .board::after, .printed .cover, .printed .label { box-shadow: none; }
 .printed .tag { box-shadow: inset 0 0 0 0.14em #f6eedd, inset 0 0 0 0.19em rgba(138, 79, 28, 0.38), 0.03em 0.05em 0 rgba(12, 6, 3, 0.42); }
+/* Drawn as a picture, Safari puts a line made of inset shadow in the wrong place, so there it's a real one. */
+:global(.pl-unseen) .tag { box-shadow: 0.03em 0.05em 0.06em rgba(12, 6, 3, 0.5); }
+:global(.pl-unseen) .tag::after { content: ""; position: absolute; inset: 0.14em; border: 0.05em solid rgba(138, 79, 28, 0.38); }
 .backboard { background-color: var(--ground); }
 /* Its groove is on the other side, by the spine. Drawn, not flipped: Mac's Preview leaves a flipped one out. */
 .backboard::after {

@@ -7,7 +7,7 @@ import {
 import { CHAPTER_BY_ID, COVERS } from "@/lib/planner/content";
 import { LAST_PAGE, carryOn, pageFrom, withMark } from "@/lib/planner/places";
 import { track } from "@/lib/planner/analytics";
-import { deleteBook, exportBook, getPhoto, importBook, listBooks, photoIds, putBook, putPhoto, shrink } from "@/lib/planner/store";
+import { deleteBook, getPhoto, listBooks, openFile, photoIds, putBook, putPhoto, shrink } from "@/lib/planner/store";
 import { Cover, tagSize } from "./Cover";
 import { BookMove, placeOf, type Move } from "./BookMove";
 import { Ending } from "./Ending";
@@ -15,7 +15,8 @@ import { OpenBook, isSpread, spreadAt } from "./OpenBook";
 import { sideInSight } from "./book/across";
 import { TopBar } from "./Shell";
 import { backTo, calm, getFan, setFan, spotOf, type Spot } from "./handoff";
-import { Ctx, useObjectUrls, download } from "./ui";
+import { spareCopy } from "./SaveList";
+import { Ctx, keepFile, useObjectUrls } from "./ui";
 
 // Arbor Planner (docs/arbor-year.md): the book kept on this device, and the
 // screens around it. Screens: shelf, pick, contents, a page of the book
@@ -262,7 +263,7 @@ export function PlannerApp() {
     <div className="pl">
       <a href="#main" className="pl-sr">Skip to your book</a>
       <TopBar book={book} note={savedNote} onHome={home} />
-      <Ending book={book} landing={!!move} onOpen={() => go("contents")} onShelf={toShelf} />
+      <Ending book={book} photos={photos} landing={!!move} onOpen={() => go("contents")} onShelf={toShelf} />
       {moving}
     </div>
   );
@@ -377,7 +378,7 @@ function Shelf({ books, onOpen, onNew, onChange }: { books: Book[]; onOpen: (b: 
   const [confirm, setConfirm] = useState<string | null>(null);
   const mine = thisYears(books);
   const year = bookYear(new Date());
-  const keep = async (b: Book) => { download(await exportBook(b), `arbor-${b.year}-${b.id.slice(0, 8)}.arbor.json`); track({ name: "planner_output", params: { output: "book_file" } }); };
+  const keep = async (b: Book) => { if ((await keepFile(await spareCopy(b))) === "kept") track({ name: "planner_output", params: { output: "book_file" } }); };
   return (
     <div className="pl">
       <TopBar />
@@ -415,17 +416,15 @@ function Shelf({ books, onOpen, onNew, onChange }: { books: Book[]; onOpen: (b: 
         </div>
         {mine && <p className="pl-hint">There’s one book for each year. {mine.sealedAt ? `${mine.title} is sealed and kept here.` : `${mine.title} is still being written.`}</p>}
         <label className="pl-btn pl-btn--ghost pl-btn--small" style={{ alignSelf: "flex-start" }}>
-          Open a book file
+          Open a saved book
           <input type="file" accept=".json,application/json" className="pl-sr" onChange={async (e) => {
             const f = e.target.files?.[0];
             if (!f) return;
-            try {
-              const peek = JSON.parse(await f.text());
-              const incoming = peek?.book;
-              const same = books.find((x) => x.year === incoming?.year && x.id !== incoming?.id);
-              if (same) { setErr(`You already have ${same.title}. There’s one book for each year.`); return; }
-              const b = await importBook(f); onChange([b, ...books.filter((x) => x.id !== b.id)]); setErr(""); }
-            catch { setErr("That file isn’t an Arbor book."); }
+            const got = await openFile(f);
+            e.target.value = "";
+            if ("says" in got) return setErr(got.says);
+            onChange([got.book, ...books.filter((x) => x.id !== got.book.id)]);
+            setErr("");
           }} />
         </label>
         {err && <p className="pl-hint" role="alert">{err}</p>}

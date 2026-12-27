@@ -1,28 +1,29 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { timeLabel, type Book } from "@/lib/planner/book";
+import { longDate, type Book } from "@/lib/planner/book";
 import { learnable } from "@/lib/planner/learn";
-import { track } from "@/lib/planner/analytics";
 import { Cover } from "./Cover";
 import { Box } from "./OpenBook";
 import { backTo, calm, spotOf, type Spot } from "./handoff";
-import { shareCard } from "./shareCard";
-import { LOGO, download } from "./ui";
+import { SaveList } from "./SaveList";
+import { ShareIt } from "./ShareIt";
+import { LOGO } from "./ui";
 
 /**
  * Saving to an Arbor account isn't built (docs/arbor-year.md §9.2), so only this computer shows it, as a preview that
- * sends nothing, and only with ?account in the address. Until it's real, the finished book offers the PDF and says nothing
+ * sends nothing, and only with ?account in the address. Until it's real, the finished book offers a file and says nothing
  * about an account.
  */
 const saving = () => process.env.NODE_ENV === "development" && new URLSearchParams(window.location.search).has("account");
 
-type Step = "done" | "learn" | "kept";
+type Step = "done" | "save" | "share" | "learn" | "kept";
 
-/** The finished book, closed and back in the middle, as it was when they signed it. Then what they'd like to do with it. */
-export function Ending({ book, landing, onOpen, onShelf }: { book: Book; /** The book is still closing, on its way here. */ landing: boolean; onOpen: () => void; onShelf: () => void }) {
+/** The finished book, closed and back in the middle, as it was when they signed it. Then what they'd like to do with it: save it, or share it. */
+export function Ending({ book, photos, landing, onOpen, onShelf }: { book: Book; photos: Record<string, string>; /** The book is still closing, on its way here. */ landing: boolean; onOpen: () => void; onShelf: () => void }) {
   const [step, setStep] = useState<Step>("done");
   const [learned, setLearned] = useState(0);
+  const [safe, setSafe] = useState(false);
   const cover = useRef<HTMLButtonElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const was = useRef<Spot | null>(null);
@@ -40,56 +41,37 @@ export function Ending({ book, landing, onOpen, onShelf }: { book: Book; /** The
     return () => slide.cancel();
   }, [step]);
 
-  const pdf = () => { track({ name: "planner_output", params: { output: "pdf" } }); window.open(`/year/book?b=${book.id}`, "_blank"); };
-  const heading = { done: "Your book is finished", learn: "Choose what your apps learn", kept: "It’s in your Arbor account" }[step];
+  const heading = { save: "", share: "", done: "Your book is finished", learn: "Choose what your apps learn", kept: "It’s in your Arbor account" }[step];
 
   return (
-    <main className="pl-choose pl-end" id="main" data-step={step} data-landing={landing || undefined}>
-      <div className="pl-endwords">
+    <main className="pl-choose pl-end" id="main" data-step={step} data-landing={landing || undefined} onClick={(e) => { if (step === "save" && e.target === e.currentTarget) to("done"); }}>
+      {heading && <div className="pl-endwords">
         <h1 key={step} ref={title} tabIndex={-1} className="serif">{heading}</h1>
         <p key={`${step}-p`}>{
           step === "learn" ? "They only learn what’s ticked."
           : step === "kept" ? (learned ? `Your apps have learned ${learned === 1 ? "one thing" : `${learned} things`} from it.` : "Your apps haven’t learned anything from it.")
-          : `${timeLabel(book.timeMs)}, over ${book.sittings === 1 ? "one sitting" : `${book.sittings} sittings`}`
+          : book.sealedAt && `Sealed ${longDate(book.sealedAt)}`
         }</p>
-      </div>
-      <button ref={cover} type="button" className="pl-mine pl-finished" onClick={onOpen} aria-label={`Open ${book.title}`} disabled={step === "learn"}>
+      </div>}
+      <button ref={cover} type="button" className="pl-mine pl-finished" onClick={onOpen} aria-label={`Open ${book.title}`} disabled={step !== "done" && step !== "kept"}>
         <Cover cover={book.cover} year={book.year} name={book.name} width="fluid" className="pl-pickcover" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <span className="pl-waxed" aria-hidden="true"><img src={LOGO} alt="" /></span>
       </button>
-      {step === "learn" ? <Learn book={book} onBack={() => to("done")} onShare={(n) => { setLearned(n); to("kept"); }} /> : (
+      {step === "save" ? <SaveList book={book} heading={title} onBack={() => to("done")} onKept={() => setSafe(true)} />
+      : step === "share" ? <ShareIt book={book} photos={photos} heading={title} onBack={() => to("done")} />
+      : step === "learn" ? <Learn book={book} onBack={() => to("done")} onShare={(n) => { setLearned(n); to("kept"); }} /> : (
         <div key={step} className="pl-sign">
           {step === "done" && saving() && <button type="button" className="pl-btn pl-btn--main" onClick={() => to("learn")}>Add it to my Arbor account</button>}
-          <button type="button" className={`pl-btn ${step === "kept" ? "pl-btn--ghost" : "pl-btn--main"}`} onClick={pdf}>Save it as a PDF</button>
+          <button type="button" className={`pl-btn ${step === "kept" ? "pl-btn--ghost" : "pl-btn--main"}`} onClick={() => to("save")}>Save it</button>
+          <button type="button" className="pl-btn pl-btn--ghost" onClick={() => to("share")}>Share it</button>
           {/* Safari empties a site that hasn't been used for seven days, and the last page asks them to come back in March. */}
-          {step === "done" && <p className="pl-hint">So far it’s only in this browser, and some clear a site you haven’t opened for a week. A PDF is yours to keep.</p>}
-          <Extras book={book} onShelf={onShelf} />
+          {step === "done" && !safe && <p className="pl-hint">It’s only in this browser until you save it.</p>}
+          <button type="button" className="pl-link pl-link--light pl-toshelf" onClick={onShelf}>My shelf</button>
           {step === "kept" && <p className="pl-hint">This is a preview. Nothing was saved or sent.</p>}
         </div>
       )}
     </main>
-  );
-}
-
-/** The other things a finished book can do. */
-function Extras({ book, onShelf }: { book: Book; onShelf: () => void }) {
-  const share = async () => {
-    try {
-      const blob = await shareCard(book);
-      const file = new File([blob], `arbor-${book.year}.png`, { type: "image/png" });
-      track({ name: "planner_output", params: { output: "share" } });
-      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: book.title });
-      else download(blob, file.name);
-    } catch { /* they closed the share sheet */ }
-  };
-  return (
-    <div className="pl-extrarow">
-      <button type="button" className="pl-link pl-link--light pl-widestonly" onClick={() => { track({ name: "planner_output", params: { output: "booklet" } }); window.open(`/year/book?b=${book.id}&as=booklet`, "_blank"); }}>Print it as a booklet</button>
-      <button type="button" className="pl-link pl-link--light" onClick={() => { track({ name: "planner_output", params: { output: "page19" } }); window.open(`/year/book?b=${book.id}&page=fridge`, "_blank"); }}>Print my week for the fridge</button>
-      <button type="button" className="pl-link pl-link--light" onClick={share}>Share that I did it</button>
-      <button type="button" className="pl-link pl-link--light" onClick={onShelf}>My shelf</button>
-    </div>
   );
 }
 

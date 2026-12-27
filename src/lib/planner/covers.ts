@@ -1,7 +1,7 @@
 // The covers (docs/arbor-year.md §3). Each December has three, and each is a
 // picture of one year, worked out here rather than drawn by hand: twelve
 // growth rings, a sunrise with 52 rays, twelve leaves. They're plain shapes in
-// a 300 × 426 box, so the page (SVG) and the share card (canvas) draw the same book.
+// a 300 × 426 box, so the page (SVG) and the pictures made from it draw the same book.
 
 import type { CoverId } from "./book.ts";
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CoverFan } from "@/components/planner/CoverFan";
+import { OpenElsewhere } from "@/components/planner/FirstScreen";
 import { TestReset } from "@/components/planner/TestReset";
 import { bookYear } from "@/lib/planner/book";
 import { LAST_PAGE } from "@/lib/planner/places";
@@ -41,6 +42,7 @@ export default function YearLanding() {
         <h1 className="serif">{year} is yours to write.</h1>
         <CoverFan year={year} className="pl-landing-books" />
       </main>
+      <OpenElsewhere />
     </div>
   );
 }

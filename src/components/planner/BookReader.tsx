@@ -5,8 +5,8 @@ import type { Book } from "@/lib/planner/book";
 import { withoutHardParts, wroteHardParts } from "@/lib/planner/derive";
 import { getBook, getPhoto, photoIds } from "@/lib/planner/store";
 import { bookletSides } from "@/lib/planner/booklet";
-import { BookPage, PAGE_COUNT } from "./book/Pages";
-import { PrintedBack, PrintedCover } from "./Cover";
+import { PAGE_COUNT } from "./book/Pages";
+import { Printed } from "./press";
 import { useObjectUrls } from "./ui";
 
 // The print view: /year/book?b=<id>[&as=booklet | &page=23 | &page=fridge]. As a PDF it's the 40 pages at their true A5
@@ -14,13 +14,6 @@ import { useObjectUrls } from "./ui";
 
 type As = "pdf" | "booklet";
 const TITLE: Record<As, string> = { pdf: "A PDF to keep", booklet: "A booklet to fold" };
-
-/** A page as it's printed: the cover they chose is page 1, and its cloth goes round the back. */
-function Printed({ book, n, photos }: { book: Book; n: number; photos: Record<string, string> }) {
-  if (n === 1) return <PrintedCover book={book} />;
-  if (n === PAGE_COUNT) return <PrintedBack cover={book.cover} />;
-  return <BookPage b={book} n={n} photos={photos} />;
-}
 
 export function BookReader() {
   const [book, setBook] = useState<Book | null | undefined>(undefined);
