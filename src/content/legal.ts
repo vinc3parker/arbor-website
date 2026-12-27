@@ -8,7 +8,7 @@
  * This file is a mirror of that canonical source. When the wording changes
  * there, update it here too (and bump CONSENT_VERSIONS.arbor_core in Arbor Core
  * to the new effective date so users re-accept). Keep the two in step.
- * Current version / effective date: Privacy Policy December 23, 2026; Terms
+ * Current version / effective date: Privacy Policy December 27, 2026; Terms
  * December 2, 2026 (arbor_core follows the later of the two).
  * ────────────────────────────────────────────────────────────────────────────
  *
@@ -55,7 +55,7 @@ export const LEGAL_META = {
   /**
    * Arbor-wide account and privacy notice revision.
    */
-  privacyEffectiveDate: "December 23, 2026",
+  privacyEffectiveDate: "December 27, 2026",
   governingLaw: "England and Wales",
   homeCountry: "the United Kingdom",
 } as const;
