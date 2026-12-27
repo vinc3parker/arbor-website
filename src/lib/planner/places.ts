@@ -156,12 +156,11 @@ export const PLACES: Place[] = [
     { ...onPath(i, "first", 33, "the first step", (b) => startsAt(b, i) === 2), name: (b: Book) => (stops(b, i)[1] !== "first" ? "" : i ? `the ${nth[i]}` : "back from December") },
   ]),
   ...upTo(3, (i) => ({ k: `week.${i}`, page: 34, label: i ? `the ${nth[i]}` : "my week", exists: forGoal(i), empty: cells("c7.plan", i, "week", "days") })),
-  { k: "keep", page: 34, label: "a tired week", empty: none("c7.keep") },
-  { k: "tues", page: 34, label: "that Tuesday", empty: none("c7.tues") },
-  { k: "stop", page: 35, label: "what stops me", empty: none("c7.stop") },
-  { k: "sign", page: 35, label: "the first sign", empty: none("c7.sign") },
-  { k: "least", page: 35, label: "a bad week", empty: none(...[0, 1, 2].map((i) => `c7.plan.${i}.least`)) },
-  { k: "who", page: 35, label: "someone who’ll ask", empty: none("c7.corner.name", "c7.corner.asks") },
+  { k: "tues", page: 34, label: "that Tuesday", empty: none("c7.tues", "c7.tuesDays") },
+  { k: "sign", page: 35, label: "a bad week", empty: none("c7.sign") },
+  { k: "least", page: 35, label: "the small version", empty: none(...[0, 1, 2].map((i) => `c7.plan.${i}.least`)) },
+  { k: "who", page: 35, label: "who I’ll tell", empty: none("c7.corner.name", "c7.corner.asks") },
+  { k: "said", page: 35, label: "what I know", empty: none("c7.said") },
   finish("c7", 35),
   ...[30, 31, 32].map((n): Place => ({ k: `note.${n}`, page: n + 6, label: "notes", aside: true, empty: none(`notes.${n}`) })),
   { k: "seal", page: 39, label: "seal the book", empty: (b) => canSeal(b) },
@@ -266,4 +265,4 @@ export function written(b: Book, ch: ChapterId): number {
 }
 
 /** How long each part's pill is, beside the others. Nearly the same, and a bit longer for a part with more questions. */
-export const LENGTHS: Record<ChapterId, number> = { c1: 19, c2: 14.5, c3: 12, c4: 14.1, c5: 11, c6: 13, c7: 14.3 };
+export const LENGTHS: Record<ChapterId, number> = { c1: 19, c2: 14.5, c3: 12, c4: 14.1, c5: 11, c6: 13, c7: 13.9 };

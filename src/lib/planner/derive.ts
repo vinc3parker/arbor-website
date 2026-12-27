@@ -305,6 +305,19 @@ export const couldStart = (b: Book): string => {
   return ["morning", "daytime", "evening"].includes(at) ? current(b, `c4.weekday.${at}.text`).trim() : "";
 };
 
+/**
+ * That Tuesday, in pieces small enough to have in a week now: "a run by the river", "coffee on the way back". The part
+ * they said could start this year (page 21) comes first, on its own.
+ */
+export function ofThatDay(b: Book): { start: string[]; rest: string[] } {
+  const at = couldStart(b) && str(b, "c4.start");
+  const seen = new Set<string>();
+  const bits = (part: string) => sentences(current(b, `c4.weekday.${part}.text`)).flatMap((s) => s.split(/[,;]\s+(?:and\s+|then\s+)?/)).map((x) => x.trim().replace(/[.!]$/, ""))
+    .filter((x) => x.includes(" ") && x.length <= 60 && !seen.has(x) && seen.add(x)).map((x) => x[0].toUpperCase() + x.slice(1));
+  const start = at ? bits(at).slice(0, 4) : [];
+  return { start, rest: ["morning", "daytime", "evening"].filter((p) => p !== at).flatMap(bits).slice(0, 6 - start.length) };
+}
+
 /** What they didn't want to leave until later, until it has a day in the year. */
 export const waiting = (b: Book): string => (held(b).some((d) => d.later) ? "" : current(b, "c4.later").trim());
 

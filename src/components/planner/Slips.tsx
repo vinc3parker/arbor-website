@@ -4,17 +4,17 @@ import { Fragment, createContext, useContext, useEffect, useId, useRef, useState
 import { flushSync } from "react-dom";
 import { current, isDry, list, longDate, set, str, type Book, type ChapterId } from "@/lib/planner/book";
 import { track } from "@/lib/planner/analytics";
-import { AREAS5, ASKS, CHAPTER_BY_ID, DAYS, FELT, GLAD, LITTLE_PARTS, LIVING_Q, MAP, NOW, REST_Q, THEN, WEEKDAY, WORK_Q, mapRows, type SceneId, type ThenId } from "@/lib/planner/content";
+import { AREAS5, ASKS, CHAPTER_BY_ID, DAYS, FELT, LITTLE_PARTS, LIVING_Q, MAP, NOW, REST_Q, THEN, WEEKDAY, WORK_Q, mapRows, type SceneId, type ThenId } from "@/lib/planner/content";
 import { icsFile, plannerDates, seasonMonths, shortDay } from "@/lib/planner/dates";
 import { COUNTRIES, countryOf, printed, type Printed } from "@/lib/planner/holidays";
 import {
-  MONTH_NAMES, MONTH_SHORT, aboutMe, addIdea, chooseThree, couldStart, dateTitle, goals, held, heldDays, heldIn, knownBefore, leaving, littleWorse, markOf, months, moreOf, onDay, pastYear, peopleNamed, remembered, saidAtWork, saidOfMe, sentences,
+  MONTH_NAMES, MONTH_SHORT, aboutMe, addIdea, chooseThree, couldStart, dateTitle, goals, held, heldDays, heldIn, knownBefore, leaving, littleWorse, markOf, months, moreOf, ofThatDay, onDay, pastYear, peopleNamed, remembered, saidAtWork, saidOfMe, sentences,
   shortLabel, startsIn, stopPath, stops, things, valueOptions, values, waiting, withMoment, type Goal, type Held, type Leaving, type Mark, type Month, type Remembered, type Stop,
 } from "@/lib/planner/derive";
 import { HUE, four, fourLeft, goodLife, isFor, leftOut, name, unname } from "@/lib/planner/board";
 import { choices, gotPath, pictured, type Choice } from "@/lib/planner/map";
 import { PLACES, chapterOfPage, finishes, headLeft } from "@/lib/planner/places";
-import { DAY, TICKED, LEAVE, PERSON, VALUE, clip, forDay, left, leftAt, spaceFor, type Space } from "@/lib/planner/room";
+import { DAY, TICKED, LEAVE, PERSON, VALUE, WEEK, clip, forDay, left, leftAt, spaceFor, type Space } from "@/lib/planner/room";
 import { TILE } from "./book/Board";
 import { LETTERS, MarkArt, NameRing, daysIn, lead } from "./book/Calendar";
 import { ConstellationMark } from "./ConstellationMark";
@@ -596,7 +596,7 @@ function StartSlip() {
   );
 }
 
-/** A letter back from there, a piece at a time, and only about what worked out. What gets in the way is asked on page 35. */
+/** A letter back from there, a piece at a time, and only about what worked out. A bad week is page 35's. */
 function LetterSlip({ at }: { at?: string }) {
   const { book } = useBook();
   switch (at) {
@@ -861,30 +861,66 @@ function WeekSlip({ i }: { i: number }) {
   );
 }
 
-function KeepSlip() {
-  const { book } = useBook();
-  const keep = str(book, "c7.keep");
+
+/** The week is this year's; the Tuesday was five years on. What's in both is where they've already begun. */
+/** Pieces to press, in their own words from another page. */
+function Pieces({ label, all, on, was, press }: { label: string; all: string[]; on: string; was: string; press: (x: string) => void }) {
+  return all.length > 0 && (
+    <div className="pl-hand pl-pieces" role="group" aria-label={label}>
+      <span className="pl-flabel">{label}</span>
+      {all.map((x) => <button key={x} type="button" className="pl-hope" aria-pressed={on === x} onClick={() => press(x)}><i>{x}{on === x && <NameRing fresh={was !== x} style={{ height: "calc(100% + 5px)" }} />}</i></button>)}
+    </div>
+  );
+}
+
+/** A piece of that Tuesday to have in the week already, which is the point of having pictured it. */
+function TuesSlip() {
+  const { book, update } = useBook();
+  const text = str(book, "c7.tues");
+  const { start, rest } = ofThatDay(book);
+  const all = [...start, ...rest];
+  const [was] = useState(text);
+  const [bit, setBit] = useState(() => all.find((x) => x === text) ?? "");
+  const [own, setOwn] = useState(!all.length || (!!text && !bit));
+  const changed = useRef<Record<string, string>>({}); // one they reworded, if they come back to it
+  const then = book.year + 4;
+  const dry = isDry(book, "c7.tues");
+  const press = (x: string) => {
+    changed.current[bit] = text;
+    const next = bit === x ? "" : x;
+    setBit(next);
+    update((b) => set(b, "c7.tues", next ? changed.current[next] || clip(next, WEEK) : ""));
+  };
   return (
     <>
-      <Choose path="c7.keep" label="Could you keep this up on a tired week?" options={GLAD} />
-      {(keep === "Mostly" || keep === "No") && !isDry(book, "c7.keep") && <Note>{keep === "No" ? "Then make it smaller, until it’s a yes." : "Which day would go first? You can still take it out."}</Note>}
+      <div className="pl-slipfor">What from that Tuesday in {then} could you have already?</div>
+      {!dry && <Pieces label="You said this could start this year" all={start} on={bit} was={was} press={press} />}
+      {!dry && <Pieces label={start.length ? "The rest of that day" : "You wrote"} all={rest} on={bit} was={was} press={press} />}
+      {(dry || text || own) && <Say path="c7.tues" label={all.length ? "In this week, that’s" : "One small thing from it"} />}
+      {(dry || text) && <Choose path="c7.tuesDays" label="On which days?" options={DAYS} multi />}
+      {!dry && !text && !own && <button type="button" className="pl-link" onClick={() => setOwn(true)}>Something else from it</button>}
     </>
   );
 }
 
-/** The week is this year's; the Tuesday was five years on. What's in both is where they've already begun. */
-function TuesSlip() {
-  const { book } = useBook();
-  // The start of each part of the day, as many as go in whole.
-  const day = WEEKDAY.map((w) => sentences(current(book, `c4.weekday.${w.id}.text`))[0]).filter(Boolean).map((x) => x.replace(/([^.!?])$/, "$1."))
-    .reduce((all, x) => (all && all.length + x.length > 138 ? all : `${all} ${x}`.trim()), "");
-  return <Say path="c7.tues" label={`What’s already in this week from that Tuesday in ${book.year + 4}?`} told={<Told on="You wrote" lines={[day]} />} lines={2} />;
+/** Something they've already said about themselves, to read on a bad week. */
+function SaidSlip() {
+  const { book, update } = useBook();
+  const said = str(book, "c7.said");
+  const [was] = useState(said);
+  if (isDry(book, "c7.said")) return <Say path="c7.said" label="You already know this about yourself" lines={2} />;
+  const all = aboutMe(book);
+  const put = (x: string) => update((b) => set(b, "c7.said", str(b, "c7.said") === x ? "" : x));
+  if (!all.length) return <Say path="c7.said" label="What do you already know about yourself, that you’ll need to hear that week?" lines={2} ideas={["I can…", "I keep going", "I’ve been through…"]} />;
+  return (
+    <>
+      <div className="pl-slipfor">{all.length > 1 ? "Which of these will you need to hear that week?" : "Will you need to hear this that week?"}</div>
+      <Pieces label={`On page 7, from what you did in ${pastYear(book)}`} all={[...all, ...(said && !all.includes(said) ? [said] : [])]} on={said} was={was} press={put} />
+      <AddOwn label="Something else you know about yourself" ph="Something else" space={spaceFor("c7.said")} onAdd={put} />
+    </>
+  );
 }
 
-function StopsMeSlip() {
-  const { book } = useBook();
-  return <Say path="c7.stop" label="What usually stops you?" lines={2} told={<>{!isDry(book, "c7.stop") && <Note>In you, not out there.</Note>}<Told on="On page 12, this kept you from more of what you value" lines={wrote(book, "c2.moreKept")} /></>} />;
-}
 
 /** The smallest version of each, decided on a good day. */
 function LeastSlip() {
@@ -893,8 +929,8 @@ function LeastSlip() {
   if (!three.length) return <NeedsGoal i={0}>{null}</NeedsGoal>;
   return (
     <>
-      <div className="pl-line"><div className="pl-slipfor">On a bad week, what’s the least you’d still do?</div><Note>So small it’s almost silly.</Note><Told on="Your future self’s advice" lines={wrote(book, "c4.letter.advice")} /></div>
-      {three.map((g, i) => <Say key={g.title} path={`c7.plan.${i}.least`} label={g.title} />)}
+      <div className="pl-line"><div className="pl-slipfor">What’s the small version of {three.length > 1 ? "each" : "it"}?</div>{!isDry(book, "c7.plan.0.least") && <Note>Small enough to do on the worst day of it.</Note>}<Told on="Your future self’s advice" lines={wrote(book, "c4.letter.advice")} /></div>
+      {three.map((g, i) => <Say key={g.title} path={`c7.plan.${i}.least`} label={g.title} told={wrote(book, `c7.plan.${i}.week`).map((w) => <Note key={w}>Most weeks: {w}</Note>)} />)}
     </>
   );
 }
@@ -931,7 +967,7 @@ function FourSlip() {
 function WhoSlip() {
   return (
     <>
-      <Say path="c7.corner.name" label="Who’ll ask how it’s going, and mean it?" ph="A first name is enough" />
+      <Say path="c7.corner.name" label="Who will you tell?" ph="A first name is enough" />
       <Choose path="c7.corner.asks" label="What do you want them to do?" options={ASKS} multi />
     </>
   );
@@ -1277,12 +1313,11 @@ function Body({ k }: { k: string }) {
     case "leave": return <LeaveSlip key={i} i={i} />;
     case "s1": case "s0": case "first": return <StopSlip i={i} s={kind} />;
     case "week": return <WeekSlip i={i} />;
-    case "keep": return <KeepSlip />;
     case "tues": return <TuesSlip />;
-    case "stop": return <StopsMeSlip />;
-    case "sign": return <Say path="c7.sign" label="What’s the first sign that it’s happening?" lines={2} told={!isDry(book, "c7.sign") && <Note>Something small you’d notice before anyone else does.</Note>} ideas={["I stop…", "I start…", "I tell people…"]} />;
+    case "sign": return <Say path="c7.sign" label="How will you know it’s a bad week?" told={<>{!isDry(book, "c7.sign") && <Note>The first small thing you’d notice.</Note>}<Told on="On page 12, this kept you from more of what you value" lines={wrote(book, "c2.moreKept")} /></>} ideas={["I stop…", "I start…", "I tell people…"]} />;
     case "least": return <LeastSlip />;
     case "who": return <WhoSlip />;
+    case "said": return <SaidSlip />;
 
     case "four": return <FourSlip />;
     case "find": return <FindSlip g={i} />;

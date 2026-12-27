@@ -32,7 +32,6 @@ export const FELT = ["Good", "So-so", "Hard"];
 /** Whether they already do what it takes, most weeks. */
 export const DO_NOW = ["Already", "Sometimes", "Not yet"];
 /** Whether they'd be glad to live the Tuesday it all adds up to. */
-export const GLAD = ["Yes", "Mostly", "No"];
 
 /** The eight parts of life, as the map on pages 18 and 19 sets them out: four to a page, read down each. Nothing on it has a date. */
 export const MAP = [

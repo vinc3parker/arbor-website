@@ -625,17 +625,22 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 > - **On a phone** page 32 holds all three paths, one after another with December at the top, and page 33 is passed over. In print
 >   they're always the two pages.
 > - **An ordinary week (34).** What each takes most weeks, hung on something they already do, and its days ringed. The slip says when
->   two land on one day. What they're doing instead (page 31) is printed under it. Then "Could I keep this up on a tired
->   week?" (Yes, Mostly, No: a No asks them to make it smaller), and what's already in it from that Tuesday in 2031.
-> - **When it gets hard (35).** Asked once for all three, not once for each: what usually stops me, the first sign of it, the least
->   I'll do on a bad week (a line for each), and someone who'll ask. What they were proud of on page 7 is printed at the foot.
+>   two land on one day. The fourth row is **a piece of that Tuesday in 2031 to have now**: their own day comes back in pieces
+>   (`ofThatDay`), the part they said on page 21 could start this year first, and they press one and ring its days. What they're doing
+>   instead (page 31) is printed under it.
+> - **On a bad week (35).** "One will come. It doesn't undo the good ones." How they'll know, the small version of each (with what it
+>   takes most weeks beside it), who they'll tell, and one of their own lines about themselves from page 7, in the biggest writing on
+>   the page. It's the last thing in the part, so the writing ends on what they've already shown they can do.
+> - **What went (27 Dec, Vince).** "Could I keep this up on a tired week?" was another question that offered "maybe not". "What's already
+>   in it from that Tuesday?" was hard to answer and led nowhere. "What usually stops me" had been asked on page 12, which now comes back
+>   above "How will you know it's a bad week?".
 > - **Finishing** shows the year as dates, with one button for their calendar: each first step, on the first of its ringed days from
 >   the start of its month, and the three times the book opens again. The slip has them after it's finished too.
 >
 > Gone: the page for the first week (the first step is on the path), "Across my life" and the guides that went with it, "is
 > anything pulling against something else", when they'll tell their person, and the switch for the season dates.
 >
-> Answers: `c7.plan.<n>.s1`, `.s0`, `.week`, `.days`, `.least`; `c7.first.<n>.step`; `c7.keep`, `c7.tues`, `c7.stop`, `c7.sign`;
+> Answers: `c7.plan.<n>.s1`, `.s0`, `.week`, `.days`, `.least`; `c7.first.<n>.step`; `c7.tues`, `c7.tuesDays`, `c7.sign`, `c7.said`;
 > `c7.corner.name`, `.asks`. The ones by number move with their goal when the three change.
 
 ### 5.7 Chapter VI · Into the year (about 10 min, 6 steps)
@@ -675,7 +680,7 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 
 | Screen (board) | What it does |
 | --- | --- |
-| **The last page** (page 39, reviewed 26 Dec, Vince) | "The last page of My 2027", with the seal under it. The seal is pressed **on the page**, not on a slip: held for 1.2s while a ring fills, letting go early takes it back, and Enter or Space seals from the keyboard. Before: "This finishes the book, and can't be undone. You can still read it, and cross lines out." After: the wax and the date, "Open it again in March, September and December, and see where you said you'd be", and **Close the book**. Finishing the last part turns straight to this page. Under reduced motion nothing moves. |
+| **The last page** (page 39, reviewed 26 Dec, Vince) | "In 2027, these happen", their three highlighted as they are on page 30, and the seal under them, so sealing it is meaning them (27 Dec). A book with none has "The last page of My 2027". The seal is pressed **on the page**, not on a slip: held for 1.2s while a ring fills, letting go early takes it back, and Enter or Space seals from the keyboard. Before: "This finishes the book, and can't be undone. You can still read it, and cross lines out." After: the wax and the date, "Open it again in March, September and December, and see where you said you'd be", and **Close the book**. Finishing the last part turns straight to this page. Under reduced motion nothing moves. |
 | **Your book is finished** (built 23 Dec, changed 26 Dec, Vince) | **Close the book** swings the cover shut and the book comes to the middle, as it was when they signed it, with green wax on its edge. "Your book is finished", and how long it took. One button, **Save it as a PDF**, and why: "So far it's only in this browser, and some clear a site you haven't opened for a week. A PDF is yours to keep." (Safari does, section 9.1, and the last page has just asked them back in March.) Once saving to Arbor is built, **Add it to my Arbor account** stands beside it and neither is made to feel like the wrong one; until then only `?account` on a development server shows it. |
 | **Sign in or sign up** | Arbor's usual sign-in, only after "Add it to my Arbor account". It comes back to this book. |
 | **What your apps can learn** (was `Ch6-S6`; built as a preview 23 Dec) | "Choose what your apps learn. They only learn what's ticked." The book slides aside and a sheet of paper comes out of it: their own lines (`lib/planner/learn.ts`), grouped, each ticked by hand as the boxes in the book are: goals, dates and people, habits, values, what lifts me, what wears me down, what people come to me for. Which start on is in section 11.3. The hard parts are never on the list, not even as something held back. **Share what's ticked**, or **Share nothing** when nothing is; the book is saved either way. Then the book comes back: "It's in your Arbor account". |
@@ -721,10 +726,10 @@ with two more pages of notes to keep the count.
 | 30 | (none yet) | My three non-negotiables for 2027: what's true of each by December, why 2027 is the year, and the month it starts in |
 | 31 | (none yet) | Leave in 2026, "Part VI written" |
 | 32–33 | (none yet) | **Part VII, Working back:** the three paths, from December back to the first step |
-| 34 | (none yet) | An ordinary week in 2027, and whether I could keep it up |
-| 35 | (none yet) | When it gets hard; someone who'll ask; my dates into my calendar, "Part VII written" |
+| 34 | (none yet) | An ordinary week in 2027: the three, and a piece of that Tuesday in 2031 |
+| 35 | (none yet) | On a bad week: the small version, who I'll tell, what I know about myself; my dates into my calendar, "Part VII written" |
 | 36–38 | | Notes |
-| 39 | | The seal |
+| 39 | | My three, and the seal |
 | 40 | | The back cover, in print only |
 
 Every page from 6 to 34 has an **empty version** (canvas page "Empty pages"), with ruled lines

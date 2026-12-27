@@ -8,7 +8,7 @@ import { coverArt, daylight } from "./covers.ts";
 import { icsFile, nextWeekday, shortDay, plannerDates, seasonDates, seasonMonths } from "./dates.ts";
 import { BOARD, addPieces, barest, behind, card, changePiece, cropTo, four, fourLeft, fourLike, frameFor, goesWith, goodLife, movePiece, name, pieces, removePiece, sizeTo, slideIn, tileSize, uncrop, unname, type Piece, isFor, leftOut } from "./board.ts";
 import { foundIn, isTheirs, searchUrl, searches } from "./find.ts";
-import { couldStart, waiting, held, leaving, areaOf, milestones, strengths, aboutMe, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, dateTitle, markOf, onDay, peopleNamed, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, startsAt, stopPath, stops, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts } from "./derive.ts";
+import { couldStart, ofThatDay, waiting, held, leaving, areaOf, milestones, strengths, aboutMe, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, dateTitle, markOf, onDay, peopleNamed, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, startsAt, stopPath, stops, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts } from "./derive.ts";
 import { isHeic } from "./heic.ts";
 import { learnable } from "./learn.ts";
 import { BUBBLE, DAY, lay, beside, bubbled, clip, forDay, left, leftAt, spaceFor, spaceIn, take } from "./room.ts";
@@ -851,11 +851,19 @@ test("Part VI ends on what makes room, and Part VII works back to a week and the
   // One thing goes. An older book's second one is still there.
   assert.deepEqual(on(31), ["leave.0", "finish.c6"]);
   assert.ok(placeAt("leave.1", [31])!.exists!(book({ "c6.leave": [{ t: "late nights" }, { t: "one more episode" }] })));
-  assert.deepEqual([on(34), on(35)], [["week.0", "week.1", "keep", "tues"], ["stop", "sign", "least", "who", "finish.c7"]]);
+  assert.deepEqual([on(34), on(35)], [["week.0", "week.1", "tues"], ["sign", "least", "who", "said", "finish.c7"]]);
   // "2027 is for" is gone (Vince, 26 Dec), so leaving something is the last thing in the part.
   assert.ok(!PLACES.some((p) => p.last && chapterOfPage(p.page) === "c6"));
   assert.equal(placeAfter(b, placeAt("leave.0", [31])!)!.k, "finish.c6");
   assert.ok(placeAt("week.1", [34])!.empty(b) && !placeAt("week.1", [34])!.empty(set(b, "c7.plan.1.days", ["Sun"])));
+});
+
+test("that Tuesday comes back in pieces for the week, the part they said could start this year first", () => {
+  const b = book({ "c4.weekday.morning.text": "Up before the alarm, a run by the river, and coffee on the way back. Slow", "c4.weekday.evening.text": "Someone round for food, phones in the other room", "c4.weekday.night.text": "Asleep" });
+  assert.deepEqual(ofThatDay(b), { start: [], rest: ["Up before the alarm", "A run by the river", "Coffee on the way back", "Someone round for food", "Phones in the other room"] });
+  const said = ofThatDay(set(b, "c4.start", "evening"));
+  assert.deepEqual([said.start, said.rest.length], [["Someone round for food", "Phones in the other room"], 3]);
+  assert.deepEqual(ofThatDay(book()), { start: [], rest: [] });
 });
 
 test("a path starts when its goal does, and is worked back from December to the first step", () => {
