@@ -11,6 +11,7 @@ import {
 } from "@/lib/pending-signup-profile";
 import { upsertProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase-server";
+import { usernameStep } from "@/lib/username";
 
 // Handles the signup OTP sent by Supabase Auth. Hosted signups return to their
 // originating app after the profile has been saved and the temporary session
@@ -96,7 +97,9 @@ export async function GET(request: NextRequest) {
     {
       queryContext,
       pendingProfile,
-      fallbackPath: safeNext,
+      // An account made on the website picks its username here, then goes on. One
+      // made for an app is asked in that app.
+      fallbackPath: usernameStep(safeNext),
       isRegisteredApp,
     }
   );
