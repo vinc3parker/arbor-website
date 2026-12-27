@@ -122,8 +122,8 @@ const before = (screen: string, wide: boolean) => { const n = pageFrom(screen); 
 
 // ---------- what sticks out of the book
 
-/** The divider at the front of the book. Behind the pages, so only its top shows. */
-export const tabLabel = (screen: string) => (pageFrom(screen) ? "Contents" : "Your shelf");
+/** The divider at the front of the book, on every page but the contents it opens at. Behind the pages, so only its top shows. */
+export const hasTab = (screen: string) => !!pageFrom(screen);
 
 /** A page's bottom corner, turned up ready to be lifted. */
 const Curl = () => <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M48 0V48H0Z" /><path d="M48 0C41 9 25 13 13 13C13 25 9 41 0 48Z" /></svg>;
@@ -207,8 +207,8 @@ function PartDone({ ch, wide, onStay, onNext }: { ch: "c1" | "c2"; wide: boolean
 }
 
 /** Their book, open on the table. BookMove opens it and turns its pages. */
-export function OpenBook({ screen, book, photos, wide, go, toShelf, moving, fresh, drawn, onDrawn, onFinish, onSeal }: {
-  screen: string; book: Book; photos: Record<string, string>; wide: boolean; go: (id: string) => void; toShelf: () => void; moving?: "open" | "turn"; fresh?: ChapterId; drawn?: "c1" | "c2"; onDrawn: () => void; onFinish: (ch: ChapterId) => void; onSeal: () => void;
+export function OpenBook({ screen, book, photos, wide, go, moving, fresh, drawn, onDrawn, onFinish, onSeal }: {
+  screen: string; book: Book; photos: Record<string, string>; wide: boolean; go: (id: string) => void; moving?: "open" | "turn"; fresh?: ChapterId; drawn?: "c1" | "c2"; onDrawn: () => void; onFinish: (ch: ChapterId) => void; onSeal: () => void;
 }) {
   const { update } = useBook();
   const n = pageFrom(screen);
@@ -276,7 +276,7 @@ export function OpenBook({ screen, book, photos, wide, go, toShelf, moving, fres
       <div className="pl-held">
         <BookBlock cover={book.cover} />
         <div className="pl-heldcover">{left ? <BoardInside cover={book.cover} /> : <InsideCover book={book} />}</div>
-        <button type="button" className="pl-tab" onClick={() => (n ? turn("contents") : toShelf())}>{tabLabel(screen)}</button>
+        {hasTab(screen) && <button type="button" className="pl-tab" onClick={() => turn("contents")}>Contents</button>}
         {left && <div className="pl-heldleft">{left}</div>}
         <div className="pl-heldright">{right}</div>
         {before(screen, wide) && <Corner side="back" onClick={() => turn(before(screen, wide))} />}

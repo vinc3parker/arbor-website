@@ -5,7 +5,7 @@ import type { Book } from "@/lib/planner/book";
 import { Band, BoardInside, BookBlock, Cover } from "./Cover";
 import { markPage } from "@/lib/planner/places";
 import { sideInSight } from "./book/across";
-import { InsideCover, spreadAt, spreadOf, tabLabel } from "./OpenBook";
+import { InsideCover, spreadAt, spreadOf, hasTab } from "./OpenBook";
 
 /** Where something sits on the screen: its middle and its size. */
 export interface Place { x: number; y: number; width: number; height: number }
@@ -94,9 +94,8 @@ export function BookMove({ book, move, photos, wide, onDone }: { book: Book; mov
       play(board.current, [{ transform: turn(1, -180, OVER) }, { transform: turn(1, -180, OVER) }], o);
       play(leftLeaf.current, [{ transform: turn(2, -180) }, { transform: turn(2, -180) }], o);
       play(rightLeaf.current, [{ transform: turn(3, 0), easing: swing }, { transform: turn(3, -180) }], o);
-      // To or from the contents, the divider changes what it says while the page goes over.
-      const [says, then] = tab.current!.querySelectorAll<HTMLElement>(".pl-tab > span");
-      if (then) { play(says, [{ opacity: 1 }, { opacity: 0, offset: 0.5 }, { opacity: 0 }], o); play(then, [{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], o); }
+      // The contents has no divider, so it comes and goes while the page goes over.
+      if (!hasTab(move.first)) play(tab.current!.querySelector<HTMLElement>(".pl-tab"), [{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], o);
     }
     Promise.all(moves.map((m) => m.finished)).then(() => done.current()).catch(() => {});
     // A browser can hold an animation back. The book must never be left half turned.
@@ -116,7 +115,7 @@ export function BookMove({ book, move, photos, wide, onDone }: { book: Book; mov
         </div>
         {move.kind === "open" && book.line && <div ref={band}><Band line={book.line} /></div>}
         <div ref={tab} className="pl-behind">
-          <span className="pl-tab">{(move.kind === "open" ? ["contents"] : move.kind === "close" ? [move.at] : tabLabel(move.first) === tabLabel(move.then) ? [move.first] : [move.first, move.then]).map((s) => <span key={s}>{tabLabel(s)}</span>)}</span>
+          {move.kind !== "open" && hasTab(move.kind === "close" ? move.at : move.then) && <span className="pl-tab">Contents</span>}
         </div>
         {left && <div ref={leftLeaf} className="pl-turns"><div className="pl-leafback" /><div>{left}</div></div>}
         {front && <div ref={rightLeaf} className="pl-turns"><div>{front}</div><div>{back ?? <div className="pl-leafback" />}</div></div>}

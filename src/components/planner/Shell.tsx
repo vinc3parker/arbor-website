@@ -17,8 +17,11 @@ function Pills({ book }: { book: Book }) {
   );
 }
 
-/** The bar over every screen: the way back to the website, whose book it is, and that it's kept. `onLeave` saves the last of what they wrote. */
-export function TopBar({ book, note, onLeave }: { book?: Book; note?: string; onLeave?: () => void }) {
+/**
+ * The bar over every screen: the way back to the website, whose book it is, that it's kept, and the way to their shelf.
+ * The shelf is where the book lives, so it's here and never on the book. `onLeave` saves the last of what they wrote.
+ */
+export function TopBar({ book, note, onLeave, onShelf }: { book?: Book; note?: string; onLeave?: () => void; onShelf?: () => void }) {
   return (
     <header className="pl-top pl-noprint">
       <Link href="/" onClick={onLeave} className="pl-brand" aria-label="Arbor home">
@@ -29,6 +32,12 @@ export function TopBar({ book, note, onLeave }: { book?: Book; note?: string; on
       </Link>
       {book && <Pills book={book} />}
       {note && <span className="pl-topnote">{note}</span>}
+      {onShelf && (
+        <button type="button" className="pl-shelfway" onClick={onShelf}>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 16.5h15M4.5 16.5v-11h3v11M7.5 16.5v-13h3v13M12.3 6.4l2.8-.8 2.6 10.2" /></svg>
+          Your shelf
+        </button>
+      )}
       <TestReset />
     </header>
   );

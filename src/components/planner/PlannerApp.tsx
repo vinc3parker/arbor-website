@@ -253,8 +253,8 @@ export function PlannerApp() {
     return (
       <div className="pl" data-ring={drawing === "c1" ? (move ? "wait" : "draw") : undefined} data-sky={drawing === "c2" ? (move ? "wait" : "draw") : undefined}>
         <a href="#main" className="pl-sr">Skip to your book</a>
-        <TopBar book={book} note={savedNote} onLeave={flush} />
-        <Ctx.Provider value={ctx}><OpenBook screen={screen} book={book} photos={photos} wide={wide} go={go} toShelf={toShelf} moving={move?.kind === "close" ? undefined : move?.kind} fresh={fresh} drawn={move ? undefined : drawing} onDrawn={() => setDrawing(undefined)} onFinish={finish} onSeal={sealIt} /></Ctx.Provider>
+        <TopBar book={book} note={savedNote} onLeave={flush} onShelf={toShelf} />
+        <Ctx.Provider value={ctx}><OpenBook screen={screen} book={book} photos={photos} wide={wide} go={go} moving={move?.kind === "close" ? undefined : move?.kind} fresh={fresh} drawn={move ? undefined : drawing} onDrawn={() => setDrawing(undefined)} onFinish={finish} onSeal={sealIt} /></Ctx.Provider>
         {moving}
       </div>
     );
