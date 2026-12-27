@@ -18,7 +18,7 @@ export const APP_ROADMAP: Record<AppId, {
   note: string;
   /** The day it's planned for the App Store. Only a day Vince has set: never a guess. */
   release?: string;
-  /** People can get it from the App Store. The membership offer waits for the first one (FoundingBanner), and so does the free trial (trialOpen). */
+  /** People can get it from the App Store. The website sells nothing until the first one is (membershipOpen). */
   out?: true;
   /** Its download link isn't given out anywhere, whatever the shared app_states table holds. */
   closed?: true;
@@ -52,10 +52,10 @@ export const comingOut = (now: Date = new Date()): AppId[] =>
 export const anyOut = (): boolean => Object.values(APP_ROADMAP).some((a) => a.out);
 
 /**
- * Whether the website may start someone's free trial. It's 14 days, once per account, so it waits for an app to use it
- * with. Someone sent here by an app has one already.
+ * Whether the website may start someone's free trial or take their payment. Both wait for an app to use them with.
+ * A tester has one already.
  */
-export const trialOpen = (fromApp: boolean): boolean => fromApp || anyOut();
+export const membershipOpen = (hasApp: boolean): boolean => hasApp || anyOut();
 
 /** The days in a sentence: "Aevo is planned for 15 January and Thrive for 29 January." Nothing when no app has one. */
 export function daysInWords(name: (id: AppId) => string, now?: Date): string {

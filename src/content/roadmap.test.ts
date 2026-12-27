@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { APP_ROADMAP, anyOut, comingOut, trialOpen, daysInWords, plannedFor, roadmapNote, standing } from "./roadmap.ts";
+import { APP_ROADMAP, anyOut, comingOut, membershipOpen, daysInWords, plannedFor, roadmapNote, standing } from "./roadmap.ts";
 
 const DEC = new Date("2026-12-27T12:00:00Z");
 const all = Object.values(APP_ROADMAP).flatMap((a) => a.release ?? []);
@@ -26,16 +26,16 @@ test("an app that's out stops being planned for, and lets the membership offer b
     aevo.release = "2027-06-15"; aevo.out = true;
     assert.equal(plannedFor("aevo", { now: DEC }), null);
     assert.ok(anyOut());
-    assert.ok(trialOpen(false));
+    assert.ok(membershipOpen(false));
   } finally { delete aevo.out; Object.assign(aevo, was); }
 });
 
-test("until an app is out, only someone sent by an app can start a trial", () => {
+test("until an app is out, only someone with an app can start a trial or pay", () => {
   const out = Object.values(APP_ROADMAP).filter((a) => a.out);
   try {
     out.forEach((a) => delete a.out);
-    assert.equal(trialOpen(false), false);
-    assert.equal(trialOpen(true), true);
+    assert.equal(membershipOpen(false), false);
+    assert.equal(membershipOpen(true), true);
   } finally { out.forEach((a) => { a.out = true; }); }
 });
 

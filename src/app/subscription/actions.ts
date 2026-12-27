@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase-server";
 import { ArborCoreError, redeemCode, startTrial } from "@/lib/arbor-core";
 import { isRegisteredApp, sanitizeState } from "@/lib/app-auth";
-import { trialOpen } from "@/content/roadmap";
+import { membershipOpen } from "@/content/roadmap";
 
 // The signed-in user's Core access token, from the website's Supabase session.
 async function accessToken(): Promise<string | null> {
@@ -59,7 +59,7 @@ export async function startTrialAction(formData: FormData): Promise<void> {
   const rawState = formData.get("state");
   const state = sanitizeState(typeof rawState === "string" ? rawState : undefined);
 
-  if (!trialOpen(app !== null)) redirect(`/subscription?${query({ trial_error: "NOT_OPEN", state })}`);
+  if (!membershipOpen(app !== null)) redirect(`/subscription?${query({ trial_error: "NOT_OPEN", state })}`);
 
   const token = await accessToken();
   if (!token) redirect(`/login?redirect=${encodeURIComponent(`/subscription?${query({ app, state })}`)}`);
