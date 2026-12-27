@@ -7,6 +7,7 @@ import { learnable } from "@/lib/planner/learn";
 import { Cover } from "./Cover";
 import { Box } from "./OpenBook";
 import { backTo, calm, spotOf, type Spot } from "./handoff";
+import { Hear, hearLink } from "./Hear";
 import { SaveList } from "./SaveList";
 import { ShareIt } from "./ShareIt";
 import { LOGO } from "./ui";
@@ -18,13 +19,14 @@ import { LOGO } from "./ui";
  */
 const saving = () => process.env.NODE_ENV === "development" && new URLSearchParams(window.location.search).has("account");
 
-type Step = "done" | "save" | "share" | "learn" | "kept";
+type Step = "done" | "save" | "share" | "hear" | "learn" | "kept";
 
 /** The finished book, closed and back in the middle, as it was when they signed it. Then what they'd like to do with it: save it, or share it. */
 export function Ending({ book, photos, landing, onOpen, onShelf, onLine }: { book: Book; photos: Record<string, string>; /** The book is still closing, on its way here. */ landing: boolean; onOpen: () => void; onShelf: () => void; onLine: (line: LineId | null) => void }) {
   const [step, setStep] = useState<Step>("done");
   const [learned, setLearned] = useState(0);
   const [safe, setSafe] = useState(false);
+  const [left, setLeft] = useState(false);
   const cover = useRef<HTMLButtonElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const was = useRef<Spot | null>(null);
@@ -42,10 +44,10 @@ export function Ending({ book, photos, landing, onOpen, onShelf, onLine }: { boo
     return () => slide.cancel();
   }, [step]);
 
-  const heading = { save: "", share: "", done: "Your book is finished", learn: "Choose what your apps learn", kept: "It’s in your Arbor account" }[step];
+  const heading = { save: "", share: "", hear: "", done: "Your book is finished", learn: "Choose what your apps learn", kept: "It’s in your Arbor account" }[step];
 
   return (
-    <main className="pl-choose pl-end" id="main" data-step={step} data-landing={landing || undefined} onClick={(e) => { if (step === "save" && e.target === e.currentTarget) to("done"); }}>
+    <main className="pl-choose pl-end" id="main" data-step={step} data-landing={landing || undefined} onClick={(e) => { if ((step === "save" || step === "hear") && e.target === e.currentTarget) to("done"); }}>
       {heading && <div className="pl-endwords">
         <h1 key={step} ref={title} tabIndex={-1} className="serif">{heading}</h1>
         <p key={`${step}-p`}>{
@@ -61,6 +63,7 @@ export function Ending({ book, photos, landing, onOpen, onShelf, onLine }: { boo
       </button>
       {step === "save" ? <SaveList book={book} heading={title} onBack={() => to("done")} onKept={() => setSafe(true)} />
       : step === "share" ? <ShareIt book={book} photos={photos} onLine={onLine} heading={title} onBack={() => to("done")} />
+      : step === "hear" ? <Hear heading={title} onBack={() => to("done")} onLeft={() => setLeft(true)} />
       : step === "learn" ? <Learn book={book} onBack={() => to("done")} onShare={(n) => { setLearned(n); to("kept"); }} /> : (
         <div key={step} className="pl-sign">
           {step === "done" && saving() && <button type="button" className="pl-btn pl-btn--main" onClick={() => to("learn")}>Add it to my Arbor account</button>}
@@ -69,6 +72,7 @@ export function Ending({ book, photos, landing, onOpen, onShelf, onLine }: { boo
           {/* Safari empties a site that hasn't been used for seven days, and the last page asks them to come back in March. */}
           {step === "done" && !safe && <p className="pl-hint">It’s only in this browser until you save it.</p>}
           <button type="button" className="pl-link pl-link--light pl-toshelf" onClick={onShelf}>My shelf</button>
+          {step === "done" && (left ? <p className="pl-hint pl-hearask">You’re on the list. We’ll email you.</p> : <button type="button" className="pl-link pl-hearask" onClick={() => to("hear")}>{hearLink()}</button>)}
           {step === "kept" && <p className="pl-hint">This is a preview. Nothing was saved or sent.</p>}
         </div>
       )}

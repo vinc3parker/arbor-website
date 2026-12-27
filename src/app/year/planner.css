@@ -204,14 +204,32 @@ body:has(.pl-elsewhere[open]) section:has(> #visit-count-heading) { display: non
 .pl-artday { width: 42px; height: 46px; box-sizing: border-box; border-top: 9px solid var(--rust); border-radius: 3px; background: var(--page); font-style: normal; font-size: 23px; line-height: 36px; text-align: center; }
 .pl-artspare { width: 38px; height: 54px; border-radius: 1px 4px 4px 1px; rotate: -5deg; }
 @media (max-width: 759px) {
-  .pl-end[data-step="save"] { justify-content: flex-start; }
-  .pl-end[data-step="save"] .pl-finished { --w: 150px; opacity: 0.5; }
+  .pl-end:is([data-step="save"], [data-step="hear"]) { justify-content: flex-start; }
+  .pl-end:is([data-step="save"], [data-step="hear"]) .pl-finished { --w: 150px; opacity: 0.5; }
   .pl-keeps { position: fixed; z-index: 5; inset: auto 0 0; max-width: none; max-height: calc(100svh - 84px); overflow-y: auto; padding: 22px 20px max(14px, env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; }
 }
 @media (min-width: 760px) {
-  .pl-end[data-step="save"] { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 480px); justify-content: center; align-items: center; gap: 24px clamp(40px, 7vw, 110px); max-width: 1120px; margin: 0 auto; padding: 32px 40px; }
-  .pl-end[data-step="save"] .pl-finished { justify-self: end; --w: clamp(170px, min(26vw, 52svh - 60px), 330px); }
+  .pl-end:is([data-step="save"], [data-step="hear"]) { display: grid; grid-template-columns: minmax(min-content, 0.8fr) minmax(0, 480px); justify-content: center; align-items: center; gap: 24px clamp(40px, 7vw, 110px); max-width: 1120px; margin: 0 auto; padding: 32px 40px; }
+  .pl-end:is([data-step="save"], [data-step="hear"]) .pl-finished { justify-self: end; --w: clamp(170px, min(26vw, 52svh - 60px), 330px); }
 }
+
+/* Hearing when an app opens: the same sheet, with one thing to fill in. */
+.pl-end .pl-hearask { flex: 0 0 100%; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin-top: -14px; font-size: 14px; font-weight: 400; color: var(--text-2); }
+.pl-end button.pl-hearask { text-decoration: underline; text-decoration-color: rgba(240, 226, 200, 0.35); text-underline-offset: 4px; }
+.pl-end button.pl-hearask:hover { color: var(--text); text-decoration-color: currentColor; }
+.pl-hearicon { display: block; width: 56px; height: 56px; margin-bottom: 14px; border-radius: 13px; }
+.pl-hear p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.pl-hear p b { font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.pl-hear label { display: block; margin: 20px 0 6px; font-size: 14px; font-weight: 500; }
+.pl-hear input { box-sizing: border-box; width: 100%; height: 48px; padding: 0 14px; border: 1px solid rgba(60, 45, 30, 0.45); border-radius: 10px; background: #fff; color: var(--ink); font: 400 16px var(--font-poppins), Poppins, system-ui, sans-serif; }
+.pl-hear input::placeholder { color: #75664f; opacity: 1; }
+.pl .pl-hear input:focus-visible { outline: 2px solid var(--rust); outline-offset: 1px; border-radius: 10px; }
+.pl-hear input[aria-invalid="true"] { border-color: #a3341f; }
+.pl-hear .pl-hearwrong { margin-top: 8px; font-size: 14px; color: #a3341f; }
+.pl-hear .pl-hearsays { margin-top: 12px; font-size: 13px; }
+.pl-hearsays a { text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+/* Not stuck to the foot of a short screen: what they'd be agreeing to comes before the button. */
+.pl-keeps.pl-hear .pl-slipfoot { position: static; margin-top: 14px; background: none; }
 
 /* Sharing it: the pictures side by side, the one they're on in the middle. */
 .pl-end[data-step="share"] { justify-content: flex-start; gap: 0; padding: 8px 0 20px; }
