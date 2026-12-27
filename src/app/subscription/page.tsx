@@ -21,12 +21,12 @@ import { fetchEntitlement, fetchOffer } from "@/lib/arbor-core";
 import { isRegisteredApp, sanitizeState } from "@/lib/app-auth";
 import { APP_ORDER } from "@/lib/brand";
 import { apps } from "@/content/apps";
+import { plannedFor, trialOpen } from "@/content/roadmap";
 import { getPageSocialMetadata } from "@/lib/seo";
 import { startTrialAction } from "./actions";
 
 const title = "Arbor membership | Start free, join when you're ready";
-const description =
-  "Every Arbor account is free, with a limited version of the apps. Membership opens the full guide in every Arbor app, from £11.99 a month, with a 14-day free trial and 100 founding places.";
+const description = `Every Arbor account is free, with a limited version of the apps. Membership opens the full guide in every Arbor app, from £11.99 a month, with ${trialOpen(false) ? "a 14-day free trial and " : ""}100 founding places.`;
 
 export const metadata = {
   title,
@@ -143,6 +143,7 @@ function TierCard({
 }
 
 const TRIAL_ERRORS: Record<string, string> = {
+  NOT_OPEN: "The free trial isn’t open yet. It opens with Aevo, and yours is still there to use.",
   TRIAL_ALREADY_USED: "This account has already used its free trial.",
   ALREADY_ENTITLED: "You’re already a member, so there’s no need for a trial.",
 };
@@ -312,7 +313,10 @@ export default async function SubscriptionPage({
   }
 
   // The trial is offered once per account, to anyone who isn't a member.
-  const offerTrial = !isMember && !testerPaymentDue && !trialUsed;
+  const trialDue = !isMember && !testerPaymentDue && !trialUsed;
+  const offerTrial = trialDue && trialOpen(app !== null);
+  const trialWaits = trialDue && !offerTrial;
+  const aevoDay = plannedFor("aevo");
   const trialReady = Boolean(user) && offerTrial && sp.trial === "ready";
 
   // Which paid card a member's status belongs on. A trial converts at
@@ -431,6 +435,24 @@ export default async function SubscriptionPage({
             <div className="shrink-0">
               {trialPrimary(trialReady ? `Start my ${TRIAL.days}-day trial` : "Start free trial")}
             </div>
+          </div>
+        )}
+
+        {trialWaits && (
+          <div
+            id="trial"
+            className="mt-8 flex scroll-mt-32 flex-col gap-5 rounded-3xl border border-line bg-raised p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7"
+          >
+            <div>
+              <h2 className="text-[1.375rem] font-semibold">The free trial opens with Aevo</h2>
+              <p className="mt-1 text-fg-2">
+                {aevoDay ? `Aevo is planned for ${aevoDay}. ` : ""}Once it’s out, you can try the full guide
+                free for {TRIAL.days} days, with no card.
+              </p>
+            </div>
+            <Link href="/early-access" className="ui-primary w-full shrink-0 sm:w-auto">
+              Join the waitlist
+            </Link>
           </div>
         )}
 
