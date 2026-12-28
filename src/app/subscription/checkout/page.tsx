@@ -7,6 +7,8 @@ import { ArborCoreError, createCheckout, fetchEntitlement, fetchOffer } from "@/
 import { isRegisteredApp, sanitizeState } from "@/lib/app-auth";
 import { PLANS, canPayEarly, canStartCheckout, isStoreSource } from "@/lib/subscription";
 import { membershipOpen } from "@/content/roadmap";
+import { LEGAL_META } from "@/content/legal";
+import { MembershipTerms } from "./MembershipTerms";
 import { EmbeddedCheckoutForm } from "./EmbeddedCheckoutForm";
 import { redeemCodeAction } from "../actions";
 
@@ -159,16 +161,12 @@ export default async function CheckoutPage({
         {method === "card" ? (
           <>
             {price && (
-              <div className="mt-6 flex items-baseline justify-between gap-4 rounded-2xl border border-line p-5">
-                <div>
-                  <p className="type-label text-fg">{price.name}</p>
-                  <p className="mt-1 type-caption text-fg-2">{price.summary}</p>
-                </div>
-                <p className="shrink-0 text-fg-2">
-                  <span className="text-2xl font-semibold text-fg">{price.price}</span>{" "}
-                  {price.cadence}
-                </p>
-              </div>
+              <MembershipTerms
+                name={price.name}
+                summary={price.summary}
+                price={price.price}
+                email={LEGAL_META.contactEmail}
+              />
             )}
 
             {clientSecret && publishableKey ? (
