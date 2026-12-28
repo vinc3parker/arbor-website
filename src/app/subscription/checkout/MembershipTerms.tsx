@@ -15,11 +15,14 @@ export function MembershipTerms({
   summary,
   price,
   email,
+  keepDaysUsed = false,
 }: {
   name: string;
   summary: string;
   price: string;
   email: string;
+  /** Cancelling in the first 14 days costs the days they've had, because they tick a box to say so. */
+  keepDaysUsed?: boolean;
 }) {
   const link = "underline underline-offset-4";
   // Links open beside the checkout, so a half-filled card form isn't lost.
@@ -27,7 +30,7 @@ export function MembershipTerms({
   const terms: { label: string; text: ReactNode }[] = [
     {
       label: "Renews",
-      text: `${price} today, then ${price} every month until you cancel. The least you’ll pay is ${price}.`,
+      text: `${price} today, then ${price} every month until you cancel. ${price} is all you have to pay if you cancel before the next payment.`,
     },
     {
       label: "Cancelling",
@@ -41,13 +44,15 @@ export function MembershipTerms({
           <a href={`mailto:${email}`} className={link}>
             by email
           </a>
-          . You keep it until the end of the month you’ve paid for.
+          . After your first 14 days, you keep it until the end of the month you’ve paid for.
         </>
       ),
     },
     {
       label: "First 14 days",
-      text: "Change your mind and you’ll get your payment back in full.",
+      text: keepDaysUsed
+        ? "Change your mind and your membership ends straight away. We’ll refund what you paid, less the days you’ve had."
+        : "Change your mind and your membership ends straight away. You’ll get your payment back in full.",
     },
     {
       label: "Reminders",

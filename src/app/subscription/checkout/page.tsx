@@ -3,13 +3,15 @@ import { redirect } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { createClient } from "@/lib/supabase-server";
-import { ArborCoreError, createCheckout, fetchEntitlement, fetchOffer } from "@/lib/arbor-core";
+import { ArborCoreError, createCheckout, fetchOffer, type StartNow } from "@/lib/arbor-core";
 import { isRegisteredApp, sanitizeState } from "@/lib/app-auth";
-import { PLANS, canPayEarly, canStartCheckout, isStoreSource } from "@/lib/subscription";
-import { membershipOpen } from "@/content/roadmap";
+import { PLANS, type PaidPlan } from "@/lib/subscription";
+import { backOnDay5 } from "@/lib/refund-example";
 import { LEGAL_META } from "@/content/legal";
 import { MembershipTerms } from "./MembershipTerms";
 import { EmbeddedCheckoutForm } from "./EmbeddedCheckoutForm";
+import { StartNowCheckout } from "./StartNowCheckout";
+import { checkoutRefusal } from "./refusal";
 import { redeemCodeAction } from "../actions";
 
 export const metadata = {
@@ -66,19 +68,9 @@ export default async function CheckoutPage({
   const token = session?.access_token ?? null;
   if (!token) redirect(`/login?redirect=${encodeURIComponent(here)}`);
 
-  // Already a member? Nothing to buy or redeem: one membership, one payment.
-  // A store member manages it in the store and must never reach Stripe. A
-  // trial or timed code may add payment before it ends. Core applies the same
-  // rule at POST /api/billing/checkout. (redirect outside try/catch.)
-  let refusal: "store" | "active" | "waiting" | "paused" | null = null;
-  let open = membershipOpen(app !== undefined);
-  try {
-    const view = await fetchEntitlement(token);
-    open ||= canPayEarly(view);
-    if (!canStartCheckout(view)) refusal = isStoreSource(view.source) ? "store" : "active";
-  } catch {
-    // ignore — Core refuses at checkout if this read was wrong
-  }
+  const allowed = await checkoutRefusal(token, app !== undefined);
+  const open = allowed.open;
+  let refusal = allowed.refusal;
   // Nobody pays before there's an app to use. An access code still works.
   if (!open && method === "card") refusal ??= "waiting";
   if (refusal) {
@@ -89,16 +81,26 @@ export default async function CheckoutPage({
   // blank. Skipped for codes — starting a session reserves a founding place.
   const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
   let clientSecret: string | null = null;
-  let plan: "founder" | "standard" | undefined;
+  let plan: PaidPlan | undefined;
+  // Core wants a box ticked before it opens the form, so that opens later, in the browser.
+  let startNow: StartNow | null = null;
   let errorMsg: string | null = null;
   if (method === "card") {
     if (!publishableKey) {
       errorMsg = "Payments aren’t set up on the website yet.";
     } else {
       try {
-        const result = await createCheckout(token, { app, state });
-        clientSecret = result.clientSecret;
-        plan = result.plan;
+        const offer = await fetchOffer({ fresh: true });
+        if (offer.cardPayments === "paused") {
+          refusal = "paused";
+        } else if (offer.startNow) {
+          startNow = offer.startNow;
+          plan = offer.plan;
+        } else {
+          const result = await createCheckout(token, { app, state });
+          clientSecret = result.clientSecret;
+          plan = result.plan;
+        }
       } catch (err) {
         if (err instanceof ArborCoreError && err.code === "PAYMENTS_PAUSED") {
           refusal = "paused";
@@ -158,7 +160,20 @@ export default async function CheckoutPage({
           </Link>
         </nav>}
 
-        {method === "card" ? (
+        {method === "card" && startNow && plan && publishableKey ? (
+          <StartNowCheckout
+            plans={{
+              founder: { ...PLANS.founder, day5: backOnDay5(PLANS.founder.price) },
+              standard: { ...PLANS.standard, day5: backOnDay5(PLANS.standard.price) },
+            }}
+            offered={plan}
+            startNow={startNow}
+            email={LEGAL_META.contactEmail}
+            publishableKey={publishableKey}
+            app={app}
+            state={state}
+          />
+        ) : method === "card" ? (
           <>
             {price && (
               <MembershipTerms
