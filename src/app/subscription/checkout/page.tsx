@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { createClient } from "@/lib/supabase-server";
-import { ArborCoreError, createCheckout, fetchEntitlement } from "@/lib/arbor-core";
+import { ArborCoreError, createCheckout, fetchEntitlement, fetchOffer } from "@/lib/arbor-core";
 import { isRegisteredApp, sanitizeState } from "@/lib/app-auth";
 import { PLANS, canPayEarly, canStartCheckout, isStoreSource } from "@/lib/subscription";
 import { membershipOpen } from "@/content/roadmap";
@@ -68,7 +68,7 @@ export default async function CheckoutPage({
   // A store member manages it in the store and must never reach Stripe. A
   // trial or timed code may add payment before it ends. Core applies the same
   // rule at POST /api/billing/checkout. (redirect outside try/catch.)
-  let refusal: "store" | "active" | "waiting" | null = null;
+  let refusal: "store" | "active" | "waiting" | "paused" | null = null;
   let open = membershipOpen(app !== undefined);
   try {
     const view = await fetchEntitlement(token);
@@ -98,7 +98,9 @@ export default async function CheckoutPage({
         clientSecret = result.clientSecret;
         plan = result.plan;
       } catch (err) {
-        if (err instanceof ArborCoreError && (err.code === "STORE_MEMBER" || err.code === "ALREADY_MEMBER")) {
+        if (err instanceof ArborCoreError && err.code === "PAYMENTS_PAUSED") {
+          refusal = "paused";
+        } else if (err instanceof ArborCoreError && (err.code === "STORE_MEMBER" || err.code === "ALREADY_MEMBER")) {
           refusal = err.code === "STORE_MEMBER" ? "store" : "active";
         } else {
           errorMsg =
@@ -113,6 +115,9 @@ export default async function CheckoutPage({
     redirect(`/subscription${query({ billing: refusal, app, state })}`);
   }
   const price = plan ? PLANS[plan] : null;
+  // Only a code gets this far while card payments are paused: Core has refused a card above.
+  const paused = method === "code" && (await fetchOffer().catch(() => null))?.cardPayments === "paused";
+  const cardOpen = open && !paused;
 
   const tabClass = (active: boolean) =>
     `flex min-h-11 flex-1 items-center justify-center rounded-xl px-4 type-label transition ${
@@ -126,11 +131,15 @@ export default async function CheckoutPage({
         <h1 className="ui-title">Join Arbor</h1>
         <p className="mt-3 text-fg-2">
           One membership opens the full guide in every Arbor app.{" "}
-          {open ? "Pay by card, or use a code if you have one." : "You can pay by card once Aevo is out."}
+          {!open
+            ? "You can pay by card once Aevo is out."
+            : paused
+              ? "New card payments are paused for a little while, but a code still works."
+              : "Pay by card, or use a code if you have one."}
         </p>
 
         {/* Pay or use a code */}
-        {open && <nav aria-label="How to subscribe" className="mt-8 flex gap-1 rounded-2xl bg-surface p-1">
+        {cardOpen && <nav aria-label="How to subscribe" className="mt-8 flex gap-1 rounded-2xl bg-surface p-1">
           <Link
             href={`/subscription/checkout${query({ app, state })}`}
             aria-current={method === "card" ? "page" : undefined}

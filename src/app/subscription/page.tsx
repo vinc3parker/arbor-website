@@ -199,6 +199,8 @@ export default async function SubscriptionPage({
   const joinOpen = membershipOpen(app !== null || canPayEarly(view));
   // Neither the trial nor membership can be used before there's an app.
   const waiting = !isMember && !joinOpen;
+  // Core has paused new card payments. Trials, codes and existing members carry on.
+  const paused = offer?.cardPayments === "paused";
   const mayCheckout = joinOpen && (view ? canStartCheckout(view) : true);
   const state = sanitizeState(first(sp.state));
   const returnSuffix = appSuffix(app, state);
@@ -247,7 +249,9 @@ export default async function SubscriptionPage({
     chipLabel = "Payment due";
     chipClass = warn;
     detail =
-      "Your two-week tester access has ended. Add payment details to continue as a Founding member.";
+      paused
+        ? "Your two-week tester access has ended. You can carry on as a Founding member once card payments are back."
+        : "Your two-week tester access has ended. Add payment details to continue as a Founding member.";
   } else if (isStripeEntitled) {
     if (cancelAtPeriodEnd && periodEnd) {
       chipLabel = "Ending";
@@ -270,7 +274,7 @@ export default async function SubscriptionPage({
     chipLabel = "Free trial";
     chipClass = "border-info/40 bg-info/10 text-info";
     detail = periodEnd
-      ? `Your free trial runs until ${formatDate(periodEnd)}. Join any time to keep the full guide.`
+      ? `Your free trial runs until ${formatDate(periodEnd)}.${paused ? "" : " Join any time to keep the full guide."}`
       : "Your free trial is active.";
   } else if (isComp) {
     chipLabel = "Active";
@@ -294,11 +298,18 @@ export default async function SubscriptionPage({
         {store.manageLabel}
       </a>
     );
-  } else if (isStripeEntitled) {
+  } else if (isStripeEntitled || (paused && source === "stripe" && entStatus === "past_due")) {
+    // While payments are paused, a member whose card failed puts it right here, not at a new checkout.
     membershipAction = (
       <Link href={`/billing/portal${returnSuffix}`} className="ui-secondary w-full">
         Manage billing
       </Link>
+    );
+  } else if (mayCheckout && paused) {
+    membershipAction = (
+      <p className="flex min-h-11 items-center justify-center text-center type-label text-fg-2">
+        Card payments are paused for now
+      </p>
     );
   } else if (mayCheckout) {
     membershipAction = (
@@ -381,6 +392,8 @@ export default async function SubscriptionPage({
       ? { kind: "ok", text: "You’re already a member. Thank you for being here." }
       : sp.billing === "waiting"
         ? { kind: "ok", text: "Membership isn’t open yet, so nothing has been charged. It opens with Aevo." }
+      : sp.billing === "paused"
+        ? { kind: "ok", text: "We’ve paused new card payments for a little while, so nothing has been charged. Everything you have now still works. Please come back soon." }
       : sp.billing === "store" || sp.billing === "STORE_MANAGED" || sp.billing === "STORE_MEMBER"
         ? {
             kind: "ok",
