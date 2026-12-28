@@ -5,6 +5,7 @@ What's open in arbor-website. Finished work lives in git history and pull reques
 ## Now
 - **Arbor Planner: see its own roadmap.** [`docs/planner-roadmap.md`](docs/planner-roadmap.md) holds everything open on it. What has to be done before it launches is under Now there. `added: 2026-12-27` `blocks: Planner launch`
 - **Check the waitlist before launch day.** The Aevo email's script has only read a pretend list. A few days before 15 January, run `check` in [`docs/launch-email.md`](docs/launch-email.md): it counts who's waiting and changes nothing. Also look inside Supabase for anything already set to email the `waitlist` table (triggers, webhooks, functions), which can't be seen from the code. `added: 2026-12-27` `needed-before: Aevo App Store launch`
+- **A support page.** `arborapps.co/support` is Not Found, and Apple asks for a support link with a way to reach you. A short page with the contact address is enough. `added: 2026-12-28` `needed-before: Aevo launch (15 January)`
 
 ## Next
 - **The pause for new card payments has to be live here before Core switches it on.** Built and off. Core holds the switch and the steps (`docs/pause-card-payments.md` in arbor-core), and says to use it by 30 December if the membership emails aren't ready. `added: 2026-12-28`
