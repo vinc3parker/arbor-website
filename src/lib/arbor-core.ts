@@ -362,17 +362,34 @@ export function fetchEntitlement(accessToken: string): Promise<EntitlementView> 
   return authedGet("/api/me/entitlement", accessToken);
 }
 
+/** The box someone ticks to start straight away. Core has the words, and keeps them when it's ticked. */
+export interface StartNow {
+  version: string;
+  words: string;
+}
+
 /**
  * Which price a new subscriber gets right now: "founder" while founding places
  * are open, otherwise "standard", and whether new card payments are paused
  * (Core's CARD_PAYMENTS_PAUSED). Public; never reserves a place.
  */
-export async function fetchOffer(): Promise<{ plan: "founder" | "standard"; cardPayments?: "open" | "paused" }> {
+export async function fetchOffer({ fresh = false } = {}): Promise<{
+  plan: "founder" | "standard";
+  cardPayments?: "open" | "paused";
+  /**
+   * What cancelling in the first 14 days gives back. "off", or missing from an
+   * older Core: it isn't automatic yet, so cancelling is on Stripe's page.
+   */
+  refunds?: "off" | "full" | "days-kept";
+  /** The box to tick before paying, when refunds are "days-kept". */
+  startNow?: StartNow | null;
+}> {
   let res: Response;
   try {
-    res = await fetch(`${ARBOR_CORE_URL}/api/billing/offer`, {
-      next: { revalidate: 60 },
-    });
+    res = await fetch(
+      `${ARBOR_CORE_URL}/api/billing/offer`,
+      fresh ? { cache: "no-store" } : { next: { revalidate: 60 } }
+    );
   } catch {
     throw new ArborCoreError("NETWORK", "Couldn't reach Arbor. Please try again.", 502);
   }
@@ -385,9 +402,34 @@ export async function fetchOffer(): Promise<{ plan: "founder" | "standard"; card
  */
 export function createCheckout(
   accessToken: string,
-  opts: { app?: string; state?: string } = {}
+  opts: { app?: string; state?: string; startNow?: string } = {}
 ): Promise<{ clientSecret: string; plan?: "founder" | "standard" }> {
   return authedPost("/api/billing/checkout", accessToken, opts);
+}
+
+/** What cancelling a website membership would do right now. Days are YYYY-MM-DD, money is pence. */
+export type CancelView =
+  /** Nothing for Core to cancel: not a website member, or it isn't switched on. */
+  | { kind: "none" }
+  | { kind: "first-14-days"; paid: number; days: number; kept: number; refund: number }
+  | { kind: "later"; ends: string; founder: boolean }
+  /** The last payment failed, so it would end now. */
+  | { kind: "unpaid" }
+  /** Cancelled already, and still running. */
+  | { kind: "ending"; ends: string; founder: boolean };
+
+export function fetchCancelView(accessToken: string): Promise<CancelView> {
+  return authedGet("/api/billing/cancel", accessToken);
+}
+
+/** Cancels, if it still does what they were shown. Otherwise Core answers CHANGED. */
+export function cancelMembership(accessToken: string, shown: { kind: string; refund?: number }): Promise<CancelView> {
+  return authedPost("/api/billing/cancel", accessToken, shown);
+}
+
+/** Undoes a cancellation, before the membership ends. */
+export function keepMembership(accessToken: string): Promise<{ ok: boolean }> {
+  return authedPost("/api/billing/keep", accessToken, {});
 }
 
 /** Ask Core to create a Stripe Billing Portal session; returns the URL. */

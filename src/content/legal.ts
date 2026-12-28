@@ -8,8 +8,7 @@
  * This file is a mirror of that canonical source. When the wording changes
  * there, update it here too (and bump CONSENT_VERSIONS.arbor_core in Arbor Core
  * to the new effective date so users re-accept). Keep the two in step.
- * Current version / effective date: Privacy Policy December 28, 2026; Terms
- * December 2, 2026 (arbor_core follows the later of the two).
+ * Current version / effective date: Privacy Policy and Terms, December 28, 2026.
  * ────────────────────────────────────────────────────────────────────────────
  *
  * Framed for Arbor as a connected family of guide apps. Account-wide data flows
@@ -51,7 +50,7 @@ export const LEGAL_META = {
   appName: "Thrive",
   contactEmail: "vinc3.parker@gmail.com",
   website: "arborapps.co",
-  effectiveDate: "December 2, 2026",
+  effectiveDate: "December 28, 2026",
   /**
    * Arbor-wide account and privacy notice revision.
    */
@@ -264,25 +263,37 @@ export const TERMS_OF_SERVICE: LegalDoc = {
       ],
     },
     {
-      heading: "10. Changes to the Service",
+      heading: "10. Cancelling and refunds",
+      id: "cancelling",
+      body: [
+        "Cancel any time. You won’t be charged again. When your membership ends, your account goes back to free, and everything you’ve made stays yours.",
+        "Changed your mind? You can cancel within 14 days of joining, for any reason. Your membership ends straight away, and we’ll refund what you paid, the way you paid, within 14 days. If you asked us to start straight away when you joined, and agreed to pay for the days you’ve had, we take those off first. The day you join and the day you cancel both count: pay £4.99 for a 31-day month, cancel on day 5, and you’d get £4.19 back.",
+        "After that, your membership carries on until the end of the month you’ve paid for, and we don’t refund part of a month. If we charged you by mistake, or something we sold you didn’t work, tell us and we’ll put it right. Your legal rights stay the same.",
+        "Where to cancel. If you joined on our website, cancel in your Arbor account. You can also email us and we’ll do it for you. If you joined in an app, Apple or Google took the payment, so cancel and ask for refunds there.",
+        "Reminders. If you joined on our website, we’ll email you every six months, 7 to 14 days before that month’s payment, with the date, the amount and how to cancel.",
+        "Founding members: the founding price lasts as long as your membership does. If it ends, joining again is at the price on sale that day.",
+      ],
+    },
+    {
+      heading: "11. Changes to the Service",
       body: [
         "We may add, change, or remove features, or suspend or discontinue the Service or any part of it, at any time. We will make reasonable efforts to give notice of significant changes where practical.",
       ],
     },
     {
-      heading: "11. Termination",
+      heading: "12. Termination",
       body: [
         "You may stop using the Service and delete your account at any time (Settings → Delete account). We may suspend or terminate your access if you break these Terms or where necessary to protect the Service or other users.",
       ],
     },
     {
-      heading: "12. Disclaimers",
+      heading: "13. Disclaimers",
       body: [
         "The Service is provided “as is” and “as available.” To the fullest extent permitted by law, and except as expressly stated in these Terms, we make no warranties about the Service — for example, we do not warrant that it will be uninterrupted, error-free, or secure, or that content will always be preserved. How information is stored and backed up can differ between apps; check the relevant app notice and keep copies of information that matters to you.",
       ],
     },
     {
-      heading: "13. Liability",
+      heading: "14. Liability",
       body: [
         "Nothing in these Terms limits or excludes our liability where it would be unlawful to do so — this includes liability for death or personal injury caused by our negligence, and for fraud or fraudulent misrepresentation.",
         "Subject to the paragraph above, and to the fullest extent permitted by law, Arbor will not be liable for any indirect or consequential loss, or for any loss of data, profits, or goodwill, arising out of or relating to your use of the Service; and our total liability for any claim relating to the Service will not exceed the greater of the amount you paid us for the Service in the twelve months before the claim, or £50.",
@@ -290,25 +301,25 @@ export const TERMS_OF_SERVICE: LegalDoc = {
       ],
     },
     {
-      heading: "14. Indemnification",
+      heading: "15. Indemnification",
       body: [
         "You agree to indemnify and hold Arbor harmless from any claims, damages, or expenses arising out of your misuse of the Service or your breach of these Terms.",
       ],
     },
     {
-      heading: "15. Governing law and disputes",
+      heading: "16. Governing law and disputes",
       body: [
         "These Terms are governed by the laws of England and Wales. You and Arbor submit to the exclusive jurisdiction of the courts of England and Wales. If you are a consumer resident elsewhere in the United Kingdom, you may also bring proceedings in your home courts, and the mandatory consumer-protection laws of your home nation continue to apply to you.",
       ],
     },
     {
-      heading: "16. Changes to these Terms",
+      heading: "17. Changes to these Terms",
       body: [
         "We may update these Terms from time to time. We will revise the “Effective” date above, and for material changes we will provide additional notice where appropriate. Your continued use of the Service after changes take effect means you accept the updated Terms.",
       ],
     },
     {
-      heading: "17. Contact us",
+      heading: "18. Contact us",
       body: ["Questions about these Terms? Contact us at vinc3.parker@gmail.com."],
     },
   ],

@@ -2,9 +2,11 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase-server";
-import { ArborCoreError, redeemCode, startTrial } from "@/lib/arbor-core";
+import { ArborCoreError, createCheckout, redeemCode, startTrial } from "@/lib/arbor-core";
+import type { PaidPlan } from "@/lib/subscription";
 import { isRegisteredApp, sanitizeState } from "@/lib/app-auth";
 import { membershipOpen } from "@/content/roadmap";
+import { checkoutRefusal } from "./checkout/refusal";
 
 // The signed-in user's Core access token, from the website's Supabase session.
 async function accessToken(): Promise<string | null> {
@@ -71,4 +73,35 @@ export async function startTrialAction(formData: FormData): Promise<void> {
     dest = `/subscription?${query({ trial_error: err instanceof ArborCoreError ? err.code : "ERROR", app, state })}`;
   }
   redirect(dest);
+}
+
+/** Opens the card form, once someone has ticked the box above it. */
+export async function openCardForm(asked: {
+  app?: string;
+  state?: string;
+  startNow: string;
+}): Promise<{ clientSecret: string; plan: PaidPlan } | { problem: string } | { goTo: string }> {
+  const app = asked.app && isRegisteredApp(asked.app) ? asked.app : undefined;
+  const state = sanitizeState(asked.state) ?? undefined;
+  const back = (billing: string) => ({ goTo: `/subscription?${query({ billing, app, state })}` });
+
+  const token = await accessToken();
+  if (!token) return { goTo: `/login?redirect=${encodeURIComponent(`/subscription/checkout?${query({ app, state })}`)}` };
+  const { refusal, open } = await checkoutRefusal(token, app !== undefined);
+  if (refusal) return back(refusal);
+  if (!open) return back("waiting");
+
+  try {
+    const { clientSecret, plan } = await createCheckout(token, { app, state, startNow: String(asked.startNow) });
+    return { clientSecret, plan: plan ?? "founder" };
+  } catch (err) {
+    const code = err instanceof ArborCoreError ? err.code : "";
+    if (code === "PAYMENTS_PAUSED") return back("paused");
+    if (code === "STORE_MEMBER") return back("store");
+    if (code === "ALREADY_MEMBER") return back("active");
+    if (code === "START_NOW_NEEDED") return { problem: "The words by the box have changed. Reload this page to see them." };
+    return {
+      problem: err instanceof ArborCoreError ? err.message : "We couldn’t reach the payment service. Nothing has been charged.",
+    };
+  }
 }

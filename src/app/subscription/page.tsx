@@ -285,6 +285,14 @@ export default async function SubscriptionPage({
         : "Your Founding membership was granted with an access code and has no end date.";
   }
 
+  const quietButtonClass =
+    "inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 type-label text-fg-2 transition hover:bg-raised hover:text-fg";
+  // Until Core looks after cancelling, it's on Stripe's page, under Manage billing.
+  // Someone whose card failed can leave too: Stripe would keep trying it.
+  const cancelHere =
+    (offer?.refunds === "full" || offer?.refunds === "days-kept") &&
+    (isStripeEntitled || (source === "stripe" && entStatus === "past_due"));
+
   // ── The one button on the membership card ──────────────────────────────────
   let membershipAction: ReactNode;
   if (isStoreMember && store) {
@@ -357,18 +365,16 @@ export default async function SubscriptionPage({
     (1 - parseFloat(PLANS.founder.price.slice(1)) / parseFloat(PLANS.standard.price.slice(1))) * 100
   );
 
-  const trialButtonClass =
-    "inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 type-label text-fg-2 transition hover:bg-raised hover:text-fg";
   const trialSecondary = user ? (
     <form action={startTrialAction} className="mt-3">
       {app && <input type="hidden" name="app" value={app} />}
       {state && <input type="hidden" name="state" value={state} />}
-      <button type="submit" className={trialButtonClass}>
+      <button type="submit" className={quietButtonClass}>
         Or try it free for {TRIAL.days} days
       </button>
     </form>
   ) : (
-    <Link href={trialLoginHref} className={`mt-3 ${trialButtonClass}`}>
+    <Link href={trialLoginHref} className={`mt-3 ${quietButtonClass}`}>
       Or try it free for {TRIAL.days} days
     </Link>
   );
@@ -394,6 +400,14 @@ export default async function SubscriptionPage({
         ? { kind: "ok", text: "Membership isn’t open yet, so nothing has been charged. It opens with Aevo." }
       : sp.billing === "paused"
         ? { kind: "ok", text: "We’ve paused new card payments for a little while, so nothing has been charged. Everything you have now still works. Please come back soon." }
+      : sp.billing === "cancelled-refund"
+        ? { kind: "ok", text: "Your membership has ended, and your refund is going back the way you paid. We’ll email you the details." }
+      : sp.billing === "cancelled-later"
+        ? { kind: "ok", text: "Your membership is cancelled, and you won’t be charged again. You can use the full guide until it ends. We’ll email you the details." }
+      : sp.billing === "cancelled"
+        ? { kind: "ok", text: "Your membership has ended, and you won’t be charged again. We’ll email you the details." }
+      : sp.billing === "kept"
+        ? { kind: "ok", text: "You’re staying a member. It renews as before." }
       : sp.billing === "store" || sp.billing === "STORE_MANAGED" || sp.billing === "STORE_MEMBER"
         ? {
             kind: "ok",
@@ -530,6 +544,11 @@ export default async function SubscriptionPage({
             status={statusChip ?? undefined}
           >
             {membershipAction}
+            {cancelHere && (
+              <Link href="/subscription/cancel" className={`mt-3 ${quietButtonClass}`}>
+                {cancelAtPeriodEnd ? "Keep my membership" : "Cancel membership"}
+              </Link>
+            )}
             {offerTrial && trialSecondary}
           </TierCard>
         </div>
