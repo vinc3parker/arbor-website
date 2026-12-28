@@ -364,9 +364,10 @@ export function fetchEntitlement(accessToken: string): Promise<EntitlementView> 
 
 /**
  * Which price a new subscriber gets right now: "founder" while founding places
- * are open, otherwise "standard". Public; never reserves a place.
+ * are open, otherwise "standard", and whether new card payments are paused
+ * (Core's CARD_PAYMENTS_PAUSED). Public; never reserves a place.
  */
-export async function fetchOffer(): Promise<{ plan: "founder" | "standard" }> {
+export async function fetchOffer(): Promise<{ plan: "founder" | "standard"; cardPayments?: "open" | "paused" }> {
   let res: Response;
   try {
     res = await fetch(`${ARBOR_CORE_URL}/api/billing/offer`, {
