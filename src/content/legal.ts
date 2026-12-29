@@ -8,7 +8,8 @@
  * This file is a mirror of that canonical source. When the wording changes
  * there, update it here too (and bump CONSENT_VERSIONS.arbor_core in Arbor Core
  * to the new effective date so users re-accept). Keep the two in step.
- * Current version / effective date: Privacy Policy and Terms, December 28, 2026.
+ * Current version / effective date: Privacy Policy December 29, 2026; Terms
+ * December 28, 2026.
  * ────────────────────────────────────────────────────────────────────────────
  *
  * Framed for Arbor as a connected family of guide apps. Account-wide data flows
@@ -50,7 +51,7 @@ export const LEGAL_META = {
   appName: "Thrive",
   contactEmail: "vinc3.parker@gmail.com",
   website: "arborapps.co",
-  effectiveDate: "December 29, 2026",
+  effectiveDate: "December 28, 2026",
   /**
    * Arbor-wide account and privacy notice revision.
    */
@@ -88,15 +89,14 @@ export const PRIVACY_POLICY: LegalDoc = {
       heading: "3. Arbor Planner",
       id: "arbor-year",
       body: [
-        "Arbor Planner (arborapps.co/year) is a planner on our website. You don’t need an account to use it. Unless you choose to save your book to an Arbor account, everything you put in it (your answers, the photos you add, the names and birthdays of people you mention, and your choices) is kept only in this browser on this device. It is not sent to Arbor, and we can’t see it. The one exception is the photo search for your vision board, explained below.",
-        "If you choose to save your book to your Arbor account, we keep the whole book there: everything you wrote, your photos, and what you said about other people in it. It then opens wherever you log in, and what you write from then on is saved to your account as you go. Once your account has all of it, it’s cleared from this browser. If you lose your connection or are logged out, what you’ve just written is held in this browser until it reaches your account. This browser also remembers which year’s planner is in an account, so it can offer to log you in. What you write may include sensitive things, such as your health or your beliefs. We keep it only because you chose to save it, and only to give it back to you. Our apps, our AI features and our counts don’t read it, and no one at Arbor opens it unless you ask us for help with it.",
-        "When a book in your account is finished, you can pass on goals from it. You choose which. For each one we keep, in your Arbor account, the goal in your words, the part of life it’s in, when it starts, what you said about how you’ll do it, and where you’d like to be by December. Your Arbor apps, and the AI guides in them, can read those goals and help with them, as each app opens (see “AI features” below). They get nothing else from your book. If you change a goal in your book, the one you passed on is updated when you next open your finished book. You can change which goals are passed on, or take them all back, from your finished book at any time.",
-        "When you open a part of your vision board to fill it, a photo search starts with the name you gave that part (for example, “Friendship”), and you can then search for something else. Those words go through our website to Pixabay, which finds the photos, and Vercel, which hosts our website, may process them on the way. We don’t send Pixabay your name or anything else from your book. The small photos you choose from load straight from Pixabay, so it receives your IP address and browser details, as any website does. A photo you choose is copied into your book. Photos you add or paste yourself are not sent to us or to Pixabay.",
-        "While your book is kept only in your browser, clearing this site’s data, or your browser clearing it for you, deletes it, and we can’t get it back. You can delete a book from your shelf at any time. If it’s in your account, that deletes it and its photos from your account, and we ask whether to remove the goals you passed on as well. You can also remove your books in “What Arbor knows”, and they are deleted if you delete your account. To keep a copy, download your book file: it contains your writing and photos, so anyone who has the file can open it.",
-        "The things you can make from your book (the printable book and PDFs, the lock screen, the calendar file, the book file and the pictures to share) are made in your browser and are not sent to us. The pictures to share can include what you’ve put in your book: one shows its cover with your name on it and the line you chose for your year, and the others show your constellation and values, your vision board and its photos, or your three goals for the year. You see each picture before you share it, and nothing is shared unless you choose to. Once you do, the app or person you send it to has it.",
-        "When your book is finished, you can leave an email address to hear when Arbor apps open. It’s your choice, and the planner works the same without it. We keep the address with a note that it came from the planner, and use it only for those emails. Nothing from your book goes with it. You can stop the emails or ask us to delete your address at any time.",
-        "If you say yes to Google Analytics on our website, we count which steps of the planner people reach, which chapters they finish and which of these things they make, so we can see where the planner could be clearer. Those counts never include anything you wrote.",
-        "We also keep our own count of how far people get in the planner: how many times its first page is opened, how many books are begun, how many people finish each part and the whole book, and how often a book is saved to an account, or something from it is saved or shared. We keep only a total for each day, with nothing about you, your device or your book. This count does not use cookies. If you choose “No thanks” when we ask to count your visits, you are left out of it.",
+        "You can use Arbor Planner (arborapps.co/year) without an account. Your book then stays in this browser, where we can’t see it. If you clear your browser, it’s gone, so save it or download a copy.",
+        "Save it to your Arbor account and you can open it wherever you log in. A planner can hold personal things, so your book and its photos are encrypted, and unlocked only when you use them. We don’t read them, and neither do our apps or their AI guides.",
+        "You can choose to pass goals on to your Arbor apps. The apps and their AI guides see those goals and the plan you made for them, and nothing else from your book. You can take them back at any time.",
+        "You can delete your book whenever you like. If you delete your account, your book goes too.",
+        "The photo search for your vision board uses Pixabay. It starts with the name you gave that part of the board, such as “Friendship”, and you can change it. Only the search words are sent, through our website and its host, Vercel. The photos load straight from Pixabay, so it receives your IP address and browser details, as any website does.",
+        "Prints, PDFs, calendar files and pictures to share are made in your browser, and nothing is shared unless you choose to. Your book file contains your writing and photos, so keep it somewhere safe.",
+        "If you leave your email address to hear when Arbor apps open, we use it only for that. Nothing from your book goes with it. You can stop the emails or ask us to delete your address at any time.",
+        "We count how far people get in the planner, so we can see where it could be clearer. We keep only daily totals, with nothing about you or what you wrote, and without cookies. If you say yes to Google Analytics, it counts the steps you reach too, and never what you wrote. If you choose “No thanks” when we ask to count your visits, you’re left out of both.",
       ],
     },
     {

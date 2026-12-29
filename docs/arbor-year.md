@@ -1045,6 +1045,10 @@ Arbor. The December proposal:
   section 9.2, so it has to hold in the build: encrypted in storage and on the way, owner-only access, no route for the
   guides or the model to reach it, nothing from it in logs, and any access by a person at Arbor recorded.
 
+**Encrypted since 29 Dec (Vince).** Core locks each book and photo before storing it and unlocks it only for its owner
+(`docs/planner-books.md` in arbor-core). Say "encrypted" and "we don't read it", never "we can't read it": Core holds the key.
+The privacy policy says it in a few plain lines. Don't list what's in a book there: a long list sounds like we want it.
+
 ### 11.3 What their apps learn (changed 23 and 27 Dec)
 
 **As built, 27 Dec (Vince). Where this differs from the December list below, this is right.**
