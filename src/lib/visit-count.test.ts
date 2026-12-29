@@ -90,3 +90,31 @@ test("Google is told to keep advertising off before anything else", async () => 
     ["set", "allow_ad_personalization_signals", false],
   ]);
 });
+
+test("a browser marked not-me is out of every count, even after a yes", async () => {
+  const m = await load();
+  const page = { type: "pageview", url: "https://arborapps.co/aevo" };
+  m.answerVisitChoice("yes");
+  assert.equal(m.visitToSend(page), page);
+  Object.assign(globalThis, { document: { cookie: "sb-auth=2; arbor-not-me=1" } });
+  try {
+    assert.equal(m.visitChoice(), "no");
+    assert.equal(m.visitToSend(page), null);
+  } finally {
+    delete (globalThis as { document?: unknown }).document;
+  }
+  assert.equal(m.visitChoice(), "yes");
+});
+
+test("only the exact mark leaves a browser out", async () => {
+  const { hasNotMeCookie } = await load();
+  assert.equal(hasNotMeCookie("arbor-not-me=1"), true);
+  for (const c of ["", "arbor-not-me=0", "arbor-not-me=", "x-arbor-not-me=1", "arbor-not-me=11"]) assert.equal(hasNotMeCookie(c), false, c);
+});
+
+test("opening the not-me page is never sent as a visit", async () => {
+  const { visitToSend } = await load();
+  assert.equal(visitToSend({ url: "https://arborapps.co/not-me" }), null);
+  assert.equal(visitToSend({ url: "https://arborapps.co/not-me?x=1" }), null);
+  assert.ok(visitToSend({ url: "https://arborapps.co/" }));
+});

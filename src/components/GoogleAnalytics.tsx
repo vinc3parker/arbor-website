@@ -4,8 +4,10 @@ import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react"
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { GoogleAnalytics } from "@next/third-parties/google";
+import { Analytics } from "@vercel/analytics/next";
 import {
   GA_ID,
+  NOT_ME_PATH,
   answerVisitChoice,
   clearAnalyticsCookies,
   countOnly,
@@ -14,6 +16,7 @@ import {
   reopenVisitChoice,
   subscribe,
   visitChoice,
+  visitToSend,
 } from "@/lib/visit-count";
 
 /**
@@ -23,8 +26,9 @@ import {
 export function VisitCount() {
   const choice = useSyncExternalStore(subscribe, visitChoice, () => null);
   const reopened = useSyncExternalStore(subscribe, isReopened, () => false);
-  const handoff = isSignInHandoff(usePathname());
-  const counting = choice === "yes" && !handoff;
+  const pathname = usePathname();
+  const neverCounted = isSignInHandoff(pathname) || pathname === NOT_ME_PATH;
+  const counting = choice === "yes" && !neverCounted;
 
   // Runs before Google's script is added, so it starts with advertising off.
   useLayoutEffect(() => {
@@ -40,12 +44,17 @@ export function VisitCount() {
 
   return (
     <>
-      {!handoff && (choice === "unasked" || reopened) && (
+      {!neverCounted && (choice === "unasked" || reopened) && (
         <AskPanel answered={choice === "unasked" ? null : choice} />
       )}
       {counting && <GoogleAnalytics gaId={GA_ID} />}
     </>
   );
+}
+
+/** Vercel's own count, without cookies. Browsers that opened /not-me are left out. */
+export function VercelVisits() {
+  return <Analytics beforeSend={visitToSend} />;
 }
 
 function AskPanel({ answered }: { answered: "yes" | "no" | null }) {
