@@ -197,6 +197,18 @@ export function longDate(iso: string): string {
   return `${d.getDate()} ${MONTHS_LONG[d.getMonth()]} ${d.getFullYear()}`;
 }
 
+/** Every photo id a book refers to (answers hold them as "photo" fields). */
+export function photoIds(book: Book): string[] {
+  const out: string[] = [];
+  const walk = (v: unknown) => {
+    if (typeof v === "string" && v.startsWith("p-")) out.push(v);
+    else if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === "object") Object.values(v).forEach(walk);
+  };
+  walk(book.answers);
+  return out;
+}
+
 /** Is this something we can open as a book? Used for the book file and storage. */
 export function isBook(v: unknown): v is Book {
   if (!v || typeof v !== "object") return false;

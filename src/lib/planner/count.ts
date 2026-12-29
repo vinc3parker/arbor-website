@@ -9,7 +9,7 @@ export const STEPS = [
   "looked", "started",
   "part_1", "part_2", "part_3", "part_4", "part_5", "part_6", "part_7",
   "finished",
-  "kept_pdf", "kept_booklet", "kept_page19", "kept_calendar", "kept_share", "kept_book_file", "kept_lock_screen",
+  "kept_pdf", "kept_booklet", "kept_page19", "kept_calendar", "kept_share", "kept_book_file", "kept_lock_screen", "kept_account",
 ] as const;
 export type Step = (typeof STEPS)[number];
 

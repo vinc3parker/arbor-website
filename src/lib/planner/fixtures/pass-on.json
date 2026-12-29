@@ -1,0 +1,78 @@
+{
+  "v": 1,
+  "book": "test-book",
+  "year": 2027,
+  "lines": [
+    {
+      "slot": "three.0",
+      "kind": "goal",
+      "title": "Run a 10k",
+      "area": "health",
+      "starts": "2027-01",
+      "by": "I ran the Hoka 10k",
+      "week": "Three runs",
+      "days": [
+        "Tue",
+        "Sat"
+      ],
+      "first": "Parkrun"
+    },
+    {
+      "slot": "three.1",
+      "kind": "goal",
+      "title": "Read twelve books",
+      "area": "growth"
+    },
+    {
+      "slot": "habits.0",
+      "kind": "habit",
+      "when": "I’m tired",
+      "do": "I'll read",
+      "first": {
+        "on": "2027-01-02",
+        "what": "Ten pages"
+      }
+    },
+    {
+      "slot": "days.0",
+      "kind": "date",
+      "title": "Mum’s birthday",
+      "date": "2027-03-14",
+      "birthday": "Mum"
+    },
+    {
+      "slot": "days.1",
+      "kind": "date",
+      "title": "Barcelona",
+      "date": "2027-05-28",
+      "to": "2027-05-31"
+    },
+    {
+      "slot": "values.0",
+      "kind": "values",
+      "words": [
+        "Calm"
+      ]
+    },
+    {
+      "slot": "lifts.0",
+      "kind": "lifts",
+      "text": "walks"
+    },
+    {
+      "slot": "lifts.1",
+      "kind": "lifts",
+      "text": "music"
+    },
+    {
+      "slot": "wears.0",
+      "kind": "wears",
+      "text": "late work"
+    },
+    {
+      "slot": "come.0",
+      "kind": "strength",
+      "text": "A plan"
+    }
+  ]
+}

@@ -8,7 +8,9 @@ import { CHAPTER_BY_ID, COVERS } from "@/lib/planner/content";
 import { LAST_PAGE, carryOn, pageFrom, withMark } from "@/lib/planner/places";
 import { track } from "@/lib/planner/analytics";
 import { count, partStep } from "@/lib/planner/count";
-import { deleteBook, getPhoto, listBooks, openFile, photoIds, putBook, putPhoto, shrink } from "@/lib/planner/store";
+import { goalsOut, homeYear, isKept, loginTo, newer, NotKept, onlyMoved, setHome, settle } from "@/lib/planner/account";
+import { deleteBook, getPhoto, openFile, photoIds, putBook, putPhoto, shelf as readShelf, shrink, type Shelf as Kept } from "@/lib/planner/store";
+import { AccountSheet, Clash, Gate } from "./AccountSheet";
 import type { LineId } from "@/lib/planner/lines";
 import { Cover, tagSize } from "./Cover";
 import { Lines } from "./Lines";
@@ -21,9 +23,9 @@ import { backTo, calm, getFan, setFan, spotOf, type Spot } from "./handoff";
 import { spareCopy } from "./SaveList";
 import { Ctx, keepFile, useObjectUrls } from "./ui";
 
-// Arbor Planner (docs/arbor-year.md): the book kept on this device, and the
-// screens around it. Screens: shelf, pick, contents, a page of the book
-// ("p6") and ready. `?b=<id>&at=<screen>` lets a reload carry on where they were.
+// Arbor Planner (docs/arbor-year.md): the book, kept in their Arbor account or on this device, and the screens around
+// it. Screens: shelf, pick, contents, a page of the book ("p6") and ready, and a gate when the book can't be got to yet.
+// `?b=<id>&at=<screen>` lets a reload carry on where they were, and `&save=1` carries on saving it after they log in.
 
 type Screen = string;
 
@@ -46,6 +48,14 @@ function screenFor(b: Book, at: string | null): Screen {
   if (at === "ready") return b.sealedAt ? at : "contents";
   const n = pageFrom(at);
   return n ? `p${n}` : "contents";
+}
+
+/** Why this year's book can't be opened yet, if it's in an account we can't see into. */
+function gateFor(s: Kept, b: string | null): "out" | "agree" | "lost" | null {
+  if (thisYears(s.books) || s.books.some((x) => x.id === b)) return null;
+  if (s.lost) return "lost";
+  if (!s.look.in) return homeYear() === bookYear() ? "out" : null;
+  return s.look.agree.length ? "agree" : null;
 }
 
 /** Room for both pages of the open book. */
@@ -79,90 +89,166 @@ export function PlannerApp() {
   useEffect(() => { at.current = screen; }, [screen]);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef<Book | null>(null);
-  const [saved, setSaved] = useState<"saved" | "saving" | "error">("saved");
+  const [saved, setSaved] = useState<"saved" | "saving" | "error" | "out">("saved");
+  const [look, setLook] = useState<Kept["look"]>({ in: false });
+  const [gate, setGate] = useState<"out" | "agree" | "lost" | null>(null);
+  /** The sheet that saves it to their account is open. */
+  const [keeping, setKeeping] = useState(false);
+  const [justKept, setJustKept] = useState(false);
+  const [clash, setClash] = useState<Kept["clash"]>(null);
 
   // ---------- load
-  useEffect(() => {
-    (async () => {
-      const { b, at } = readUrl();
-      const books = await listBooks().catch(() => []);
-      setShelf(books);
-      const found = b ? books.find((x) => x.id === b) : null;
-      if (found) {
-        const stale = Date.now() - new Date(found.updatedAt).getTime() > 30 * 60 * 1000;
-        const opened = stale ? { ...found, sittings: found.sittings + 1 } : found;
+  const see = useCallback(async () => {
+    const s = await readShelf();
+    setShelf(s.books);
+    setLook(s.look);
+    setClash(s.clash);
+    return s;
+  }, []);
+  const load = useCallback(async (anew = false) => {
+    const { b, at } = readUrl();
+    const s = await see();
+    const { books } = s;
+    const shut = anew ? null : gateFor(s, b);
+    setGate(shut);
+    if (shut) { setScreen("gate"); return shut; }
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("save")) {
+      url.searchParams.delete("save");
+      window.history.replaceState(null, "", url.pathname + url.search);
+      if (books.some((x) => x.id === b && !isKept(x.id))) setKeeping(true);
+    }
+    const found = b ? books.find((x) => x.id === b) : null;
+    if (found) {
+      const stale = Date.now() - new Date(found.updatedAt).getTime() > 30 * 60 * 1000;
+      const opened = stale ? { ...found, sittings: found.sittings + 1 } : found;
+      setBook(opened);
+      latest.current = opened;
+      const s = at ? screenFor(opened, at) : resumeAt(opened);
+      setScreen(s);
+      writeUrl(opened.id, s, false);
+      track({ name: "planner_start", params: { resumed: true } });
+    } else {
+      // One book is open for writing at a time: "Choose your book" goes
+      // straight back to it. Otherwise straight to picking a cover, unless
+      // they only have sealed books, which wait on the shelf.
+      const open = thisYears(books);
+      // One here and one in their account: they see both, and which is which.
+      const two = books.filter((x) => x.year === open?.year).length > 1;
+      if (open && !open.sealedAt && !two) {
+        const stale = Date.now() - new Date(open.updatedAt).getTime() > 30 * 60 * 1000;
+        const opened = stale ? { ...open, sittings: open.sittings + 1 } : open;
         setBook(opened);
         latest.current = opened;
-        const s = at ? screenFor(opened, at) : resumeAt(opened);
+        const s = resumeAt(opened);
         setScreen(s);
         writeUrl(opened.id, s, false);
         track({ name: "planner_start", params: { resumed: true } });
       } else {
-        // One book is open for writing at a time: "Choose your book" goes
-        // straight back to it. Otherwise straight to picking a cover, unless
-        // they only have sealed books, which wait on the shelf.
-        const open = thisYears(books);
-        if (open && !open.sealedAt) {
-          const stale = Date.now() - new Date(open.updatedAt).getTime() > 30 * 60 * 1000;
-          const opened = stale ? { ...open, sittings: open.sittings + 1 } : open;
-          setBook(opened);
-          latest.current = opened;
-          const s = resumeAt(opened);
-          setScreen(s);
-          writeUrl(opened.id, s, false);
-          track({ name: "planner_start", params: { resumed: true } });
-        } else {
-          const s = open ? "shelf" : "pick";
-          setScreen(s);
-          writeUrl(null, s === "pick" ? "pick" : null, false);
-        }
+        const s = open ? "shelf" : "pick";
+        setScreen(s);
+        writeUrl(null, s === "pick" ? "pick" : null, false);
       }
-    })();
-  }, []);
+    }
+    return null;
+  }, [see]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- it sets nothing until the books have been read
+  useEffect(() => { load(); }, [load]);
 
   // ---------- back and forward
   useEffect(() => {
     const f = async () => {
       const { b, at } = readUrl();
-      if (!b) { const books = await listBooks().catch(() => []); setBook(null); setShelf(books); setScreen(at === "pick" && !thisYears(books) ? "pick" : "shelf"); return; }
+      if (!b) { const { books } = await see(); setBook(null); setScreen(at === "pick" && !thisYears(books) ? "pick" : "shelf"); return; }
       if (latest.current?.id === b && at) setScreen(screenFor(latest.current, at));
     };
     window.addEventListener("popstate", f);
     return () => window.removeEventListener("popstate", f);
-  }, []);
+  }, [see]);
 
   // ---------- save, a moment after they stop typing, and before they leave
-  const flush = useCallback(() => {
+  /** Show another copy of the book that's open: the account's, or the one that's just gone into it. */
+  const swap = useCallback((b: Book) => {
+    latest.current = b;
+    setBook(b);
+    setShelf((all) => all.map((x) => (x.id === b.id ? b : x)));
+    setSaved("saved");
+  }, []);
+
+  const flush = useCallback((leaving = false) => {
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = null;
     const b = latest.current;
     if (!b) return;
-    putBook(b).then(() => setSaved("saved")).catch(() => setSaved("error"));
-  }, []);
+    putBook(b, leaving).then(() => { if (!saveTimer.current) setSaved("saved"); }).catch((e) => {
+      const why = e instanceof NotKept ? e.why : "failed";
+      if (why !== "changed" && why !== "gone") return setSaved(why === "out" ? "out" : "error");
+      // Only the page it's open at is different, so there's nothing to ask them.
+      if (why === "changed" && onlyMoved(b)) settle(b, false).then((there) => { if (there && latest.current?.id === there.id) swap(there); }, () => setSaved("error"));
+      else setClash({ book: latest.current ?? b, how: why });
+    });
+  }, [swap]);
 
-  const update = useCallback((fn: (b: Book) => Book) => {
+  const update = useCallback((fn: (b: Book) => Book, quietly = false) => {
     const prev = latest.current;
     if (!prev) return;
     const next = fn(prev);
     latest.current = next;
     setBook(next);
-    setSaved("saving");
+    if (!quietly) setSaved((s) => (s === "out" ? s : "saving"));
     if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(flush, 600);
+    saveTimer.current = setTimeout(flush, isKept(next.id) ? 1500 : 600);
   }, [flush]);
 
   useEffect(() => {
-    const f = () => document.visibilityState === "hidden" && flush();
+    const f = () => {
+      if (document.visibilityState === "hidden") return flush(true);
+      // They may have written in it on another device since.
+      const b = latest.current;
+      if (!b || !isKept(b.id) || saveTimer.current) return;
+      newer(b.id).then((there) => { if (there && latest.current === b) swap(there.book); }, () => {});
+    };
+    const leave = () => flush(true);
     document.addEventListener("visibilitychange", f);
-    window.addEventListener("pagehide", flush);
-    return () => { document.removeEventListener("visibilitychange", f); window.removeEventListener("pagehide", flush); };
-  }, [flush]);
+    window.addEventListener("pagehide", leave);
+    return () => { document.removeEventListener("visibilitychange", f); window.removeEventListener("pagehide", leave); };
+  }, [flush, swap]);
+
+  // A save that didn't get there goes again, as soon as there's a connection and every so often until it does.
+  useEffect(() => {
+    if (saved !== "error") return;
+    const again = () => flush();
+    const t = setInterval(again, 10_000);
+    window.addEventListener("online", again);
+    return () => { clearInterval(t); window.removeEventListener("online", again); };
+  }, [saved, flush]);
+
+  const choose = async (mine: boolean) => {
+    const { book: here } = clash!;
+    const b = await settle(latest.current?.id === here.id ? latest.current : here, mine);
+    setClash(null);
+    if (!b) { latest.current = null; setBook(null); await see(); setScreen("shelf"); writeUrl(null, null, false); }
+    else if (latest.current?.id === b.id) swap(b);
+    else await see();
+  };
+
+  /** It's in their account now, so that's the copy that's open. */
+  const kept = (b: Book) => {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = null;
+    const was = latest.current?.id;
+    setKeeping(false);
+    setJustKept(true);
+    if (was) { setShelf((all) => all.map((x) => (x.id === was ? b : x))); swap(b); writeUrl(b.id, at.current, false); }
+    count("kept_account");
+    see().catch(() => {});
+  };
 
   // ---------- time spent writing: only while the page is in front
   useEffect(() => {
     if (!book || book.sealedAt) return;
     const t = setInterval(() => {
-      if (document.visibilityState === "visible") update((b) => ({ ...b, timeMs: b.timeMs + 15000 }));
+      if (document.visibilityState === "visible") update((b) => ({ ...b, timeMs: b.timeMs + 15000 }), true);
     }, 15000);
     return () => clearInterval(t);
   }, [book?.id, book?.sealedAt, update]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -170,7 +256,7 @@ export function PlannerApp() {
   // ---------- photos
   const ids = useMemo(() => (book ? photoIds(book) : []), [book]);
   const photos = useObjectUrls(ids, getPhoto);
-  const addPhoto = useCallback(async (file: File) => putPhoto(await shrink(file)), []);
+  const addPhoto = useCallback(async (file: File) => putPhoto(await shrink(file), latest.current ?? undefined), []);
 
   // ---------- moving about
   const go = useCallback((to: Screen, push = true) => {
@@ -204,6 +290,8 @@ export function PlannerApp() {
     const had = thisYears(shelf);
     if (had) { openBook(had); return; }
     const b = newBook(cover, name, undefined, line);
+    // A new book here, so this browser stops offering to log in for this year's.
+    if (!look.in) setHome(null);
     latest.current = b;
     setBook(b);
     putBook(b).catch(() => setSaved("error"));
@@ -240,27 +328,33 @@ export function PlannerApp() {
     writeUrl(b.id, s, true);
   };
 
-  const ctx = book ? { book, update, photos, addPhoto } : null;
+  const inAccount = !!book && isKept(book.id);
+  const save = () => { flush(); setKeeping(true); };
+  const ctx = book ? { book, update, photos, addPhoto, toAccount: inAccount ? null : save } : null;
+  const sheets = clash ? <Clash title={clash.book.title} how={clash.how} onChoose={choose} />
+    : keeping && book ? <AccountSheet book={book} back={`/year/write?b=${book.id}&at=${screen}&save=1`} onClose={() => setKeeping(false)} onKept={kept} /> : null;
 
   if (screen === "loading") return <div className="pl" style={{ display: "grid", placeItems: "center" }}><span className="pl-sub">Opening your book…</span></div>;
   // ctx holds callbacks that read refs when called, not during render.
   // eslint-disable-next-line react-hooks/refs
   if (!book || !ctx) {
-    if (screen === "shelf" || thisYears(shelf)) return <Shelf books={shelf} onOpen={openBook} onNew={() => go("pick")} onChange={setShelf} />;
+    if (screen === "gate" && gate) return <div className="pl"><TopBar /><Gate why={gate} needs={look.in ? look.agree : []} year={bookYear()} onAgain={async () => { if (await load()) throw new Error("still shut"); }} onNew={() => load(true)} /></div>;
+    if (screen === "shelf" || thisYears(shelf)) return <>{sheets}<Shelf books={shelf} loggedIn={look.in} onOpen={openBook} onNew={() => go("pick")} onChange={setShelf} /></>;
     return <Pick onStart={start} />;
   }
 
-  const savedNote = saved === "error" ? "Couldn’t save" : saved === "saving" ? "Saving…" : "Saved";
+  const savedNote = saved === "out" ? <a href={loginTo(`/year/write?b=${book.id}&at=${screen}`)}>Log in to keep saving</a> : saved === "error" ? <b>{inAccount ? "Not saved yet" : "Couldn’t save"}</b> : saved === "saving" ? "Saving…" : "Saved";
 
   const moving = move && <BookMove key={move.id} book={book} move={move} photos={photos} wide={wide} onDone={() => setMove(null)} />;
-  const toShelf = () => { flush(); setBook(null); latest.current = null; listBooks().then(setShelf); setScreen("shelf"); writeUrl(null, null, true); };
+  const toShelf = () => { flush(); setBook(null); latest.current = null; see().catch(() => {}); setScreen("shelf"); writeUrl(null, null, true); };
   if (isSpread(screen)) {
     return (
       <div className="pl" data-ring={drawing === "c1" ? (move ? "wait" : "draw") : undefined} data-sky={drawing === "c2" ? (move ? "wait" : "draw") : undefined}>
         <a href="#main" className="pl-sr">Skip to your book</a>
-        <TopBar book={book} note={savedNote} onLeave={flush} onShelf={toShelf} />
+        <TopBar book={book} note={savedNote} onLeave={() => flush(true)} onShelf={toShelf} onAccount={inAccount ? undefined : save} />
         <Ctx.Provider value={ctx}><OpenBook screen={screen} book={book} photos={photos} wide={wide} go={go} moving={move?.kind === "close" ? undefined : move?.kind} fresh={fresh} drawn={move ? undefined : drawing} onDrawn={() => setDrawing(undefined)} onFinish={finish} onSeal={sealIt} /></Ctx.Provider>
         {moving}
+        {sheets}
       </div>
     );
   }
@@ -268,9 +362,10 @@ export function PlannerApp() {
   return (
     <div className="pl">
       <a href="#main" className="pl-sr">Skip to your book</a>
-      <TopBar book={book} note={savedNote} onLeave={flush} />
-      <Ending book={book} photos={photos} landing={!!move} onOpen={() => go("contents")} onShelf={toShelf} onLine={(line) => update((b) => ({ ...b, line }))} />
+      <TopBar book={book} note={savedNote} onLeave={() => flush(true)} />
+      <Ending key={justKept ? "kept" : "end"} book={book} photos={photos} inAccount={inAccount} justKept={justKept} onAccount={save} landing={!!move} onOpen={() => go("contents")} onShelf={toShelf} onLine={(line) => update((b) => ({ ...b, line }))} />
       {moving}
+      {sheets}
     </div>
   );
 }
@@ -391,9 +486,29 @@ function thisYears(books: Book[]): Book | undefined {
   return books.find((b) => b.year === year);
 }
 
-function Shelf({ books, onOpen, onNew, onChange }: { books: Book[]; onOpen: (b: Book) => void; onNew: () => void; onChange: (b: Book[]) => void }) {
+function Shelf({ books, loggedIn, onOpen, onNew, onChange }: { books: Book[]; loggedIn: boolean; onOpen: (b: Book) => void; onNew: () => void; onChange: (b: Book[]) => void }) {
   const [err, setErr] = useState("");
   const [confirm, setConfirm] = useState<string | null>(null);
+  /** The goals their apps have from the book they're about to delete. */
+  const [passed, setPassed] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const here = books.some((b) => !isKept(b.id));
+  const ask = (b: Book) => {
+    setErr("");
+    setPassed(0);
+    if (!isKept(b.id)) return setConfirm(b.id);
+    goalsOut(b.id).then(({ slots }) => { setPassed(slots.length); setConfirm(b.id); }, () => setErr("We couldn’t reach your account. Try again in a moment."));
+  };
+  const drop = async (b: Book, goalsToo = false) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await deleteBook(b, goalsToo);
+      onChange(books.filter((x) => x.id !== b.id));
+      setConfirm(null);
+    } catch { setErr(`${b.title} couldn’t be deleted. Try again in a moment.`); }
+    setBusy(false);
+  };
   const mine = thisYears(books);
   const year = bookYear(new Date());
   const keep = async (b: Book) => { if ((await keepFile(await spareCopy(b))) === "kept") track({ name: "planner_output", params: { output: "book_file" } }); };
@@ -408,16 +523,17 @@ function Shelf({ books, onOpen, onNew, onChange }: { books: Book[]; onOpen: (b: 
               <button type="button" onClick={() => onOpen(b)} style={{ all: "unset", cursor: "pointer" }} aria-label={`Open ${b.title}${b.name ? `, ${b.name}` : ""}`}>
                 <Cover cover={b.cover} year={b.year} name={b.name} line={b.line} width={120} />
               </button>
-              <span style={{ fontSize: 12.5, color: "var(--text-2)" }}>{b.sealedAt ? `Sealed ${longDate(b.sealedAt)}` : `${chaptersWritten(b)} of 7 parts`}</span>
+              <span style={{ fontSize: 12.5, color: "var(--text-2)" }}>{b.sealedAt ? `Sealed ${longDate(b.sealedAt)}` : `${chaptersWritten(b)} of 7 parts`}{(loggedIn || isKept(b.id)) && <><br />{isKept(b.id) ? "In your Arbor account" : "Only in this browser"}</>}</span>
               {confirm === b.id ? (
-                <span style={{ display: "flex", gap: 10, fontSize: 12 }}>
-                  <button type="button" className="pl-link pl-link--light" onClick={async () => { await deleteBook(b); onChange(books.filter((x) => x.id !== b.id)); setConfirm(null); }}>Delete for good</button>
+                <span className="pl-shelfdrop" aria-busy={busy}>
+                  <button type="button" className="pl-link pl-link--light" onClick={() => drop(b)}>{passed ? "Delete the book, leave my goals in my apps" : "Delete for good"}</button>
+                  {passed > 0 && <button type="button" className="pl-link pl-link--light" onClick={() => drop(b, true)}>Delete the book and those goals</button>}
                   <button type="button" className="pl-link" style={{ color: "var(--text-3)" }} onClick={() => setConfirm(null)}>Keep it</button>
                 </span>
               ) : (
                 <span style={{ display: "flex", gap: 14 }}>
                   <button type="button" className="pl-link pl-link--light" style={{ minHeight: 44, fontWeight: 400, fontSize: 12 }} aria-label={`Download ${b.title}`} onClick={() => keep(b)}>Download</button>
-                  <button type="button" className="pl-link" style={{ minHeight: 44, color: "var(--text-3)", fontWeight: 400, fontSize: 12 }} aria-label={`Delete ${b.title}`} onClick={() => setConfirm(b.id)}>Delete</button>
+                  <button type="button" className="pl-link" style={{ minHeight: 44, color: "var(--text-3)", fontWeight: 400, fontSize: 12 }} aria-label={`Delete ${b.title}`} onClick={() => ask(b)}>Delete</button>
                 </span>
               )}
             </div>
@@ -446,7 +562,9 @@ function Shelf({ books, onOpen, onNew, onChange }: { books: Book[]; onOpen: (b: 
           }} />
         </label>
         {err && <p className="pl-hint" role="alert">{err}</p>}
-        <p className="pl-hint">Clearing your browser’s data clears your shelf too. A book you’ve downloaded can be opened here again, in any browser.</p>
+        {here ? <p className="pl-hint">Clearing your browser’s data clears any book that’s only here. Open it and press Save to Arbor to keep it in your account.</p>
+          : books.length > 0 && <p className="pl-hint">Your books are in your Arbor account. Log in on any phone or computer to open them.</p>}
+        {!loggedIn && <p className="pl-hint"><a href={loginTo("/year/write")} className="pl-link pl-link--light">Log in</a> to see the ones in your account.</p>}
       </main>
     </div>
   );

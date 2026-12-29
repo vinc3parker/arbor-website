@@ -15,7 +15,8 @@ import { address, hearSource } from "./hear.ts";
 import { inApp, ownBrowser } from "./inApp.ts";
 import { LINES, lineText, type LineId } from "./lines.ts";
 import { pdf } from "./pdf.ts";
-import { learnable } from "./learn.ts";
+import { readFileSync, writeFileSync } from "node:fs";
+import { goalLines, learnable, passOn } from "./learn.ts";
 import { BUBBLE, DAY, lay, beside, bubbled, clip, forDay, left, leftAt, spaceFor, spaceIn, take } from "./room.ts";
 import { COUNTRIES, countryFrom, countryOf, easter, holidays, printed, printedDays } from "./holidays.ts";
 import { LAST_PAGE, lastToWrite, LENGTHS, PLACES, carryOn, chapterOfPage, emptyOn, locked, markPage, pageFrom, finishes, headLeft, placeAfter, placeAt, waits, withMark, written } from "./places.ts";
@@ -706,18 +707,36 @@ test("apps are only offered their own lines, plans ticked and who they are not, 
   const b = book({
     "c1.hard.what": "SECRET one", "c2.self.judge": "SECRET two", "c2.self.judgeHead": "SECRET three", "c2.self.well": "SECRET four", "c2.self.notice": "SECRET five", "c2.others.who": "SECRET six", "c2.others.thank": "SECRET six", "c2.others.tease": "SECRET six", "c2.others.hidden": "SECRET six", "c2.others.said": "SECRET six",
     "c1.months": [{ text: "SECRET seven" }], "c2.known.how": "SECRET eight", "c2.room.close": "SECRET eight", "c2.room.when": "SECRET eight", "c4.rest.moving.a1": "SECRET nine", "c4.done": [{ t: "SECRET nine", does: "SECRET nine" }], "c4.later": "SECRET nine", "notes.30": "SECRET ten",
-    "c6.three": [RUN, READ], "c6.own": [RUN, CLIENTS], "c6.plan.0.dec": "I ran the Hoka 10k", "c6.leave": [{ t: "SECRET eleven", instead: "I'll read" }],
-    "c6.dates": [{ date: "2027-03-14", label: "Mum's birthday" }, { date: "2027-05-28", to: "2027-05-31", label: "Barcelona" }, { date: "2027-06-01", label: "" }], "c6.room": [3], "c7.corner.name": "Joe",
+    "c6.three": [RUN, READ], "c6.own": [RUN, CLIENTS], "c6.plan.0.start": "January", "c6.plan.0.dec": "I ran the Hoka 10k", "c7.plan.0.week": "Three runs", "c7.plan.0.days": ["Sat", "Tue"], "c7.first.0.step": "Parkrun", "c7.plan.0.least": "SECRET twelve", "c6.leave": [{ t: "SECRET eleven", when: "I’m tired", gave: "SECRET eleven", instead: "I'll read" }], "c6.first.day": "2027-01-02", "c6.first.what": "Ten pages", "c6.first.how": "SECRET thirteen",
+    "c6.dates": [{ date: "2027-03-14", label: "Mum's birthday" }, { date: "2027-05-28", to: "2027-05-31", label: "Barcelona", mark: "plane" }, { date: "2027-06-01", label: "" }], "c6.room": [3], "c7.corner.name": "SECRET Joe",
     "c2.values": ["Calm"], "c1.lifted.what": "walks\nmusic", "c1.wore.what": "late work, because I can't say no", "c2.others.come": "a plan",
   });
   const groups = learnable(b);
   const at = (id: string) => groups.find((g) => g.id === id)?.lines.map((l) => l.text);
   assert.doesNotMatch(JSON.stringify(groups), /SECRET/);
-  assert.deepEqual([at("three"), at("later"), at("habits"), at("days")], [["Run a 10k", "Read twelve books"], ["Win five clients"], ["I'll read"], ["Mum’s birthday, 14 March", "Barcelona, 28 to 31 May"]]);
-  assert.deepEqual(at("ahead"), ["I ran the Hoka 10k"]);
+  assert.deepEqual([at("three"), at("habits"), at("days")], [["Run a 10k", "Read twelve books"], ["When I’m tired, I'll read"], ["Mum’s birthday, 14 March", "Barcelona, 28 to 31 May"]]);
+  assert.deepEqual(groups.flatMap((g) => (g.plan ? g.lines.map((l) => l.app) : [])).slice(-2), ["thrive", "wend"]);
+  assert.deepEqual(groups[0].lines[0].more, ["From January, on Tue and Sat", "Most weeks: Three runs", "First: Parkrun", "By December: I ran the Hoka 10k"]);
+  // Whatever would be sent is on the screen to be read first, and an unticked line is never in it.
+  const plans = new Set(groups.filter((g) => g.plan).flatMap((g) => g.lines.map((l) => l.id)));
+  const sent = passOn(b, plans);
+  assert.deepEqual(sent.lines.map((l) => l.slot), [...plans]);
+  assert.doesNotMatch(JSON.stringify(sent), /SECRET|late work|walks|Calm/);
+  for (const l of groups.flatMap((g) => g.lines)) for (const own of Object.entries(l.gives).flatMap(([k, v]) => (["title", "by", "week", "first", "do", "when", "text"].includes(k) && typeof v === "string" ? [v] : []))) assert.ok([l.text, ...l.more].join("\n").includes(own), own);
+  assert.deepEqual(passOn(b, new Set()).lines, []);
   assert.deepEqual(groups.filter((g) => !g.plan).map((g) => g.id), ["values", "lifts", "wears", "come"]);
   assert.deepEqual(at("wears"), ["late work"]);
   assert.deepEqual(learnable(book()), []);
+  // Core's tests are to read this same file, so the two can't drift apart.
+  const file = new URL("./fixtures/pass-on.json", import.meta.url);
+  const all = { ...passOn(b, new Set(groups.flatMap((g) => g.lines.map((l) => l.id)))) };
+  if (process.env.UPDATE_FIXTURE) writeFileSync(file, `${JSON.stringify(all, null, 2)}\n`);
+  assert.deepEqual(all, JSON.parse(readFileSync(file, "utf8")));
+  // Only the goals are sent for now, and Core's tests read a copy of this one.
+  const goals = new URL("./fixtures/pass-on-goals.json", import.meta.url);
+  const three = passOn(b, new Set(goalLines(b).map((l) => l.id)));
+  if (process.env.UPDATE_FIXTURE) writeFileSync(goals, `${JSON.stringify(three, null, 2)}\n`);
+  assert.deepEqual(three, JSON.parse(readFileSync(goals, "utf8")));
 });
 
 test("the hard part stays on its page: nothing quotes it, weighs it or picks from it", async () => {

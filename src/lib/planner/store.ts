@@ -1,10 +1,14 @@
 "use client";
 
-import { isBook, normalise, type Book } from "./book";
+import * as account from "./account";
+import { isBook, normalise, photoIds, type Book } from "./book";
 import { openHeic } from "./heic";
 
-// The book stays on this device (docs/arbor-year.md §9.1): IndexedDB, with
-// photos stored separately as blobs. Nothing here talks to a server.
+// Where books are kept (docs/arbor-year.md §9). Until someone saves theirs to their Arbor account it's on this device:
+// IndexedDB, with photos stored separately as blobs. Once it's in their account it's only there (account.ts), and
+// everything below goes to the account instead.
+
+export { photoIds };
 
 const DB = "arbor-planner";
 const BOOKS = "books";
@@ -41,50 +45,78 @@ function run<T>(store: string, mode: IDBTransactionMode, fn: (s: IDBObjectStore)
   );
 }
 
-export async function listBooks(): Promise<Book[]> {
+/** The books on this device, and not in an account. */
+export async function hereBooks(): Promise<Book[]> {
   const all = await run<unknown[]>(BOOKS, "readonly", (s) => s.getAll());
-  return all.filter(isBook).map(normalise).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  return all.filter(isBook).map(normalise);
 }
 
-export async function getBook(id: string): Promise<Book | null> {
-  const b = await run<unknown>(BOOKS, "readonly", (s) => s.get(id));
-  return isBook(b) ? normalise(b) : null;
+export interface Shelf {
+  books: Book[];
+  look: account.Look;
+  /** The account couldn't be reached, so there may be books that aren't shown. */
+  lost: boolean;
+  /** Changed here, and changed or deleted somewhere else: they choose which to keep. */
+  clash: { book: Book; how: "changed" | "gone" } | null;
 }
 
-export function putBook(book: Book): Promise<unknown> {
-  return run(BOOKS, "readwrite", (s) => s.put(book));
+/** Every book they have: in their account, if they're logged in, and on this device. */
+export async function shelf(): Promise<Shelf> {
+  const [here, looked] = await Promise.all([hereBooks().catch(() => []), account.look().catch(() => null)]);
+  const look = looked ?? { in: false as const };
+  const kept = look.in ? look.books.filter((k) => isBook(k.book)) : [];
+  // Until they've agreed to what the account needs, it doesn't say which books it has.
+  const told = look.in && !look.agree.length;
+  const wrote = told ? account.unsent(kept) : null;
+  const books = [...kept.map((k) => normalise(wrote?.book.id === k.book.id ? wrote.book : k.book)), ...here.filter((b) => !kept.some((k) => k.book.id === b.id))];
+  if (wrote?.clash === "gone") books.push(normalise(wrote.book));
+  if (told) account.setHome(kept.length ? Math.max(...kept.map((k) => k.book.year)) : null);
+  return { books: books.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)), look, lost: !looked, clash: wrote?.clash ? { book: normalise(wrote.book), how: wrote.clash } : null };
 }
 
-export async function deleteBook(book: Book): Promise<void> {
+export const listBooks = async (): Promise<Book[]> => (await shelf()).books;
+export const getBook = async (id: string): Promise<Book | null> => (await listBooks()).find((b) => b.id === id) ?? null;
+
+export function putBook(book: Book, leaving = false): Promise<unknown> {
+  return account.isKept(book.id) ? account.save(book, leaving) : run(BOOKS, "readwrite", (s) => s.put(book));
+}
+
+async function clear(book: Book): Promise<void> {
   for (const id of photoIds(book)) await run(PHOTOS, "readwrite", (s) => s.delete(id));
   await run(BOOKS, "readwrite", (s) => s.delete(book.id));
 }
 
-export async function putPhoto(blob: Blob): Promise<string> {
-  const id = "p-" + (crypto.randomUUID?.() ?? Math.random().toString(36).slice(2));
+export async function deleteBook(book: Book, goalsToo = false): Promise<void> {
+  if (!account.isKept(book.id)) return clear(book);
+  await account.remove(book.id, goalsToo);
+  if (account.homeYear() === book.year) account.setHome(null);
+}
+
+/** Move a book from this device into their account. It's cleared from here once the account has all of it, and never before. */
+export async function toAccount(book: Book, say: (done: number, of: number) => void): Promise<Book> {
+  const kept = await account.moveIn(book, herePhoto, say);
+  account.setHome(kept.year);
+  // If clearing it fails, there's a copy too many, which is better than one too few.
+  await clear(book).catch(() => {});
+  return kept;
+}
+
+export async function putPhoto(blob: Blob, book?: Book): Promise<string> {
+  if (book && account.isKept(book.id)) return account.addPhoto(blob, book.id);
+  const id = `p-${account.uuid()}`;
   await run(PHOTOS, "readwrite", (s) => s.put(blob, id));
   return id;
 }
 
-export async function getPhoto(id: string): Promise<Blob | null> {
+async function herePhoto(id: string): Promise<Blob | null> {
   const b = await run<unknown>(PHOTOS, "readonly", (s) => s.get(id));
   return b instanceof Blob ? b : null;
 }
 
+export const getPhoto = async (id: string): Promise<Blob | null> => (await herePhoto(id).catch(() => null)) ?? account.photo(id);
+
 export function deletePhoto(id: string): Promise<unknown> {
   return run(PHOTOS, "readwrite", (s) => s.delete(id));
-}
-
-/** Every photo id a book refers to (answers hold them as "photo" fields). */
-export function photoIds(book: Book): string[] {
-  const out: string[] = [];
-  const walk = (v: unknown) => {
-    if (typeof v === "string" && v.startsWith("p-")) out.push(v);
-    else if (Array.isArray(v)) v.forEach(walk);
-    else if (v && typeof v === "object") Object.values(v).forEach(walk);
-  };
-  walk(book.answers);
-  return out;
 }
 
 /** The browser's own way first, then as a picture (Safari can show HEIC), then the HEIC converter. */
@@ -145,6 +177,7 @@ export async function openFile(file: File): Promise<{ book: Book } | { says: str
     if (isBook(book)) {
       const same = (await listBooks()).find((b) => b.year === book.year);
       if (same && same.id !== book.id) return { says: `You already have ${same.title} here. There’s one book for each year.` };
+      if (same && account.isKept(same.id)) return { says: `${same.title} is already in your Arbor account, so it’s been left alone.` };
       if (same && same.updatedAt > book.updatedAt) return { says: `The ${same.title} that’s here is newer than that copy, so it’s been left alone.` };
     }
     return { book: await importBook(file) };

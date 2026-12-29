@@ -448,6 +448,7 @@ export const DATA_CATEGORY_IDS = [
   "memories",
   "feelings",
   "plans",
+  "planner",
   "guide_suggestions",
   "places",
   "people",
@@ -618,4 +619,21 @@ export interface YearPlanSaved {
 /** Save a year plan made on /year as the person's goals, signs and plan. Saving again updates it. */
 export function saveYearPlan(accessToken: string, plan: unknown): Promise<YearPlanSaved> {
   return authedPost("/api/year-plan", accessToken, plan);
+}
+
+// ── Arbor Planner books (Core's docs/planner-books.md) ───────────────────────
+
+/** A call about someone's planner books, as it stands: the planner reads Core's own answer. */
+export async function plannerBooks(accessToken: string, method: string, path = "", body?: string): Promise<Response> {
+  try {
+    return await fetch(`${ARBOR_CORE_URL}/api/planner-books${path}`, {
+      method,
+      headers: { Authorization: `Bearer ${accessToken}`, ...(body !== undefined && { "Content-Type": "application/json" }) },
+      body,
+      cache: "no-store",
+      signal: AbortSignal.timeout(25_000),
+    });
+  } catch {
+    throw new ArborCoreError("NETWORK", "Couldn’t reach Arbor. Try again.", 502);
+  }
 }

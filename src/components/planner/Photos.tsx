@@ -2,6 +2,7 @@
 
 import { useContext, useEffect, useRef, useState } from "react";
 import { frameFor } from "@/lib/planner/board";
+import { NotKept } from "@/lib/planner/account";
 import { getPhoto } from "@/lib/planner/store";
 import { Ctx } from "./ui";
 
@@ -27,15 +28,17 @@ export function PhotoChip({ label, many, onPhotos }: { label: string; many?: boo
   const ctx = useContext(Ctx)!;
   const [at, setAt] = useState<{ n: number; of: number } | null>(null);
   const [bad, setBad] = useState(0);
+  const [lost, setLost] = useState(false);
   const add = async (input: HTMLInputElement) => {
     const files = [...(input.files ?? [])];
     if (!files.length) return;
     setBad(0);
+    setLost(false);
     const kept: Kept[] = [];
     // One at a time: a phone can't hold twenty full-size photos open at once.
     for (const [i, f] of files.entries()) {
       setAt({ n: i + 1, of: files.length });
-      try { kept.push(await keepPhoto(f, ctx.addPhoto)); } catch { /* counted below */ }
+      try { kept.push(await keepPhoto(f, ctx.addPhoto)); } catch (e) { if (e instanceof NotKept) setLost(true); }
     }
     input.value = ""; // so the same one can be chosen again
     setAt(null);
@@ -48,7 +51,7 @@ export function PhotoChip({ label, many, onPhotos }: { label: string; many?: boo
         <span aria-live="polite">{!at ? label : at.of > 1 ? `Adding ${at.n} of ${at.of}` : "Adding your photo"}</span>
         <input type="file" accept="image/*,.heic,.heif" multiple={many} disabled={!!at} className="pl-sr" onChange={(e) => add(e.currentTarget)} />
       </label>
-      {bad > 0 && <p className="pl-slipnote pl-boardbad" role="alert">{bad === 1 ? "One photo wouldn’t open. Try a screenshot of it." : `${bad} photos wouldn’t open. Try screenshots of them.`}</p>}
+      {bad > 0 && <p className="pl-slipnote pl-boardbad" role="alert">{lost ? "That didn’t reach your account. Try adding it again." : bad === 1 ? "One photo wouldn’t open. Try a screenshot of it." : `${bad} photos wouldn’t open. Try screenshots of them.`}</p>}
     </>
   );
 }

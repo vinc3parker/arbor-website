@@ -14,6 +14,8 @@ export interface BookCtx {
   update: (fn: (b: Book) => Book) => void;
   photos: Record<string, string>;
   addPhoto: (file: File) => Promise<string>;
+  /** Save it to their Arbor account. Null once it's there. */
+  toAccount: (() => void) | null;
   /** From a slip: carry on at another place, turning the page if that's where it is. */
   turnTo?: (k: string) => void;
 }
