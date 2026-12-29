@@ -32,6 +32,8 @@ export function subscribe(listener: () => void): () => void {
 }
 
 export function visitChoice(): VisitChoice {
+  // Before any earlier answer: a yes given here once doesn't bring them back in.
+  if (isLeftOut()) return "no";
   if (memory) return memory;
   let stored: string | null = null;
   try {
@@ -90,6 +92,40 @@ export function countOnly(): void {
 /** Pages an app opens to sign someone in. Their addresses carry one-time codes, so they're never counted and never asked on. */
 export function isSignInHandoff(pathname: string): boolean {
   return /^\/(app|app-auth|auth)(\/|$)/.test(pathname);
+}
+
+// Arbor's own people check the site far more than visitors do yet. Opening
+// arborapps.co/not-me leaves that browser out of every count: Vercel's, Google's
+// and the planner's. The answer is a cookie from our server (app/not-me/choice),
+// because Safari drops what a page's own script saves after a week away.
+export const NOT_ME_PATH = "/not-me";
+export const NOT_ME_COOKIE = "arbor-not-me";
+
+/** Whether a document.cookie string has the mark that leaves this browser out. */
+export function hasNotMeCookie(cookie: string): boolean {
+  return cookie.split(";").some((part) => part.trim() === `${NOT_ME_COOKIE}=1`);
+}
+
+export function isLeftOut(): boolean {
+  return typeof document !== "undefined" && hasNotMeCookie(document.cookie);
+}
+
+/** Leaves this browser out of the counts, or puts it back. False if it couldn't be saved. */
+export async function leaveOut(out: boolean): Promise<boolean> {
+  try {
+    const saved = await fetch(`${NOT_ME_PATH}/choice`, { method: "POST", body: out ? "out" : "in" });
+    // Cookies may be blocked, so check it stuck instead of trusting the answer.
+    return saved.ok && isLeftOut() === out;
+  } catch {
+    return false;
+  } finally {
+    announce();
+  }
+}
+
+/** Drops a visit before it's sent to Vercel. The page that turns counting off is never a visit. */
+export function visitToSend<T extends { url: string }>(event: T): T | null {
+  return isLeftOut() || new URL(event.url, "https://arborapps.co").pathname === NOT_ME_PATH ? null : event;
 }
 
 /** Cookie names Google Analytics left behind, from a document.cookie string. */
