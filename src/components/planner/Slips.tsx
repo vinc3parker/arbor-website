@@ -894,7 +894,7 @@ function SoFar({ i, children }: { i: number; children?: ReactNode }) {
   const { book } = useBook();
   const goal = wrote(book, stopPath(i, "dec"));
   return (
-    <div className="pl-sofar">
+    <div className="pl-recap">
       {goal.length ? <Told on={saidAsDone(goal[0]) ? "By December" : "This year you will"} lines={goal} /> : <div className="pl-slipfor">{goals(book)[i]?.title}</div>}
       {children}
     </div>
@@ -936,11 +936,12 @@ function DaysSlip({ i }: { i: number }) {
   const dry = isDry(book, week);
   const [asks, setAsks] = useState(() => !wrote(book, week).length);
   const mine = list<string>(book, p("days"));
-  const also = goals(book).flatMap((g, j) => (j === i ? [] : list<string>(book, p("days", j)).filter((d) => mine.includes(d)).map((d) => `${LONG_DAYS[DAYS.indexOf(d)]} has “${g.title}” on it too.`)));
+  const also = goals(book).flatMap((g, j) => (j === i ? [] : list<string>(book, p("days", j)).filter((d) => mine.includes(d)).map((d) => `${LONG_DAYS[DAYS.indexOf(d)]} already has “${wrote(book, stopPath(j, "week"))[0] ?? g.title}”.`)));
   return (
-    <NeedsGoal i={i}>
-      {asks || dry ? <Say path={week} label="What would you do most weeks?" ideas={["Before work…", "After dinner…", "On the way home…"]} /> : <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}><Told on="Most weeks, you’ll" lines={wrote(book, week)} /><button type="button" className="pl-link" style={{ flex: "none" }} onClick={() => setAsks(true)}>Change it</button></div>}
-      <Choose path={p("days")} label="On which days?" options={DAYS} multi />
+    <NeedsGoal i={i} named={false}>
+      <SoFar i={i}>{!asks && !dry && <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}><Told on="Most weeks, you’ll" lines={wrote(book, week)} /><button type="button" className="pl-link" style={{ flex: "none" }} onClick={() => setAsks(true)}>Change it</button></div>}</SoFar>
+      {(asks || dry) && <Say path={week} label="What would you do most weeks?" ideas={["Before work…", "After dinner…", "On the way home…"]} />}
+      <Choose path={p("days")} label="Which days suit it best?" options={DAYS} multi />
       {!isDry(book, p("days")) && <p className="pl-slipnote" aria-live="polite" style={{ minHeight: "1.5em" }}>{also[0]}</p>}
     </NeedsGoal>
   );
@@ -967,7 +968,6 @@ function TuesSlip() {
   const [bit, setBit] = useState(() => all.find((x) => x === text) ?? "");
   const [own, setOwn] = useState(!all.length || (!!text && !bit));
   const changed = useRef<Record<string, string>>({}); // one they reworded, if they come back to it
-  const then = book.year + 4;
   const dry = isDry(book, "c7.tues");
   const press = (x: string) => {
     changed.current[bit] = text;
@@ -977,7 +977,7 @@ function TuesSlip() {
   };
   return (
     <>
-      <div className="pl-slipfor">What from that Tuesday in {then} could you have already?</div>
+      <div className="pl-slipfor">What from your perfect normal day could you have already?</div>
       {!dry && <Pieces label="You said this could start this year" all={start} on={bit} was={was} press={press} />}
       {!dry && <Pieces label={start.length ? "The rest of that day" : "You wrote"} all={rest} on={bit} was={was} press={press} />}
       {(dry || text || own) && <Say path="c7.tues" label={all.length ? "In this week, that’s" : "One small thing from it"} />}
@@ -1006,16 +1006,14 @@ function SaidSlip() {
 }
 
 
-/** The smallest version of each, decided on a good day. */
-function LeastSlip() {
+/** The least they'd do for one of them, decided on a good day. */
+function LeastSlip({ i }: { i: number }) {
   const { book } = useBook();
-  const three = goals(book);
-  if (!three.length) return <NeedsGoal i={0}>{null}</NeedsGoal>;
   return (
-    <>
-      <div className="pl-line"><div className="pl-slipfor">What’s the small version of {three.length > 1 ? "each" : "it"}?</div>{!isDry(book, "c7.plan.0.least") && <Note>Small enough to do on the worst day of it.</Note>}<Told on="Your future self’s advice" lines={wrote(book, "c4.letter.advice")} /></div>
-      {three.map((g, i) => <Say key={g.title} path={`c7.plan.${i}.least`} label={g.title} told={wrote(book, `c7.plan.${i}.week`).map((w) => <Note key={w}>Most weeks: {w}</Note>)} />)}
-    </>
+    <NeedsGoal i={i} named={false}>
+      <SoFar i={i}><Told on="Most weeks, you’ll" lines={wrote(book, stopPath(i, "week"))} />{!i && <Told on="Your future self’s advice" lines={wrote(book, "c4.letter.advice")} />}</SoFar>
+      <Say path={`c7.plan.${i}.least`} label="On a bad week, what’s the minimum you’ll do?" ideas={["Just…", "Ten minutes of…", "Only…"]} />
+    </NeedsGoal>
   );
 }
 
@@ -1048,11 +1046,17 @@ function FourSlip() {
 
 // ---------- Part VI
 
-function WhoSlip() {
+/** How the person they've named will know, and what to do about it. An older book can have a sign and nobody to see it. */
+function SignSlip() {
+  const { book } = useBook();
+  const who = wrote(book, "c7.corner.name");
+  const someone = who.length > 0 || list<string>(book, "c7.corner.asks").length > 0;
+  const kept = isDry(book, "c7.sign") ? [] : wrote(book, "c2.moreKept");
   return (
     <>
-      <Say path="c7.corner.name" label="Who will you tell?" ph="A first name is enough" />
-      <Choose path="c7.corner.asks" label="What do you want them to do?" options={ASKS} multi />
+      {(who.length > 0 || kept.length > 0) && <div className="pl-recap"><Told on="Holding you accountable" lines={who} /><Told on="On page 12, this kept you from more of what you value" lines={kept} /></div>}
+      <Say path="c7.sign" label={`How will ${someone ? "they" : "you"} know it’s a bad week?`} ideas={["I stop…", "I start…", "I tell people…"]} />
+      {someone && <Choose path="c7.corner.asks" label="What should they do then?" options={ASKS} multi />}
     </>
   );
 }
@@ -1400,9 +1404,9 @@ function Body({ k }: { k: string }) {
     case "way": case "week": case "first": case "s1": case "s0": return <StopSlip key={k} i={i} s={kind} />;
     case "days": return <DaysSlip key={i} i={i} />;
     case "tues": return <TuesSlip />;
-    case "sign": return <Say path="c7.sign" label="How will you know it’s a bad week?" told={<>{!isDry(book, "c7.sign") && <Note>The first small thing you’d notice.</Note>}<Told on="On page 12, this kept you from more of what you value" lines={wrote(book, "c2.moreKept")} /></>} ideas={["I stop…", "I start…", "I tell people…"]} />;
-    case "least": return <LeastSlip />;
-    case "who": return <WhoSlip />;
+    case "least": return <LeastSlip key={i} i={i} />;
+    case "who": return <Say path="c7.corner.name" label="Who’ll hold you accountable?" ph="A first name is enough" />;
+    case "sign": return <SignSlip />;
     case "said": return <SaidSlip />;
 
     case "four": return <FourSlip />;

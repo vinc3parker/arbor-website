@@ -662,6 +662,21 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 >   goals in it. A book finished with them keeps them, on the page and in the calendar. In one that isn't finished, they show on the
 >   first question's card.
 >
+> **A diary week, and the minimum (30 Dec, Vince).** Pages 34 and 35, redrawn from what the rest of the book had learned. This replaces
+> "An ordinary week" and "On a bad week" below.
+>
+> - **Page 34 is a diary, not a table.** The days go down the page, as the parts of the day do on page 21, and what they'll do is written
+>   on each (`ordinaryWeek`). A free day stays empty. What has no day yet waits under the week on "Any day"; what's on all seven is "Daily".
+>   When a goal starts is beside the first of its days, unless it's January.
+> - **The days replace the count.** "Run three times, before work", on three days, is written "Run, before work" (`onItsDay`). Only when the
+>   count matches the days; otherwise their words stay whole.
+> - **A piece of page 21 says "from my perfect day".** "From that Tuesday in 2031" meant nothing without that page in mind.
+> - **Page 35 goes from most weeks, along an arrow, to "The minimum I'll do".** It's asked for one goal at a time.
+> - **Someone to hold me accountable** replaces "And I'll tell". What gives a bad week away is how *they'll* know, then what they'll do. It's
+>   only asked once there's a name, because on its own it led nowhere. An older book with a sign and no name keeps it, as "I'll know".
+> - **"And I'll remember" is highlighted,** the one thing on the page that is.
+> - The fridge sheet has the same week and "On a bad week, the minimum". No answer moved, so nothing written before is lost.
+>
 > **Part VII, Working back (26 Dec, Vince).** Pages 32 to 35, reviewed whole. It turns the three into a week they could keep up, and
 > it assumes that some weeks they won't.
 >
@@ -777,8 +792,8 @@ blank pages, just inside its back cover (`lib/planner/booklet.ts`). What was wri
 | 30 | (none yet) | In 2027, these three happen: what I'll do this year, the hope it's towards, what they've got to help them, and the month it starts in |
 | 31 | (none yet) | The habit I'm leaving in 2026, how they'll help themselves, "Part VI written" |
 | 32–33 | (none yet) | **Part VII, Working back:** the three paths, from the goal to one small step |
-| 34 | (none yet) | An ordinary week in 2027: the three, and a piece of that Tuesday in 2031 |
-| 35 | (none yet) | On a bad week: the small version, who I'll tell, what I know about myself; my dates into my calendar, "Part VII written" |
+| 34 | (none yet) | An ordinary week in 2027: a diary of the days, with the three and a piece of my perfect normal day |
+| 35 | (none yet) | On a bad week: the minimum I'll do, someone to hold me accountable, what I'll remember; my dates into my calendar, "Part VII written" |
 | 36 | | Notes |
 | 37 | | My three, and the seal |
 | 38 | | The back cover, in print only |

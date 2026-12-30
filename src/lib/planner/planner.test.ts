@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bookYear, canSeal, chapterOpen, CHAPTER_IDS, cross, current, dryChapter, isBook, isDry, list, newBook, normalise, rows, seal, set, timeLabel, type Book } from "./book.ts";
-import { CHAPTERS, COVER_NAMES, COVERS, GOOD_LIFE, MAP, THEN } from "./content.ts";
+import { CHAPTERS, COVER_NAMES, COVERS, DAYS, GOOD_LIFE, MAP, THEN } from "./content.ts";
 import { LETTERS, MOST_HOPES, MOST_OFF, branches, choices, kept, layMap, linePath, pictured, putBranches, roomFor, type Hope } from "./map.ts";
 import { bookletSides } from "./booklet.ts";
 import { coverArt, daylight } from "./covers.ts";
 import { icsFile, nextWeekday, shortDay, plannerDates, seasonDates, seasonMonths, weekAhead } from "./dates.ts";
 import { BOARD, addPieces, barest, behind, card, changePiece, cropTo, four, fourLeft, fourLike, frameFor, goesWith, goodLife, movePiece, name, pieces, removePiece, sizeTo, slideIn, tileSize, uncrop, unname, type Piece, isFor, leftOut } from "./board.ts";
 import { foundIn, isTheirs, searchUrl, searches } from "./find.ts";
-import { saidAsDone, couldStart, ofThatDay, waiting, held, leaving, areaOf, milestones, strengths, aboutMe, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, dateTitle, markOf, onDay, peopleNamed, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, stopPath, stops, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts, theyHappen, roomForThem, habit, habitSays, noticedBefore } from "./derive.ts";
+import { onItsDay, ordinaryWeek, saidAsDone, couldStart, ofThatDay, waiting, held, leaving, areaOf, milestones, strengths, aboutMe, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, dateTitle, markOf, onDay, peopleNamed, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, stopPath, stops, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts, theyHappen, roomForThem, habit, habitSays, noticedBefore } from "./derive.ts";
 import { alike, proudFor } from "./proud.ts";
 import { CONSTELLATIONS, inMyVoice } from "./constellations.ts";
 import { isHeic } from "./heic.ts";
@@ -889,11 +889,46 @@ test("Part VI ends on what makes room, and Part VII works back to a week and the
   // One thing goes. An older book's second one is still there.
   assert.deepEqual(on(31), ["leave.0", "finish.c6"]);
   assert.ok(placeAt("leave.1", [31])!.exists!(book({ "c6.leave": [{ t: "late nights" }, { t: "one more episode" }] })));
-  assert.deepEqual([on(34), on(35)], [["days.0", "days.1", "tues"], ["sign", "least", "who", "said", "finish.c7"]]);
+  assert.deepEqual([on(34), on(35)], [["days.0", "days.1", "tues"], ["least.0", "least.1", "who", "said", "finish.c7"]]);
   // "2027 is for" is gone (Vince, 26 Dec), so leaving something is the last thing in the part.
   assert.ok(!PLACES.some((p) => p.last && chapterOfPage(p.page) === "c6"));
   assert.equal(placeAfter(b, placeAt("leave.0", [31])!)!.k, "finish.c6");
   assert.ok(placeAt("days.1", [34])!.empty(b) && !placeAt("days.1", [34])!.empty(set(b, "c7.plan.1.days", ["Sun"])));
+});
+
+test("an ordinary week is written on its days, and what has none yet waits under them", () => {
+  const b0 = chooseThree(book(LIFE5), [WORK, DAD, MARATHON]);
+  const blank = ordinaryWeek(b0);
+  assert.deepEqual([blank.days.flat(), blank.daily, blank.any.map((x) => x.k)], [[], [], ["days.0", "days.1", "days.2", "tues"]]);
+  const b = Object.entries({
+    "c7.plan.0.week": "Run three times, before work", "c7.plan.0.days": ["Sun", "Tue", "Thu"],
+    "c7.plan.1.week": "Ring Dad", "c7.plan.1.days": ["Sun"], "c6.plan.0.start": "January", "c6.plan.1.start": "February",
+    "c7.plan.2.week": "Ten minutes of stretches", "c7.plan.2.days": DAYS, "c7.tues": "Breakfast without my phone",
+  }).reduce((x, [k, v]) => set(x, k, v), b0);
+  const w = ordinaryWeek(b);
+  assert.deepEqual(w.days.map((d) => d.map((x) => `${x.no} ${x.says}`)), [[], ["1 Run, before work"], [], ["1 Run, before work"], [], [], ["1 Run, before work", "2 Ring Dad"]]);
+  // When it starts is said once, and not for January.
+  assert.deepEqual(w.days.flat().map((x) => x.from), ["", "", "", "from February"]);
+  assert.deepEqual([w.daily.map((x) => x.says), w.any.map((x) => [x.says, x.from])], [["Ten minutes of stretches"], [["Breakfast without my phone", "from my perfect day"]]]);
+  // A goal with days and nothing written has its name.
+  assert.equal(ordinaryWeek(set(b0, "c7.plan.0.days", ["Mon"])).days[0][0].says, goals(b0)[0].title);
+  assert.deepEqual(ordinaryWeek(book()).any.map((x) => x.k), ["days.0", "tues"]);
+});
+
+test("a line on its days only loses a count that they already show", () => {
+  assert.deepEqual([
+    onItsDay("Run three times, before work", 3), onItsDay("Run 3 times a week", 3), onItsDay("Three times a week, swim", 3), onItsDay("Run twice a week, after work", 2), onItsDay("Call Mum once a week.", 1),
+  ], ["Run, before work", "Run", "Swim", "Run, after work", "Call Mum."]);
+  for (const [t, n] of [["Run three times, before work", 2], ["Read each page twice", 2], ["Once I'm up, stretch", 1], ["Three runs", 3], ["Three times a week", 3]] as const) assert.equal(onItsDay(t, n), t);
+});
+
+test("how they'll know it's a bad week is asked once there's someone to know", () => {
+  const b = chooseThree(book(LIFE5), [WORK]);
+  const sign = placeAt("sign", [35])!;
+  assert.ok(!sign.exists!(b) && sign.exists!(set(b, "c7.corner.name", "Priya")));
+  assert.equal(placeAfter(b, placeAt("who", [35])!)!.k, "said");
+  assert.equal(placeAfter(set(b, "c7.corner.name", "Priya"), placeAt("who", [35])!)!.k, "sign");
+  assert.ok(sign.exists!(set(b, "c7.sign", "I stop cooking"))); // written before there was anyone to name
 });
 
 test("that Tuesday comes back in pieces for the week, the part they said could start this year first", () => {

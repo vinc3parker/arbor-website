@@ -1,5 +1,5 @@
 import { current, isDry, list, rows, set, str, type Book } from "./book.ts";
-import { AREAS5, LITTLE_PARTS, MAP, VALUES } from "./content.ts";
+import { AREAS5, DAYS, LITTLE_PARTS, MAP, VALUES } from "./content.ts";
 
 // Things worked out from what someone has written: never written for them.
 // No AI anywhere (docs/arbor-year.md §11.4): every line is their own words.
@@ -233,6 +233,37 @@ export const milestones = (b: Book, season: number): string[] => {
   const s = (["s0", "s1", "dec"] as const)[season];
   return goals(b).map((_, i) => (stops(b, i).includes(s) ? current(b, stopPath(i, s)).trim() : "")).filter(Boolean);
 };
+
+/** What one of them does in the week, or a piece of their perfect normal day to have in it already. `from` is what it says beside the first of its days. */
+export interface InWeek { k: string; no: string; path: string; name: string; says: string; from: string }
+/** "Run three times, before work", written on each of the three days it's done, is "Run, before work". Only when the days say it for them. */
+export function onItsDay(text: string, days: number): string {
+  const n = ["", "once", "twice", "three", "four", "five", "six", "seven"][days];
+  if (!n) return text;
+  const count = days < 3 ? n : `(?:${n}|${days})\\s+times`;
+  const short = text.replace(new RegExp(`(?:,\\s*)?\\b${count}(?:\\s+(?:a|per|each|every)\\s+week)${days < 3 ? "" : "?"}\\b`, "i"), "").replace(/^[\s,]+/, "").replace(/\s+(?=[\s,.])/g, "").trim();
+  return short !== text && short.length > 2 ? capital(short) : text;
+}
+/** An ordinary week: what's on each day, and what's on all of them or hasn't got one yet. */
+export function ordinaryWeek(b: Book): { days: InWeek[][]; daily: InWeek[]; any: InWeek[] } {
+  const three = goals(b);
+  const all: (InWeek & { on: string[] })[] = (three.length ? three : [undefined]).map((g, i) => {
+    const m = startsIn(b, i);
+    const path = stopPath(i, "week");
+    const goal = current(b, stopPath(i, "dec")).trim();
+    return { k: `days.${i}`, no: `${i + 1}`, path, name: g?.title ?? "My first", says: current(b, path).trim() || capital(goal && !saidAsDone(goal) ? goal : g?.title), from: m > 0 ? `from ${MONTH_NAMES[m]}` : "", on: list<string>(b, `c7.plan.${i}.days`) };
+  });
+  all.push({ k: "tues", no: "", path: "c7.tues", name: "Something from my perfect normal day", says: current(b, "c7.tues").trim(), from: "from my perfect day", on: list<string>(b, "c7.tuesDays") });
+  const has = (x: { on: string[]; says: string }, d: string) => !!x.says && x.on.length < DAYS.length && x.on.includes(d);
+  const shown = new Set<string>();
+  const days = DAYS.map((d) => all.filter((x) => has(x, d)).map(({ on, ...x }) => {
+    const first = !shown.has(x.k);
+    shown.add(x.k);
+    return { ...x, says: onItsDay(x.says, on.length), from: first ? x.from : "" };
+  }));
+  const rest = (keep: (n: number) => boolean) => all.filter((x) => !shown.has(x.k) && keep(x.on.length)).map(({ on, ...x }) => ({ ...x, says: on.length ? onItsDay(x.says, on.length) : x.says }));
+  return { days, daily: rest((n) => n > 0), any: rest((n) => !n) };
+}
 
 /** What was written for a goal they've taken out, kept in case they choose it again. Its place in each path is "#". */
 interface Aside { title: string; answers: Record<string, unknown>; crossings: Book["crossings"] }

@@ -162,10 +162,11 @@ export const PLACES: Place[] = [
     onPath(i, "first", 33, "one step closer"),
   ]),
   ...upTo(3, (i) => ({ k: `days.${i}`, page: 34, label: i ? `the ${nth[i]}` : "my week", exists: forGoal(i), empty: cells("c7.plan", i, "days") })),
-  { k: "tues", page: 34, label: "that Tuesday", empty: none("c7.tues", "c7.tuesDays") },
-  { k: "sign", page: 35, label: "a bad week", empty: none("c7.sign") },
-  { k: "least", page: 35, label: "the small version", empty: none(...[0, 1, 2].map((i) => `c7.plan.${i}.least`)) },
-  { k: "who", page: 35, label: "who I’ll tell", empty: none("c7.corner.name", "c7.corner.asks") },
+  { k: "tues", page: 34, label: "my perfect day", empty: none("c7.tues", "c7.tuesDays") },
+  ...upTo(3, (i) => ({ k: `least.${i}`, page: 35, label: i ? `the ${nth[i]}` : "a bad week", exists: forGoal(i), empty: cells("c7.plan", i, "least") })),
+  { k: "who", page: 35, label: "who I’ll ask", empty: none("c7.corner.name") },
+  // How that person will know, so it's only asked once there is one. An older book can have it without.
+  { k: "sign", page: 35, label: "how they’ll know", exists: (b) => !none("c7.corner.name", "c7.corner.asks", "c7.sign")(b), empty: none("c7.sign", "c7.corner.asks") },
   { k: "said", page: 35, label: "what I know", empty: none("c7.said") },
   finish("c7", 35),
   { k: "note.30", page: 36, label: "notes", aside: true, empty: none("notes.30") },
@@ -271,4 +272,4 @@ export function written(b: Book, ch: ChapterId): number {
 }
 
 /** How long each part's pill is, beside the others. Nearly the same, and a bit longer for a part with more questions. */
-export const LENGTHS: Record<ChapterId, number> = { c1: 19, c2: 14.5, c3: 12, c4: 14.1, c5: 11, c6: 13, c7: 13.9 };
+export const LENGTHS: Record<ChapterId, number> = { c1: 19, c2: 14.5, c3: 12, c4: 13.9, c5: 11, c6: 13, c7: 14.1 };
