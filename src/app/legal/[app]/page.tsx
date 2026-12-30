@@ -66,7 +66,7 @@ export default async function AppLegalPage({
       <article className="site-container max-w-3xl pt-40 pb-24 sm:pt-44">
         <h1 className="type-h1">{brand.name} data and use notice</h1>
         <p className="ui-status mt-5">{notice.status}</p>
-        <p className="mt-4 text-sm text-fg-3">Updated {APP_LEGAL_EFFECTIVE_DATE}</p>
+        <p className="mt-4 text-sm text-fg-3">Updated {notice.updated ?? APP_LEGAL_EFFECTIVE_DATE}</p>
         <p className="mt-5 text-lg leading-8 text-fg-2">{notice.dataStatus}</p>
 
         <div className="mt-8 rounded-2xl border border-line bg-surface p-5 text-sm leading-7 text-fg-2">

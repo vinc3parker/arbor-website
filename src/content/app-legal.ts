@@ -10,6 +10,8 @@ export type AppLegalNotice = {
   connections: string[];
   controls: string[];
   limits: string[];
+  /** When this notice last changed, if it isn't the shared date below. */
+  updated?: string;
 };
 
 export const APP_LEGAL_EFFECTIVE_DATE = "October 29, 2026";
@@ -18,11 +20,16 @@ export const APP_LEGAL_NOTICES: Record<AppId, AppLegalNotice> = {
   aevo: {
     appId: "aevo",
     status: "In testing",
+    updated: "December 31, 2026",
     summary: "Training, recovery and physical activity.",
     dataStatus: "Aevo is in testing. The categories below describe the data its current and connected training features may use.",
     dataCategories: [
       "Training goals, plans, sessions, exercises, sets, paces, distances and notes you add.",
-      "Activity, sleep, recovery and related health information from a service you explicitly connect, such as Garmin Connect.",
+      "Activity, sleep, recovery and related health information from a service you explicitly connect, such as Apple Health or Garmin Connect.",
+      "Injuries, weight and other body measurements you add.",
+      "Your location, if you allow it, for places near you and for recording outdoor runs. Home and training places you save.",
+      "Busy times from your iPhone’s calendars, or the names and times of events in Google Calendar, if you connect them.",
+      "What you do in clubs, events and challenges.",
       "Coach conversations and relevant Arbor context you choose to make available.",
     ],
     purposes: [
@@ -32,12 +39,16 @@ export const APP_LEGAL_NOTICES: Record<AppId, AppLegalNotice> = {
     ],
     connections: [
       "A health or training connection is optional and is explained before you enable it. If you connect Garmin Connect, Arbor Core receives only the account-linked activity and health data you allow in Garmin, including workout detail and sleep or recovery summaries.",
+      "Aevo reads only the Apple Health information you allow and adds nothing to it. Some of it is sent to Anthropic when you talk to the coach.",
+      "Aevo backs up to your Arbor account automatically, including health information and the routes of finished runs. Guides don’t read the backup and it isn’t sent to an AI provider.",
+      "Aevo uses your location in the background only if you choose that, and only during a run you started.",
       "Before Garmin connection, Arbor asks for separate, explicit consent covering the connected health data and AI-assisted coaching.",
       "Aevo can use Garmin activity data for training history and can send a structured workout you select to Garmin Connect. Relevant Garmin-derived context is sent to Anthropic only when needed to generate an AI response you request; Arbor and its providers do not use it to train, evaluate or improve AI models.",
       "Only selected summaries are available to another Arbor guide when you separately opt in to connected guidance.",
     ],
     controls: [
       "You can decline or disconnect an optional health or training source. Disconnecting Garmin stops new Garmin data and removes Garmin-sourced sleep held in Arbor Core; you can also manage Arbor's access in Garmin Connect.",
+      "You can turn off AI, or health and training information, in You, under Account & privacy.",
       "You can manage shared Arbor information through What Arbor knows and delete your Arbor account.",
     ],
     limits: [
