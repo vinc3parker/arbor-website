@@ -1,7 +1,7 @@
 import { CHAPTER_IDS, canSeal, chapterOpen, current, type Book, type ChapterId } from "./book.ts";
 import { AREAS5, CHAPTERS, LITTLE_PARTS, MAP, SCENE, WEEKDAY, mapRows, type SceneId } from "./content.ts";
 import { four, pieces } from "./board.ts";
-import { cameBefore, MONTH_NAMES, goals, held, knownBefore, leaving, listedBefore, livedBefore, markOf, months, startsAt, stopPath, stops, values, type Stop } from "./derive.ts";
+import { cameBefore, MONTH_NAMES, goals, held, knownBefore, leaving, listedBefore, livedBefore, markOf, months, stopPath, stops, values, type Stop } from "./derive.ts";
 
 // Every place to write in the book, in the order they come (docs/arbor-year.md §3). The pages draw them (book/Pages.tsx),
 // and tapping one brings a slip with what it needs (Fill.tsx).
@@ -38,8 +38,8 @@ const finish = (ch: ChapterId, page: number): Place => ({ k: `finish.${ch}`, pag
 const forGoal = (i: number) => (b: Book) => i === 0 || i < goals(b).length;
 
 /** A stop on one of the paths across pages 32 and 33. */
-const onPath = (i: number, s: Stop, page: number, label: string, here: (b: Book) => boolean = () => true): Place =>
-  ({ k: `${s}.${i}`, page, label, exists: (b) => forGoal(i)(b) && stops(b, i).includes(s) && here(b), empty: none(stopPath(i, s)) });
+const onPath = (i: number, s: Stop, page: number, label: string): Place =>
+  ({ k: `${s}.${i}`, page, label, exists: (b) => forGoal(i)(b) && stops(b, i).includes(s), empty: none(stopPath(i, s)) });
 
 const scene = (page: number, ...ids: SceneId[]): Place[] => ids.map((id) => ({ k: `scene.${id}`, page, label: SCENE.find((s) => s.id === id)!.next, empty: none(`c4.scene.${id}`) }));
 
@@ -141,7 +141,7 @@ export const PLACES: Place[] = [
   // to choose is only on the way through while it's free. Two is enough, so nothing waits for a third.
   ...[0, 1, 2].flatMap((i): Place[] => [
     { k: i ? `pick.${i}` : "three", page: 30, label: i ? `the ${nth[i]}` : "choose my three", must: "choose", exists: i ? (b) => goals(b).length === i : undefined, later: i === 2, empty: (b) => goals(b).length <= i },
-    { k: `dec.${i}`, page: 30, label: i ? `the ${nth[i]}` : "by December", must: "write", exists: (b) => i < goals(b).length, empty: none(stopPath(i, "dec")) },
+    { k: `dec.${i}`, page: 30, label: i ? `the ${nth[i]}` : "this year I will", must: "write", exists: (b) => i < goals(b).length, empty: none(stopPath(i, "dec")) },
     { k: `mine.${i}`, page: 30, label: "what I’ve already got", exists: (b) => i < goals(b).length, empty: cells("c6.plan", i, "why", "start") },
   ]),
   { k: "leave.0", page: 31, label: "the habit I’m leaving", empty: (b) => !leaving(b)[0]?.t },
@@ -152,16 +152,16 @@ export const PLACES: Place[] = [
   { k: "went", page: 31, label: "how it went", exists: oneGoes, empty: none("c6.first.how"), aside: true },
   finish("c6", 31),
 
-  // Part VII works back: each of the three from the December they've written to its first step, then the week they come down to, then the hard days.
+  // Part VII works back: each of the three from the goal they've written to one small step, then the days it's on, then the hard days.
   ...[0, 1, 2].flatMap((i) => [
-    { ...onPath(i, "dec", 33, "by December"), aside: true },
-    onPath(i, "s1", 33, i ? `the ${nth[i]}` : "back from December"),
-    onPath(i, "s0", 32, "March"),
-    // It's under the month it starts in, so it can be on either page.
-    onPath(i, "first", 32, "the first step", (b) => startsAt(b, i) < 2),
-    { ...onPath(i, "first", 33, "the first step", (b) => startsAt(b, i) === 2), name: (b: Book) => (stops(b, i)[1] !== "first" ? "" : i ? `the ${nth[i]}` : "back from December") },
+    { ...onPath(i, "dec", 32, "this year I will"), aside: true },
+    onPath(i, "way", 32, i ? `the ${nth[i]}` : "how I’ll get there"),
+    onPath(i, "s1", 32, "September"),
+    onPath(i, "s0", 33, "March"),
+    onPath(i, "week", 33, "most weeks"),
+    onPath(i, "first", 33, "one step closer"),
   ]),
-  ...upTo(3, (i) => ({ k: `week.${i}`, page: 34, label: i ? `the ${nth[i]}` : "my week", exists: forGoal(i), empty: cells("c7.plan", i, "week", "days") })),
+  ...upTo(3, (i) => ({ k: `days.${i}`, page: 34, label: i ? `the ${nth[i]}` : "my week", exists: forGoal(i), empty: cells("c7.plan", i, "days") })),
   { k: "tues", page: 34, label: "that Tuesday", empty: none("c7.tues", "c7.tuesDays") },
   { k: "sign", page: 35, label: "a bad week", empty: none("c7.sign") },
   { k: "least", page: 35, label: "the small version", empty: none(...[0, 1, 2].map((i) => `c7.plan.${i}.least`)) },

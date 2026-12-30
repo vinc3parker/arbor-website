@@ -26,7 +26,7 @@ export function seasonDates(year: number): string[] {
   return [2, 8, 11].map((m) => ymd(sundayBefore(year, m, 21)));
 }
 
-/** The months the season check-ins fall in, by name: the paths on pages 32 and 33 stop at them. */
+/** The months the season check-ins fall in, by name: a path that was finished before 30 December 2026 stops at them. */
 export const seasonMonths = (year: number): string[] => seasonDates(year).map((d) => MONTH_NAMES[Number(d.slice(5, 7)) - 1]);
 
 /** The next given weekday on or after a day (Mon = 0). */

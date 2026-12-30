@@ -8,7 +8,7 @@ import { coverArt, daylight } from "./covers.ts";
 import { icsFile, nextWeekday, shortDay, plannerDates, seasonDates, seasonMonths, weekAhead } from "./dates.ts";
 import { BOARD, addPieces, barest, behind, card, changePiece, cropTo, four, fourLeft, fourLike, frameFor, goesWith, goodLife, movePiece, name, pieces, removePiece, sizeTo, slideIn, tileSize, uncrop, unname, type Piece, isFor, leftOut } from "./board.ts";
 import { foundIn, isTheirs, searchUrl, searches } from "./find.ts";
-import { couldStart, ofThatDay, waiting, held, leaving, areaOf, milestones, strengths, aboutMe, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, dateTitle, markOf, onDay, peopleNamed, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, startsAt, stopPath, stops, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts, theyHappen, roomForThem, habit, habitSays, noticedBefore } from "./derive.ts";
+import { saidAsDone, couldStart, ofThatDay, waiting, held, leaving, areaOf, milestones, strengths, aboutMe, addIdea, cameBefore, chooseThree, goalOptions, goals, heldDays, heldIn, dateTitle, markOf, onDay, peopleNamed, keptFrom, saidOfMe, listedBefore, littleBetter, littleWorse, livedBefore, moreOf, months, notThisYear, remembered, ringMoments, sceneOptions, sentences, shortLabel, stopPath, stops, takeSmaller, things, threeOptions, withMoment, withoutHardParts, wroteHardParts, theyHappen, roomForThem, habit, habitSays, noticedBefore } from "./derive.ts";
 import { alike, proudFor } from "./proud.ts";
 import { CONSTELLATIONS, inMyVoice } from "./constellations.ts";
 import { isHeic } from "./heic.ts";
@@ -135,7 +135,7 @@ test("a later chapter's places say which part comes first; notes are always open
   const b = book();
   assert.equal(locked(b, placeAt("month.0", [4])!), undefined);
   assert.equal(locked(b, placeAt("values", [11])!), "c1");
-  assert.equal(locked(b, placeAt("first.0", [32])!), "c6");
+  assert.equal(locked(b, placeAt("first.0", [33])!), "c6");
   assert.equal(locked(b, placeAt("note.30", [36])!), undefined);
   // The pencil waits on the first empty place, never on one that isn't open.
   assert.equal(emptyOn(b, [4, 5])!.k, "month.0");
@@ -889,11 +889,11 @@ test("Part VI ends on what makes room, and Part VII works back to a week and the
   // One thing goes. An older book's second one is still there.
   assert.deepEqual(on(31), ["leave.0", "finish.c6"]);
   assert.ok(placeAt("leave.1", [31])!.exists!(book({ "c6.leave": [{ t: "late nights" }, { t: "one more episode" }] })));
-  assert.deepEqual([on(34), on(35)], [["week.0", "week.1", "tues"], ["sign", "least", "who", "said", "finish.c7"]]);
+  assert.deepEqual([on(34), on(35)], [["days.0", "days.1", "tues"], ["sign", "least", "who", "said", "finish.c7"]]);
   // "2027 is for" is gone (Vince, 26 Dec), so leaving something is the last thing in the part.
   assert.ok(!PLACES.some((p) => p.last && chapterOfPage(p.page) === "c6"));
   assert.equal(placeAfter(b, placeAt("leave.0", [31])!)!.k, "finish.c6");
-  assert.ok(placeAt("week.1", [34])!.empty(b) && !placeAt("week.1", [34])!.empty(set(b, "c7.plan.1.days", ["Sun"])));
+  assert.ok(placeAt("days.1", [34])!.empty(b) && !placeAt("days.1", [34])!.empty(set(b, "c7.plan.1.days", ["Sun"])));
 });
 
 test("that Tuesday comes back in pieces for the week, the part they said could start this year first", () => {
@@ -904,27 +904,34 @@ test("that Tuesday comes back in pieces for the week, the part they said could s
   assert.deepEqual(ofThatDay(book()), { start: [], rest: [] });
 });
 
-test("a path starts when its goal does, and is worked back from December to the first step", () => {
-  let b = chooseThree(book(LIFE5), [WORK, DAD, MARATHON]);
-  // With no month said, it has all four stops.
-  assert.deepEqual(stops(b, 0), ["dec", "s1", "s0", "first"]);
-  b = { ...b, answers: { ...b.answers, "c6.plan.0.start": "February", "c6.plan.1.start": "April", "c6.plan.2.start": "September" } };
-  assert.deepEqual([0, 1, 2].map((i) => stops(b, i)), [["dec", "s1", "s0", "first"], ["dec", "s1", "first"], ["dec", "first"]]);
-  assert.deepEqual([0, 1, 2].map((i) => startsAt(b, i)), [0, 1, 2]);
-  // They're asked for in that order, then the week.
+test("a path goes from the goal to one small step, and is asked for in that order", () => {
+  const b = { ...chooseThree(book(LIFE5), [WORK, DAD, MARATHON]) };
+  // Whenever it starts, a goal gets all three steps.
+  for (const start of ["", "February", "September"]) assert.deepEqual(stops(set(b, "c6.plan.0.start", start), 0), ["dec", "way", "week", "first"]);
   const way: string[] = [];
-  for (let p = placeAt("s1.0", [33]); p && p.k !== "week.0"; p = placeAfter(b, p)) way.push(`${p.k} ${p.page}`);
-  assert.deepEqual(way, ["s1.0 33", "s0.0 32", "first.0 32", "s1.1 33", "first.1 32", "first.2 33"]);
-  // The first step is on the page its month is on, and still answers when tapped with nothing chosen.
-  assert.deepEqual([0, 1, 2].map((i) => placeAt(`first.${i}`, [32, 33], b)!.page), [32, 32, 33]);
+  for (let p = placeAt("way.0", [32]); p && p.k !== "days.0"; p = placeAfter(b, p)) way.push(`${p.k} ${p.page}`);
+  assert.deepEqual(way, [0, 1, 2].flatMap((i) => [`way.${i} 32`, `week.${i} 33`, `first.${i} 33`]));
   assert.equal(placeAt("dec.2", [32, 33], book())!.k, "dec.2");
-  for (const s of ["s1", "s0", "first"] as const) assert.equal(spaceIn(b, stopPath(0, s)).w, 205);
-  // December is written on page 30, and has to fit here as well.
-  assert.deepEqual([placeAt("dec.0", [30])!.aside, placeAt("dec.0", [33])!.aside, spaceIn(b, stopPath(0, "dec")).most], [undefined, true, 90]);
-  // A line written for a stop that's since gone from the path isn't put in their calendar.
-  const late = set(b, "c7.plan.2.s0", "halfway");
-  assert.deepEqual(milestones(late, 0), []);
+  for (const s of ["way", "first"] as const) assert.equal(spaceIn(b, stopPath(0, s)).w, 205);
+  // The goal is written on page 30, and has to fit here as well.
+  assert.deepEqual([placeAt("dec.0", [30])!.aside, placeAt("dec.0", [32])!.aside, spaceIn(b, stopPath(0, "dec")).most], [undefined, true, 90]);
+  // What it takes most weeks is written here, and page 34 only has its days left to ring.
+  const said = set(b, "c7.plan.0.week", "Three runs");
+  assert.ok(!placeAt("week.0", [33])!.empty(said) && placeAt("days.0", [34])!.empty(said));
   assert.equal(32 % 2, 0); // the paths open on a left page
+});
+
+test("a book finished with September and March on its paths keeps them, and one that isn't gets the new steps", () => {
+  const b = set(chooseThree(book(LIFE5), [WORK, DAD]), "c7.plan.0.s1", "halfway");
+  assert.deepEqual([stops(b, 0)[1], milestones(b, 1)], ["way", []]);
+  const dry = { ...b, dry: { ...b.dry, c7: DEC.toISOString() } };
+  assert.deepEqual([stops(dry, 0), stops(dry, 1)], [["dec", "s1", "s0", "first"], ["dec", "way", "week", "first"]]);
+  assert.deepEqual([placeAt("s1.0", [32])!.exists!(dry), placeAt("s1.1", [32])!.exists!(dry), placeAt("way.0", [32])!.exists!(dry)], [true, false, false]);
+});
+
+test("a goal written as already done is told apart from one that finishes “This year I will”", () => {
+  assert.deepEqual(["I’ve run the Bristol half", "I can swim", "Our kitchen’s done", "We moved"].map(saidAsDone), [true, true, true, true]);
+  assert.deepEqual(["Run the Bristol half", "Invite Mum round", "Write my book", "Improve my Spanish"].map(saidAsDone), [false, false, false, false]);
 });
 
 test("something they were proud of comes back only beside a goal it goes with", () => {
@@ -1142,7 +1149,7 @@ test("photos are looked for in plain words, and only ever fetched from where the
 });
 
 test("what they'll have reached by each season check-in goes into the calendar with it", () => {
-  const b = book({ "c6.three": [RUN, READ], "c7.plan.0.s0": "run 5k without stopping", "c7.plan.0.s1": "run 8k", "c6.plan.0.dec": "I ran the Hoka 10k", "c7.plan.1.s1": "eight books read" });
+  const b = { ...book({ "c6.three": [RUN, READ], "c7.plan.0.s0": "run 5k without stopping", "c7.plan.0.s1": "run 8k", "c6.plan.0.dec": "I ran the Hoka 10k", "c7.plan.1.s1": "eight books read" }), dry: { c7: DEC.toISOString() } };
   assert.deepEqual(seasonMonths(2027), ["March", "September", "December"]);
   assert.deepEqual([0, 1, 2].map((i) => milestones(b, i)), [["run 5k without stopping"], ["run 8k", "eight books read"], ["I ran the Hoka 10k"]]);
   const seasons = plannerDates(b, DEC).filter((d) => d.kind === "season");

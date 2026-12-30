@@ -2,7 +2,7 @@ import { Fragment, useContext, useEffect, useRef, useState, type CSSProperties, 
 import { canSeal, current, isDry, list, longDate, rows, str, type Book, type ChapterId } from "@/lib/planner/book";
 import { AREAS5, ASKS, CHAPTERS, DAYS, FELT, LITTLE_PARTS, LIVING_Q, NOW, VALUE_ROWS, SCENE, THEN, WEEKDAY, type SceneId, type ThenId } from "@/lib/planner/content";
 import { firstTime, habitSays, noticedBefore, areaOf, cameBefore, knownBefore, MONTH_NAMES, MONTH_SHORT, capital, dateTitle, goals, heldDays, heldIn, leaving, listedBefore, livedBefore, moreOf, months, pastYear,
-  remembered, startsAt, startsIn, stopPath, stops, things, values, type Stop, theyHappen, roomForThem } from "@/lib/planner/derive";
+  remembered, saidAsDone, startsIn, stopPath, stops, things, values, theyHappen, roomForThem } from "@/lib/planner/derive";
 import { waits } from "@/lib/planner/places";
 import { HUE, four, fourLike, tileSize } from "@/lib/planner/board";
 import { BoardCanvas, TILE } from "./Board";
@@ -771,13 +771,14 @@ function GoalLine({ b, i, w = 420, size = 19 }: { b: Book; i: number; w?: number
   );
 }
 
-// Working back, across pages 32 and 33. Each of their three is a path to the end of the year, filled in from that end: what's
-// true by December, the season check-ins before it, then the first step, in the month it starts. Before that it's only dots.
-const PATH_TOP = [190, 374, 558];
+// Working back, across pages 32 and 33. Each of their three starts from the goal, and goes along to one small step: every
+// stop is simpler than the one before it, so its dot is smaller and it's given less room.
+const PATH_Y = [202, 384, 566];
 /** Where a stop starts across its page. Two to a page. */
 const STOP_X = [60, 298];
-/** Which of the four places a stop is at: two on the left page, two on the right. */
-const stopAt = (b: Book, i: number, s: Stop): number => (s === "dec" ? 3 : s === "s1" ? 2 : s === "s0" ? 1 : startsAt(b, i));
+/** How far across the two pages a stop's dot is. */
+const across = (at: number) => (at > 1 ? W : 0) + STOP_X[at % 2] + 8;
+const DOT = [7.5, 5.5, 4.4, 3.4];
 
 /** A month, and what's already in it. */
 function HeldMonth({ b, i, days, tall }: { b: Book; i: number; days: Printed[]; tall: number }) {
@@ -828,11 +829,11 @@ function Lit({ children, writing }: { children: string; writing?: boolean }) {
   return <span key={writing ? undefined : children} className="pl-lit" data-fresh={(writing ? !was && !!children : children !== was) || undefined}>{children}</span>;
 }
 
-/** What's true by the end of the year, written large: on one line if it goes, or on two before it goes small. */
+/** What they'll do this year, written large: on one line if it goes, or on two before it goes small. */
 const HEADLINE = { w: 389, sizes: [[27, 1.26], [24, 1.26], [23, 1.22], [19, 1.2]] } as const;
 const headlined = (text: string) => HEADLINE.sizes.find(([size], i) => linesOf(text, HEADLINE.w, size) <= (i < 2 ? 1 : 2)) ?? HEADLINE.sizes[3];
 
-/** One of the three: what's true of it by December, the hope that's on the way to, what they've got to help them and when it starts. The next one to choose is lit, not every empty one. */
+/** One of the three: what they'll do about it this year, the hope that's on the way to, what they've got to help them and when it starts. The next one to choose is lit, not every empty one. */
 function OneOfThree({ b, i }: { b: Book; i: number }) {
   const { narrow } = useContext(PageCtx);
   const g = goals(b)[i];
@@ -874,7 +875,7 @@ function OneOfThree({ b, i }: { b: Book; i: number }) {
   if (!g) return <Spot k={pick(next)} lit={i === next} pen={i === next} label={`Choose my ${ORDER[next].toLowerCase()}`}>{title}<div style={under}>{towards}</div><div style={{ ...under, paddingBottom: 0 }}>{got}</div></Spot>;
   return (
     <div>
-      <Spot k={`dec.${i}`} label={`${g.title}: by December`}>{title}</Spot>
+      <Spot k={`dec.${i}`} label={`${g.title}: this year I will`}>{title}</Spot>
       <Spot k={pick(i)} label={`${g.title}: change it`} style={under}>{towards}</Spot>
       <Spot k={`mine.${i}`} label={`${g.title}: what I’ve already got, and when it starts`} style={{ ...under, paddingBottom: 0 }}>{got}</Spot>
     </div>
@@ -885,73 +886,74 @@ function OneOfThree({ b, i }: { b: Book; i: number }) {
 function ThreePage({ b }: { b: Book }) {
   return (
     <Page b={b} n={30} part="Part VI · This year" gap={0}>
-      <Head title={theyHappen(b)} style={{ marginTop: 8 }}>By December, whatever else the year brings.</Head>
+      <Head title={theyHappen(b)} style={{ marginTop: 8 }}>This year I will, whatever else it brings.</Head>
       {/* Long lines take the room between them, so all three always fit. */}
       {[0, 1, 2].map((i) => <Fragment key={i}><div style={{ flex: `0 1 ${i ? 34 : 14}px`, minHeight: i ? 12 : 8 }} /><OneOfThree b={b} i={i} /></Fragment>)}
     </Page>
   );
 }
 
-/** One stop on a path: when it is, and what they'll have got to by then. */
-function PathStop({ b, i, s, style }: { b: Book; i: number; s: Stop; style?: CSSProperties }) {
-  const [spring, autumn] = seasonMonths(b.year);
-  const m = startsIn(b, i);
-  const when = { dec: `By December ${b.year}`, s1: `By ${autumn}`, s0: `By ${spring}`, first: m < 0 ? "The first step" : `First, in ${MONTH_NAMES[m]}` }[s];
+/** The goal at the head of its path, as large as it goes in the room there is. */
+const GOAL_W = 186;
+const GOAL_SIZES = [[21, 27, 3], [18, 23, 4], [16, 20, 5]] as const;
+function PathGoal({ b, i }: { b: Book; i: number }) {
+  const { narrow } = useContext(PageCtx);
+  const said = current(b, stopPath(i, "dec")).trim();
+  // An older book can be finished without this line. Its hope is all there is to say.
+  const line = capital(said || (goals(b)[i]?.title ?? ""));
+  const [size, tall] = narrow ? [23, 29] : GOAL_SIZES.find(([font, , rows]) => linesOf(line, GOAL_W, font) <= rows) ?? GOAL_SIZES[2];
   return (
-    <Spot k={`${s}.${i}`} label={`${goals(b)[i]?.title ?? `My ${ORDER[i].toLowerCase()}`}: ${when}`} style={style}>
-      <div style={{ ...ask, lineHeight: "20px" }}>{when}</div>
-      {/* December is copied from page 30, in the room there is for it here. */}
-      <Put b={b} path={stopPath(i, s)} {...STOP} />
+    <>
+      <div style={{ ...ask, lineHeight: "20px" }}>{line && (!said || saidAsDone(said)) ? `By December ${b.year}` : "This year I will"}</div>
+      <div style={{ display: "flex", gap: 14, marginTop: 3 }}>
+        <span aria-hidden="true" style={{ flex: "none", width: 15, fontSize: 30, lineHeight: "30px", color: "#8a4f1c" }}>{i + 1}</span>
+        <div style={{ flex: 1, minWidth: 0, paddingLeft: 9, minHeight: 28, borderBottom: line ? undefined : "1.25px solid rgba(60,45,30,.26)", fontSize: size, lineHeight: `${tall}px`, textWrap: "balance", overflowWrap: "anywhere" }}>{line && <Lit>{line}</Lit>}</div>
+      </div>
+    </>
+  );
+}
+
+/** One stop on a path. Each step has a line less than the one before, unless what they wrote needs it. */
+function PathStop({ b, i, at, style }: { b: Book; i: number; at: number; style?: CSSProperties }) {
+  const [spring, autumn] = seasonMonths(b.year);
+  const s = stops(b, i)[at];
+  const m = startsIn(b, i);
+  const path = stopPath(i, s);
+  const q = { dec: "This year I will", way: "To get there, I’ll", week: "So most weeks, I’ll", first: m < 0 ? "One step closer" : `One step closer, in ${MONTH_NAMES[m]}`, s1: `By ${autumn}`, s0: `By ${spring}` }[s];
+  const words = `${b.crossings[path]?.original ?? ""} ${current(b, path)}`.trim();
+  const n = Math.min(STOP.n!, Math.max(4 - at, linesOf(words, STOP.w, STOP.size!)));
+  return (
+    <Spot k={`${s}.${i}`} label={`${goals(b)[i]?.title ?? `My ${ORDER[i].toLowerCase()}`}: ${q}`} style={style}>
+      {s === "dec" ? <PathGoal b={b} i={i} /> : <><div style={{ ...ask, lineHeight: "20px" }}>{q}</div><Put b={b} path={path} {...STOP} n={n} /></>}
     </Spot>
   );
 }
 
-/** Part VII opens on the paths. A phone has them one after another on page 32, each with December at the top. */
+/** Part VII opens on the paths. A phone has them one after another on page 32, each with its goal at the top. */
 function PathsPage({ b, n }: { b: Book; n: 32 | 33 }) {
   const { narrow } = useContext(PageCtx);
   const left = n === 32;
-  const three = goals(b);
   const from = left ? 0 : W;
-  /** How far across the two pages a place is. */
-  const across = (at: number) => (at > 1 ? W : 0) + STOP_X[at % 2] + 8;
-  const name = (i: number) => <><span style={{ color: "#8a4f1c", marginRight: 10 }}>{i + 1}</span>{capital(three[i]?.title)}</>;
-  const pen: CSSProperties = { stroke: "#8a4f1c", strokeWidth: 1.5 };
+  const fill = (at: number) => (at ? "#f6efe0" : "#8a4f1c");
   return (
     <Page b={b} n={n} opens={["c7", "Working back"]} only={left ? "title" : "picture"} gap={0}>
-      {left && <Head title="Back from December" style={{ marginTop: 12 }}>The end of the year first, then what has to come before it.</Head>}
+      {left && <Head title="From the goal to the first step" style={{ marginTop: 12, textWrap: "balance" }}>Three steps, each simpler than the one before.</Head>}
       {narrow ? [0, 1, 2].map((i) => (
-        <div key={i} style={{ marginTop: 24 }}>
-          <div style={{ fontSize: 21, lineHeight: "28px", marginBottom: 6, overflowWrap: "anywhere" }}>{name(i)}</div>
-          {stops(b, i).map((s, j, all) => (
-            <div key={s} style={{ position: "relative", paddingLeft: 24, paddingBottom: 10 }}>
-              {j < all.length - 1 && <span aria-hidden="true" style={{ position: "absolute", left: 5.25, top: 10, bottom: -10, borderLeft: "1.5px solid #8a4f1c" }} />}
-              <span aria-hidden="true" style={{ position: "absolute", left: 0, top: 4, width: 12, height: 12, borderRadius: "50%", border: "1.5px solid #8a4f1c", background: s === "dec" ? "#8a4f1c" : "#f6efe0" }} />
-              <PathStop b={b} i={i} s={s} />
+        <div key={i} style={{ marginTop: i ? 30 : 24 }}>
+          {DOT.map((r, at) => (
+            <div key={at} style={{ position: "relative", paddingLeft: 26, paddingBottom: at < 3 ? 14 : 0 }}>
+              {at < 3 && <span aria-hidden="true" style={{ position: "absolute", left: 6.75, top: 10, bottom: -10, borderLeft: "1.5px solid #8a4f1c" }} />}
+              <span aria-hidden="true" style={{ position: "absolute", boxSizing: "border-box", left: 7.5 - r, top: 10 - r, width: r * 2, height: r * 2, borderRadius: "50%", border: "1.5px solid #8a4f1c", background: fill(at) }} />
+              <PathStop b={b} i={i} at={at} />
             </div>
           ))}
         </div>
       )) : (
         <>
-          <svg viewBox={`${from} 0 ${W} ${H}`} width={W} height={H} aria-hidden="true" fill="none" strokeLinecap="round" style={{ ...drawn, ...pen }}>
-            {PATH_TOP.map((top, i) => {
-              const y = top + 44;
-              const bend = i % 2 ? 5 : -5;
-              const [x, end] = [across(startsAt(b, i)), W + 497];
-              return (
-                <g key={i}>
-                  {startsAt(b, i) > 0 && <path d={`M68 ${y}H${x - 14}`} strokeDasharray="0.1 7" opacity={0.5} />}
-                  <path d={`M${x} ${y}C${x + (end - x) * 0.3} ${y + bend} ${x + (end - x) * 0.7} ${y - bend} ${end} ${y}`} />
-                  {stops(b, i).map((s) => <circle key={s} cx={across(stopAt(b, i, s))} cy={y + (s === "dec" ? -bend * 0.4 : 0)} r={s === "dec" ? 6.5 : 5} fill={s === "dec" ? "#8a4f1c" : "#f6efe0"} />)}
-                </g>
-              );
-            })}
+          <svg viewBox={`${from} 0 ${W} ${H}`} width={W} height={H} aria-hidden="true" fill="none" strokeLinecap="round" style={{ ...drawn, stroke: "#8a4f1c", strokeWidth: 1.5 }}>
+            {PATH_Y.map((y) => <g key={y}><path d={`M${across(0)} ${y}H${across(3)}`} />{DOT.map((r, at) => <circle key={at} cx={across(at)} cy={y} r={r} fill={fill(at)} />)}</g>)}
           </svg>
-          {[0, 1, 2].map((i) => (
-            <Fragment key={i}>
-              {left && <div style={{ position: "absolute", left: 60, top: PATH_TOP[i], width: 443, fontSize: 21, lineHeight: "26px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{name(i)}</div>}
-              {stops(b, i).filter((s) => stopAt(b, i, s) > 1 !== left).map((s) => <PathStop key={s} b={b} i={i} s={s} style={{ position: "absolute", left: STOP_X[stopAt(b, i, s) % 2], top: PATH_TOP[i] + 58, width: STOP.w }} />)}
-            </Fragment>
-          ))}
+          {PATH_Y.map((y, i) => (left ? [0, 1] : [2, 3]).map((at) => <PathStop key={`${i}.${at}`} b={b} i={i} at={at} style={{ position: "absolute", left: STOP_X[at % 2], top: y + 14, width: at ? STOP.w : 225 }} />))}
         </>
       )}
     </Page>
@@ -967,7 +969,7 @@ function Week({ b, h = 58, named = true }: { b: Book; h?: number; named?: boolea
   const then = b.year + 4;
   const rows = [0, 1, 2].map((i) => {
     const m = startsIn(b, i);
-    return { k: `week.${i}`, at: `c7.plan.${i}.week`, days: `c7.plan.${i}.days`, no: three[i] ? `${i + 1}` : "", name: three[i] ? capital(three[i].title) : "", from: three[i] && m >= 0 ? `from ${(narrow ? MONTH_SHORT : MONTH_NAMES)[m]}` : "", label: `${three[i]?.title ?? `My ${ORDER[i].toLowerCase()}`} in the week` };
+    return { k: `days.${i}`, at: `c7.plan.${i}.week`, days: `c7.plan.${i}.days`, no: three[i] ? `${i + 1}` : "", name: three[i] ? capital(three[i].title) : "", from: three[i] && m >= 0 ? `from ${(narrow ? MONTH_SHORT : MONTH_NAMES)[m]}` : "", label: `${three[i]?.title ?? `My ${ORDER[i].toLowerCase()}`} in the week` };
   });
   // The fourth is theirs already: a piece of the day they're working towards.
   rows.push({ k: "tues", at: "c7.tues", days: "c7.tuesDays", no: "", name: `From that Tuesday in ${then}`, from: current(b, "c7.tues") ? "from now" : "", label: `Something from that Tuesday in ${then}, in the week` });
@@ -1225,7 +1227,7 @@ function SealPage({ b }: { b: Book }) {
   const three = goals(b);
   const round: CSSProperties = { marginTop: narrow ? 30 : 44, flex: "none", width: 210, height: 210, borderRadius: "50%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" };
   const under: CSSProperties = { fontSize: 18, lineHeight: 1.5, marginTop: narrow ? 26 : 34, maxWidth: 370, textWrap: "balance" };
-  const again = <div style={under}>Open it again in March, September and December, and see where you said you’d be.</div>;
+  const again = <div style={under}>Open it again in March, September and December, and see how your three are going.</div>;
   return (
     <Page b={b} n={LAST_PAGE} noHead gap={0} pad="92px 60px 40px" style={{ alignItems: "center", textAlign: "center" }}>
       {three.length ? (

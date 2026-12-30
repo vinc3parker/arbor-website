@@ -2,7 +2,7 @@ import type { AppId } from "../brand.ts";
 import { current, list, type Book } from "./book.ts";
 import { DAYS, MAP } from "./content.ts";
 import { shortDay } from "./dates.ts";
-import { MONTH_NAMES, dateTitle, firstTime, goals, held, leaving, littleBetter, littleWorse, markOf, onDay, startsIn, stopPath, strengths, values, type Held } from "./derive.ts";
+import { MONTH_NAMES, dateTitle, firstTime, goals, held, leaving, littleBetter, littleWorse, markOf, onDay, saidAsDone, startsIn, stopPath, strengths, values, type Held } from "./derive.ts";
 
 // What someone's apps can learn from their finished book (docs/arbor-year.md §11.3): their own lines, each ticked or
 // not by them. Nothing else in the book is ever offered, and the hard parts never are. (A test holds us to that.)
@@ -57,7 +57,7 @@ function goalLine(b: Book, i: number): Line {
   const from = [m >= 0 && `From ${MONTH_NAMES[m]}`, days.length && `${m >= 0 ? "on" : "On"} ${and(days)}`].filter(Boolean).join(", ");
   return {
     text: g.title,
-    more: [from, week && `Most weeks: ${week}`, first && `First: ${first}`, by && `By December: ${by}`].filter((x): x is string => !!x),
+    more: [from, week && `Most weeks: ${week}`, first && `First: ${first}`, by && `${saidAsDone(by) ? "By December" : "This year"}: ${by}`].filter((x): x is string => !!x),
     app: area ? APP[area] : "thrive",
     gives: { kind: "goal", title: g.title, ...(area && { area }), ...(m >= 0 && { starts: `${b.year}-${String(m + 1).padStart(2, "0")}` }), ...(by && { by }), ...(week && { week }), ...(days.length && { days: [...days] }), ...(first && { first }) },
   };

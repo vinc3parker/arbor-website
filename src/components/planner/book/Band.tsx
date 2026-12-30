@@ -54,13 +54,12 @@ const days = <>
   <path d="M473 36C462 33 450 38 450 47C450 56 460 60 468 58C477 56 481 48 477 41C475 37 470 34 463 35" fill="none" stroke={PAPER} strokeWidth={1.8} strokeLinecap="round" />
 </>;
 
-/** VII. Three ways back from the end of the year, a stop at a time. */
+/** VII. Three goals, and the steps from each getting smaller. */
 const back = <>
-  {[20, 46, 72].map((y, i) => (
+  {[20, 46, 72].map((y) => (
     <g key={y}>
-      <path d={`M350 ${y + (i - 1) * 5}C400 ${y + 6} 460 ${y - 6} 530 ${y}`} fill="none" stroke={PAPER} strokeWidth={1.6} opacity={0.6} strokeLinecap="round" />
-      {[384, 432, 480].map((x, j) => <circle key={x} cx={x} cy={y + [2.6, 1, -1.4][j]} r={4} opacity={0.6 + j * 0.15} />)}
-      <circle cx={530} cy={y} r={7.5} />
+      <path d={`M376 ${y}H530`} fill="none" stroke={PAPER} strokeWidth={1.6} opacity={0.6} strokeLinecap="round" />
+      {[7.5, 5.4, 4, 2.8].map((r, j) => <circle key={j} cx={[376, 428, 480, 530][j]} cy={y} r={r} opacity={1 - j * 0.05} />)}
     </g>
   ))}
 </>;

@@ -9,7 +9,7 @@ import { icsFile, plannerDates, seasonMonths, shortDay, weekAhead } from "@/lib/
 import { COUNTRIES, countryOf, printed, type Printed } from "@/lib/planner/holidays";
 import {
   MONTH_NAMES, MONTH_SHORT, aboutMe, addIdea, chooseThree, couldStart, dateTitle, firstTime, goals, habit, habitSays, held, heldDays, heldIn, knownBefore, leaving, littleWorse, markOf, months, moreOf, noticedBefore, ofThatDay, onDay, pastYear, peopleNamed, remembered, saidAtWork, saidOfMe, sentences,
-  shortLabel, startsIn, stopPath, stops, things, valueOptions, values, waiting, withMoment, type Goal, type Held, type Leaving, type Mark, type Month, type Remembered, type Stop,
+  shortLabel, saidAsDone, startsIn, stopPath, things, valueOptions, values, waiting, withMoment, type Goal, type Held, type Leaving, type Mark, type Month, type Remembered, type Stop,
 } from "@/lib/planner/derive";
 import { HUE, four, fourLeft, goodLife, isFor, leftOut, name, unname } from "@/lib/planner/board";
 import { choices, gotPath, pictured, type Choice } from "@/lib/planner/map";
@@ -738,7 +738,7 @@ function PickSlip({ i: at }: { i: number }) {
   );
 }
 
-/** What one of their three means by the end of this year. The map is full of five-year hopes, so this is what makes it a year's. It heads the goal on page 30, so it has to say what it is. */
+/** What one of their three means by the end of this year. The map is full of five-year hopes, so this is what makes it a year's. It finishes "This year I will", heads the goal on page 30, so it has to say what it is. */
 function DecSlip({ i }: { i: number }) {
   const { book, turnTo } = useBook();
   const path = stopPath(i, "dec");
@@ -746,7 +746,7 @@ function DecSlip({ i }: { i: number }) {
   const out = i === 2 && !dry ? leftOut(book) : [];
   return (
     <NeedsGoal i={i}>
-      <Say path={path} label={`It’s December ${book.year}, and this has happened. How can you tell?`} lines={2} ideas={["I’ve…", "I can…", "Every week, I…"]} told={!dry && <Note>Something you could tick off on 31 December, in words that make sense by themselves.</Note>} />
+      <Say path={path} label="This year I will…" lines={2} ideas={["Run…", "Finish…", "Save…"]} told={!dry && <Note>Something you could tick off on 31 December, in words that make sense by themselves.</Note>} />
       {out.length > 1 && <Note>Your three leave out {out.slice(0, -1).join(", ")} and {out.at(-1)}. Are you happy with that?</Note>}
       {!dry && <div className="pl-ways"><button type="button" className="pl-link" onClick={() => turnTo?.(i ? `pick.${i}` : "three")}>Choose another</button></div>}
     </NeedsGoal>
@@ -882,48 +882,69 @@ function WentSlip() {
 const Numbered = ({ lines }: { lines: string[] }) => <ol className="pl-numbered">{lines.map((x, j) => <li key={j}><b>{j + 1}</b><span>{x}</span></li>)}</ol>;
 
 /** Some places are about one of their three. */
-function NeedsGoal({ i, children }: { i: number; children: ReactNode }) {
+function NeedsGoal({ i, named = true, children }: { i: number; named?: boolean; children: ReactNode }) {
   const { book } = useBook();
   const g = goals(book)[i];
   if (!g) return <Note>{i && goals(book).length ? "This is here if you choose another. Fewer than three is fine." : "This is for one of your three. Choose them on page 30 first."}</Note>;
-  return <><div className="pl-slipfor">{g.title}</div>{children}</>;
+  return <>{named && <div className="pl-slipfor">{g.title}</div>}{children}</>;
 }
 
-/** One stop on the way back from December. Each question leans on the answer to the one before it. */
+/** What they've already said about this one, over the question it leads to. It's in plain type with a line under it, so only what they're writing now looks written. */
+function SoFar({ i, children }: { i: number; children?: ReactNode }) {
+  const { book } = useBook();
+  const goal = wrote(book, stopPath(i, "dec"));
+  return (
+    <div className="pl-sofar">
+      {goal.length ? <Told on={saidAsDone(goal[0]) ? "By December" : "This year you will"} lines={goal} /> : <div className="pl-slipfor">{goals(book)[i]?.title}</div>}
+      {children}
+    </div>
+  );
+}
+
+/** One step on the way to a goal. Each is asked for as a simpler version of the one before it. */
 function StopSlip({ i, s }: { i: number; s: Exclude<Stop, "dec"> }) {
   const { book } = useBook();
   const [spring, autumn] = seasonMonths(book.year);
-  const all = stops(book, i);
-  const from = all[all.indexOf(s) - 1];
-  const by: Record<Stop, string> = { dec: "By December", s1: `By ${autumn}`, s0: `By ${spring}`, first: "" };
-  // A path opens on what they wrote on page 30: what's true by December, and what they've got to help them.
-  const told = from && <><Told on={by[from]} lines={wrote(book, stopPath(i, from))} />{from === "dec" && <Told on="What you’ve already got to help you" lines={wrote(book, `c6.plan.${i}.why`)} />}</>;
+  const said = (x: Stop) => wrote(book, stopPath(i, x));
   const m = startsIn(book, i);
-  const say = {
-    s1: { label: wrote(book, stopPath(i, "dec")).length ? `For that to be true, where are you by ${autumn}?` : `Where are you with this by ${autumn}?` },
-    s0: { label: `And for that, where are you by ${spring}?` },
-    first: { label: `So what’s the very first thing you do${m < 0 ? "" : `, in ${MONTH_NAMES[m]}`}?`, ideas: ["Ask…", "Book…", "Write down…"] },
+  const dry = isDry(book, stopPath(i, s));
+  const before = {
+    // An unfinished book might still have a line from when this asked about September and March.
+    way: <><Told on="What you’ve already got to help you" lines={wrote(book, `c6.plan.${i}.why`)} />{!dry && <><Told on={`By ${autumn}, you said`} lines={said("s1")} /><Told on={`By ${spring}, you said`} lines={said("s0")} /></>}</>,
+    week: <Told on="To get there, you’ll" lines={said("way")} />,
+    first: <Told on="Most weeks, you’ll" lines={said("week")} />,
+    s1: null,
+    s0: null,
   }[s];
-  return <NeedsGoal i={i}><Say key={s} path={stopPath(i, s)} {...say} lines={2} told={<>{s === "first" && !isDry(book, stopPath(i, s)) && <Note>Something that takes less than an hour.</Note>}{told}</>} /></NeedsGoal>;
+  const say = {
+    way: { label: "What would get you there?", lines: 2, ideas: ["Follow…", "Practise…", "Sign up for…"] },
+    week: { label: `${said("way").length ? "Make that simpler. " : ""}What would you do most weeks?`, lines: 2, ideas: ["Before work…", "After dinner…", "On the way home…"] },
+    first: { label: "What’s one step that brings it a bit closer?", ideas: ["Ask…", "Book…", "Write down…"], told: !dry && <Note>{m < 0 ? "Something that takes less than an hour." : `In ${MONTH_NAMES[m]}, and in under an hour.`}</Note> },
+    s1: { label: `By ${autumn}`, lines: 2 },
+    s0: { label: `By ${spring}`, lines: 2 },
+  }[s];
+  return <NeedsGoal i={i} named={false}><SoFar i={i}>{before}</SoFar><Say key={s} path={stopPath(i, s)} {...say} /></NeedsGoal>;
 }
 
 const LONG_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-/** What one of their three takes in an ordinary week, and the days it's on. */
-function WeekSlip({ i }: { i: number }) {
+/** The days one of their three is on. What it takes most weeks came from its path, so it's only asked here if it wasn't said there, or to change it. */
+function DaysSlip({ i }: { i: number }) {
   const { book } = useBook();
   const p = (k: string, j = i) => `c7.plan.${j}.${k}`;
+  const week = stopPath(i, "week");
+  const dry = isDry(book, week);
+  const [asks, setAsks] = useState(() => !wrote(book, week).length);
   const mine = list<string>(book, p("days"));
   const also = goals(book).flatMap((g, j) => (j === i ? [] : list<string>(book, p("days", j)).filter((d) => mine.includes(d)).map((d) => `${LONG_DAYS[DAYS.indexOf(d)]} has “${g.title}” on it too.`)));
   return (
     <NeedsGoal i={i}>
-      <Say path={p("week")} label="What does that take, most weeks?" told={<>{!isDry(book, p("week")) && <Note>Start with something you already do, and put it right after.</Note>}<Told on="By December" lines={wrote(book, stopPath(i, "dec"))} /></>} ideas={["Before work…", "After dinner…", "On the way home…"]} />
+      {asks || dry ? <Say path={week} label="What would you do most weeks?" ideas={["Before work…", "After dinner…", "On the way home…"]} /> : <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}><Told on="Most weeks, you’ll" lines={wrote(book, week)} /><button type="button" className="pl-link" style={{ flex: "none" }} onClick={() => setAsks(true)}>Change it</button></div>}
       <Choose path={p("days")} label="On which days?" options={DAYS} multi />
       {!isDry(book, p("days")) && <p className="pl-slipnote" aria-live="polite" style={{ minHeight: "1.5em" }}>{also[0]}</p>}
     </NeedsGoal>
   );
 }
-
 
 /** The week is this year's; the Tuesday was five years on. What's in both is where they've already begun. */
 /** Pieces to press, in their own words from another page. */
@@ -1376,8 +1397,8 @@ function Body({ k }: { k: string }) {
     case "leave": return <LeaveSlip key={i} i={i} />;
     case "begin": return <BeginSlip />;
     case "went": return <WentSlip />;
-    case "s1": case "s0": case "first": return <StopSlip i={i} s={kind} />;
-    case "week": return <WeekSlip i={i} />;
+    case "way": case "week": case "first": case "s1": case "s0": return <StopSlip key={k} i={i} s={kind} />;
+    case "days": return <DaysSlip key={i} i={i} />;
     case "tues": return <TuesSlip />;
     case "sign": return <Say path="c7.sign" label="How will you know it’s a bad week?" told={<>{!isDry(book, "c7.sign") && <Note>The first small thing you’d notice.</Note>}<Told on="On page 12, this kept you from more of what you value" lines={wrote(book, "c2.moreKept")} /></>} ideas={["I stop…", "I start…", "I tell people…"]} />;
     case "least": return <LeastSlip />;

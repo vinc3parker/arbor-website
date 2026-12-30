@@ -132,7 +132,7 @@ export const PERSON: Space = { w: 205, most: 18 };
 /** What one of the three takes most weeks, along its row of the week. */
 export const WEEK: Space = { w: 415, size: 18.5, line: 27, most: 60 };
 export const LEAVE: Space = { w: 435, size: 20 };
-/** A stop on the way back from one of their three: December, September, March, then the first step. Two to a page. */
+/** A step on the way to one of their three. Two to a page. */
 export const STOP: Space = { w: 205, n: 3, size: 15.5, line: 23, most: 90 };
 export const COULD: Space = { w: 403, size: 16.5, line: 24 };
 /** A month's lines are shorter with a photo beside them. */
@@ -201,8 +201,8 @@ const SPACES: [RegExp, Space][] = [
   [/^c6\.leave\./, { w: 443, size: 20, line: 32 }],
   [/^c6\.first\.what$/, { w: 366, n: 2, size: 19, line: 29, most: 90 }], // it goes in their calendar
   [/^c6\.first\.how$/, { w: 443, n: 2 }],
-  [/^c6\.plan\.\d\.dec$/, { w: 407, n: 2, size: 17.5, line: 25, most: STOP.most }], // page 30 writes it large, and it's a stop on page 33 too
-  [/^c7\.(plan\.\d\.(s0|s1)|first\.\d\.step)$/, STOP],
+  [/^c6\.plan\.\d\.dec$/, { w: 407, n: 2, size: 17.5, line: 25, most: STOP.most }], // page 30 writes it large, and it heads its path on page 32 too
+  [/^c7\.(plan\.\d\.(way|s0|s1)|first\.\d\.step)$/, STOP],
   [/^c7\.(plan\.\d\.week|tues)$/, WEEK],
   [/^c7\.plan\.\d\.least$/, { w: 415, size: 19, line: 28, most: 70 }],
   [/^c6\.plan\.\d\.why$/, { w: 407, n: 2, size: 17.5, line: 25, most: 130 }],

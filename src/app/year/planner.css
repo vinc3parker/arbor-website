@@ -647,6 +647,10 @@ button.pl-branch { cursor: text; border-radius: 2px; }
 /* Their own words from another page: no numbers beside them, only room for the ring. */
 .pl-slip .pl-pieces .pl-hope, .pl-slip[data-side="foot"] .pl-pieces .pl-hope { padding-left: 8px; font-style: italic; }
 .pl-slip[data-side="foot"] .pl-area > span { line-height: 42px; }
+/* what they've said so far about one of their three, over the question it leads to */
+.pl-sofar { display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid rgba(60, 45, 30, 0.18); }
+.pl-sofar .pl-told em { font-style: normal; }
+.pl-sofar + .pl-line > .pl-flabel { font-size: 15px; line-height: 22px; color: var(--ink); text-wrap: balance; }
 /* something they said earlier, above the line that leans on it */
 .pl-told em { display: block; text-wrap: balance; margin-top: 1px; font-family: var(--font-newsreader), Newsreader, Georgia, serif; font-size: 17px; line-height: 23px; color: var(--ink); overflow-wrap: anywhere; }
 .pl-held-one { display: flex; align-items: baseline; gap: 12px; }

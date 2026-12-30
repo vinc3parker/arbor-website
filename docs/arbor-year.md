@@ -573,7 +573,7 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 >    and 21, with the rest of the map behind "Something else from my map" (it's open already if they pictured fewer than three). Each
 >    has a highlighter run through it as they choose it. "Two is enough" is as good an answer
 >    as a third.
-> 2. **Make it the size of a year.** "It's December 2027, and this has happened. How can you tell?", with "Something you could tick off on 31 December."
+> 2. **Make it the size of a year.** "This year I will…" (until 30 Dec, "It's December 2027, and this has happened. How can you tell?"), with "Something you could tick off on 31 December."
 >    Next waits for this line, the only place in the book that does. "Choose another" goes back. So "Still
 >    surfing at sixty" becomes "I've surfed every month". It's the question Working back used to open on, moved, not a new one.
 > 3. **I'm ready because…**, and **the month it starts in**: twelve months with what's already in each, their dates and
@@ -647,6 +647,21 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 > Part VII's answers are kept under `c7.` rather than here, because finishing a part dries everything stored under it. `c6.plan`
 > keeps only `.dec`, `.why` and `.start`.
 
+> **From the goal to the first step (30 Dec, Vince).** Pages 32 and 33 no longer run from January to December. Each of the three starts
+> from the goal, highlighted as it is on page 30, and goes along a straight line to three steps, **each simpler than the one before**, with a
+> smaller dot and a line less to write on: "To get there, I'll" (`c7.plan.N.way`), "So most weeks, I'll" (`.week`), and "One step closer,
+> in January" (`c7.first.N.step`). This replaces "Back from December" and "A path starts when its goal does" below: every goal gets all three
+> steps, whenever it starts.
+>
+> - **The questions lean on each other.** What they've said so far is at the top of the card in plain type, then a line, then the question
+>   right over where they write. Only what they're writing now looks written.
+> - **The goal finishes "This year I will".** Page 30 asks for it that way ("Run the Bristol half"), where it used to ask what was already
+>   true ("I've run the Bristol half"). A goal written the old way is under "By December 2027", so it still reads properly (`saidAsDone`).
+> - **Page 34 only asks for the days.** What it takes most weeks is already there, with "Change it" beside it.
+> - **September and March have gone from the path.** The calendar still says to open the book again in both, but only December's has the
+>   goals in it. A book finished with them keeps them, on the page and in the calendar. In one that isn't finished, they show on the
+>   first question's card.
+>
 > **Part VII, Working back (26 Dec, Vince).** Pages 32 to 35, reviewed whole. It turns the three into a week they could keep up, and
 > it assumes that some weeks they won't.
 >
@@ -759,9 +774,9 @@ blank pages, just inside its back cover (`lib/planner/booklet.ts`). What was wri
 | 23 | (none yet) | **Part V, My board:** what a vision board is, and the four things I value most in a good life. After the values they ringed, 29 things to choose from (27 Dec, Vince: more options), each one something you could take a photo of |
 | 24–25 | (none yet) | The board, a collage across both pages, a quarter for each of the four; the five-year line; "Part V written" |
 | 26–29 | (none yet) | **Part VI, This year:** what the year already holds, three months to a page, with a mark on each day that's taken |
-| 30 | (none yet) | In 2027, these three happen: what's true by December, the hope it's towards, what they've got to help them, and the month it starts in |
+| 30 | (none yet) | In 2027, these three happen: what I'll do this year, the hope it's towards, what they've got to help them, and the month it starts in |
 | 31 | (none yet) | The habit I'm leaving in 2026, how they'll help themselves, "Part VI written" |
-| 32–33 | (none yet) | **Part VII, Working back:** the three paths, from December back to the first step |
+| 32–33 | (none yet) | **Part VII, Working back:** the three paths, from the goal to one small step |
 | 34 | (none yet) | An ordinary week in 2027: the three, and a piece of that Tuesday in 2031 |
 | 35 | (none yet) | On a bad week: the small version, who I'll tell, what I know about myself; my dates into my calendar, "Part VII written" |
 | 36 | | Notes |
