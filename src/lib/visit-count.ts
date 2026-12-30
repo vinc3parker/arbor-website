@@ -67,7 +67,7 @@ export function answerVisitChoice(choice: "yes" | "no"): void {
 
 /**
  * Tells Google to count visits and nothing else: no advertising storage, no
- * signals from people's Google accounts. The privacy policy (section 10) says
+ * signals from people's Google accounts. The privacy policy (section 12) says
  * so. Has to be queued before Google's own setup, which reads the queue in order.
  */
 export function countOnly(): void {

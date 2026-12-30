@@ -8,8 +8,9 @@
  * This file is a mirror of that canonical source. When the wording changes
  * there, update it here too (and bump CONSENT_VERSIONS.arbor_core in Arbor Core
  * to the new effective date so users re-accept). Keep the two in step.
- * Current version / effective date: Privacy Policy December 29, 2026; Terms
- * December 28, 2026.
+ * Current version / effective date: Privacy Policy December 30, 2026; Terms
+ * December 28, 2026. From December 29 the website is ahead of Thrive's copy:
+ * the order for bringing the rest into step is in ROADMAP.md.
  * ────────────────────────────────────────────────────────────────────────────
  *
  * Framed for Arbor as a connected family of guide apps. Account-wide data flows
@@ -55,7 +56,7 @@ export const LEGAL_META = {
   /**
    * Arbor-wide account and privacy notice revision.
    */
-  privacyEffectiveDate: "December 29, 2026",
+  privacyEffectiveDate: "December 30, 2026",
   governingLaw: "England and Wales",
   homeCountry: "the United Kingdom",
 } as const;
@@ -103,44 +104,79 @@ export const PRIVACY_POLICY: LegalDoc = {
       heading: "4. Information in each app and device permissions",
       body: [
         "The information an app handles depends on its purpose. It may include what you type or create, preferences, plans, or information you choose to connect from another service. Some app content may be stored on your device; other information may be sent to Arbor’s servers to provide account, sync, or guide features. Check the notice in the app for the details that apply to that app and feature.",
+        "Some apps keep a backup with your Arbor account, so your things come back if you lose or change your phone. Aevo does this automatically while you’re signed in. Its backup holds nearly everything in the app, including your training, the health information it has read, injuries, notes, saved places and the routes of runs you’ve finished.",
+        "We use a backup only to bring your things back. Your guides don’t read it, and it isn’t sent to an AI provider. It’s encrypted on its way to us and where it’s stored, but not end to end, so it’s technically possible for Arbor to read it. A backup is included when you download a copy of your data, and is deleted when you delete your account. Turning off health and training information in Aevo deletes its backup and stops new ones. You can also remove it in “What Arbor knows”, along with your Garmin connection and club results, but Aevo then makes a new backup the next time it’s due.",
         "An app may ask for access to a device feature or connected service, such as your calendar, health information, or financial account. You are shown a separate explanation and permission or consent request where required. You can decline optional access and manage device permissions in your device settings; a feature that depends on a permission may then be unavailable.",
       ],
     },
     {
-      heading: "5. AI features",
+      heading: "5. Location, Apple Health, calendars and notifications in Aevo",
+      id: "aevo",
+      body: [
+        "Aevo asks before it uses your location, Apple Health, your calendars or notifications, and it works without them. You can change your mind in Aevo or in your phone’s settings.",
+        "Location: Aevo uses your location to show places and events near you, and to record an outdoor run. If you also choose to keep recording while your screen is locked or you’re in another app, Aevo uses your location in the background. That happens only during a run you started, and stops when the run ends. The route is saved with the run on your phone and in your backup. Aevo’s coach is given the distance and pace of a run, never its route. When you look for places or events, the area you’re looking at is sent to Arbor to find them. Apple’s maps service may be used to turn a location into the name of a place.",
+        "Apple Health: Aevo reads your workouts, heart rate, resting heart rate, heart rate variability, active energy, steps, walking and running distance, swimming strokes, sleep, VO2 max and weight, as far as you allow each one. It adds nothing to Apple Health. We use what it reads to plan and adjust your training and to show your progress, and never for advertising.",
+        "When you talk to Aevo’s coach, some of that goes to Anthropic so it can answer you: the past week’s sleep, heart rate variability, resting heart rate, steps and active energy, your weight, and recent workouts with their distance, pace, heart rate and energy. Averages, such as how you usually sleep, can also become part of your shared Arbor understanding, described in section 2.",
+        "Calendars: if you share your iPhone’s calendars, Aevo sends Arbor the names of the calendars and the times you’re busy, from a week ago to eight weeks ahead. It leaves out what each event is. If you connect Google Calendar, Arbor keeps the names and times of your events, from the day before to about five weeks ahead each time it checks. Your Arbor apps plan around these times, and the names of Google events can be included in what Aevo’s coach sends to Anthropic. We keep them until you stop sharing or disconnect, and then delete them.",
+        "Notifications and updates: if you allow notifications, we keep a notification token and an install ID for your phone, linked to your account, until you sign out or delete your account. Notifications, including their words, travel through Expo and then Apple or Google. Aevo also asks Expo for app updates. Expo receives an install ID, the type of phone system and the app’s version and, after a crash, a short piece of the error text. Your Arbor account isn’t named in that request.",
+      ],
+    },
+    {
+      heading: "6. Clubs, events and other people",
+      id: "clubs-and-events",
+      body: [
+        "Clubs and events are shared with other people, so some of what you do in them can be seen by others.",
+      ],
+      bullets: [
+        "People in your club see your name as it is on your Arbor account, your role, your position if you’ve given one, your answers to sessions, when you’ve said you’re out and when you’ll be back, and the first names of guests you bring. We remove guests’ names two weeks after the session.",
+        "Whoever runs the club also sees who has asked to join and who came, and can correct attendance and results.",
+        "You choose whether your club sees your challenge results, the training you’ve ticked off, your weeks in a row and your totals.",
+        "Your club doesn’t see your email address, birthday, training plan, health information or location. Someone who searches for a club that’s listed sees its name, sport and rough area, not who is in it.",
+        "If you add an event, your name is shown to people who can open it, and you see the name of everyone who answers. Other people see how many are going. They see names only if you open the guest list, and only of guests who chose to show theirs.",
+        "If you give a private address for an event, only you and the people going can see it. Anyone else who can open the event sees a rough area.",
+        "Someone who enters your whole username can see your first name. You can turn this off.",
+        "If you report a person, club or event, we keep who reported it, the reason, the name shown at the time and any club it was in. People at Arbor review reports. An event or club that three people report is hidden from search, and we can hide content or stop an account from taking part. We don’t tell the person you reported. We keep a report after it’s reviewed. It goes when the person who made it removes their training information in “What Arbor knows” or deletes their account, or when the person it’s about deletes theirs.",
+        "If you block someone, neither of you sees the other in member lists, in any Arbor app. We keep your list of blocked people with your account.",
+      ],
+    },
+    {
+      heading: "7. AI features",
       body: [
         "When you use an AI feature, the app sends your request and the relevant information needed to answer it to Arbor Core. Arbor Core sends that information to Anthropic to generate the response. This may include your message and relevant context from the app or your shared Arbor understanding. The app’s AI notice explains the feature and any separate consent required. If you do not use an AI feature, your content is not sent to an AI provider for that feature.",
+        "In Aevo, AI is used in your introduction and when you talk to the coach. Depending on what you ask, the coach’s context can include your plan and goals, recent sessions, injuries, body measurements and food targets, your calendar and the information from Apple Health described in section 5.",
+        "Each time AI is used, we record the app, the kind of task, the AI model, how much was processed, what it cost, how long it took and when. We use this to manage costs and count free allowances. It doesn’t include what you wrote or the reply.",
         "AI responses can be inaccurate, incomplete, or unsuitable for your circumstances. They are not a substitute for professional medical, mental-health, legal, or financial advice. Review suggestions and use your own judgement.",
       ],
     },
     {
-      heading: "6. Health, wellbeing, and other sensitive information",
+      heading: "8. Health, wellbeing, and other sensitive information",
       body: [
         "Some Arbor guides may work with health, training, financial, or wellbeing information. The app-specific notice identifies the information involved, and the app asks for any separate consent required before processing it. Optional connected information can be turned off in the relevant app or service; you can also remove shared information Arbor holds in “What Arbor knows”.",
-        "We do not treat agreeing to the account Terms and Privacy Policy as consent to every sensitive-data feature. Each app explains its own data choices. You can withdraw a consent in the app where it was given; this may make the feature that depends on it unavailable.",
+        "We do not treat agreeing to the account Terms and Privacy Policy as consent to every sensitive-data feature. Each app explains its own data choices. You can withdraw a consent at any time; the feature that depends on it may then be unavailable. Where an app has its own switch or settings for this, you can do it there. Otherwise, contact us and we’ll do it for you.",
+        "In Aevo, you can turn off AI, or health and training information, in You, under “Account & privacy”. If you turn AI off, nothing you write in Aevo goes to Anthropic. If you turn off health and training information, Aevo stops reading Apple Health and Garmin, the coach’s AI pauses, and Arbor deletes its copy: your backup, your body goal, and what Aevo shared about your training and injuries. Your training stays on your phone. Your other Arbor apps then see only when you’re training. Things you agreed to separately, such as your Garmin connection and what you share with a club, have their own controls.",
       ],
     },
     {
-      heading: "7. Membership and payments",
+      heading: "9. Membership and payments",
       body: [
         "If you join a paid membership on the website, we and our payment provider Stripe process information needed to set up and manage your membership, including its plan, status, renewal or end date, and payment history. Stripe handles your full payment card details; Arbor does not receive or store the full card number. If you join in an app through the App Store or Google Play, Apple or Google takes the payment. Our subscription service provider RevenueCat tells us which membership you bought, its status, its renewal or end date, and the store’s reference for the purchase, linked to your Arbor account. We do not receive your payment details from Apple or Google. If you use an access code or trial, we record the access granted and when it ends so we can manage your membership correctly. If you use the free tier, we count how much of its monthly allowance you have used so we can apply its limits.",
       ],
     },
     {
-      heading: "8. How we use information and our legal bases",
+      heading: "10. How we use information and our legal bases",
       body: [
         "We use your information to operate and secure your account, provide the apps and features you choose, maintain your membership, respond to support requests, and meet legal obligations. Depending on the purpose, our legal basis may be providing the service under our agreement with you, our legitimate interests in keeping the Service secure and working well, a legal obligation, or your consent. We do not rely on those interests to use what Arbor has learned about you for anything other than guiding you and keeping the Service secure.",
-        "Where an app processes special-category information such as health or wellbeing data, it will explain the relevant information and ask for the required separate consent. You can withdraw consent as described in the app; this does not affect processing that already took place before withdrawal.",
+        "Where an app processes special-category information such as health or wellbeing data, it will explain the relevant information and ask for the required separate consent. You can withdraw consent as described in section 8; this does not affect processing that already took place before withdrawal.",
       ],
     },
     {
-      heading: "9. Who helps us provide Arbor",
+      heading: "11. Who helps us provide Arbor",
       body: [
-        "We use service providers to run Arbor, and share only the information they need for their role. These currently include Supabase for account authentication and databases; Railway for Arbor Core hosting; Anthropic for AI responses you request; Stripe for website membership payments; RevenueCat for memberships bought through the App Store or Google Play; Vercel for hosting our website and counting its visits and speed; Resend for sending the emails you ask for when Arbor apps open; Pixabay for the photo search in Arbor Planner; Google Analytics for counting website visits, only if you say yes; and Apple and Google for app distribution, platform services and in-app payments. An app may also connect to an outside service when you choose to enable that feature; the app will explain this at the point of connection.",
+        "We use service providers to run Arbor, and share only the information they need for their role. These currently include Supabase for account authentication and databases; Railway for Arbor Core hosting; Anthropic for AI features; Stripe for website membership payments; RevenueCat for memberships bought through the App Store or Google Play; Vercel for hosting our website and counting its visits and speed; Resend for sending the emails you ask for when Arbor apps open; Pixabay for the photo search in Arbor Planner; Expo for delivering notifications and app updates; OpenFreeMap for the maps in Aevo, which receives the area of the map you’re viewing and your IP address; Google Analytics for counting website visits, only if you say yes; and Apple and Google for app distribution, platform services and in-app payments. An app may also connect to an outside service when you choose to enable that feature; the app will explain this at the point of connection.",
       ],
     },
     {
-      heading: "10. Advertising and analytics",
+      heading: "12. Advertising and analytics",
       body: [
         "We do not sell your personal information or use it to target advertising. We do not use third-party advertising or cross-company tracking.",
         "On our website, we ask whether we can use Google Analytics to see which pages and steps people use. It sets cookies and sends information about your visit to Google. It stays off unless you say yes, and you can change your answer at any time under “Cookie choices” at the foot of our pages. We don’t use it on the pages an app opens to sign you in, and we keep Google’s advertising features switched off.",
@@ -148,45 +184,46 @@ export const PRIVACY_POLICY: LegalDoc = {
       ],
     },
     {
-      heading: "11. How long we keep information",
+      heading: "13. How long we keep information",
       body: [
         "We keep account and shared-understanding information while your account is active. You can remove shared information or request account deletion from your account. Information held on your device or within an app may need to be deleted there as well; the app explains how.",
         "We may retain limited records after account deletion where needed to meet legal, tax, accounting, security, or dispute-resolution obligations. Payment records may be retained for the period required by law.",
+        "Some things stay after an account is deleted. We keep the record of AI use described in section 7, without your account ID. We hold your username for 90 days so nobody else can take it straight away, with nothing to say whose it was. Clubs you started stay for the people in them. Events you added to Arbor’s calendar can stay too, including any address you gave and an internal account reference, but without your name. Cancelling an event doesn’t remove it. If you’d like one removed, contact us.",
       ],
     },
     {
-      heading: "12. Your choices and rights",
+      heading: "14. Your choices and rights",
       body: [
         "You can see and manage information Arbor has learned in “What Arbor knows”, update your account details, manage consent choices, and request a copy or deletion of your account. You can also withdraw optional permissions or consents in the relevant app or device settings. Some information is needed to provide a feature, so removing it or withdrawing consent may make that feature unavailable.",
         "Depending on where you live, you may have the right to access, correct, delete, or receive a copy of your information, object to or restrict some processing, and complain to a data protection authority. To exercise a right or ask a privacy question, contact vinc3.parker@gmail.com.",
       ],
     },
     {
-      heading: "13. Security",
+      heading: "15. Security",
       body: [
         "We use safeguards intended to protect information, including encrypted connections and access controls. No method of storing or transmitting information is completely secure.",
       ],
     },
     {
-      heading: "14. Who can use Arbor",
+      heading: "16. Who can use Arbor",
       body: [
         "Arbor accounts are for people aged 18 or over. If you believe a person under 18 has created an account, please contact us.",
       ],
     },
     {
-      heading: "15. International data transfers",
+      heading: "17. International data transfers",
       body: [
         "Some service providers may process information outside the United Kingdom. Where required, we use a recognised transfer mechanism or other safeguard under applicable data protection law.",
       ],
     },
     {
-      heading: "16. Changes to this policy",
+      heading: "18. Changes to this policy",
       body: [
         "We may update this Privacy Policy from time to time. We will revise the “Effective” date above and, for material changes, provide additional notice where appropriate.",
       ],
     },
     {
-      heading: "17. Contact us",
+      heading: "19. Contact us",
       body: [
         "If you have questions about this policy or your information, contact us at vinc3.parker@gmail.com.",
       ],
