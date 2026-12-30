@@ -20,7 +20,7 @@ export const APP_LEGAL_NOTICES: Record<AppId, AppLegalNotice> = {
   aevo: {
     appId: "aevo",
     status: "In testing",
-    updated: "December 31, 2026",
+    updated: "December 30, 2026",
     summary: "Training, recovery and physical activity.",
     dataStatus: "Aevo is in testing. The categories below describe the data its current and connected training features may use.",
     dataCategories: [
