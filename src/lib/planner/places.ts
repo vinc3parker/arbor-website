@@ -46,7 +46,7 @@ const scene = (page: number, ...ids: SceneId[]): Place[] => ids.map((id) => ({ k
 const now = (b: Book) => !listedBefore(b);
 const since = (b: Book) => !cameBefore(b);
 
-/** What they're leaving is one thing, so there's room under it for the first time. */
+/** What they're leaving is one thing, so there's room under it for how they'll help themselves. */
 const oneGoes = (b: Book) => !!leaving(b)[0]?.t && !leaving(b)[1]?.t;
 
 /** Three months to a page. */
@@ -142,13 +142,13 @@ export const PLACES: Place[] = [
   ...[0, 1, 2].flatMap((i): Place[] => [
     { k: i ? `pick.${i}` : "three", page: 30, label: i ? `the ${nth[i]}` : "choose my three", must: "choose", exists: i ? (b) => goals(b).length === i : undefined, later: i === 2, empty: (b) => goals(b).length <= i },
     { k: `dec.${i}`, page: 30, label: i ? `the ${nth[i]}` : "by December", must: "write", exists: (b) => i < goals(b).length, empty: none(stopPath(i, "dec")) },
-    { k: `mine.${i}`, page: 30, label: "why I’m ready", exists: (b) => i < goals(b).length, empty: cells("c6.plan", i, "why", "start") },
+    { k: `mine.${i}`, page: 30, label: "what I’ve already got", exists: (b) => i < goals(b).length, empty: cells("c6.plan", i, "why", "start") },
   ]),
-  { k: "leave.0", page: 31, label: "what I’m leaving", empty: (b) => !leaving(b)[0]?.t },
+  { k: "leave.0", page: 31, label: "the habit I’m leaving", empty: (b) => !leaving(b)[0]?.t },
   // It was two at most until the evening of 26 December. A second one is kept where there is one.
   { k: "leave.1", page: 31, label: "one more", exists: (b) => !!leaving(b)[1]?.t, empty: () => false },
-  // The first time they do something else. Nothing waits for it, and how it went can only be written once it's happened.
-  { k: "begin", page: 31, label: "the first time", exists: oneGoes, empty: none("c6.first.day", "c6.first.what"), later: true },
+  // How they'll help themselves do something else. Nothing waits for it, and how it went can only be written once it's happened.
+  { k: "begin", page: 31, label: "how I’ll help myself", exists: oneGoes, empty: none("c6.first.day", "c6.first.what"), later: true },
   { k: "went", page: 31, label: "how it went", exists: oneGoes, empty: none("c6.first.how"), aside: true },
   finish("c6", 31),
 

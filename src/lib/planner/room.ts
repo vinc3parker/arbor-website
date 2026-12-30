@@ -201,11 +201,11 @@ const SPACES: [RegExp, Space][] = [
   [/^c6\.leave\./, { w: 443, size: 20, line: 32 }],
   [/^c6\.first\.what$/, { w: 366, n: 2, size: 19, line: 29, most: 90 }], // it goes in their calendar
   [/^c6\.first\.how$/, { w: 443, n: 2 }],
-  [/^c6\.plan\.\d\.dec$/, { w: 407, n: 2, size: 17.5, line: 25, most: STOP.most }], // it's a stop on page 33 too
+  [/^c6\.plan\.\d\.dec$/, { w: 407, n: 2, size: 17.5, line: 25, most: STOP.most }], // page 30 writes it large, and it's a stop on page 33 too
   [/^c7\.(plan\.\d\.(s0|s1)|first\.\d\.step)$/, STOP],
   [/^c7\.(plan\.\d\.week|tues)$/, WEEK],
   [/^c7\.plan\.\d\.least$/, { w: 415, size: 19, line: 28, most: 70 }],
-  [/^c6\.plan\.\d\.why$/, { w: 407, n: 2, size: 16, line: 23, most: 130 }],
+  [/^c6\.plan\.\d\.why$/, { w: 407, n: 2, size: 17.5, line: 25, most: 130 }],
 
   [/^c6\.(work|scenes)\.\d\.words$/, TILE],
 

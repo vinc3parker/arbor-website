@@ -139,7 +139,7 @@ export function habit(b: Book): Habit | undefined {
   };
   return h.when && h.does ? h : undefined;
 }
-/** The first time they'll do something else instead: a day in the week after they wrote it, and one small thing. */
+/** How they'll help themselves do something else instead: one small thing, and a day in the week after they wrote it. */
 export const firstTime = (b: Book): { day: string; what: string } => ({ day: str(b, "c6.first.day"), what: current(b, "c6.first.what").trim() });
 
 /** The last word of the year the book is for: the year behind it. */

@@ -591,6 +591,14 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 > "I'm ready because", which is about them and not the year, and the slip asks "What makes you ready for this one?" under the same line
 > from page 7. They choose with "What has to happen in 2027?".
 >
+> **This year's goal is the big line (30 Dec, Vince).** The page said "In 2027, these three happen" and then highlighted the five-year
+> hope: "Work for myself", with "I've had three paying clients" small under it. Now the December line is the one written large, and the hope is
+> under it, "Towards *Work for myself*". "By December" moved up beside "whatever else the year brings", so it's said once. The December slip
+> asks for words that make sense by themselves, because "I've had them round six times" doesn't. A finished book with no line for December
+> shows its hope instead. "I'm ready because" didn't suit every goal, so it's "What I've already got to help me", and the slip asks "What have you already
+> got to help you?". What they were proud of on page 7 is only shown above it if it's about the same thing (`proud.ts`); before, it went by
+> order, and nursing their mum came up under having friends round for dinner.
+>
 > **What it's for.** The four things they value most (page 23) stay in sight while they choose, in their colours from the board, with
 > each choice under the one it's for. Where only one of the four fits that part of the map it goes there by itself; otherwise the
 > slip asks "Which of these is it for?", and "None of them" is an answer. Pressing one under its value asks again. If all
@@ -622,6 +630,11 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 > - **Page 31, the first time.** A day in the next week and one small thing, which goes in the calendar file. It can be left blank. A book
 >   with two things to leave has no room for it.
 > - **How it went.** The one line that never dries, even in a sealed book, because it hasn't happened yet. The March event in the calendar file points to it.
+>
+> **Page 31 says what it means (30 Dec, Vince).** The page is "The habit I'm leaving in 2026 · To make room for the three." "What I got from it" is
+> "Why I kept doing it". "The first time" never said the first time of what, and what people need there is a way to make it easier, so it's "How I'll help
+> myself do this": "Buy an alarm clock and leave my phone in the kitchen". The slip asks that first, then "When will you do that?", with the same
+> days. "How it went" says "Come back and fill this in" until it's written. The answers are kept where they were.
 >
 > Answers: `c2.tend.when`, `c2.tend.do`; `c6.leave[0].when` (what sets it off, only for a habit); `c6.first.day`, `.what`, `.how`.
 
@@ -746,8 +759,8 @@ blank pages, just inside its back cover (`lib/planner/booklet.ts`). What was wri
 | 23 | (none yet) | **Part V, My board:** what a vision board is, and the four things I value most in a good life. After the values they ringed, 29 things to choose from (27 Dec, Vince: more options), each one something you could take a photo of |
 | 24–25 | (none yet) | The board, a collage across both pages, a quarter for each of the four; the five-year line; "Part V written" |
 | 26–29 | (none yet) | **Part VI, This year:** what the year already holds, three months to a page, with a mark on each day that's taken |
-| 30 | (none yet) | In 2027, these three happen: how they'll know by December, why they're ready, and the month it starts in |
-| 31 | (none yet) | What I'm leaving in 2026, "Part VI written" |
+| 30 | (none yet) | In 2027, these three happen: what's true by December, the hope it's towards, what they've got to help them, and the month it starts in |
+| 31 | (none yet) | The habit I'm leaving in 2026, how they'll help themselves, "Part VI written" |
 | 32–33 | (none yet) | **Part VII, Working back:** the three paths, from December back to the first step |
 | 34 | (none yet) | An ordinary week in 2027: the three, and a piece of that Tuesday in 2031 |
 | 35 | (none yet) | On a bad week: the small version, who I'll tell, what I know about myself; my dates into my calendar, "Part VII written" |

@@ -15,6 +15,7 @@ import { HUE, four, fourLeft, goodLife, isFor, leftOut, name, unname } from "@/l
 import { choices, gotPath, pictured, type Choice } from "@/lib/planner/map";
 import { PLACES, chapterOfPage, finishes, headLeft } from "@/lib/planner/places";
 import { DAY, TICKED, LEAVE, PERSON, VALUE, WEEK, clip, forDay, left, leftAt, spaceFor, type Space } from "@/lib/planner/room";
+import { proudFor } from "@/lib/planner/proud";
 import { TILE } from "./book/Board";
 import { LETTERS, MarkArt, NameRing, daysIn, lead } from "./book/Calendar";
 import { ConstellationMark } from "./ConstellationMark";
@@ -36,9 +37,10 @@ function OnePen({ children }: { children: ReactNode }) {
 /**
  * A line to write, with a few ways to begin. One ending in "…" is the start of a sentence. With room for three lines or
  * more they stay, and each one adds to what's there. Dry ink can only be crossed out. `from` is for ones in their own
- * words: it says where they're from, and they show without waiting for the pen. `told` goes between the question and the line.
+ * words: it says where they're from, and they show without waiting for the pen. `told` goes between the question and the line. `main` is for
+ * the one the slip is there to ask.
  */
-function Line({ path, label, value, onChange, lines = 1, ph, ideas, from, told }: { from?: string; told?: ReactNode; path: string; label: string; value: string; onChange: (v: string) => void; lines?: number; ph?: string; ideas?: string[] }) {
+function Line({ path, label, value, onChange, lines = 1, ph, ideas, from, told, main }: { main?: boolean; from?: string; told?: ReactNode; path: string; label: string; value: string; onChange: (v: string) => void; lines?: number; ph?: string; ideas?: string[] }) {
   const { book } = useBook();
   const pen = useContext(Pen);
   const id = useId();
@@ -56,7 +58,7 @@ function Line({ path, label, value, onChange, lines = 1, ph, ideas, from, told }
   };
   return (
     <div ref={box} className="pl-line" onFocus={(e) => { if (e.target instanceof HTMLTextAreaElement) put(id); }}>
-      <span className="pl-flabel">{label}</span>
+      <span className={main ? "pl-slipfor" : "pl-flabel"}>{label}</span>
       {told}
       <Ink label={label} value={value} lines={lines} placeholder={ph} room={room} onChange={onChange} />
       <Left n={room(value)} />
@@ -91,7 +93,7 @@ function PhotoPick({ photo, add, onPhoto }: { photo?: string; add: string; onPho
 }
 
 /** A line kept at an answer of its own. */
-function Say({ path, ...line }: { from?: string; told?: ReactNode; path: string; label: string; lines?: number; ph?: string; ideas?: string[] }) {
+function Say({ path, ...line }: { main?: boolean; from?: string; told?: ReactNode; path: string; label: string; lines?: number; ph?: string; ideas?: string[] }) {
   const { book, update } = useBook();
   return <Line {...line} path={path} value={str(book, path)} onChange={(v) => update((b) => set(b, path, v))} />;
 }
@@ -736,7 +738,7 @@ function PickSlip({ i: at }: { i: number }) {
   );
 }
 
-/** What one of their three means by the end of this year. The map is full of five-year hopes, so this is what makes it a year's. */
+/** What one of their three means by the end of this year. The map is full of five-year hopes, so this is what makes it a year's. It heads the goal on page 30, so it has to say what it is. */
 function DecSlip({ i }: { i: number }) {
   const { book, turnTo } = useBook();
   const path = stopPath(i, "dec");
@@ -744,22 +746,22 @@ function DecSlip({ i }: { i: number }) {
   const out = i === 2 && !dry ? leftOut(book) : [];
   return (
     <NeedsGoal i={i}>
-      <Say path={path} label={`It’s December ${book.year}, and this has happened. How can you tell?`} lines={2} ideas={["I’ve…", "I can…", "Every week, I…"]} told={!dry && <Note>Something you could tick off on 31 December.</Note>} />
+      <Say path={path} label={`It’s December ${book.year}, and this has happened. How can you tell?`} lines={2} ideas={["I’ve…", "I can…", "Every week, I…"]} told={!dry && <Note>Something you could tick off on 31 December, in words that make sense by themselves.</Note>} />
       {out.length > 1 && <Note>Your three leave out {out.slice(0, -1).join(", ")} and {out.at(-1)}. Are you happy with that?</Note>}
       {!dry && <div className="pl-ways"><button type="button" className="pl-link" onClick={() => turnTo?.(i ? `pick.${i}` : "three")}>Choose another</button></div>}
     </NeedsGoal>
   );
 }
 
-/** One of their three: what makes them ready for it, and the month it starts in. It's here to build them up, so it never asks whether it could wait. */
+/** One of their three: what they've already got to help them, and the month it starts in. It's here to build them up, so it never asks whether it could wait. */
 function MineSlip({ i }: { i: number }) {
   const { book, update } = useBook();
   const three = goals(book);
   const path = `c6.plan.${i}.start`;
   const start = str(book, path);
   const dry = isDry(book, path);
-  // Something they did last year, so they answer remembering what they can do. A different one for each, and none twice.
-  const did = [0, 1, 2].map((n) => current(book, `c1.proud.${n}.did`).trim()).filter(Boolean)[i];
+  // Something they did last year, so they answer remembering what they can do. Only if it goes with this one.
+  const did = proudFor(book, i);
   // What each month already holds: their dates, then any of the other two that start in it.
   const inIt = MONTH_NAMES.map((m, n) => [
     ...heldIn(book, n).map((d) => ({ t: dateTitle(d), mine: false })),
@@ -767,7 +769,7 @@ function MineSlip({ i }: { i: number }) {
   ]);
   return (
     <NeedsGoal i={i}>
-      <Say path={`c6.plan.${i}.why`} label="What makes you ready for this one?" lines={2} told={did && <Told on="On page 7 you were proud of this" lines={[did]} />} ideas={["I’ve already…", "I know how to…", "This time I’ve got…"]} />
+      <Say path={`c6.plan.${i}.why`} label="What have you already got to help you?" lines={2} told={did && <Told on="On page 7 you were proud of this" lines={[did]} />} ideas={["I’ve already…", "I know how to…", "This time I’ve got…"]} />
       <div className="pl-line">
         <span className="pl-flabel">When does it start?</span>
         {dry ? <div className="pl-dry">{start}</div> : (
@@ -816,7 +818,7 @@ function LeaveSlip({ i }: { i: number }) {
   return (
     <>
       <div className="pl-line">
-        <div className="pl-slipfor">{isDry(book, p) ? says(one) : i ? "The other thing you’re leaving" : `What are you leaving in ${last}${three.length ? ", to make room" : ""}${three.length > 1 ? " for these" : three.length ? " for this" : ""}?`}</div>
+        <div className="pl-slipfor">{isDry(book, p) ? says(one) : i ? "The other thing you’re leaving" : `Which habit are you leaving in ${last}${three.length ? ", to make room" : ""}${three.length > 1 ? " for these" : three.length ? " for this" : ""}?`}</div>
         {!isDry(book, p) && (
           <>
             {!i && three.length > 0 && <Numbered lines={three.map((g, j) => { const m = str(book, `c6.plan.${j}.start`); return m ? `${g.title}, from ${m}` : g.title; })} />}
@@ -830,7 +832,7 @@ function LeaveSlip({ i }: { i: number }) {
       </div>
       {one?.t && (
         <div ref={box} key={says(one)} style={{ display: "contents" }}>
-          <Line path={`${p}.gave`} label="What did you get from it?" value={one.gave ?? ""} ideas={["A rest from…", "Feeling…", "Not having to…"]} onChange={(v) => put({ gave: v })} />
+          <Line path={`${p}.gave`} label="Why did you keep doing it?" value={one.gave ?? ""} ideas={["For a rest from…", "To feel…", "So I didn’t have to…"]} onChange={(v) => put({ gave: v })} />
           <Line path={`${p}.instead`} label="So instead, you’ll…" value={one.instead ?? ""} onChange={(v) => put({ instead: v })} />
           {!isDry(book, p) && <Note>Something that gives you the same, and costs you less.</Note>}
         </div>
@@ -839,7 +841,7 @@ function LeaveSlip({ i }: { i: number }) {
   );
 }
 
-/** The first time they'll do the other thing. A day this week and something small, so it's begun before the book is finished. */
+/** How they'll help themselves do the other thing. Something small and a day this week, so it's begun before the book is finished. */
 function BeginSlip() {
   const { book, update } = useBook();
   const [week] = useState(() => weekAhead());
@@ -852,13 +854,13 @@ function BeginSlip() {
   return (
     <>
       <Told on="Instead, you’ll" lines={[one.instead?.trim() ?? ""].filter(Boolean)} />
+      <Say main path="c6.first.what" label="How will you help yourself do this?" lines={2} ideas={["Put…", "Set…", "Ask…", "Tell…"]} />
+      {!dry && <Note>Make it easier to do, or harder to slip back.</Note>}
       <div className="pl-line">
-        <div className="pl-slipfor">When will you first do it?</div>
+        <span className="pl-flabel">When will you do that?</span>
         {dry ? <div className="pl-dry">{day ? shortDay(day) : "You didn’t choose a day."}</div>
           : <Chips label="The day" options={days.map(name)} value={day ? name(day) : ""} onChange={(v) => update((b) => set(b, "c6.first.day", days.find((d) => name(d) === v) ?? ""))} />}
       </div>
-      <Say path="c6.first.what" label="What will you do?" lines={2} ideas={["Ask…", "Tell…", "Say yes to…", "Go to…"]} />
-      {!dry && <Note>Something small is enough.</Note>}
     </>
   );
 }
@@ -869,7 +871,7 @@ function WentSlip() {
   const { what } = firstTime(book);
   return (
     <>
-      <Told on="The first time" lines={what ? [what] : []} />
+      <Told on="To help yourself, you wrote" lines={what ? [what] : []} />
       <Say path="c6.first.how" label="How did it go?" lines={2} ideas={["It felt…", "I found out…", "Next time…"]} />
       <Note>You can write this once it’s happened, even after the book is sealed.</Note>
     </>
@@ -894,8 +896,8 @@ function StopSlip({ i, s }: { i: number; s: Exclude<Stop, "dec"> }) {
   const all = stops(book, i);
   const from = all[all.indexOf(s) - 1];
   const by: Record<Stop, string> = { dec: "By December", s1: `By ${autumn}`, s0: `By ${spring}`, first: "" };
-  // A path opens on what they wrote on page 30: what's true by December, and why they're ready.
-  const told = from && <><Told on={by[from]} lines={wrote(book, stopPath(i, from))} />{from === "dec" && <Told on="You’re ready because" lines={wrote(book, `c6.plan.${i}.why`)} />}</>;
+  // A path opens on what they wrote on page 30: what's true by December, and what they've got to help them.
+  const told = from && <><Told on={by[from]} lines={wrote(book, stopPath(i, from))} />{from === "dec" && <Told on="What you’ve already got to help you" lines={wrote(book, `c6.plan.${i}.why`)} />}</>;
   const m = startsIn(book, i);
   const say = {
     s1: { label: wrote(book, stopPath(i, "dec")).length ? `For that to be true, where are you by ${autumn}?` : `Where are you with this by ${autumn}?` },

@@ -54,7 +54,7 @@ export function plannerDates(b: Book, now: Date = new Date()): PlannerDate[] {
   });
   const { day, what } = firstTime(b);
   if (day && what) out.push({ key: "first-time", date: day, title: what, kind: "step" });
-  seasonDates(b.year).forEach((d, i) => out.push({ key: `season-${i}`, date: d, title: `Open ${b.title} again`, kind: "season", notes: [...milestones(b, i), ...(!i && what ? [`How did the first time go? There’s a line for it on page 31: “${what}”`] : [])] }));
+  seasonDates(b.year).forEach((d, i) => out.push({ key: `season-${i}`, date: d, title: `Open ${b.title} again`, kind: "season", notes: [...milestones(b, i), ...(!i && what ? [`How did this go? There’s a line for it on page 31: “${what}”`] : [])] }));
   held(b).forEach((d, i) => { if (d.label.trim()) out.push({ key: `date-${i}`, date: d.date, ...(d.to && { to: d.to }), title: dateTitle(d), kind: "date" }); });
   return out.sort((a, b2) => a.date.localeCompare(b2.date));
 }
