@@ -2,7 +2,6 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { canSeal, longDate, type Book, type ChapterId } from "@/lib/planner/book";
-import { track } from "@/lib/planner/analytics";
 import { chosenConstellation } from "@/lib/planner/constellations";
 import { CHAPTERS, CHAPTER_BY_ID, type Chapter } from "@/lib/planner/content";
 import { FIRST_PAGE, LAST_PAGE, PLACES, carryOn, chapterOfPage, emptyOn, lastToWrite, markPage, pageFrom, placeAfter, placeAt, withMark } from "@/lib/planner/places";
@@ -12,8 +11,7 @@ import { BookPage } from "./book/Pages";
 import { STARS_MS } from "./book/Sky";
 import { PageCtx, type PageView } from "./book/Spot";
 import { Slip } from "./Fill";
-import { spareCopy } from "./SaveList";
-import { keepFile, useBook } from "./ui";
+import { useBook } from "./ui";
 
 const PAGE_W = 559;
 
@@ -178,10 +176,9 @@ function PartDone({ ch, wide, onStay, onNext }: { ch: "c1" | "c2"; wide: boolean
   const wait = ch === "c1" ? 2900 : 2000;
   const [up, setUp] = useState(false);
   const main = useRef<HTMLButtonElement>(null);
-  // The first thing there is to lose, so the first time they're offered a copy of it.
-  const { book } = useBook();
-  const [kept, setKept] = useState(false);
-  const keep = async () => { if ((await keepFile(await spareCopy(book))) !== "kept") return; setKept(true); track({ name: "planner_output", params: { output: "book_file" } }); };
+  // The first thing there is to lose, so it's when they're first asked if they'd like it in their account.
+  const { toAccount } = useBook();
+  const offer = ch === "c1" ? toAccount : null;
   useEffect(() => {
     if (!wide) toRing("instant");
     const t = setTimeout(() => setUp(true), window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : wait);
@@ -197,9 +194,9 @@ function PartDone({ ch, wide, onStay, onNext }: { ch: "c1" | "c2"; wide: boolean
   return (
     <div className="pl-slip pl-partdone" role="dialog" aria-label={`Part ${CHAPTER_BY_ID[ch].num} is written`} data-part={ch} data-side={!wide ? "foot" : ch === "c1" ? "left" : "right"} onKeyDown={(e) => { if (e.key === "Escape") onStay(); }}>
       <div className="pl-slipfor">That’s Part {CHAPTER_BY_ID[ch].num}, written.</div>
-      {ch === "c1" && <p className="pl-slipnote">It’s only in this browser, and some clear a site you haven’t opened for a week. A copy means you can carry on from here.</p>}
+      {offer && <p className="pl-slipnote">It’s only in this browser, and some clear a site you haven’t opened for a week. Save it to your Arbor account and you can log in and carry on from anywhere.</p>}
       <div className="pl-slipfoot">
-        {ch === "c1" ? <button type="button" className="pl-link" onClick={keep}>{kept ? "Copy saved" : "Save a copy"}</button> : <button type="button" className="pl-link" onClick={onStay}>Stay here</button>}
+        {offer ? <button type="button" className="pl-link" onClick={offer}>Save to my account</button> : <button type="button" className="pl-link" onClick={onStay}>Stay here</button>}
         <button type="button" ref={main} className="pl-btn" onClick={onNext}>{ch === "c1" ? "Start Part II" : wide ? "Start Part III" : "Read about it"}</button>
       </div>
     </div>

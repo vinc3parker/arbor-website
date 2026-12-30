@@ -1,7 +1,7 @@
 import { CHAPTER_IDS, canSeal, chapterOpen, current, type Book, type ChapterId } from "./book.ts";
 import { AREAS5, CHAPTERS, LITTLE_PARTS, MAP, SCENE, WEEKDAY, mapRows, type SceneId } from "./content.ts";
 import { four, pieces } from "./board.ts";
-import { cameBefore, MONTH_NAMES, goals, held, knownBefore, leaving, listedBefore, livedBefore, markOf, months, startsAt, stopPath, stops, values, type Stop } from "./derive.ts";
+import { cameBefore, MONTH_NAMES, goals, held, knownBefore, leaving, listedBefore, livedBefore, markOf, months, stopPath, stops, values, type Stop } from "./derive.ts";
 
 // Every place to write in the book, in the order they come (docs/arbor-year.md §3). The pages draw them (book/Pages.tsx),
 // and tapping one brings a slip with what it needs (Fill.tsx).
@@ -38,15 +38,15 @@ const finish = (ch: ChapterId, page: number): Place => ({ k: `finish.${ch}`, pag
 const forGoal = (i: number) => (b: Book) => i === 0 || i < goals(b).length;
 
 /** A stop on one of the paths across pages 32 and 33. */
-const onPath = (i: number, s: Stop, page: number, label: string, here: (b: Book) => boolean = () => true): Place =>
-  ({ k: `${s}.${i}`, page, label, exists: (b) => forGoal(i)(b) && stops(b, i).includes(s) && here(b), empty: none(stopPath(i, s)) });
+const onPath = (i: number, s: Stop, page: number, label: string): Place =>
+  ({ k: `${s}.${i}`, page, label, exists: (b) => forGoal(i)(b) && stops(b, i).includes(s), empty: none(stopPath(i, s)) });
 
 const scene = (page: number, ...ids: SceneId[]): Place[] => ids.map((id) => ({ k: `scene.${id}`, page, label: SCENE.find((s) => s.id === id)!.next, empty: none(`c4.scene.${id}`) }));
 
 const now = (b: Book) => !listedBefore(b);
 const since = (b: Book) => !cameBefore(b);
 
-/** What they're leaving is one thing, so there's room under it for the first time. */
+/** What they're leaving is one thing, so there's room under it for how they'll help themselves. */
 const oneGoes = (b: Book) => !!leaving(b)[0]?.t && !leaving(b)[1]?.t;
 
 /** Three months to a page. */
@@ -141,31 +141,32 @@ export const PLACES: Place[] = [
   // to choose is only on the way through while it's free. Two is enough, so nothing waits for a third.
   ...[0, 1, 2].flatMap((i): Place[] => [
     { k: i ? `pick.${i}` : "three", page: 30, label: i ? `the ${nth[i]}` : "choose my three", must: "choose", exists: i ? (b) => goals(b).length === i : undefined, later: i === 2, empty: (b) => goals(b).length <= i },
-    { k: `dec.${i}`, page: 30, label: i ? `the ${nth[i]}` : "by December", must: "write", exists: (b) => i < goals(b).length, empty: none(stopPath(i, "dec")) },
-    { k: `mine.${i}`, page: 30, label: "why I’m ready", exists: (b) => i < goals(b).length, empty: cells("c6.plan", i, "why", "start") },
+    { k: `dec.${i}`, page: 30, label: i ? `the ${nth[i]}` : "this year I will", must: "write", exists: (b) => i < goals(b).length, empty: none(stopPath(i, "dec")) },
+    { k: `mine.${i}`, page: 30, label: "what I’ve already got", exists: (b) => i < goals(b).length, empty: cells("c6.plan", i, "why", "start") },
   ]),
-  { k: "leave.0", page: 31, label: "what I’m leaving", empty: (b) => !leaving(b)[0]?.t },
+  { k: "leave.0", page: 31, label: "the habit I’m leaving", empty: (b) => !leaving(b)[0]?.t },
   // It was two at most until the evening of 26 December. A second one is kept where there is one.
   { k: "leave.1", page: 31, label: "one more", exists: (b) => !!leaving(b)[1]?.t, empty: () => false },
-  // The first time they do something else. Nothing waits for it, and how it went can only be written once it's happened.
-  { k: "begin", page: 31, label: "the first time", exists: oneGoes, empty: none("c6.first.day", "c6.first.what"), later: true },
+  // How they'll help themselves do something else. Nothing waits for it, and how it went can only be written once it's happened.
+  { k: "begin", page: 31, label: "how I’ll help myself", exists: oneGoes, empty: none("c6.first.day", "c6.first.what"), later: true },
   { k: "went", page: 31, label: "how it went", exists: oneGoes, empty: none("c6.first.how"), aside: true },
   finish("c6", 31),
 
-  // Part VII works back: each of the three from the December they've written to its first step, then the week they come down to, then the hard days.
+  // Part VII works back: each of the three from the goal they've written to one small step, then the days it's on, then the hard days.
   ...[0, 1, 2].flatMap((i) => [
-    { ...onPath(i, "dec", 33, "by December"), aside: true },
-    onPath(i, "s1", 33, i ? `the ${nth[i]}` : "back from December"),
-    onPath(i, "s0", 32, "March"),
-    // It's under the month it starts in, so it can be on either page.
-    onPath(i, "first", 32, "the first step", (b) => startsAt(b, i) < 2),
-    { ...onPath(i, "first", 33, "the first step", (b) => startsAt(b, i) === 2), name: (b: Book) => (stops(b, i)[1] !== "first" ? "" : i ? `the ${nth[i]}` : "back from December") },
+    { ...onPath(i, "dec", 32, "this year I will"), aside: true },
+    onPath(i, "way", 32, i ? `the ${nth[i]}` : "how I’ll get there"),
+    onPath(i, "s1", 32, "September"),
+    onPath(i, "s0", 33, "March"),
+    onPath(i, "week", 33, "most weeks"),
+    onPath(i, "first", 33, "one step closer"),
   ]),
-  ...upTo(3, (i) => ({ k: `week.${i}`, page: 34, label: i ? `the ${nth[i]}` : "my week", exists: forGoal(i), empty: cells("c7.plan", i, "week", "days") })),
-  { k: "tues", page: 34, label: "that Tuesday", empty: none("c7.tues", "c7.tuesDays") },
-  { k: "sign", page: 35, label: "a bad week", empty: none("c7.sign") },
-  { k: "least", page: 35, label: "the small version", empty: none(...[0, 1, 2].map((i) => `c7.plan.${i}.least`)) },
-  { k: "who", page: 35, label: "who I’ll tell", empty: none("c7.corner.name", "c7.corner.asks") },
+  ...upTo(3, (i) => ({ k: `days.${i}`, page: 34, label: i ? `the ${nth[i]}` : "my week", exists: forGoal(i), empty: cells("c7.plan", i, "days") })),
+  { k: "tues", page: 34, label: "my perfect day", empty: none("c7.tues", "c7.tuesDays") },
+  ...upTo(3, (i) => ({ k: `least.${i}`, page: 35, label: i ? `the ${nth[i]}` : "a bad week", exists: forGoal(i), empty: cells("c7.plan", i, "least") })),
+  { k: "who", page: 35, label: "who I’ll ask", empty: none("c7.corner.name") },
+  // How that person will know, so it's only asked once there is one. An older book can have it without.
+  { k: "sign", page: 35, label: "how they’ll know", exists: (b) => !none("c7.corner.name", "c7.corner.asks", "c7.sign")(b), empty: none("c7.sign", "c7.corner.asks") },
   { k: "said", page: 35, label: "what I know", empty: none("c7.said") },
   finish("c7", 35),
   { k: "note.30", page: 36, label: "notes", aside: true, empty: none("notes.30") },
@@ -271,4 +272,4 @@ export function written(b: Book, ch: ChapterId): number {
 }
 
 /** How long each part's pill is, beside the others. Nearly the same, and a bit longer for a part with more questions. */
-export const LENGTHS: Record<ChapterId, number> = { c1: 19, c2: 14.5, c3: 12, c4: 14.1, c5: 11, c6: 13, c7: 13.9 };
+export const LENGTHS: Record<ChapterId, number> = { c1: 19, c2: 14.5, c3: 12, c4: 13.9, c5: 11, c6: 13, c7: 14.1 };

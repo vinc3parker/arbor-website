@@ -61,7 +61,7 @@ function Keep({ name, note, art, verb = "Save", kept = "Saved", main, early, out
 const pdfFile = (blob: Blob, name: string) => new File([blob], `${name}.pdf`, { type: "application/pdf" });
 
 /** Everything there is to keep from a finished book, in one place. */
-export function SaveList({ book, heading, onBack, onKept }: { book: Book; heading: Ref<HTMLHeadingElement>; onBack: () => void; /** The book itself is somewhere else now, too. */ onKept: () => void }) {
+export function SaveList({ book, inAccount, heading, onBack, onKept }: { book: Book; inAccount: boolean; heading: Ref<HTMLHeadingElement>; onBack: () => void; /** The book itself is somewhere else now, too. */ onKept: () => void }) {
   const [leaveOut, setLeaveOut] = useState(false);
   const phone = onApplePhone();
   useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === "Escape") onBack(); }; window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f); }, [onBack]);
@@ -84,7 +84,7 @@ export function SaveList({ book, heading, onBack, onKept }: { book: Book; headin
           art={<i className="pl-artweek"><u /><u /><u /></i>} />}
         <Keep output="calendar" name="Your dates" note="Birthdays, first steps, and when to open it again" verb="Add" kept="Added" make={async () => new File([icsFile(book)], `${book.title}.ics`, { type: "text/calendar" })}
           art={<i className="pl-artday serif">21</i>} />
-        <Keep output="book_file" name="A spare copy" note="Opens in the planner again if this browser loses it" make={() => spareCopy(book)} onKept={onKept}
+        <Keep output="book_file" name="A spare copy" note={inAccount ? "A file of your own that the planner can open" : "Opens in the planner again if this browser loses it"} make={() => spareCopy(book)} onKept={onKept}
           art={<i className="pl-artspare" style={{ background: cloth } as CSSProperties} />} />
       </ul>
       <div className="pl-slipfoot">

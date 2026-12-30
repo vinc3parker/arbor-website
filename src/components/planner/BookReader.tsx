@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Book } from "@/lib/planner/book";
 import { withoutHardParts, wroteHardParts } from "@/lib/planner/derive";
+import { loginTo } from "@/lib/planner/account";
 import { getBook, getPhoto, photoIds } from "@/lib/planner/store";
 import { bookletSides } from "@/lib/planner/booklet";
 import { PAGE_COUNT } from "./book/Pages";
@@ -49,7 +50,7 @@ export function BookReader() {
   if (book === null)
     return (
       <div className="pl" style={{ display: "grid", placeItems: "center", padding: 24, textAlign: "center" }}>
-        <p>This book isn’t on this device. <a href="/year/write" className="pl-link pl-link--light">Go to your shelf</a></p>
+        <p>This book isn’t in this browser. If you saved it to your Arbor account, <a href={loginTo("/year/write")} className="pl-link pl-link--light">log in to open it</a></p>
       </div>
     );
 

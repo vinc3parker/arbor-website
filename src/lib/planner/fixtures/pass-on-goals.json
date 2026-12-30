@@ -1,0 +1,27 @@
+{
+  "v": 1,
+  "book": "test-book",
+  "year": 2027,
+  "lines": [
+    {
+      "slot": "three.0",
+      "kind": "goal",
+      "title": "Run a 10k",
+      "area": "health",
+      "starts": "2027-01",
+      "by": "I ran the Hoka 10k",
+      "week": "Three runs",
+      "days": [
+        "Tue",
+        "Sat"
+      ],
+      "first": "Parkrun"
+    },
+    {
+      "slot": "three.1",
+      "kind": "goal",
+      "title": "Read twelve books",
+      "area": "growth"
+    }
+  ]
+}

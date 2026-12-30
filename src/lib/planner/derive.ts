@@ -1,5 +1,5 @@
 import { current, isDry, list, rows, set, str, type Book } from "./book.ts";
-import { AREAS5, LITTLE_PARTS, MAP, VALUES } from "./content.ts";
+import { AREAS5, DAYS, LITTLE_PARTS, MAP, VALUES } from "./content.ts";
 
 // Things worked out from what someone has written: never written for them.
 // No AI anywhere (docs/arbor-year.md §11.4): every line is their own words.
@@ -139,7 +139,7 @@ export function habit(b: Book): Habit | undefined {
   };
   return h.when && h.does ? h : undefined;
 }
-/** The first time they'll do something else instead: a day in the week after they wrote it, and one small thing. */
+/** How they'll help themselves do something else instead: one small thing, and a day in the week after they wrote it. */
 export const firstTime = (b: Book): { day: string; what: string } => ({ day: str(b, "c6.first.day"), what: current(b, "c6.first.what").trim() });
 
 /** The last word of the year the book is for: the year behind it. */
@@ -214,25 +214,56 @@ export function couldDo(b: Book): Goal[] {
 /** Things to think about while the list is still wide. They're kinds of thing, not parts of life: those wait for Part VI. */
 export const NUDGES = ["Something to finish", "to start", "to learn", "someone to see more of", "somewhere to go", "something to sort out", "something just for fun"];
 
-/** The stops on one of their three's path, last to first: they work back from December, so that's the order they're asked in. */
-export type Stop = "dec" | "s1" | "s0" | "first";
 /** The month one of their three starts in, from page 30 (January is 0). -1 if they haven't said. */
 export const startsIn = (b: Book, i: number): number => MONTH_NAMES.indexOf(str(b, `c6.plan.${i}.start`));
-/** A path begins when its goal does, so nobody's asked where they are by March with something that starts in September. */
-export function stops(b: Book, i: number): Stop[] {
-  const m = startsIn(b, i);
-  return ["dec", ...(m < 8 ? ["s1" as const] : []), ...(m < 2 ? ["s0" as const] : []), "first"];
-}
-/** Where a stop is kept. December is written on page 30, with the goal it's for, so it's kept with Part VI. */
+/** What's on one of their three's path: the goal, then three steps, each simpler than the one before. It had September and March on it (`s1`, `s0`) until 30 December 2026. */
+export type Stop = "dec" | "way" | "week" | "first" | "s1" | "s0";
+/** Where a stop is kept. The goal is written on page 30, so it's kept with Part VI. */
 export const stopPath = (i: number, s: Stop): string => (s === "first" ? `c7.first.${i}.step` : `${s === "dec" ? "c6" : "c7"}.plan.${i}.${s}`);
-/** Which of the four places across pages 32 and 33 the first step is at: under the start of the year, by March, or by September. */
-export const startsAt = (b: Book, i: number): 0 | 1 | 2 => { const m = startsIn(b, i); return m < 2 ? 0 : m < 8 ? 1 : 2; };
+/** The path in the order it's drawn and asked in. A book that was finished with the old one keeps it, so nothing they wrote goes from the page. */
+export function stops(b: Book, i: number): [Stop, Stop, Stop, Stop] {
+  const has = (s: Stop) => !!current(b, stopPath(i, s)).trim();
+  return b.dry.c7 && !has("way") && (has("s1") || has("s0")) ? ["dec", "s1", "s0", "first"] : ["dec", "way", "week", "first"];
+}
+/** Whether a goal is written as something that's already so: "I've run the Bristol half". They all were until 30 December 2026. They're under "By December", and the rest finish "This year I will". */
+export const saidAsDone = (goal: string): boolean => /^(I|we|my|our)\b/i.test(goal.trim());
 
-/** What their three have reached by each season check-in, the last being December: what they wrote along the paths. */
+/** What their three have reached by each season check-in: the goal in December, and what a book with the old path says about the other two. */
 export const milestones = (b: Book, season: number): string[] => {
   const s = (["s0", "s1", "dec"] as const)[season];
   return goals(b).map((_, i) => (stops(b, i).includes(s) ? current(b, stopPath(i, s)).trim() : "")).filter(Boolean);
 };
+
+/** What one of them does in the week, or a piece of their perfect normal day to have in it already. `from` is what it says beside the first of its days. */
+export interface InWeek { k: string; no: string; path: string; name: string; says: string; from: string }
+/** "Run three times, before work", written on each of the three days it's done, is "Run, before work". Only when the days say it for them. */
+export function onItsDay(text: string, days: number): string {
+  const n = ["", "once", "twice", "three", "four", "five", "six", "seven"][days];
+  if (!n) return text;
+  const count = days < 3 ? n : `(?:${n}|${days})\\s+times`;
+  const short = text.replace(new RegExp(`(?:,\\s*)?\\b${count}(?:\\s+(?:a|per|each|every)\\s+week)${days < 3 ? "" : "?"}\\b`, "i"), "").replace(/^[\s,]+/, "").replace(/\s+(?=[\s,.])/g, "").trim();
+  return short !== text && short.length > 2 ? capital(short) : text;
+}
+/** An ordinary week: what's on each day, and what's on all of them or hasn't got one yet. */
+export function ordinaryWeek(b: Book): { days: InWeek[][]; daily: InWeek[]; any: InWeek[] } {
+  const three = goals(b);
+  const all: (InWeek & { on: string[] })[] = (three.length ? three : [undefined]).map((g, i) => {
+    const m = startsIn(b, i);
+    const path = stopPath(i, "week");
+    const goal = current(b, stopPath(i, "dec")).trim();
+    return { k: `days.${i}`, no: `${i + 1}`, path, name: g?.title ?? "My first", says: current(b, path).trim() || capital(goal && !saidAsDone(goal) ? goal : g?.title), from: m > 0 ? `from ${MONTH_NAMES[m]}` : "", on: list<string>(b, `c7.plan.${i}.days`) };
+  });
+  all.push({ k: "tues", no: "", path: "c7.tues", name: "Something from my perfect normal day", says: current(b, "c7.tues").trim(), from: "from my perfect day", on: list<string>(b, "c7.tuesDays") });
+  const has = (x: { on: string[]; says: string }, d: string) => !!x.says && x.on.length < DAYS.length && x.on.includes(d);
+  const shown = new Set<string>();
+  const days = DAYS.map((d) => all.filter((x) => has(x, d)).map(({ on, ...x }) => {
+    const first = !shown.has(x.k);
+    shown.add(x.k);
+    return { ...x, says: onItsDay(x.says, on.length), from: first ? x.from : "" };
+  }));
+  const rest = (keep: (n: number) => boolean) => all.filter((x) => !shown.has(x.k) && keep(x.on.length)).map(({ on, ...x }) => ({ ...x, says: on.length ? onItsDay(x.says, on.length) : x.says }));
+  return { days, daily: rest((n) => n > 0), any: rest((n) => !n) };
+}
 
 /** What was written for a goal they've taken out, kept in case they choose it again. Its place in each path is "#". */
 interface Aside { title: string; answers: Record<string, unknown>; crossings: Book["crossings"] }

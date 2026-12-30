@@ -573,7 +573,7 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 >    and 21, with the rest of the map behind "Something else from my map" (it's open already if they pictured fewer than three). Each
 >    has a highlighter run through it as they choose it. "Two is enough" is as good an answer
 >    as a third.
-> 2. **Make it the size of a year.** "It's December 2027, and this has happened. How can you tell?", with "Something you could tick off on 31 December."
+> 2. **Make it the size of a year.** "This year I will…" (until 30 Dec, "It's December 2027, and this has happened. How can you tell?"), with "Something you could tick off on 31 December."
 >    Next waits for this line, the only place in the book that does. "Choose another" goes back. So "Still
 >    surfing at sixty" becomes "I've surfed every month". It's the question Working back used to open on, moved, not a new one.
 > 3. **I'm ready because…**, and **the month it starts in**: twelve months with what's already in each, their dates and
@@ -590,6 +590,14 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 > them too. Once Part VI is finished it says two, or "this happens", for someone who stopped there. "2027 is the year because" is now
 > "I'm ready because", which is about them and not the year, and the slip asks "What makes you ready for this one?" under the same line
 > from page 7. They choose with "What has to happen in 2027?".
+>
+> **This year's goal is the big line (30 Dec, Vince).** The page said "In 2027, these three happen" and then highlighted the five-year
+> hope: "Work for myself", with "I've had three paying clients" small under it. Now the December line is the one written large, and the hope is
+> under it, "Towards *Work for myself*". "By December" moved up beside "whatever else the year brings", so it's said once. The December slip
+> asks for words that make sense by themselves, because "I've had them round six times" doesn't. A finished book with no line for December
+> shows its hope instead. "I'm ready because" didn't suit every goal, so it's "What I've already got to help me", and the slip asks "What have you already
+> got to help you?". What they were proud of on page 7 is only shown above it if it's about the same thing (`proud.ts`); before, it went by
+> order, and nursing their mum came up under having friends round for dinner.
 >
 > **What it's for.** The four things they value most (page 23) stay in sight while they choose, in their colours from the board, with
 > each choice under the one it's for. Where only one of the four fits that part of the map it goes there by itself; otherwise the
@@ -623,6 +631,11 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 >   with two things to leave has no room for it.
 > - **How it went.** The one line that never dries, even in a sealed book, because it hasn't happened yet. The March event in the calendar file points to it.
 >
+> **Page 31 says what it means (30 Dec, Vince).** The page is "The habit I'm leaving in 2026 · To make room for the three." "What I got from it" is
+> "Why I kept doing it". "The first time" never said the first time of what, and what people need there is a way to make it easier, so it's "How I'll help
+> myself do this": "Buy an alarm clock and leave my phone in the kitchen". The slip asks that first, then "When will you do that?", with the same
+> days. "How it went" says "Come back and fill this in" until it's written. The answers are kept where they were.
+>
 > Answers: `c2.tend.when`, `c2.tend.do`; `c6.leave[0].when` (what sets it off, only for a habit); `c6.first.day`, `.what`, `.how`.
 
 > **"2027 is for" is gone (Vince).** It was a third way of saying the year after the three and what goes, so it went from this page,
@@ -634,6 +647,36 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 > Part VII's answers are kept under `c7.` rather than here, because finishing a part dries everything stored under it. `c6.plan`
 > keeps only `.dec`, `.why` and `.start`.
 
+> **From the goal to the first step (30 Dec, Vince).** Pages 32 and 33 no longer run from January to December. Each of the three starts
+> from the goal, highlighted as it is on page 30, and goes along a straight line to three steps, **each simpler than the one before**, with a
+> smaller dot and a line less to write on: "To get there, I'll" (`c7.plan.N.way`), "So most weeks, I'll" (`.week`), and "One step closer,
+> in January" (`c7.first.N.step`). This replaces "Back from December" and "A path starts when its goal does" below: every goal gets all three
+> steps, whenever it starts.
+>
+> - **The questions lean on each other.** What they've said so far is at the top of the card in plain type, then a line, then the question
+>   right over where they write. Only what they're writing now looks written.
+> - **The goal finishes "This year I will".** Page 30 asks for it that way ("Run the Bristol half"), where it used to ask what was already
+>   true ("I've run the Bristol half"). A goal written the old way is under "By December 2027", so it still reads properly (`saidAsDone`).
+> - **Page 34 only asks for the days.** What it takes most weeks is already there, with "Change it" beside it.
+> - **September and March have gone from the path.** The calendar still says to open the book again in both, but only December's has the
+>   goals in it. A book finished with them keeps them, on the page and in the calendar. In one that isn't finished, they show on the
+>   first question's card.
+>
+> **A diary week, and the minimum (30 Dec, Vince).** Pages 34 and 35, redrawn from what the rest of the book had learned. This replaces
+> "An ordinary week" and "On a bad week" below.
+>
+> - **Page 34 is a diary, not a table.** The days go down the page, as the parts of the day do on page 21, and what they'll do is written
+>   on each (`ordinaryWeek`). A free day stays empty. What has no day yet waits under the week on "Any day"; what's on all seven is "Daily".
+>   When a goal starts is beside the first of its days, unless it's January.
+> - **The days replace the count.** "Run three times, before work", on three days, is written "Run, before work" (`onItsDay`). Only when the
+>   count matches the days; otherwise their words stay whole.
+> - **A piece of page 21 says "from my perfect day".** "From that Tuesday in 2031" meant nothing without that page in mind.
+> - **Page 35 goes from most weeks, along an arrow, to "The minimum I'll do".** It's asked for one goal at a time.
+> - **Someone to hold me accountable** replaces "And I'll tell". What gives a bad week away is how *they'll* know, then what they'll do. It's
+>   only asked once there's a name, because on its own it led nowhere. An older book with a sign and no name keeps it, as "I'll know".
+> - **"And I'll remember" is highlighted,** the one thing on the page that is.
+> - The fridge sheet has the same week and "On a bad week, the minimum". No answer moved, so nothing written before is lost.
+>
 > **Part VII, Working back (26 Dec, Vince).** Pages 32 to 35, reviewed whole. It turns the three into a week they could keep up, and
 > it assumes that some weeks they won't.
 >
@@ -701,14 +744,14 @@ the work, and a centre tile for the year ("2027 · This year is for…").
 | Screen (board) | What it does |
 | --- | --- |
 | **The last page** (page 37, reviewed 26 Dec, Vince) | "In 2027, these happen", their three highlighted as they are on page 30, and the seal under them, so sealing it is meaning them (27 Dec). A book with none has "The last page of My 2027". The seal is pressed **on the page**, not on a slip: held for 1.2s while a ring fills, letting go early takes it back, and Enter or Space seals from the keyboard. Before: "This finishes the book, and can't be undone. You can still read it, and cross lines out." After: the wax and the date, "Open it again in March, September and December, and see where you said you'd be", and **Close the book**. Finishing the last part turns straight to this page. Under reduced motion nothing moves. |
-| **Your book is finished** (built 23 Dec, changed 26 and 27 Dec, Vince) | **Close the book** swings the cover shut and the book comes to the middle, as it was when they signed it, with green wax on its edge. "Your book is finished", and the date it was sealed. Two buttons, **Save it** and **Share it**, with "It's only in this browser until you save it." until they have (Safari clears a site after a week away, section 9.1). My shelf is a small link. Once saving to Arbor is built, **Add it to my Arbor account** stands with them and none is made to feel like the wrong one; until then only `?account` on a development server shows it. |
-| **Sign in or sign up** | Arbor's usual sign-in, only after "Add it to my Arbor account". It comes back to this book. |
-| **What your apps can learn** (was `Ch6-S6`; built as a preview 23 Dec) | "Choose what your apps learn. They only learn what's ticked." The book slides aside and a sheet of paper comes out of it: their own lines (`lib/planner/learn.ts`), grouped, each ticked by hand as the boxes in the book are: goals, dates and people, habits, values, what lifts me, what wears me down, what people come to me for. Which start on is in section 11.3. The hard parts are never on the list, not even as something held back. **Share what's ticked**, or **Share nothing** when nothing is; the book is saved either way. Then the book comes back: "It's in your Arbor account". |
+| **Your book is finished** (built 23 Dec, changed 26 and 27 Dec, Vince) | **Close the book** swings the cover shut and the book comes to the middle, as it was when they signed it, with green wax on its edge. "Your book is finished", and the date it was sealed. The main button is **Save it to my Arbor account** (29 Dec, Vince), under the apps their own goals are for and what saving does for them: their goals can go into those apps as they open. The next app's day is said while no app is out yet. **Save a copy** and **Share it** stand under it. Once it's in their account the main button is **Pass my goals on**, then **See my goals**. My shelf is a small link. |
+| **Save to your account** (`AccountSheet.tsx`, 29 Dec, Vince) | A sheet over wherever they are: log in or join (Arbor's usual page, which comes back to the same place in the book), agree to anything the account still needs, then **Save it**. Being logged in never saves a book by itself. |
+| **Pass your goals on** (was `Ch6-S6`, new 27 Dec, live for goals 29 Dec, Vince) | Only their goals are offered for now, ticked to begin with (`goalLines`). The rest of this row is the whole design, for when Core has somewhere for the other lines. "Choose what your apps learn. They only learn what's ticked." The book slides aside and a sheet of paper comes out of it: their own lines (`lib/planner/learn.ts`), grouped, each ticked by hand as the boxes in the book are: the three with their plans, what they'll do instead, dates, then what's about them. Which start on is in section 11.3. The hard parts are never on the list, not even as something held back. **Pass these on**, or **Keep it all in the book** when nothing is ticked. Then "Your plans are waiting for you", app by app, with **Take them back**. |
 | **Save it** (`SaveList.tsx`, 27 Dec, Vince) | One list, and each thing is saved with one press: **the whole book** (a PDF, 38 pages, with "Leave out the hard parts" if they wrote any), **your board** (a lock screen), **your week** (the page for the fridge), **your dates** (opens the calendar), **a spare copy** (the file that opens in the planner again). What they don't have isn't listed. "Print it as a booklet" shows on a computer only. An iPhone saves from its share sheet, because a download there opens over the planner. |
 | **Hear when an app opens** (`Hear.tsx`, 27 Dec, Vince) | One underlined line under My shelf, "Hear when Arbor's first app opens". It opens a sheet like Save's: the next app with a day (`src/content/roadmap.ts`, so Aevo, then Thrive once Aevo is marked `out`), an email box and what they'll be sent: that app opening, then each new one, nothing else. Nothing asks unless they press the line, and "No thanks" goes back to the book. The address goes to the `waitlist` table with `planner:aevo` (or the app it was) as its source. |
 | **Printing** (`/year/book`, 26 Dec, Vince) | All 38 pages, small, as they'll come out, for a printer. **A booklet to fold**: two pages to a side of A4, 10 sheets, in the order that comes right when the pile is folded (`lib/planner/booklet.ts`), on white, with pages 18 and 19 whole in the middle. Two blank pages just inside the back cover make up the last sheet (27 Dec). Page 1 is the cover they chose and page 38 its cloth; in the open book page 1 is still the title page, opposite page 3. "Leave out the hard parts" when there are any. |
 | **Share it** (`ShareIt.tsx`, `SharePicture.tsx`, 27 Dec, Vince) | Four pictures: **the book** ("I've written my 2027."), **my stars** (the figure, its name and its line, said as "I"), **my board** and **my three**. The band is on the book, and **Swap band** (or **Add a band**) changes it there. Each as a story (1080 × 1920) or a post (1080 × 1350), with `arborapps.co/year` at the foot. **This changed the old rule that a share never shows their words or photos**: the last three do, so they're always seen before they're shared. Only the picture is handed over: a link or words beside it can make Instagram drop out of the share sheet. |
-| **Copies along the way** (27 Dec, Vince) | "That's Part I, written" offers **Save a copy** beside "Start Part II". The first screen has **Open a saved book**; it won't replace a newer copy, or another book for the same year. Inside Instagram, TikTok and the like the first screen says to open it in Safari or Chrome first (`inApp.ts`). |
+| **Copies along the way** (27 Dec, Vince) | "That's Part I, written" offers **Save to my account** beside "Start Part II" (a copy until 29 Dec). The first screen has **Log in to your planner**, and **Open a saved book**; it won't replace a newer copy, or another book for the same year. Inside Instagram, TikTok and the like the first screen says to open it in Safari or Chrome first (`inApp.ts`). |
 | **Your shelf** (`Close4-Shelf`) | Reached from the bar at the top of every page of the book, never from the book itself (27 Dec, Vince): the only tab on the book is Contents. Their books on a softly lit ledge, the sealed one with its seal, and a dashed "My 2028, new covers next December". The selected book has Open / Download / Delete. There is no "start another" for a year they already have a book for. Footnote: deleting removes it everywhere we keep it; sealing never stops deleting. |
 
 ---
@@ -746,11 +789,11 @@ blank pages, just inside its back cover (`lib/planner/booklet.ts`). What was wri
 | 23 | (none yet) | **Part V, My board:** what a vision board is, and the four things I value most in a good life. After the values they ringed, 29 things to choose from (27 Dec, Vince: more options), each one something you could take a photo of |
 | 24–25 | (none yet) | The board, a collage across both pages, a quarter for each of the four; the five-year line; "Part V written" |
 | 26–29 | (none yet) | **Part VI, This year:** what the year already holds, three months to a page, with a mark on each day that's taken |
-| 30 | (none yet) | In 2027, these three happen: how they'll know by December, why they're ready, and the month it starts in |
-| 31 | (none yet) | What I'm leaving in 2026, "Part VI written" |
-| 32–33 | (none yet) | **Part VII, Working back:** the three paths, from December back to the first step |
-| 34 | (none yet) | An ordinary week in 2027: the three, and a piece of that Tuesday in 2031 |
-| 35 | (none yet) | On a bad week: the small version, who I'll tell, what I know about myself; my dates into my calendar, "Part VII written" |
+| 30 | (none yet) | In 2027, these three happen: what I'll do this year, the hope it's towards, what they've got to help them, and the month it starts in |
+| 31 | (none yet) | The habit I'm leaving in 2026, how they'll help themselves, "Part VI written" |
+| 32–33 | (none yet) | **Part VII, Working back:** the three paths, from the goal to one small step |
+| 34 | (none yet) | An ordinary week in 2027: a diary of the days, with the three and a piece of my perfect normal day |
+| 35 | (none yet) | On a bad week: the minimum I'll do, someone to hold me accountable, what I'll remember; my dates into my calendar, "Part VII written" |
 | 36 | | Notes |
 | 37 | | My three, and the seal |
 | 38 | | The back cover, in print only |
@@ -900,7 +943,12 @@ their apps learn, clearing the book, leaving the hard parts out of a print, and 
   that nothing does: no app, no AI, no analytics, and no person at Arbor unless they ask us for help with it.
   The storage has to make that true (section 11.2).
 - They can delete a book, or everything, at any time (UK GDPR), for as long as they keep their account.
-- This needs new Core storage (section 11.2), which needs a **migration: ask Vince before making it**.
+- **Coming back** (29 Dec, Vince) is logging in: the first screen offers it, and opens their book where they left it. A browser
+  that has saved a book remembers only its year, so when they're logged out it asks them to log in and never shows an empty
+  shelf or a new book as if theirs were gone. The same goes for when their account can't be reached.
+- **Nothing they write is lost on the way.** What the account hasn't got yet is held in the browser until it has it, for that
+  person only. If the book was changed somewhere else too, they choose which to keep, and neither is written over first.
+- Built 29 Dec with the storage Core already had (section 11.2), so there was no migration. How it works: `lib/planner/account.ts`.
 
 ### 9.3 What never leaves
 - **Analytics** never carries writing, names, dates, photos, values, goals, the year's name or
@@ -929,8 +977,8 @@ their apps learn, clearing the book, leaving the hard parts out of a print, and 
 - No claims about mood, health or depression anywhere (section 10.3).
 
 ### 9.5 The privacy policy
-Section 3 was rewritten for Arbor Planner on 20 Dec, and is true while there's no saving: it says nothing is sent
-to Arbor and we can't see it. **It has to change before saving goes live**, to cover:
+Section 3 was rewritten for Arbor Planner on 20 Dec, and again on 29 Dec for saving to an account, which **can't go live
+without it**. It covers:
 - the draft in the browser, and that it can be lost;
 - the account save: the whole book, photos included, where it's kept and who can reach it;
 - what their apps learn, that they choose it, and how to take it back;
@@ -1026,8 +1074,10 @@ One object per book, versioned, the same shape on the device and in the account:
 The book pages and app screens both render from this object. **The fixed A5 layout is the single
 measure of "full"** (section 6.3).
 
-### 11.2 Storage in Core (needs approval)
-**Proposed, not made: ask Vince before any migration.**
+### 11.2 Storage in Core
+**Built 29 Dec without a migration:** books are kept in `app_backup`, the table app backups already use, and each photo in a row
+of its own. Core's `docs/planner-books.md` has the routes. Not built from the list below: a record of any access by a person at
+Arbor. The December proposal:
 - A table for planner books: id, owner, year (one per owner), cover, status (writing / sealed), the
   book object as JSON, begun_at, sealed_at, updated_at. Row-level access for the owner only.
 - A private storage bucket for their photos, one folder per person.
@@ -1038,7 +1088,53 @@ measure of "full"** (section 6.3).
   section 9.2, so it has to hold in the build: encrypted in storage and on the way, owner-only access, no route for the
   guides or the model to reach it, nothing from it in logs, and any access by a person at Arbor recorded.
 
-### 11.3 What their apps learn (changed 23 Dec)
+**Encrypted since 29 Dec (Vince).** Core locks each book and photo before storing it and unlocks it only for its owner
+(`docs/planner-books.md` in arbor-core). Say "encrypted" and "we don't read it", never "we can't read it": Core holds the key.
+The privacy policy says it in a few plain lines. Don't list what's in a book there: a long list sounds like we want it.
+
+### 11.3 What their apps learn (changed 23 and 27 Dec)
+
+**As built, 27 Dec (Vince). Where this differs from the December list below, this is right.**
+- **Pass on the plans, not the book.** This comes first, and doesn't need the whole book to be kept in their account (11.2),
+  which can follow later.
+- **One tick is one whole thing.** A goal goes with the plan they made for it: the month it starts, its days, what it takes most
+  weeks, the first step and where it is by December. Before, only its title went, which isn't enough for an app to help with.
+- **A habit goes with what sets it off**: "When the evening goes quiet, message Hannah", and the first time if they chose one.
+  What they're leaving, and what it gave them, stay in the book.
+- **They can read everything a line passes on** beside its tick, and each plan line shows the app that would pick it up.
+- **Not offered any more:** "Who I'll tell on a bad week" (it's someone else's name, and Kith isn't out) and "Not this year".
+- **What's about them starts unticked**, as before: what they value (one line), what lifts and wears them down, what people come
+  to them for. Every app would know these. What wears them down is only for going gently, and is never quoted back.
+- **Then "Your plans are waiting for you"**: each app with their own words beside it, a button for the ones that are out, and
+  "Take them back", which removes everything that was passed on.
+- **The app offers, and never starts by itself.** Its first question uses their words, with a way to say not now. That
+  screen is each app's to design.
+
+**What Core receives.** `passOn()` in `lib/planner/learn.ts` makes it, and
+[`lib/planner/fixtures/pass-on.json`](../src/lib/planner/fixtures/pass-on.json) is one, which the website's tests hold it to and
+Core's should read too. Since 29 Dec the website sends the goals, and only those: `fixtures/pass-on-goals.json` is the same with
+just them, and is what Core's tests read.
+
+| `kind` | What's in it | In Core |
+| --- | --- | --- |
+| `goal` | `title`, `area` (Core's domain), `starts` (a month), `by`, `week`, `days`, `first` | A project, shape `goal`, with its first step |
+| `habit` | `when`, `do`, `first` (`on`, `what`) | A shared habit, matched against the ones they have |
+| `date` | `title`, `date`, `to`, `birthday` (whose) | Coming up; a birthday also on that person |
+| `values` | `words`, in their order | The personal model: shape to settle with its owner |
+| `lifts`, `wears`, `strength` | `text` | The same |
+
+`slot` is stable within a book, so with `book` it makes the fixed id. Anything but `title`, `do`, `text`, `words` and a date can be
+missing. The words are always theirs and are treated as data, never as instructions to a guide.
+
+**Before the rest is switched on** (for goals, 1, 2, 3 and 5 were done on 29 Dec, and 4 is done for the guides, which Core tells about the goals in their area, but not yet for each app's own screens):
+1. The privacy policy (9.5).
+2. Core receives it, records the consent, and removes it all in one go. The parked `core/arbor-year` has the old shape. Any
+   migration is Vince's to approve.
+3. "What Arbor knows" shows these lines and removes them.
+4. At least one app asks its first question. Aevo is the one people can download; Thrive picks up the most.
+5. Signing in or signing up from the end of the book, and coming back to it.
+
+**The December list:**
 
 **Save the information. Keep the writing in the book.** Agreed by Vince on 19 Dec, from the Thrive
 session; it replaces "only the goal line and its plan". This follows Core's rule that apps keep
@@ -1208,7 +1304,7 @@ taking priority. The design is now much bigger than the quiz:
 - [x] An AA contrast pass (27 Dec: the 40 pages, the main screens and each kind of writing slip, laptop and phone)
 - [ ] A test on a real phone
 - [ ] Across your life: the person sets the dots ("How much does each part matter to you?"); the build still shows the suggestion only
-- [x] The ending with its two choices (sections 5.8 and 9.2). "Add it to my Arbor account" and what follows show only on a development server, as a preview that sends nothing (`SAVING` in `Ending.tsx`), until saving works. Sign-in isn't in it yet
+- [x] The ending with its two choices (sections 5.8 and 9.2), and saving to an account for real (29 Dec) Sign-in isn't in it yet
 - [x] Take "stays on this device" off the cover page, the top bar ("Saved"), the shelf and the Take it further note
 - [ ] What your apps can learn, for real (needs account saving, so it lands with the Core reshape)
 - [ ] The shelf in the new look, with the sealed book's wax on it
@@ -1291,8 +1387,8 @@ page. They are the tested save contract with Core, to be reshaped when the accou
     planner has no check-in flow, no monthly calendar dates and no check-ins page; the book
     keeps the season dates and its notes pages.
 
-14. **The switches on "What your apps can learn"**: which start on? (Proposed: the plans on, who they are off.
-    Section 11.3.)
+14. **The switches on "What your apps can learn"**: settled 27 Dec: the plans start on,
+    who they are starts off (section 11.3).
 15. **The check-in wish** (item 12): the planner no longer has a monthly toggle, so where is the
     wish asked? (Proposed: the season check-ins switch on `Ch6-S3`, saved on each goal.)
 16. **The long view's Core shape**: Vince answered the horizons, later goals and where "how much

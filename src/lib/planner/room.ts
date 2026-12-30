@@ -129,10 +129,10 @@ export const VALUE: Space = { w: 180, most: 28 };
 /** Someone close to them. Five ages share a row, so it's a name and not a sentence: two short lines of it. */
 export const PERSON: Space = { w: 205, most: 18 };
 /** Something they're leaving in the year behind them, on page 31. */
-/** What one of the three takes most weeks, along its row of the week. */
+/** What one of the three takes most weeks. Page 34 writes it on its days. */
 export const WEEK: Space = { w: 415, size: 18.5, line: 27, most: 60 };
 export const LEAVE: Space = { w: 435, size: 20 };
-/** A stop on the way back from one of their three: December, September, March, then the first step. Two to a page. */
+/** A step on the way to one of their three. Two to a page. */
 export const STOP: Space = { w: 205, n: 3, size: 15.5, line: 23, most: 90 };
 export const COULD: Space = { w: 403, size: 16.5, line: 24 };
 /** A month's lines are shorter with a photo beside them. */
@@ -201,17 +201,17 @@ const SPACES: [RegExp, Space][] = [
   [/^c6\.leave\./, { w: 443, size: 20, line: 32 }],
   [/^c6\.first\.what$/, { w: 366, n: 2, size: 19, line: 29, most: 90 }], // it goes in their calendar
   [/^c6\.first\.how$/, { w: 443, n: 2 }],
-  [/^c6\.plan\.\d\.dec$/, { w: 407, n: 2, size: 17.5, line: 25, most: STOP.most }], // it's a stop on page 33 too
-  [/^c7\.(plan\.\d\.(s0|s1)|first\.\d\.step)$/, STOP],
+  [/^c6\.plan\.\d\.dec$/, { w: 407, n: 2, size: 17.5, line: 25, most: STOP.most }], // page 30 writes it large, and it heads its path on page 32 too
+  [/^c7\.(plan\.\d\.(way|s0|s1)|first\.\d\.step)$/, STOP],
   [/^c7\.(plan\.\d\.week|tues)$/, WEEK],
-  [/^c7\.plan\.\d\.least$/, { w: 415, size: 19, line: 28, most: 70 }],
-  [/^c6\.plan\.\d\.why$/, { w: 407, n: 2, size: 16, line: 23, most: 130 }],
+  [/^c7\.plan\.\d\.least$/, { w: 205, n: 2, size: 19, line: 26, most: 70 }],
+  [/^c6\.plan\.\d\.why$/, { w: 407, n: 2, size: 17.5, line: 25, most: 130 }],
 
   [/^c6\.(work|scenes)\.\d\.words$/, TILE],
 
-  [/^c7\.sign$/, { w: 443, size: 20, line: 32 }],
-  [/^c7\.corner\.name$/, { w: 443, size: 20, line: 32, most: 40 }],
-  [/^c7\.said$/, { w: 443, n: 2, size: 25, line: 33 }],
+  [/^c7\.sign$/, { w: 443, size: 19, line: 29 }],
+  [/^c7\.corner\.name$/, { w: 200, size: 20, line: 32, most: 40 }],
+  [/^c7\.said$/, { w: 425, n: 2, size: 25, line: 33, most: 160 }],
   [/^notes\./, { w: 443, n: 23, most: 2000 }],
 ];
 

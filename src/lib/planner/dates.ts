@@ -26,7 +26,7 @@ export function seasonDates(year: number): string[] {
   return [2, 8, 11].map((m) => ymd(sundayBefore(year, m, 21)));
 }
 
-/** The months the season check-ins fall in, by name: the paths on pages 32 and 33 stop at them. */
+/** The months the season check-ins fall in, by name: a path that was finished before 30 December 2026 stops at them. */
 export const seasonMonths = (year: number): string[] => seasonDates(year).map((d) => MONTH_NAMES[Number(d.slice(5, 7)) - 1]);
 
 /** The next given weekday on or after a day (Mon = 0). */
@@ -54,7 +54,7 @@ export function plannerDates(b: Book, now: Date = new Date()): PlannerDate[] {
   });
   const { day, what } = firstTime(b);
   if (day && what) out.push({ key: "first-time", date: day, title: what, kind: "step" });
-  seasonDates(b.year).forEach((d, i) => out.push({ key: `season-${i}`, date: d, title: `Open ${b.title} again`, kind: "season", notes: [...milestones(b, i), ...(!i && what ? [`How did the first time go? There’s a line for it on page 31: “${what}”`] : [])] }));
+  seasonDates(b.year).forEach((d, i) => out.push({ key: `season-${i}`, date: d, title: `Open ${b.title} again`, kind: "season", notes: [...milestones(b, i), ...(!i && what ? [`How did this go? There’s a line for it on page 31: “${what}”`] : [])] }));
   held(b).forEach((d, i) => { if (d.label.trim()) out.push({ key: `date-${i}`, date: d.date, ...(d.to && { to: d.to }), title: dateTitle(d), kind: "date" }); });
   return out.sort((a, b2) => a.date.localeCompare(b2.date));
 }

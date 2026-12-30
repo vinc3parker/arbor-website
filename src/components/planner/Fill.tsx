@@ -87,7 +87,7 @@ export function Slip({ place, wide, acts }: { place: Place; wide: boolean; acts:
     : ending && book.dry[ending] ? (canSeal(book) ? { label: "On to the last page", go: acts.toSeal } : { label: "Back to contents", go: acts.toContents })
     : acts.next;
 
-  // Choosing moves on by itself, so there's no button until something's chosen, and a goal waits for its line about December.
+  // Choosing moves on by itself, so there's no button until something's chosen, and a goal waits for its line about this year.
   const must = main === acts.next && !isDry(book, `${chapterOfPage(page)}.`) && place.empty(book) ? place.must : undefined;
 
   return (
@@ -100,7 +100,7 @@ export function Slip({ place, wide, acts }: { place: Place; wide: boolean; acts:
       )}
       <div className="pl-slipfoot">
         {sky && main ? <span /> : <button type="button" className={sky ? "pl-link pl-link--light" : "pl-link"} onClick={acts.close}>{sky || (ending && !book.dry[ending]) ? "Not yet" : "Done"}</button>}
-        {main && must !== "choose" && <button type="button" className="pl-btn" disabled={!!must} onClick={main.go}>{main === acts.next && place.must === "choose" ? "Next: by December" : main.label}</button>}
+        {main && must !== "choose" && <button type="button" className="pl-btn" disabled={!!must} onClick={main.go}>{main === acts.next && place.must === "choose" ? "Next: this year I will" : main.label}</button>}
       </div>
     </div>
   );

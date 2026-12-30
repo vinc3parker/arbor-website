@@ -8,7 +8,7 @@ import { count, keptStep } from "./count";
 // and what they tapped. Never any of their writing: every parameter is one of
 // the fixed values typed here.
 
-export type Output = "pdf" | "booklet" | "page19" | "calendar" | "share" | "book_file" | "lock_screen";
+export type Output = "pdf" | "booklet" | "page19" | "calendar" | "share" | "book_file" | "lock_screen" | "account";
 
 type PlannerEvent =
   | { name: "planner_start"; params: { resumed: boolean } }
