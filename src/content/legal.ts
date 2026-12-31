@@ -8,7 +8,7 @@
  * This file is a mirror of that canonical source. When the wording changes
  * there, update it here too (and bump CONSENT_VERSIONS.arbor_core in Arbor Core
  * to the new effective date so users re-accept). Keep the two in step.
- * Current version / effective date: Privacy Policy December 30, 2026; Terms
+ * Current version / effective date: Privacy Policy December 31, 2026; Terms
  * December 28, 2026. From December 29 the website is ahead of Thrive's copy:
  * the order for bringing the rest into step is in ROADMAP.md.
  * ────────────────────────────────────────────────────────────────────────────
@@ -56,7 +56,7 @@ export const LEGAL_META = {
   /**
    * Arbor-wide account and privacy notice revision.
    */
-  privacyEffectiveDate: "December 30, 2026",
+  privacyEffectiveDate: "December 31, 2026",
   governingLaw: "England and Wales",
   homeCountry: "the United Kingdom",
 } as const;
@@ -116,7 +116,7 @@ export const PRIVACY_POLICY: LegalDoc = {
         "Aevo asks before it uses your location, Apple Health, your calendars or notifications, and it works without them. You can change your mind in Aevo or in your phone’s settings.",
         "Location: Aevo uses your location to show places and events near you, and to record an outdoor run. If you also choose to keep recording while your screen is locked or you’re in another app, Aevo uses your location in the background. That happens only during a run you started, and stops when the run ends. The route is saved with the run on your phone and in your backup. Aevo’s coach is given the distance and pace of a run, never its route. When you look for places or events, the area you’re looking at is sent to Arbor to find them. Apple’s maps service may be used to turn a location into the name of a place.",
         "Apple Health: Aevo reads your workouts, heart rate, resting heart rate, heart rate variability, active energy, steps, walking and running distance, swimming strokes, sleep, VO2 max and weight, as far as you allow each one. It adds nothing to Apple Health. We use what it reads to plan and adjust your training and to show your progress, and never for advertising.",
-        "When you talk to Aevo’s coach, some of that goes to Anthropic so it can answer you: the past week’s sleep, heart rate variability, resting heart rate, steps and active energy, your weight, and recent workouts with their distance, pace, heart rate and energy. Averages, such as how you usually sleep, can also become part of your shared Arbor understanding, described in section 2.",
+        "When you talk to Aevo’s coach, some of that goes to Anthropic so it can answer you: the past week’s sleep, heart rate variability, resting heart rate, steps and active energy, your weight, and recent workouts with their distance, pace, heart rate and energy. Averages, such as how you usually sleep, and your latest weight can also become part of your shared Arbor understanding, described in section 2.",
         "Calendars: if you share your iPhone’s calendars, Aevo sends Arbor the names of the calendars and the times you’re busy, from a week ago to eight weeks ahead. It leaves out what each event is. If you connect Google Calendar, Arbor keeps the names and times of your events, from the day before to about five weeks ahead each time it checks. Your Arbor apps plan around these times, and the names of Google events can be included in what Aevo’s coach sends to Anthropic. We keep them until you stop sharing or disconnect, and then delete them.",
         "Notifications and updates: if you allow notifications, we keep a notification token and an install ID for your phone, linked to your account, until you sign out or delete your account. Notifications, including their words, travel through Expo and then Apple or Google. Aevo also asks Expo for app updates. Expo receives an install ID, the type of phone system and the app’s version and, after a crash, a short piece of the error text. Your Arbor account isn’t named in that request.",
       ],
@@ -153,7 +153,7 @@ export const PRIVACY_POLICY: LegalDoc = {
       body: [
         "Some Arbor guides may work with health, training, financial, or wellbeing information. The app-specific notice identifies the information involved, and the app asks for any separate consent required before processing it. Optional connected information can be turned off in the relevant app or service; you can also remove shared information Arbor holds in “What Arbor knows”.",
         "We do not treat agreeing to the account Terms and Privacy Policy as consent to every sensitive-data feature. Each app explains its own data choices. You can withdraw a consent at any time; the feature that depends on it may then be unavailable. Where an app has its own switch or settings for this, you can do it there. Otherwise, contact us and we’ll do it for you.",
-        "In Aevo, you can turn off AI, or health and training information, in You, under “Account & privacy”. If you turn AI off, nothing you write in Aevo goes to Anthropic. If you turn off health and training information, Aevo stops reading Apple Health and Garmin, the coach’s AI pauses, and Arbor deletes its copy: your backup, your body goal, and what Aevo shared about your training and injuries. Your training stays on your phone. Your other Arbor apps then see only when you’re training. Things you agreed to separately, such as your Garmin connection and what you share with a club, have their own controls.",
+        "In Aevo, you can turn off AI, or health and training information, in You, under “Account & privacy”. If you turn AI off, nothing you write in Aevo goes to Anthropic. If you turn off health and training information, Aevo stops reading Apple Health and Garmin, the coach’s AI pauses, and Arbor deletes its copy: your backup, your body goal, and what Aevo shared about your training and injuries. Arbor keeps when you’re free to train, your places, what your gym or classes cost, any plan to get new shoes, and the rules Aevo gave your other apps, such as a light day after a hard session. Your training stays on your phone. Your other Arbor apps then see only when you’re training. Things you agreed to separately, such as your Garmin connection and what you share with a club, have their own controls.",
       ],
     },
     {
