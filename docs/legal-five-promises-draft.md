@@ -76,3 +76,10 @@ Checked 22 December 2026: the website tells Google to keep advertising storage, 
 
 - **Is a required yes valid?** “Connect my life to Arbor” has to be accepted before any app works, and brand guide 8.3 now says there is no opting out. Consent that is a condition of the service may not count as freely given for health and wellbeing information (UK GDPR Art. 7(4)). Core’s `legal/README.md` raises the same question.
 - **Is “nothing else, except security and the law” tight enough** to publish “Only to help you” on the homepage?
+- **What the privacy policy now says about Aevo** (added 30 December 2026, for the wording in sections 4 to 8, 11 and 13):
+  - After an account is deleted we keep each AI-use record without the account ID, with no end date. Is that anonymous enough, and how long may we keep it?
+  - Events someone added stay after their account goes, with any private address and an internal account reference. That should probably change in Core rather than be explained.
+  - Reports are kept after review with no end date. How long is fair, to the person who made it and the person it's about?
+  - Which legal basis covers each of these: the automatic backup, reports and blocks, Expo and OpenFreeMap? The policy names bases in general, not one for each use.
+  - Where Expo and OpenFreeMap process information, and which transfer safeguard applies. Section 17 stays general.
+  - The names of Google Calendar events can reach Anthropic through Aevo's coach. Does that fit Google's rules for calendar information, as well as UK GDPR?
