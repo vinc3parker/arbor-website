@@ -55,6 +55,7 @@ export function Footer() {
             <Link href="/business" className="transition hover:text-fg">For businesses</Link>
             <Link href="/year" className="transition hover:text-fg">Arbor Planner</Link>
             <Link href="/login" className="transition hover:text-fg">Your account</Link>
+            <Link href="/support" className="transition hover:text-fg">Get help</Link>
           </nav>
         </div>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-5 border-t border-line pt-6 text-sm text-fg-3">
