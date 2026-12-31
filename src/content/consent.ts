@@ -78,11 +78,11 @@ export const CONSENT_COPY: Record<string, ConsentCopy> = {
   },
   aevo_ai_processing: {
     title: "AI coaching for Aevo",
-    body: "Let Aevo use AI to interpret your training and shape your plan. Required for Aevo's AI features.",
+    body: "What you tell Aevo goes through Arbor to Anthropic, the company whose AI works out its answers. So do the parts of your training, health and week it needs to answer you and shape your plan. Needed to carry on here. You can change your mind later.",
   },
   aevo_health_metrics: {
     title: "Processing your health metrics",
-    body: "Optional. Let Aevo process your health and training metrics to tailor your plan.",
+    body: "Let Aevo use your health and training information, such as sessions, sleep, heart rate and injuries, to shape your plan. Needed to carry on here. You can change your mind later.",
   },
   nura_ai_processing: {
     title: "AI coaching for Nura",
